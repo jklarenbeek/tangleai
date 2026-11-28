@@ -14,6 +14,8 @@ import { rootView } from '../../apps/desktop/src/ui/views.ts';
 import { negotiateBoot } from '../../apps/desktop/src/ui/negotiate.ts';
 import { setDesktopMessages } from '../../apps/desktop/src/ui/i18n.ts';
 import { desktopMessagesEn } from '../../apps/desktop/src/ui/messages.ts';
+import { DESKTOP_PACKS } from '../../apps/desktop/src/ui/packs.ts';
+import { DESKTOP_LANGUAGES, directionOf, pickLanguage } from '../../apps/desktop/src/ui/language.ts';
 
 const id = (n: number) => `zq${String(n).padStart(14, '0')}`;
 const issue = { code: 'ZQ0001', path: '/zq/path', detail: 'zq-detail-text' };
@@ -206,5 +208,49 @@ describe('the desktop app speaks from its catalogue', () => {
     const elsewhere = new Set(['version/mismatch', 'version/undeclared', 'version/accepting', 'version/no-answer', 'version/foreign', 'graph/failed', 'research/subscription-ended']);
     const missing = Object.keys(desktopMessagesEn).filter(key => !drawn.has(key) && !elsewhere.has(key));
     assert.deepEqual(missing, []);
+  });
+
+  it('has a pack for every language, key for key, with the same placeholders', () => {
+    assert.deepEqual(Object.keys(DESKTOP_PACKS).sort(), DESKTOP_LANGUAGES.filter(lang => lang !== 'en').sort());
+    const holes = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
+    for (const [lang, pack] of Object.entries(DESKTOP_PACKS)) {
+      assert.deepEqual(Object.keys(pack).sort(), Object.keys(desktopMessagesEn).sort(), lang);
+      for (const [key, value] of Object.entries(pack)) {
+        const english = (desktopMessagesEn as Record<string, string>)[key];
+        if (typeof value === 'string') assert.deepEqual(holes(value), holes(english), `${lang} ${key}`);
+        else {
+          // a closure prints every value it is given
+          const params = Object.fromEntries(holes(english).map(name => [name, 7]));
+          const marked = Object.fromEntries(holes(english).map(name => [name, `‹${name}›`]));
+          const out = `${value(params)} ${value(marked)}`;
+          for (const name of holes(english)) assert.ok(out.includes(`‹${name}›`) || out.includes('7') || /[٠-٩]/.test(out), `${lang} ${key} prints {${name}}`);
+        }
+      }
+    }
+  });
+
+  it('draws every page in each language with no sentence of the English catalogue left', () => {
+    const fixtures = states();
+    // a sentence: four letters or more twice over, so labels shared across languages ("Tangle", "Loom") do not count
+    const sentences = Object.values(desktopMessagesEn).filter(text => /\p{L}{4,}\s+\p{L}{4,}/u.test(text.replace(/\{\w+\}/g, '')))
+      .map(text => text.split(/\{\w+\}/)[0].trim()).filter(head => /\p{L}{4,}\s+\p{L}{4,}/u.test(head));
+    for (const [lang, pack] of Object.entries(DESKTOP_PACKS)) {
+      setDesktopMessages(pack, lang);
+      const drawn = fixtures.flatMap(render).join('\n');
+      const english = sentences.filter(head => drawn.includes(head));
+      assert.deepEqual(english, [], `${lang} still says`);
+    }
+  });
+
+  it('picks the person\'s language by tag and base language, and writes Arabic right to left', () => {
+    assert.equal(pickLanguage(['nl-BE', 'en']), 'nl');
+    assert.equal(pickLanguage(['fy', 'de-AT']), 'de');
+    assert.equal(pickLanguage(['zh-TW']), 'zh-TW');
+    assert.equal(pickLanguage(['zh-Hant-HK']), 'zh-TW');
+    assert.equal(pickLanguage(['zh-CN', 'ja']), 'ja');
+    assert.equal(pickLanguage(['xx', '']), 'en');
+    assert.equal(directionOf('ar'), 'rtl');
+    assert.equal(directionOf('ar-EG'), 'rtl');
+    assert.equal(directionOf('nl'), 'ltr');
   });
 });
