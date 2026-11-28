@@ -26,6 +26,7 @@ import { applyJSONPatch } from '@jarenjs/json';
 
 import { ACTIONS, INITIAL_STATE } from './actions.ts';
 import { rootView } from './views.ts';
+import { t } from './i18n.ts';
 
 type Dispatch = (action: string, payload?: any) => void;
 
@@ -123,7 +124,7 @@ export function createTangleUi(options: TangleUiOptions): any {
         if (outcome.ok) dispatch('lightrag/done', outcome.value);
         else dispatch('lightrag/fail', failText(outcome));
       }).catch((cause: unknown) => {
-        if (request === graphRequest) dispatch('lightrag/fail', cause instanceof Error ? cause.message : 'Graph retrieval failed.');
+        if (request === graphRequest) dispatch('lightrag/fail', cause instanceof Error ? cause.message : t('graph/failed'));
       });
     },
     /** One requested session and its addressed reads; no polling or subscription. */
@@ -382,7 +383,7 @@ export function createTangleUi(options: TangleUiOptions): any {
           document = applyJSONPatch(document, patch); dispatch('research/frames', document.rows);
           researchDetail(props.projectId, dispatch);
         },
-        onError: () => { if (active) dispatch('research/fail', 'The research frame subscription ended; refresh to reconnect.'); },
+        onError: () => { if (active) dispatch('research/fail', t('research/subscription-ended')); },
       });
       return () => { active = false; subscription.stop(); };
     },

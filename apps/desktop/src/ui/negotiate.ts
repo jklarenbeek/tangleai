@@ -21,6 +21,7 @@
  * failures, and the second can only mean the port belongs to something
  * else, which the operator sees the moment anything is attempted.
  */
+import { t } from './i18n.ts';
 
 /** What `negotiate()` answers; structural, so any client shape fits. */
 export interface NegotiationResult {
@@ -65,13 +66,11 @@ export async function negotiateBoot(
   const code = result.error?.code ?? null;
   if (REFUSING.has(result.reason)) {
     return { mount: false, reason: result.reason, server, code,
-      message: `This page was built for desktop ${clientVersion} and the server speaks `
-        + `${server?.version ?? 'an undeclared version'}`
-        + `${server && server.compat.length ? ` (accepting ${server.compat.join(', ')})` : ''}. `
-        + 'Reload to pick up the build this server ships.' };
+      message: t('version/mismatch', { client: clientVersion, server: server?.version ?? t('version/undeclared'),
+        accepting: server && server.compat.length ? t('version/accepting', { versions: server.compat.join(', ') }) : '' }) };
   }
   return { mount: true, reason: result.reason, server, code,
     message: result.reason === 'unreachable'
-      ? 'The desktop server did not answer the version check; continuing, and operations will report their own failures.'
-      : 'The address answered something that is not this desktop contract; continuing, but nothing here will work against it.' };
+      ? t('version/no-answer')
+      : t('version/foreign') };
 }

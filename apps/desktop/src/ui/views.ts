@@ -15,6 +15,8 @@ import { researchPage } from '../research-page.ts';
 import { compileChart } from '@jarenjs/charts';
 import { createMdComponent } from '@jarenjs/md/component';
 import { encodeJSONPointerSegment } from '@jarenjs/json/pointer';
+import { t } from './i18n.ts';
+import type { DesktopMessageKey } from './messages.ts';
 
 const md = createMdComponent({ headingIds: false });
 
@@ -34,23 +36,20 @@ const on = (action: string, withValue?: any, event?: string[]): any => {
   return binding;
 };
 
-const PAGES: Array<[string, string]> = [
-  ['chat', 'Chat'], ['grounding', 'Grounded session'], ['loom', 'Loom'], ['memory', 'Memory'], ['skills', 'Skills'], ['documents', 'Documents'],
-  ['research', 'Research'], ['reports', 'Reports'], ['settings', 'Settings'],
-];
+const PAGES = ['chat', 'grounding', 'loom', 'memory', 'skills', 'documents', 'research', 'reports', 'settings'] as const;
 
 function header(state: any): any {
   const counts = state.status?.counts;
   return ['header', { class: 'top' },
     ['div', { class: 'brand' }, ['span', { class: 'knot' }, '◉'], ' tangle'],
     ['nav', { class: 'tabs' },
-      PAGES.map(([id, label]) => ['button', {
+      PAGES.map((id) => ['button', {
         key: id,
         class: state.page === id ? 'tab active' : 'tab',
         on: { click: on('nav', id) },
-      }, label])],
+      }, t(`nav/${id}` as DesktopMessageKey)])],
     ['div', { class: 'meta' },
-      counts ? `${counts.live} live · ${counts.sources ?? 0} sources · ${counts.runs} runs` : '…'],
+      counts ? t('header/counts', { live: counts.live, sources: counts.sources ?? 0, runs: counts.runs }) : '…'],
   ];
 }
 
@@ -63,10 +62,10 @@ function header(state: any): any {
  */
 function recordedVerdict(verdict: string, reason: string | null, changed: number | null): any {
   return ['div', { class: 'feedback-recorded' },
-    ['span', { class: 'verdict-recorded' }, `recorded: ${verdict}`],
-    ['span', { class: 'verdict-label' }, 'your assertion about this reply'],
+    ['span', { class: 'verdict-recorded' }, t('feedback/recorded', { verdict })],
+    ['span', { class: 'verdict-label' }, t('feedback/assertion')],
     reason === null || reason === '' ? null : ['span', { class: 'reason-recorded' }, reason],
-    changed === null ? null : ['span', { class: 'writes-recorded' }, `${changed} memory confidences changed`],
+    changed === null ? null : ['span', { class: 'writes-recorded' }, t('feedback/changed', { count: changed })],
   ];
 }
 
@@ -96,12 +95,12 @@ function feedbackForm(feedback: any): any {
         on: { click: on('feedback/verdict', verdict) },
       }, verdict])],
     ['textarea', {
-      class: 'feedback-reason', placeholder: 'what actually happened…', value: feedback.reason,
+      class: 'feedback-reason', placeholder: t('feedback/reason'), value: feedback.reason,
       on: { input: on('feedback/reason', undefined, ['value']) },
     }],
-    ['div', { class: 'feedback-count' }, `${reason.length}/${form.constraints.reasonMinChars} characters`],
+    ['div', { class: 'feedback-count' }, t('feedback/count', { length: reason.length, min: form.constraints.reasonMinChars })],
     form.evidence.length === 0
-      ? ['div', { class: 'feedback-count' }, 'this reply cited nothing; a typed note is the evidence']
+      ? ['div', { class: 'feedback-count' }, t('feedback/no-evidence')]
       : ['div', { class: 'feedback-evidence' },
           form.evidence.map((option: any) => ['label', { key: option.sourceId, class: 'evidence-option' },
             ['input', {
@@ -111,14 +110,14 @@ function feedbackForm(feedback: any): any {
             ['span', {}, option.label]])],
     form.noteAllowed
       ? ['textarea', {
-          class: 'feedback-note', placeholder: 'a note, if what this is about is not listed…', value: feedback.note,
+          class: 'feedback-note', placeholder: t('feedback/note'), value: feedback.note,
           on: { input: on('feedback/note', undefined, ['value']) },
         }]
       : null,
     feedback.error === null ? null : ['div', { class: 'error' }, String(feedback.error)],
     ['div', { class: 'feedback-actions' },
-      ['button', { class: 'feedback-submit', disabled: ready ? null : true, on: { click: on('feedback/submit') } }, 'record verdict'],
-      ['button', { class: 'feedback-cancel', on: { click: on('feedback/close') } }, 'cancel'],
+      ['button', { class: 'feedback-submit', disabled: ready ? null : true, on: { click: on('feedback/submit') } }, t('feedback/submit')],
+      ['button', { class: 'feedback-cancel', on: { click: on('feedback/close') } }, t('feedback/cancel')],
     ],
   ];
 }
@@ -128,11 +127,11 @@ function message(m: any, index: number, feedback: any): any {
   const answered = m.role === 'assistant' && m.local !== true && typeof m.id === 'string';
   return ['div', { key: m.id ?? `local-${index}`, class: `msg ${m.role}` },
     ['div', { class: 'msg-body' }, body],
-    m.provider ? ['div', { class: 'msg-meta' }, `via ${m.provider}`] : null,
+    m.provider ? ['div', { class: 'msg-meta' }, t('chat/via', { provider: m.provider })] : null,
     answered
       ? ['div', { class: 'feedback' },
-          ['button', { class: 'thumb up', title: 'this answered it', on: { click: on('feedback/open', { messageId: m.id, verdict: 'success' }) } }, '👍'],
-          ['button', { class: 'thumb down', title: 'this did not', on: { click: on('feedback/open', { messageId: m.id, verdict: 'failure' }) } }, '👎'],
+          ['button', { class: 'thumb up', title: t('chat/thumb-up'), on: { click: on('feedback/open', { messageId: m.id, verdict: 'success' }) } }, '👍'],
+          ['button', { class: 'thumb down', title: t('chat/thumb-down'), on: { click: on('feedback/open', { messageId: m.id, verdict: 'failure' }) } }, '👎'],
           feedback.messageId === m.id ? feedbackForm(feedback) : null]
       : null,
   ];
@@ -151,7 +150,7 @@ function citedBy(state: any): any[] {
     .find((message: any) => message.role === 'assistant' && message.local !== true);
   const ids: string[] = answered?.citations ?? [];
   const held = new Map<string, any>(state.memory.items.map((unit: any) => [unit.id, unit]));
-  return ids.map((id) => held.get(id) ?? { id, text: id, evidence: 'cited by the answer' });
+  return ids.map((id) => held.get(id) ?? { id, text: id, evidence: t('chat/cited') });
 }
 
 function chatPage(state: any): any {
@@ -162,46 +161,46 @@ function chatPage(state: any): any {
     ['div', { class: 'messages' },
       chat.messages.length === 0
         ? ['div', { class: 'empty' },
-            ['h2', {}, 'Ask your folder anything'],
-            ['p', {}, 'Point Tangle at a folder in Settings, sync it on the Loom page, and chat over the curated memory. Without a model configured, answers are grounded recall — memories, cited.']]
+            ['h2', {}, t('chat/empty-title')],
+            ['p', {}, t('chat/empty-body')]]
         : chat.messages.map((m: any, index: number) => message(m, index, chat.feedback)),
       chat.busy
         ? ['div', { class: 'msg assistant pending', key: 'pending' },
             ['div', { class: 'msg-body' },
-              run === null ? '…thinking'
-                : `…answering${run.chars > 0 ? ` · ${run.chars} characters` : ''}${run.status === 'running' ? '' : ` · ${run.status}`}`],
+              run === null ? t('chat/thinking')
+                : `${t('chat/answering')}${run.chars > 0 ? t('chat/answering-chars', { count: run.chars }) : ''}${run.status === 'running' ? '' : ` · ${run.status}`}`],
             run !== null && run.degraded.length > 0
-              ? ['div', { class: 'msg-meta' }, run.degraded.map((entry: any) => `degraded: ${entry.reason}`).join(' · ')]
+              ? ['div', { class: 'msg-meta' }, run.degraded.map((entry: any) => t('chat/degraded', { reason: entry.reason })).join(' · ')]
               : null,
             run !== null && run.status === 'running'
-              ? ['button', { class: 'close', on: { click: on('chat/stop', run.runId) } }, 'stop']
+              ? ['button', { class: 'close', on: { click: on('chat/stop', run.runId) } }, t('chat/stop')]
               : null]
         : null,
     ],
     chat.error ? ['div', { class: 'error' }, String(chat.error)] : null,
     citations.length > 0
       ? ['div', { class: 'citations' },
-          ['h3', {}, 'grounded on'],
+          ['h3', {}, t('chat/grounded-on')],
           citations.map((c: any) => ['div', { key: c.id, class: 'citation', on: { click: on('memory/select', c) } },
             ['span', { class: 'cite-text' }, c.text],
             ['span', { class: 'cite-evidence' }, c.evidence]])]
       : null,
     chat.documentCitations.length > 0
       ? ['div', { class: 'citations' },
-          ['h3', {}, 'document sources'],
+          ['h3', {}, t('chat/document-sources')],
           chat.documentCitations.map((item: any) => ['a', {
             key: item.chunk.id, class: 'citation', href: item.citation.url, target: '_blank', rel: 'noreferrer',
           },
             ['span', { class: 'cite-text' }, item.chunk.text],
-            ['span', { class: 'cite-evidence' }, `${item.source.title ?? item.citation.url}${item.citation.page ? ` · page ${item.citation.page}` : ''}`]])]
+            ['span', { class: 'cite-evidence' }, `${item.source.title ?? item.citation.url}${item.citation.page ? t('chat/page', { page: item.citation.page }) : ''}`]])]
       : null,
     ['form', { class: 'composer', on: { submit: { action: 'chat/send', preventDefault: true } } },
       ['input', {
-        class: 'chat-input', type: 'text', placeholder: 'ask the memory…',
+        class: 'chat-input', type: 'text', placeholder: t('chat/placeholder'),
         value: chat.input, disabled: chat.busy ? true : null,
         on: { input: on('chat/input', undefined, ['value']) },
       }],
-      ['button', { class: 'send', type: 'submit', disabled: chat.busy || state.chat.input === '' ? true : null }, 'send'],
+      ['button', { class: 'send', type: 'submit', disabled: chat.busy || state.chat.input === '' ? true : null }, t('chat/send')],
     ],
   ];
 }
@@ -229,8 +228,8 @@ function memoryGrowthChart(runs: any[]): any {
   if (points.length < 2) return null;
   return ['div', { class: 'chart-card' },
     compileChart(
-      { type: 'line', title: 'Live memories over runs', x: 'time' },
-      { series: [{ name: 'live', points }] },
+      { type: 'line', title: t('loom/chart-growth'), x: 'time' },
+      { series: [{ name: t('loom/chart-series'), points }] },
       { theme: 'host' },
     ).toVnode()];
 }
@@ -241,7 +240,7 @@ function stageChart(detail: any): any {
   if (values.length === 0) return null;
   return ['div', { class: 'chart-card' },
     compileChart(
-      { type: 'bar', title: `Run ${detail.run.id} — ms per stage` },
+      { type: 'bar', title: t('loom/chart-stages', { run: detail.run.id }) },
       { values },
       { theme: 'host' },
     ).toVnode()];
@@ -250,8 +249,8 @@ function stageChart(detail: any): any {
 function runRow(run: any, selected: boolean): any {
   const report = run.summary?.report;
   const label = report
-    ? `+${report.novelty.admitted} admitted · ${report.contradiction.contradictions} contradictions · ${report.crystallize.merged} merged`
-    : run.summary?.files ? 'no changes' : run.status;
+    ? t('loom/run-label', { admitted: report.novelty.admitted, contradictions: report.contradiction.contradictions, merged: report.crystallize.merged })
+    : run.summary?.files ? t('loom/no-changes') : run.status;
   return ['tr', {
     key: run.id,
     class: selected ? 'run selected' : 'run',
@@ -283,17 +282,16 @@ function nodeStatuses(frames: { rows: any[] }): Record<string, { status: string,
 function watchLine(watcher: any): any {
   if (watcher === null || watcher === undefined) return null;
   if (watcher.enabled !== true) {
-    return ['p', { class: 'hint watch-line' }, 'This host watches no folder — sync runs when you click.'];
+    return ['p', { class: 'hint watch-line' }, t('loom/watch-off')];
   }
   const scans = watcher.scans ?? { start: 0, change: 0, overflow: 0, tick: 0 };
-  const where = watcher.folder === null ? 'no folder set' : String(watcher.folder);
+  const where = watcher.folder === null ? t('loom/watch-none') : String(watcher.folder);
   return ['div', { class: 'watch-line' },
     ['p', { class: 'hint' },
-      `watching ${where} · ${String(watcher.mode)} · scans: ${scans.start} start, ${scans.change} change, `
-      + `${scans.overflow} overflow, ${scans.tick} tick · ${watcher.overflows ?? 0} overflows`],
+      t('loom/watching', { where, mode: String(watcher.mode), start: scans.start, change: scans.change, overflow: scans.overflow, tick: scans.tick, overflows: watcher.overflows ?? 0 })],
     watcher.lastError === null || watcher.lastError === undefined
       ? null
-      : ['p', { class: 'hint error-note' }, `last watch error: ${String(watcher.lastError)}`],
+      : ['p', { class: 'hint error-note' }, t('loom/watch-error', { error: String(watcher.lastError) })],
     (watcher.issues ?? []).length === 0
       ? null
       : ['ul', { class: 'watch-issues' },
@@ -310,19 +308,18 @@ function runIdentity(detail: any): any {
   const identity = detail.identity ?? null;
   if (identity === null) {
     return ['p', { class: 'hint' }, detail.run.identityStatus === 'legacy-unrecorded'
-      ? 'no configuration identity was recorded for this run'
-      : 'the configuration identity this run names is not stored'];
+      ? t('loom/identity-legacy')
+      : t('loom/identity-missing')];
   }
   const requested = identity.requested ?? {};
-  const asked = requested.kind === 'profile' ? `profile ${String(requested.profile)}`
-    : requested.kind === 'tag' ? `tag ${String(requested.tag)}`
-    : 'settings projection';
+  const asked = requested.kind === 'profile' ? t('loom/asked-profile', { profile: String(requested.profile) })
+    : requested.kind === 'tag' ? t('loom/asked-tag', { tag: String(requested.tag) })
+    : t('loom/asked-settings');
   const chat = identity.roles?.chat;
   return ['p', { class: 'hint run-identity' },
-    `requested ${String(requested.kind)} · ${asked}`
-    + ` · identity ${String(identity.identityId).slice(0, 12)}…`
-    + (chat === undefined ? ' · no chat wire' : ` · chat ${chat.provider}/${chat.model}`)
-    + (identity.embedding === null ? ' · no embedding identity' : ` · embeddings ${identity.embedding.provider}/${identity.embedding.model} @ ${identity.embedding.dims}`)];
+    t('loom/identity', { kind: String(requested.kind), asked, id: String(identity.identityId).slice(0, 12) })
+    + (chat === undefined ? t('loom/no-chat-wire') : t('loom/chat-wire', { provider: chat.provider, model: chat.model }))
+    + (identity.embedding === null ? t('loom/no-embedding') : t('loom/embedding', { provider: identity.embedding.provider, model: identity.embedding.model, dims: identity.embedding.dims }))];
 }
 
 function loomPage(state: any): any {
@@ -334,12 +331,12 @@ function loomPage(state: any): any {
     : loom.nodes;
   return ['section', { class: 'page loom' },
     ['div', { class: 'loom-head' },
-      ['h2', {}, 'The loom'],
-      ['p', { class: 'hint' }, 'This diagram is the executable jaren-dag document — the picture is the pipeline.'],
+      ['h2', {}, t('loom/title')],
+      ['p', { class: 'hint' }, t('loom/intro')],
       ['button', {
         class: 'send', disabled: loom.syncing ? true : null,
         on: { click: on('sync') },
-      }, loom.syncing ? 'syncing…' : 'sync folder'],
+      }, loom.syncing ? t('loom/syncing') : t('loom/sync')],
     ],
     loom.syncError ? ['div', { class: 'error' }, String(loom.syncError)] : null,
     loom.syncNote ? ['p', { class: 'hint sync-note' }, String(loom.syncNote)] : null,
@@ -353,9 +350,9 @@ function loomPage(state: any): any {
     memoryGrowthChart(loom.runs.rows),
     stageChart(loom.detail),
     ['div', { class: 'runs-panel' },
-      ['h3', {}, 'run history'],
+      ['h3', {}, t('loom/history')],
       loom.runs.rows.length === 0
-        ? ['p', { class: 'hint' }, 'No runs yet — set a folder in Settings and sync.']
+        ? ['p', { class: 'hint' }, t('loom/no-runs')]
         : ['table', { class: 'runs' },
             ['tbody', {}, loom.runs.rows.map((r: any) => runRow(r, loom.detail?.run?.id === r.id))]],
       loom.detail
@@ -383,9 +380,9 @@ function memoryRow(m: any): any {
     ['div', { class: 'unit-text' }, m.text],
     ['div', { class: 'unit-meta' },
       ['span', { class: `kind ${m.kind}` }, m.kind],
-      m.confidence !== undefined ? ['span', {}, `conf ${m.confidence}`] : null,
+      m.confidence !== undefined ? ['span', {}, t('memory/confidence-short', { value: m.confidence })] : null,
       ['span', { class: 'mono' }, m.evidence],
-      m.supersededBy ? ['span', { class: 'superseded-tag' }, 'superseded'] : null,
+      m.supersededBy ? ['span', { class: 'superseded-tag' }, t('memory/superseded')] : null,
     ]];
 }
 
@@ -396,14 +393,14 @@ function memoryDetail(m: any): any {
       ['button', { class: 'close', on: { click: on('memory/close') } }, '×']],
     ['p', { class: 'unit-text' }, m.text],
     ['dl', { class: 'facts' },
-      ['dt', {}, 'evidence'], ['dd', { class: 'mono' }, m.evidence],
-      ['dt', {}, 'kind'], ['dd', {}, m.kind],
-      ['dt', {}, 'at'], ['dd', { class: 'mono' }, m.at],
-      ['dt', {}, 'tags'], ['dd', {}, m.tags.join(', ') || '—'],
-      m.confidence !== undefined ? [['dt', {}, 'confidence'], ['dd', {}, String(m.confidence)]] : null,
-      m.supersededBy ? [['dt', {}, 'superseded by'], ['dd', { class: 'mono' }, m.supersededBy]] : null,
-      m.supersededReason ? [['dt', {}, 'reason'], ['dd', {}, m.supersededReason]] : null,
-      m.mergedFrom ? [['dt', {}, 'merged from'], ['dd', { class: 'mono' }, m.mergedFrom.join(', ')]] : null,
+      ['dt', {}, t('memory/evidence')], ['dd', { class: 'mono' }, m.evidence],
+      ['dt', {}, t('memory/kind')], ['dd', {}, m.kind],
+      ['dt', {}, t('memory/at')], ['dd', { class: 'mono' }, m.at],
+      ['dt', {}, t('memory/tags')], ['dd', {}, m.tags.join(', ') || '—'],
+      m.confidence !== undefined ? [['dt', {}, t('memory/confidence')], ['dd', {}, String(m.confidence)]] : null,
+      m.supersededBy ? [['dt', {}, t('memory/superseded-by')], ['dd', { class: 'mono' }, m.supersededBy]] : null,
+      m.supersededReason ? [['dt', {}, t('memory/reason')], ['dd', {}, m.supersededReason]] : null,
+      m.mergedFrom ? [['dt', {}, t('memory/merged-from')], ['dd', { class: 'mono' }, m.mergedFrom.join(', ')]] : null,
     ]];
 }
 
@@ -411,20 +408,20 @@ function memoryPage(state: any): any {
   const memory = state.memory;
   return ['section', { class: 'page memory' },
     ['div', { class: 'loom-head' },
-      ['h2', {}, 'Memory'],
+      ['h2', {}, t('memory/title')],
       ['input', {
-        class: 'chat-input', type: 'search', placeholder: 'search text or evidence…', value: memory.q,
+        class: 'chat-input', type: 'search', placeholder: t('memory/search'), value: memory.q,
         on: { input: on('memory/q', undefined, ['value']) },
       }],
       ['label', { class: 'check' },
         ['input', { type: 'checkbox', checked: memory.superseded ? true : null,
           on: { change: on('memory/superseded', undefined, ['checked']) } }],
-        ' show superseded'],
+        t('memory/show-superseded')],
     ],
     memory.detail ? memoryDetail(memory.detail) : null,
     ['div', { class: 'units' },
       memory.items.length === 0
-        ? ['p', { class: 'hint' }, 'Nothing here yet — sync a folder on the Loom page.']
+        ? ['p', { class: 'hint' }, t('memory/empty')]
         : memory.items.map(memoryRow)],
   ];
 }
@@ -444,11 +441,11 @@ function skillsPage(state: any): any {
   const merges = skills.merges;
   return ['section', { class: 'page skills' },
     ['div', { class: 'group' },
-      ['h3', {}, 'Skill directories'],
-      ['button', { class: 'tab', on: { click: on('skills/refresh') } }, 'refresh'],
+      ['h3', {}, t('skills/title')],
+      ['button', { class: 'tab', on: { click: on('skills/refresh') } }, t('skills/refresh')],
       skills.error ? ['div', { class: 'error' }, String(skills.error)] : null,
       skills.runs.length === 0
-        ? ['p', { class: 'empty skills-empty' }, 'No evolution run is stored. A run is driven outside this surface; this page shows what one did.']
+        ? ['p', { class: 'empty skills-empty' }, t('skills/empty')]
         : ['table', { class: 'skill-runs' },
             ['tbody', {}, skills.runs.map((run: any) => ['tr', {
               key: run.id, class: 'skill-run', on: { click: on('skills/select', run.id) },
@@ -460,33 +457,30 @@ function skillsPage(state: any): any {
             ])]],
     ],
     detail === null ? null : ['div', { class: 'group skill-detail' },
-      ['h3', {}, `run ${String(detail.run.id).slice(0, 12)}`],
-      ['button', { class: 'tab', on: { click: on('skills/close') } }, 'close'],
+      ['h3', {}, t('skills/run', { id: String(detail.run.id).slice(0, 12) })],
+      ['button', { class: 'tab', on: { click: on('skills/close') } }, t('skills/close')],
       ['p', { class: 'skill-counts' },
-        `${detail.counts.rollouts} rollouts · ${detail.counts.analyses} analyses · ${detail.counts.patches} patches `
-        + `· ${detail.counts.merges} merges · ${detail.counts.candidates} candidates · ${detail.counts.evaluations} evaluations`],
+        t('skills/counts', { ...detail.counts })],
       merges === null ? null : ['div', { class: 'skill-merges' },
-        ['h4', {}, `merge tree — ${merges.levels} level(s), ${merges.groups} group(s), ${merges.withheld} withheld`],
+        ['h4', {}, t('skills/merge-tree', { levels: merges.levels, groups: merges.groups, withheld: merges.withheld })],
         ['table', {}, ['tbody', {}, merges.nodes.map((node: any) => ['tr', { key: node.id, class: 'merge-node' },
           ['td', {}, `L${node.level}G${node.groupIndex}`],
-          ['td', {}, `${node.inputPatchIds.length} in`],
-          ['td', {}, `${node.unique} unique`],
-          ['td', {}, `${node.withheld} withheld`],
+          ['td', {}, t('skills/merge-in', { count: node.inputPatchIds.length })],
+          ['td', {}, t('skills/merge-unique', { count: node.unique })],
+          ['td', {}, t('skills/merge-withheld', { count: node.withheld })],
           ['td', { class: 'addr' }, String(node.outputPatchId ?? '—').slice(0, 12)],
         ])]]],
       candidate === undefined || candidate === null ? null : ['div', { class: 'skill-candidate' },
-        ['h4', {}, `candidate ${String(candidate.id).slice(0, 12)}`],
+        ['h4', {}, t('skills/candidate', { id: String(candidate.id).slice(0, 12) })],
         ['p', { class: 'skill-diff' },
-          `directory ${String(candidate.bundleId).slice(0, 12)} · +${candidate.diffSummary.filesAdded} file(s), `
-          + `${candidate.diffSummary.filesChanged} changed, +${candidate.diffSummary.linesAdded} −${candidate.diffSummary.linesRemoved} line(s)`],
-        ['p', {}, `structural ${candidate.structural.valid ? 'valid' : 'refused'} · semantic ${candidate.semantic.valid ? 'valid' : 'refused'}`],
+          t('skills/diff', { bundle: String(candidate.bundleId).slice(0, 12), added: candidate.diffSummary.filesAdded, changed: candidate.diffSummary.filesChanged, lines: candidate.diffSummary.linesAdded, removed: candidate.diffSummary.linesRemoved })],
+        ['p', {}, t('skills/checks', { structural: candidate.structural.valid ? t('skills/valid') : t('skills/refused'), semantic: candidate.semantic.valid ? t('skills/valid') : t('skills/refused') })],
         ['ul', { class: 'skill-files' }, (skills.candidate.files ?? []).map((file: any) =>
-          ['li', { key: file.path }, `${file.path} · ${file.size} bytes`])]],
+          ['li', { key: file.path }, t('skills/file', { path: file.path, size: file.size })])]],
       evaluation === null ? null : ['div', { class: 'skill-evaluation' },
-        ['h4', {}, `held-out evaluation ${String(evaluation.id).slice(0, 12)}`],
+        ['h4', {}, t('skills/evaluation', { id: String(evaluation.id).slice(0, 12) })],
         ['p', { class: 'skill-verdict' },
-          `mean delta ${evaluation.meanDelta.toFixed(3)} · eligible ${String(evaluation.eligible)} `
-          + `· ${evaluation.failures} failed · ${evaluation.skips} skipped · ${evaluation.leakage} leakage`],
+          t('skills/verdict', { delta: evaluation.meanDelta.toFixed(3), eligible: String(evaluation.eligible), failures: evaluation.failures, skips: evaluation.skips, leakage: evaluation.leakage })],
         ['table', {}, ['tbody', {}, evaluation.results.map((row: any) => ['tr', {
           key: row.taskId,
           class: row.candidateScore < row.baselineScore ? 'held-out regression' : 'held-out',
@@ -500,7 +494,7 @@ function skillsPage(state: any): any {
           : ['ul', { class: 'skill-clauses' }, evaluation.issues.map((issue: any, index: number) =>
               ['li', { key: `${issue.code}-${index}` }, `${issue.code} ${issue.path}: ${issue.detail}`])]],
       skills.head === null ? null : ['p', { class: 'skill-head' },
-        `active head ${String(skills.head.versionId ?? 'none').slice(0, 12)} at revision ${skills.head.revision}`],
+        t('skills/head', { version: skills.head.versionId === null || skills.head.versionId === undefined ? t('skills/head-none') : String(skills.head.versionId).slice(0, 12), revision: skills.head.revision })],
     ],
   ];
 }
@@ -511,28 +505,28 @@ function graphRetrievalPanel(graph: any): any {
   const result = graph.result, status = graph.status;
   const issues = (rows: any[]) => rows.map((row: any, index: number) => ['li', { key: index }, `${row.code} ${row.path}: ${row.detail}`]);
   return ['section', { class: 'lightrag-panel units' },
-    ['div', { class: 'loom-head' }, ['h3', {}, 'Experimental: LightRAG retrieval'],
-      ['button', { class: 'tab', type: 'button', on: { click: on('lightrag/refresh') } }, 'refresh graph status']],
-    ['p', { class: 'hint' }, 'Inspect graph evidence. Retrieval uses the configured model for keyword planning and the configured embedder.'],
-    status?.status === 'ok' ? ['p', { class: 'hint' }, `${status.graph.entities} entities · ${status.graph.relations} relations · ${status.graph.claims} claims`] : null,
+    ['div', { class: 'loom-head' }, ['h3', {}, t('graph/title')],
+      ['button', { class: 'tab', type: 'button', on: { click: on('lightrag/refresh') } }, t('graph/refresh')]],
+    ['p', { class: 'hint' }, t('graph/intro')],
+    status?.status === 'ok' ? ['p', { class: 'hint' }, t('graph/counts', { entities: status.graph.entities, relations: status.graph.relations, claims: status.graph.claims })] : null,
     status?.status === 'refused' ? ['ul', { class: 'error-inline' }, issues(status.issues)] : null,
     ['form', { class: 'composer', on: { submit: { action: 'lightrag/retrieve', preventDefault: true } } },
-      ['label', { class: 'field' }, ['span', {}, 'Retrieval mode'],
-        ['select', { 'aria-label': 'Retrieval mode', disabled: graph.busy ? true : null, on: { change: on('lightrag/mode', undefined, ['value']) } },
+      ['label', { class: 'field' }, ['span', {}, t('graph/mode')],
+        ['select', { 'aria-label': t('graph/mode'), disabled: graph.busy ? true : null, on: { change: on('lightrag/mode', undefined, ['value']) } },
           ['low', 'high', 'hybrid', 'hybrid-no-original'].map(mode => ['option', { key: mode, value: mode, selected: graph.mode === mode ? true : null }, mode])]],
-      ['input', { class: 'chat-input', type: 'search', placeholder: 'Ask the evidence graph…', value: graph.q, disabled: graph.busy ? true : null, on: { input: on('lightrag/q', undefined, ['value']) } }],
-      ['button', { class: 'send', type: 'submit', disabled: graph.busy || graph.q.trim() === '' ? true : null }, graph.busy ? 'retrieving…' : 'retrieve']],
+      ['input', { class: 'chat-input', type: 'search', placeholder: t('graph/placeholder'), value: graph.q, disabled: graph.busy ? true : null, on: { input: on('lightrag/q', undefined, ['value']) } }],
+      ['button', { class: 'send', type: 'submit', disabled: graph.busy || graph.q.trim() === '' ? true : null }, graph.busy ? t('graph/retrieving') : t('graph/retrieve')]],
     graph.error ? ['p', { class: 'error-inline' }, graph.error] : null,
     result === null ? null : ['div', { class: 'graph-result' },
-      ['p', { class: 'unit-meta' }, `mode ${result.mode} · graph revision ${result.graphRevision}`],
+      ['p', { class: 'unit-meta' }, t('graph/result', { mode: result.mode, revision: result.graphRevision })],
       result.status === 'refused' ? ['ul', { class: 'error-inline' }, issues(result.issues)] : [
-        ['p', { class: 'hint' }, `${result.spend.calls} calls · ${result.spend.tokens} tokens · ${result.prune} pruned candidates`],
+        ['p', { class: 'hint' }, t('graph/spend', { calls: result.spend.calls, tokens: result.spend.tokens, prune: result.prune })],
         ['p', { class: 'hint' }, Object.entries(result.skipped).map(([reason, count]) => `${reason}: ${count}`).join(' · ')],
-        ...(['entities', 'relations', 'chunks'] as const).map(section => ['section', { key: section }, ['h4', {}, section === 'chunks' ? 'Original chunks' : section === 'entities' ? 'Entities' : 'Relations'],
-          ['pre', { class: 'unit-text' }, result.sections[section] || (section === 'chunks' && result.mode === 'hybrid-no-original' ? 'Original chunk text omitted by this mode.' : 'No retained evidence in this section.')]]),
+        ...(['entities', 'relations', 'chunks'] as const).map(section => ['section', { key: section }, ['h4', {}, section === 'chunks' ? t('graph/chunks') : section === 'entities' ? t('graph/entities') : t('graph/relations')],
+          ['pre', { class: 'unit-text' }, result.sections[section] || (section === 'chunks' && result.mode === 'hybrid-no-original' ? t('graph/chunks-omitted') : t('graph/section-empty'))]]),
         ['ul', { class: 'citations' }, result.citations.map((citation: any) => ['li', { key: citation.chunkId },
           ['a', { href: citation.url, target: '_blank', rel: 'noreferrer' }, citation.title ?? citation.url],
-          ['span', { class: 'hint' }, ` · ${citation.chunkId}${citation.page ? ` · page ${citation.page}` : ''}${citation.headingPath.length ? ` · ${citation.headingPath.join(' › ')}` : ''}`]])]],
+          ['span', { class: 'hint' }, ` · ${citation.chunkId}${citation.page ? t('chat/page', { page: citation.page }) : ''}${citation.headingPath.length ? ` · ${citation.headingPath.join(' › ')}` : ''}`]])]],
     ],
   ];
 }
@@ -542,36 +536,36 @@ function documentPage(state: any): any {
   const capability = documents.browser;
   return ['section', { class: 'page memory' },
     ['div', { class: 'loom-head' },
-      ['h2', {}, 'Documents'],
+      ['h2', {}, t('documents/title')],
       ['span', { class: capability?.available ? 'saved' : 'hint' },
-        capability === null ? 'checking renderer…' : `${capability.mode}: ${capability.detail}`],
+        capability === null ? t('documents/checking') : `${capability.mode}: ${capability.detail}`],
     ],
     ['form', { class: 'composer', on: { submit: { action: 'documents/ingest', preventDefault: true } } },
       ['input', {
-        class: 'chat-input', type: 'url', placeholder: 'https://example.org/document', value: documents.url,
+        class: 'chat-input', type: 'url', placeholder: t('documents/url'), value: documents.url,
         disabled: documents.busy ? true : null,
         on: { input: on('documents/url', undefined, ['value']) },
       }],
       ['button', { class: 'send', type: 'submit', disabled: documents.busy || documents.url === '' ? true : null },
-        documents.busy ? 'ingesting…' : 'ingest'],
+        documents.busy ? t('documents/ingesting') : t('documents/ingest')],
     ],
     documents.error ? ['div', { class: 'error' }, documents.error] : null,
     ['div', { class: 'group' },
-      ['h3', {}, 'Discover with SearxNG'],
+      ['h3', {}, t('documents/discover')],
       ['form', { class: 'composer', on: { submit: { action: 'documents/webSearch', preventDefault: true } } },
         ['input', {
-          class: 'chat-input', type: 'search', placeholder: 'find documents on the web…', value: documents.webQ,
+          class: 'chat-input', type: 'search', placeholder: t('documents/web-placeholder'), value: documents.webQ,
           on: { input: on('documents/webQ', undefined, ['value']) },
         }],
         ['button', { class: 'send', type: 'submit', disabled: documents.webBusy || documents.webQ === '' ? true : null },
-          documents.webBusy ? 'searching…' : 'search']],
+          documents.webBusy ? t('documents/searching') : t('documents/search')]],
       documents.webError ? ['div', { class: 'error-inline' }, documents.webError] : null,
       documents.webResults.length > 0
         ? ['div', { class: 'actions-row' },
             ['button', {
               class: 'send', disabled: documents.busy || documents.webSelected.length === 0 ? true : null,
               on: { click: on('documents/webIngest') },
-            }, documents.busy ? 'ingesting…' : `ingest selected (${documents.webSelected.length})`]]
+            }, documents.busy ? t('documents/ingesting') : t('documents/ingest-selected', { count: documents.webSelected.length })]]
         : null,
       documents.webResults.map((result: any) => {
         const selected = documents.webSelected.includes(result.url);
@@ -584,21 +578,21 @@ function documentPage(state: any): any {
           ['div', { class: 'unit-meta' },
             ['label', { class: 'check' },
               ['input', { type: 'checkbox', checked: selected ? true : null, on: { change: on('documents/webSelected', next) } }],
-              ' select'],
+              t('documents/select')],
             ['a', { href: result.url, target: '_blank', rel: 'noreferrer' }, result.url],
-            ['button', { class: 'tab', disabled: documents.busy ? true : null, on: { click: on('documents/ingestUrl', result.url) } }, 'ingest one']]];
+            ['button', { class: 'tab', disabled: documents.busy ? true : null, on: { click: on('documents/ingestUrl', result.url) } }, t('documents/ingest-one')]]];
       }),
       documents.webIngestResults.length > 0
         ? ['div', { class: 'units' }, documents.webIngestResults.map((result: any) =>
             ['div', { key: result.url, class: 'unit-meta' },
-              ['span', { class: `run-status ${result.outcome ? 'ok' : 'error'}` }, result.outcome?.status ?? result.error?.code ?? 'error'],
+              ['span', { class: `run-status ${result.outcome ? 'ok' : 'error'}` }, result.outcome?.status ?? result.error?.code ?? t('documents/error')],
               ['span', {}, result.url],
               result.error ? ['span', {}, result.error.message] : null])]
         : null],
     ['div', { class: 'loom-head' },
-      ['h3', {}, 'Search the corpus'],
+      ['h3', {}, t('documents/corpus')],
       ['input', {
-        class: 'chat-input', type: 'search', placeholder: 'semantic search…', value: documents.q,
+        class: 'chat-input', type: 'search', placeholder: t('documents/corpus-placeholder'), value: documents.q,
         on: { input: on('documents/q', undefined, ['value']) },
       }],
     ],
@@ -609,17 +603,17 @@ function documentPage(state: any): any {
             ['div', { class: 'unit-meta' },
               ['span', {}, result.score.toFixed(3)],
               ['a', { href: result.citation.url, target: '_blank', rel: 'noreferrer' },
-                `${result.source.title ?? result.citation.url}${result.citation.page ? ` · page ${result.citation.page}` : ''}`],
+                `${result.source.title ?? result.citation.url}${result.citation.page ? t('chat/page', { page: result.citation.page }) : ''}`],
               result.citation.headingPath.length > 0
                 ? ['span', {}, result.citation.headingPath.join(' › ')]
                 : null],
           ])]
       : null,
     graphRetrievalPanel(documents.graph),
-    ['h3', {}, 'Sources'],
+    ['h3', {}, t('documents/sources')],
     ['div', { class: 'units' },
       documents.items.length === 0
-        ? ['p', { class: 'hint' }, 'No web documents ingested yet.']
+        ? ['p', { class: 'hint' }, t('documents/none')]
         : documents.items.map((source: any) => ['div', { key: source.id, class: 'unit' },
             ['div', { class: 'unit-text' }, source.title ?? source.canonicalUrl],
             ['div', { class: 'unit-meta' },
@@ -653,7 +647,7 @@ function reportProgress(state: any): any {
   return ['div', { class: 'report-progress' },
     ['h3', {}, `${String(watched.id)} · ${String(watched.status)}`],
     ['pre', { class: 'report-lines' }, lines.slice(-40).join('\n')],
-    dropped === 0 ? null : ['p', { class: 'hint' }, `${dropped} further lines were not kept`],
+    dropped === 0 ? null : ['p', { class: 'hint' }, t('reports/lines-dropped', { count: dropped })],
   ];
 }
 
@@ -668,7 +662,7 @@ function reportRow(row: any, selected: boolean, comparable: boolean): any {
     ['td', {}, String(row.instrument)],
     ['td', { class: 'mono' }, String(row.bytes)],
     ['td', { class: 'mono' }, String(row.at)],
-    ['td', { class: 'hint' }, comparable ? 'comparable' : ''],
+    ['td', { class: 'hint' }, comparable ? t('reports/comparable') : ''],
   ];
 }
 
@@ -681,9 +675,8 @@ function reportsPage(state: any): any {
     && chosen.schemaId === row.schemaId;
   return ['section', { class: 'page reports' },
     ['div', { class: 'reports-head' },
-      ['h2', {}, 'Reports'],
-      ['p', { class: 'hint' },
-        'An instrument\u2019s numbers are that instrument\u2019s claim. Two reports are comparable when their instrument and schema agree \u2014 nothing here says one is better.'],
+      ['h2', {}, t('reports/title')],
+      ['p', { class: 'hint' }, t('reports/intro')],
     ],
     reports.error ? ['div', { class: 'error' }, String(reports.error)] : null,
     (reports.issues ?? []).length === 0
@@ -691,7 +684,7 @@ function reportsPage(state: any): any {
       : ['ul', { class: 'report-issues' },
           reports.issues.map((issue: any) => ['li', { key: issue.code + issue.path }, `${String(issue.code)} ${String(issue.detail)}`])],
     reports.instruments.length === 0
-      ? ['p', { class: 'hint' }, 'This build registers no instrument.']
+      ? ['p', { class: 'hint' }, t('reports/no-instruments')]
       : ['ul', { class: 'instruments' },
           reports.instruments.map((entry: any) => ['li', { key: entry.id },
             ['div', { class: 'instrument-name' }, String(entry.title)],
@@ -699,18 +692,18 @@ function reportsPage(state: any): any {
             ['button', {
               class: 'send', disabled: reports.busy ? true : null,
               on: { click: on('reports/run', entry.id) },
-            }, reports.busy ? 'running\u2026' : 'run'],
+            }, reports.busy ? t('reports/running') : t('reports/run')],
           ])],
     reports.receipt
       ? ['p', { class: 'hint receipt' },
-          `run ${String(reports.runId)} \u00b7 ${String(reports.receipt.stored)} \u00b7 exit ${String(reports.receipt.exitCode)}`
+          t('reports/receipt', { run: String(reports.runId), stored: String(reports.receipt.stored), exit: String(reports.receipt.exitCode) })
           + (reports.receipt.reportId === null ? '' : ` \u00b7 ${String(reports.receipt.reportId).slice(0, 12)}`)]
       : null,
     reportProgress(state),
     ['div', { class: 'stored-reports' },
-      ['h3', {}, 'stored reports'],
+      ['h3', {}, t('reports/stored')],
       reports.rows.length === 0
-        ? ['p', { class: 'hint' }, 'No report has been kept yet.']
+        ? ['p', { class: 'hint' }, t('reports/none')]
         : ['table', { class: 'runs' },
             ['tbody', {}, reports.rows.map((row: any) => reportRow(row, chosen?.reportId === row.reportId, comparableTo(row)))]],
       chosen
@@ -719,10 +712,10 @@ function reportsPage(state: any): any {
               ['h4', {}, String(chosen.reportId)],
               ['button', { class: 'close', on: { click: on('reports/close') } }, '\u00d7']],
             ['p', { class: 'hint' },
-              `${String(chosen.instrument)} \u00b7 ${String(chosen.schemaId)} \u00b7 run ${String(chosen.runId)} \u00b7 `
+              `${String(chosen.instrument)} \u00b7 ${String(chosen.schemaId)} \u00b7 ${t('reports/run-of', { run: String(chosen.runId) })} \u00b7 `
               + (chosen.verified === true
-                ? 'identity verified against the stored bytes'
-                : `identity DOES NOT match the stored bytes \u2014 they hash to ${String(chosen.recomputed).slice(0, 12)}`)],
+                ? t('reports/verified')
+                : t('reports/mismatch', { hash: String(chosen.recomputed).slice(0, 12) }))],
             ['pre', { class: 'report-document' }, JSON.stringify(chosen.document, null, 2)]]
         : null,
     ],
@@ -744,7 +737,7 @@ function select(label: string, action: string, value: any, options: Array<string
     ['select', { on: { change: on(action, undefined, ['value']) } },
       options.map((o) => ['option', {
         key: String(o), value: o ?? '', selected: (value ?? '') === (o ?? '') ? true : null,
-      }, o ?? '(none)'])]];
+      }, o ?? t('settings/none')])]];
 }
 
 /** A write-only credential input: blank after every save (the key re-mounts it), badge says configured, clearing is an explicit checkbox. Uncontrolled on purpose — a controlled empty value would wipe each keystroke, and the typed value must never render back. */
@@ -754,14 +747,14 @@ function secretField(label: string, action: string, clearAction: string, configu
       ['span', {}, label],
       ['input', {
         key: `${action}-${epoch}`,
-        placeholder: configured ? '(configured — type to replace)' : '(not configured)',
+        placeholder: configured ? t('settings/secret-configured') : t('settings/secret-missing'),
         on: { input: on(action, undefined, ['value']) },
       }]],
     ['label', { class: 'check' },
       ['input', { type: 'checkbox', checked: pendingClear ? true : null,
         on: { change: on(clearAction, undefined, ['checked']) } }],
-      ` clear the stored ${label} on save`],
-    ['span', { class: configured ? 'saved' : 'hint' }, configured ? 'configured' : 'not configured']];
+      t('settings/secret-clear', { label })],
+    ['span', { class: configured ? 'saved' : 'hint' }, configured ? t('settings/configured') : t('settings/not-configured')]];
 }
 
 /** Resolver issues, verbatim: the code to look up, the path to fix, the reason. */
@@ -790,22 +783,22 @@ function profileGroup(state: any): any {
   // while the resolver is refusing that name
   const stale = selected !== null && described === null;
   return ['div', { class: 'group profile' },
-    ['h3', {}, 'Profile'],
-    select('registry profile', 'settings/profile', selected,
+    ['h3', {}, t('settings/profile')],
+    select(t('settings/registry-profile'), 'settings/profile', selected,
       [null, ...profiles.map((entry: any) => String(entry.id)), ...(stale ? [String(selected)] : [])]),
     stale
-      ? ['p', { class: 'error-inline' }, `'${String(selected)}' names no profile in this registry — pick one below or clear the selection.`]
+      ? ['p', { class: 'error-inline' }, t('settings/profile-stale', { name: String(selected) })]
       : described === null
-        ? ['p', { class: 'hint' }, 'No profile selected — the wire settings below are projected into the request.']
+        ? ['p', { class: 'hint' }, t('settings/profile-none')]
         : ['p', { class: 'hint' }, String(described.description ?? '')],
     preview === null || preview === undefined ? null : ['div', { class: 'preview' },
       ['p', { class: preview.state === 'ready' ? 'saved' : preview.state === 'provisional' ? 'hint' : 'error-inline' },
-        `${String(preview.profile)} — ${preview.state === 'ready' ? 'resolves' : preview.state === 'provisional' ? 'provisional' : 'refused; fix the items below, then save'}`],
+        `${String(preview.profile)} — ${preview.state === 'ready' ? t('settings/preview-ready') : preview.state === 'provisional' ? t('settings/preview-provisional') : t('settings/preview-refused')}`],
       issueList(preview.issues ?? []),
       preview.identity === null || preview.identity === undefined ? null : ['p', { class: 'hint' },
-        `identity ${String(preview.identity.identityId).slice(0, 12)}…`
-        + (preview.identity.roles.chat !== undefined ? ` · chat ${preview.identity.roles.chat.provider}/${preview.identity.roles.chat.model}` : ' · no chat wire')
-        + (preview.identity.embedding !== null ? ` · embeddings ${preview.identity.embedding.model} @ ${preview.identity.embedding.dims}` : '')]],
+        t('settings/identity', { id: String(preview.identity.identityId).slice(0, 12) })
+        + (preview.identity.roles.chat !== undefined ? t('loom/chat-wire', { provider: preview.identity.roles.chat.provider, model: preview.identity.roles.chat.model }) : t('loom/no-chat-wire'))
+        + (preview.identity.embedding !== null ? t('settings/embedding', { model: preview.identity.embedding.model, dims: preview.identity.embedding.dims }) : '')]],
     ['ul', { class: 'hint limitations' }, (inspect.registry.tags ?? []).map((tag: any) =>
       ['li', { key: String(tag.tag) }, `${String(tag.tag)} — ${String(tag.limitations)}`])],
   ];
@@ -818,82 +811,82 @@ function configPanel(state: any): any {
   const identity = inspect.identity;
   const resolution = inspect.resolution;
   return ['div', { class: 'group' },
-    ['h3', {}, 'Effective configuration'],
+    ['h3', {}, t('settings/effective')],
     ['p', { class: 'hint' },
-      `registry ${String(inspect.registry.revision).slice(0, 12)}… · intents ${inspect.registry.tags.map((t: any) => t.tag).join(', ')} · request ${inspect.request.kind}`],
+      t('settings/registry', { revision: String(inspect.registry.revision).slice(0, 12), intents: inspect.registry.tags.map((tag: any) => tag.tag).join(', '), request: inspect.request.kind })],
     ['p', { class: resolution.state === 'ready' ? 'saved' : resolution.state === 'provisional' ? 'hint' : 'error-inline' },
-      resolution.state === 'ready' ? 'resolved'
-        : resolution.state === 'provisional' ? 'provisional — the embedding width is unproven until a reply confirms it'
-        : 'refused'],
+      resolution.state === 'ready' ? t('settings/resolved')
+        : resolution.state === 'provisional' ? t('settings/provisional')
+        : t('settings/refused')],
     issueList(resolution.issues),
     identity !== null && identity !== undefined
       ? ['p', { class: 'hint' },
-          `identity ${String(identity.identityId).slice(0, 12)}…`
-          + (identity.roles.chat !== undefined ? ` · chat ${identity.roles.chat.provider}/${identity.roles.chat.model}` : ' · no chat wire')
-          + (identity.embedding !== null ? ` · embeddings ${identity.embedding.model} @ ${identity.embedding.dims}` : ' · no embedding identity')
-          + (identity.components.policy !== null ? ` · policies ${identity.components.policy.id}` : '')]
+          t('settings/identity', { id: String(identity.identityId).slice(0, 12) })
+          + (identity.roles.chat !== undefined ? t('loom/chat-wire', { provider: identity.roles.chat.provider, model: identity.roles.chat.model }) : t('loom/no-chat-wire'))
+          + (identity.embedding !== null ? t('settings/embedding', { model: identity.embedding.model, dims: identity.embedding.dims }) : t('loom/no-embedding'))
+          + (identity.components.policy !== null ? t('settings/policies', { id: identity.components.policy.id }) : '')]
       : null,
     ['p', { class: 'hint' },
-      `key slots — chat: ${inspect.slots.chatKey ? 'configured' : 'none'} · embeddings: ${inspect.slots.embedKey ? 'configured' : 'none'} · renderer: ${inspect.slots.browserToken ? 'configured' : 'none'}. Values are write-only and never shown.`]];
+      t('settings/slots', { chat: inspect.slots.chatKey ? t('settings/configured') : t('settings/slot-none'), embed: inspect.slots.embedKey ? t('settings/configured') : t('settings/slot-none'), renderer: inspect.slots.browserToken ? t('settings/configured') : t('settings/slot-none') })]];
 }
 
 function settingsPage(state: any): any {
   const draft = state.settings.draft;
-  if (draft === null) return ['section', { class: 'page' }, ['p', { class: 'hint' }, 'loading…']];
+  if (draft === null) return ['section', { class: 'page' }, ['p', { class: 'hint' }, t('settings/loading')]];
   const probe = state.settings.probe;
   const embedProbe = state.settings.embedProbe;
   return ['section', { class: 'page settings' },
-    ['h2', {}, 'Settings'],
+    ['h2', {}, t('settings/title')],
     configPanel(state),
     profileGroup(state),
     ['div', { class: 'group' },
-      ['h3', {}, 'Folder'],
-      field('path', 'settings/folder', draft.folder, '/path/to/your/notes'),
-      ['p', { class: 'hint' }, 'The folder Tangle curates memory from. Sync happens on the Loom page; unchanged files are skipped by content hash.']],
+      ['h3', {}, t('settings/folder')],
+      field(t('settings/path'), 'settings/folder', draft.folder, t('settings/path-placeholder')),
+      ['p', { class: 'hint' }, t('settings/folder-hint')]],
     ['div', { class: 'group' },
-      ['h3', {}, 'Chat model'],
-      select('provider', 'settings/chat-provider', draft.chat.provider, [null, 'ollama', 'lmstudio', 'openrouter', 'custom']),
-      field('base url', 'settings/chat-baseurl', draft.chat.baseUrl, 'http://localhost:11434'),
-      field('model', 'settings/chat-model', draft.chat.model, 'qwen3.8:27b'),
-      field('completion token limit', 'settings/chat-max-tokens', draft.chat.maxTokens ?? null, 'provider default'),
-      select('token limit field', 'settings/chat-max-field', draft.chat.maxTokensField ?? 'max_tokens', ['max_tokens', 'max_completion_tokens']),
-      secretField('api key', 'settings/chat-apikey', 'settings/clear-chat-key', state.settings.draft?.slots?.chatKey === true, state.settings.clear.chatKey, state.settings.saveCount),
-      ['p', { class: 'hint' }, 'Optional. Without one, chat answers are grounded recall — cited memories, no generation.']],
+      ['h3', {}, t('settings/chat-model')],
+      select(t('settings/provider'), 'settings/chat-provider', draft.chat.provider, [null, 'ollama', 'lmstudio', 'openrouter', 'custom']),
+      field(t('settings/base-url'), 'settings/chat-baseurl', draft.chat.baseUrl, 'http://localhost:11434'),
+      field(t('settings/model'), 'settings/chat-model', draft.chat.model, 'qwen3.8:27b'),
+      field(t('settings/max-tokens'), 'settings/chat-max-tokens', draft.chat.maxTokens ?? null, t('settings/max-tokens-default')),
+      select(t('settings/max-field'), 'settings/chat-max-field', draft.chat.maxTokensField ?? 'max_tokens', ['max_tokens', 'max_completion_tokens']),
+      secretField(t('settings/api-key'), 'settings/chat-apikey', 'settings/clear-chat-key', state.settings.draft?.slots?.chatKey === true, state.settings.clear.chatKey, state.settings.saveCount),
+      ['p', { class: 'hint' }, t('settings/chat-hint')]],
     ['div', { class: 'group' },
-      ['h3', {}, 'Embeddings'],
-      select('provider', 'settings/embed-provider', draft.embed.provider, ['builtin', 'ollama', 'lmstudio', 'openrouter', 'custom']),
-      field('base url', 'settings/embed-baseurl', draft.embed.baseUrl, 'http://localhost:11434'),
-      field('model', 'settings/embed-model', draft.embed.model, 'nomic-embed-text'),
-      secretField('api key', 'settings/embed-apikey', 'settings/clear-embed-key', state.settings.draft?.slots?.embedKey === true, state.settings.clear.embedKey, state.settings.saveCount),
-      ['p', { class: 'hint' }, '`builtin` is @tangleai/models\'s deterministic hash-trigram embedder — lexical, demo-grade, zero setup. Configure a real model for semantic recall; memories synced under one embedder are only ever ranked by that embedder.']],
+      ['h3', {}, t('settings/embeddings')],
+      select(t('settings/provider'), 'settings/embed-provider', draft.embed.provider, ['builtin', 'ollama', 'lmstudio', 'openrouter', 'custom']),
+      field(t('settings/base-url'), 'settings/embed-baseurl', draft.embed.baseUrl, 'http://localhost:11434'),
+      field(t('settings/model'), 'settings/embed-model', draft.embed.model, 'nomic-embed-text'),
+      secretField(t('settings/api-key'), 'settings/embed-apikey', 'settings/clear-embed-key', state.settings.draft?.slots?.embedKey === true, state.settings.clear.embedKey, state.settings.saveCount),
+      ['p', { class: 'hint' }, t('settings/embed-hint')]],
     ['div', { class: 'group' },
-      ['h3', {}, 'Document corpus'],
-      select('chunker', 'settings/document-chunker', draft.documents.chunker, ['recursive', 'semantic-boundary', 's2']),
-      field('maximum tokens', 'settings/document-max', draft.documents.maxTokens, '450'),
-      field('overlap tokens', 'settings/document-overlap', draft.documents.overlapTokens, '48'),
-      ['p', { class: 'hint' }, 'Recursive heading-aware chunking is the safe default. Semantic-boundary and corrected S2 remain measurable experiments.']],
+      ['h3', {}, t('settings/corpus')],
+      select(t('settings/chunker'), 'settings/document-chunker', draft.documents.chunker, ['recursive', 'semantic-boundary', 's2']),
+      field(t('settings/max-chunk'), 'settings/document-max', draft.documents.maxTokens, '450'),
+      field(t('settings/overlap'), 'settings/document-overlap', draft.documents.overlapTokens, '48'),
+      ['p', { class: 'hint' }, t('settings/corpus-hint')]],
     ['div', { class: 'group' },
-      ['h3', {}, 'Dynamic-page fallback'],
-      select('mode', 'settings/browser-mode', draft.browser.mode, ['disabled', 'webview', 'remote']),
-      field('remote endpoint', 'settings/browser-endpoint', draft.browser.endpoint, 'http://127.0.0.1:4720'),
-      secretField('renderer token', 'settings/browser-token', 'settings/clear-browser-token', state.settings.draft?.slots?.browserToken === true, state.settings.clear.browserToken, state.settings.saveCount),
+      ['h3', {}, t('settings/fallback')],
+      select(t('settings/mode'), 'settings/browser-mode', draft.browser.mode, ['disabled', 'webview', 'remote']),
+      field(t('settings/endpoint'), 'settings/browser-endpoint', draft.browser.endpoint, 'http://127.0.0.1:4720'),
+      secretField(t('settings/renderer-token'), 'settings/browser-token', 'settings/clear-browser-token', state.settings.draft?.slots?.browserToken === true, state.settings.clear.browserToken, state.settings.saveCount),
       ['label', { class: 'check' },
         ['input', { type: 'checkbox', checked: draft.browser.allowUnsafeLocal ? true : null,
           on: { change: on('settings/browser-unsafe', undefined, ['checked']) } }],
-        ' permit experimental local WebView for trusted pages'],
-      ['p', { class: 'hint' }, 'Static fetch always runs first. Use the remote Playwright service for untrusted dynamic pages; WebView cannot enforce the full subresource address policy.']],
+        t('settings/unsafe-local')],
+      ['p', { class: 'hint' }, t('settings/fallback-hint')]],
     ['div', { class: 'group' },
-      ['h3', {}, 'Web discovery'],
-      field('SearxNG URL', 'settings/search-url', draft.search.searxngUrl, 'http://127.0.0.1:8080')],
+      ['h3', {}, t('settings/discovery')],
+      field(t('settings/searxng'), 'settings/search-url', draft.search.searxngUrl, 'http://127.0.0.1:8080')],
     ['div', { class: 'actions-row' },
-      ['button', { class: 'send', on: { click: on('settings/save') } }, 'save'],
-      ['button', { class: 'tab', on: { click: on('probe') } }, 'probe chat provider'],
-      ['button', { class: 'tab', on: { click: on('embedProbe') } }, 'probe embedder'],
-      state.settings.saved ? ['span', { class: 'saved' }, 'saved ✓'] : null,
+      ['button', { class: 'send', on: { click: on('settings/save') } }, t('settings/save')],
+      ['button', { class: 'tab', on: { click: on('probe') } }, t('settings/probe-chat')],
+      ['button', { class: 'tab', on: { click: on('embedProbe') } }, t('settings/probe-embed')],
+      state.settings.saved ? ['span', { class: 'saved' }, t('settings/saved')] : null,
       probe ? ['span', { class: probe.ok ? 'saved' : 'error-inline' },
-        probe.pending ? 'probing…' : probe.ok ? `reachable — ${(probe.models ?? []).length} models` : `unreachable: ${probe.error ?? probe.status ?? ''}`] : null,
+        probe.pending ? t('settings/probing') : probe.ok ? t('settings/reachable', { count: (probe.models ?? []).length }) : t('settings/unreachable', { detail: probe.error ?? probe.status ?? '' })] : null,
       embedProbe ? ['span', { class: embedProbe.ok ? 'saved' : 'error-inline' },
-        embedProbe.pending ? 'probing…' : embedProbe.ok ? `embeds — ${embedProbe.model} @ ${embedProbe.dims} dims` : `cannot embed: ${embedProbe.error ?? embedProbe.status ?? ''}`] : null],
+        embedProbe.pending ? t('settings/probing') : embedProbe.ok ? t('settings/embeds', { model: embedProbe.model, dims: embedProbe.dims }) : t('settings/cannot-embed', { detail: embedProbe.error ?? embedProbe.status ?? '' })] : null],
   ];
 }
 
@@ -903,16 +896,16 @@ function groundedPage(state: any): any {
   const evidence = new Map<string, any>(g.evidence.candidates.map((row: any) => [row.id, row]));
   const provenance = (row: any) => {
     const times = row?.times;
-    if (!times?.provenance) return 'no dated provenance';
-    return [times.effectiveAt ? `effective ${times.effectiveAt}` : null, times.reviewedAt ? `reviewed ${times.reviewedAt}` : null,
-      times.publishedAt ? `published ${times.publishedAt}` : null, times.expiresAt ? `expires ${times.expiresAt}` : null,
-      `provenance: ${times.provenance}`].filter(Boolean).join(' · ');
+    if (!times?.provenance) return t('grounded/no-provenance');
+    return [times.effectiveAt ? t('grounded/effective', { at: times.effectiveAt }) : null, times.reviewedAt ? t('grounded/reviewed', { at: times.reviewedAt }) : null,
+      times.publishedAt ? t('grounded/published', { at: times.publishedAt }) : null, times.expiresAt ? t('grounded/expires', { at: times.expiresAt }) : null,
+      t('grounded/provenance', { provenance: times.provenance })].filter(Boolean).join(' · ');
   };
   return ['section', { class: 'page grounded' },
-    ['h2', {}, 'Grounded session'],
-    ['p', { class: 'hint' }, 'Ask a question within the registered service profile. Review the sources and any unresolved gaps.'],
-    ['label', {}, 'Your question', ['textarea', { class: 'grounding-question', value: g.input, maxLength: 16000, on: { input: on('grounding/input', undefined, ['value']) } }]],
-    ['button', { class: 'grounding-start', disabled: g.busy || !g.input.trim() ? true : null, on: { click: on('grounding/start') } }, g.busy ? 'Working…' : 'Start session'],
+    ['h2', {}, t('grounded/title')],
+    ['p', { class: 'hint' }, t('grounded/intro')],
+    ['label', {}, t('grounded/question'), ['textarea', { class: 'grounding-question', value: g.input, maxLength: 16000, on: { input: on('grounding/input', undefined, ['value']) } }]],
+    ['button', { class: 'grounding-start', disabled: g.busy || !g.input.trim() ? true : null, on: { click: on('grounding/start') } }, g.busy ? t('grounded/working') : t('grounded/start')],
     g.error ? ['p', { class: 'error', role: 'alert' }, g.error] : null,
     reply ? ['article', { class: 'grounding-result', 'aria-live': 'polite' },
       ['h3', { class: 'grounding-disposition' }, reply.disposition],
@@ -922,7 +915,7 @@ function groundedPage(state: any): any {
           ['input', { class: 'grounding-answer', value: g.answers[field.id] ?? '', maxLength: 4000,
             on: { input: on('grounding/field', encodeJSONPointerSegment(field.id), ['value']) } }]]),
         ['button', { class: 'grounding-reply', disabled: g.busy || reply.question.fields.some((field: any) => !g.answers[field.id]?.trim()) ? true : null,
-          on: { click: on('grounding/reply') } }, 'Continue session']] : null,
+          on: { click: on('grounding/reply') } }, t('grounded/continue')]] : null,
       reply.answer ? ['div', { class: 'grounding-answer-text' }, md.view(reply.answer.text),
         ['ol', { class: 'grounding-claims' }, reply.answer.claims.map((claim: any) => ['li', { key: claim.id },
           ['p', {}, `${claim.text} (${claim.status})`],
@@ -930,21 +923,21 @@ function groundedPage(state: any): any {
           ['ul', {}, claim.evidenceIds.map((id: string) => { const source = evidence.get(id); return ['li', { key: id },
             source ? ['a', { href: source.citation.url, target: '_blank', rel: 'noopener noreferrer' }, source.citation.title] : id,
             source ? ['span', { class: 'grounding-source' }, ` · ${source.lane} · ${source.authority.tier} · ${provenance(source)}`] : null]; })]])]] : null,
-      reply.ruleIds.length ? ['p', { class: 'grounding-rules' }, `Rules: ${reply.ruleIds.join(', ')}`] : null,
-      reply.gaps.length ? ['p', { class: 'grounding-gaps' }, `Unresolved gaps: ${reply.gaps.join('; ')}`] : null,
-      ['p', { class: 'grounding-spend' }, `${reply.trace.calls} calls · ${reply.trace.tokens} tokens · ${reply.trace.ms} ms · ${reply.trace.searches} searches · ${reply.trace.fetches} fetches · ${reply.trace.denied} denied · ${reply.trace.replayed} replayed stages observed here · ${reply.trace.stopReason}`],
-      ['p', { class: 'grounding-unused' }, `${g.evidence.unused.length} unused candidates`],
-      ['div', { class: 'grounding-conflicts' }, g.conflicts.map((row: any) => ['p', { key: row.id }, `${row.issue}: ${row.decision} (${row.severity}); rules: ${row.ruleIds.join(', ')}${row.interpretation ? '; ' + row.interpretation : ''}`])],
-      ['details', {}, ['summary', {}, 'All retrieved candidates'], ['ul', {}, g.evidence.candidates.map((row: any) => ['li', { key: row.id },
+      reply.ruleIds.length ? ['p', { class: 'grounding-rules' }, t('grounded/rules', { rules: reply.ruleIds.join(', ') })] : null,
+      reply.gaps.length ? ['p', { class: 'grounding-gaps' }, t('grounded/gaps', { gaps: reply.gaps.join('; ') })] : null,
+      ['p', { class: 'grounding-spend' }, t('grounded/spend', { calls: reply.trace.calls, tokens: reply.trace.tokens, ms: reply.trace.ms, searches: reply.trace.searches, fetches: reply.trace.fetches, denied: reply.trace.denied, replayed: reply.trace.replayed, stop: reply.trace.stopReason })],
+      ['p', { class: 'grounding-unused' }, t('grounded/unused', { count: g.evidence.unused.length })],
+      ['div', { class: 'grounding-conflicts' }, g.conflicts.map((row: any) => ['p', { key: row.id }, `${row.issue}: ${row.decision} (${row.severity})${t('grounded/conflict-rules', { rules: row.ruleIds.join(', ') })}${row.interpretation ? '; ' + row.interpretation : ''}`])],
+      ['details', {}, ['summary', {}, t('grounded/candidates')], ['ul', {}, g.evidence.candidates.map((row: any) => ['li', { key: row.id },
         ['a', { href: row.citation.url, target: '_blank', rel: 'noopener noreferrer' }, row.citation.title],
-        ` · ${row.lane} · ${row.authority.tier} · ${provenance(row)} · ${row.used ? 'cited' : 'unused'}`])]],
-      reply.disposition === 'running' ? ['button', { disabled: g.busy ? true : null, on: { click: on('grounding/open', reply.sessionId) } }, 'Check progress'] : null,
+        ` · ${row.lane} · ${row.authority.tier} · ${provenance(row)} · ${row.used ? t('grounded/cited') : t('grounded/not-cited')}`])]],
+      reply.disposition === 'running' ? ['button', { disabled: g.busy ? true : null, on: { click: on('grounding/open', reply.sessionId) } }, t('grounded/check')] : null,
       ['answer', 'refusal', 'failure'].includes(reply.disposition) ? ['div', { class: 'grounding-refresh' },
-        ['label', {}, 'Reason for refreshing', ['input', { value: g.reason, maxLength: 1000, on: { input: on('grounding/reason', undefined, ['value']) } }]],
-        ['button', { disabled: g.busy || !g.reason.trim() ? true : null, on: { click: on('grounding/refresh') } }, 'Refresh session']] : null,
+        ['label', {}, t('grounded/refresh-reason'), ['input', { value: g.reason, maxLength: 1000, on: { input: on('grounding/reason', undefined, ['value']) } }]],
+        ['button', { disabled: g.busy || !g.reason.trim() ? true : null, on: { click: on('grounding/refresh') } }, t('grounded/refresh')]] : null,
     ] : null,
-    ['details', { class: 'grounding-history' }, ['summary', {}, 'Previous sessions'], g.rows.map((row: any) => ['button', { key: row.sessionId, disabled: g.busy ? true : null,
-      on: { click: on('grounding/open', row.sessionId) } }, `${row.at} · ${row.disposition} · turn ${row.turn}`])],
+    ['details', { class: 'grounding-history' }, ['summary', {}, t('grounded/history')], g.rows.map((row: any) => ['button', { key: row.sessionId, disabled: g.busy ? true : null,
+      on: { click: on('grounding/open', row.sessionId) } }, t('grounded/history-row', { at: row.at, disposition: row.disposition, turn: row.turn })])],
   ];
 }
 
