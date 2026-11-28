@@ -338,4 +338,5 @@ export const pt: DesktopCatalogue = {
   'version/accepting': ' (aceitando {versions})',
   'version/no-answer': 'O servidor de desktop não respondeu à verificação de versão; continuando, e as operações informarão as próprias falhas.',
   'version/foreign': 'O endereço respondeu algo que não é este contrato de desktop; continuando, mas nada aqui funcionará com ele.',
+  'version/refused': 'Um host à frente do servidor de desktop recusou a verificação de versão; inicie sessão ou solicite acesso. Continuando, e as operações informarão as próprias recusas.',
 };

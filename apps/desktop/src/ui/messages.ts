@@ -367,6 +367,7 @@ export const desktopMessagesEn = {
   'version/accepting': ' (accepting {versions})', // In the mismatch sentence: the page versions the server accepts
   'version/no-answer': 'The desktop server did not answer the version check; continuing, and operations will report their own failures.', // The server did not answer the version check
   'version/foreign': 'The address answered something that is not this desktop contract; continuing, but nothing here will work against it.', // The address is not this desktop
+  'version/refused': 'A host in front of the desktop server refused the version check; sign in or ask for access. Continuing, and operations will report their own refusals.', // A host in front of the server answered 401, 403 or 407
 } as const;
 
 export type DesktopMessageKey = keyof typeof desktopMessagesEn;

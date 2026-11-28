@@ -344,4 +344,5 @@ export const fr: DesktopCatalogue = {
   'version/accepting': ' (accepte {versions})',
   'version/no-answer': 'Le serveur du bureau n’a pas répondu à la vérification de version ; l’application continue, et les opérations signaleront leurs propres échecs.',
   'version/foreign': 'L’adresse a répondu par quelque chose qui n’est pas ce contrat de bureau ; l’application continue, mais rien ici ne fonctionnera avec elle.',
+  'version/refused': 'Un hôte placé devant le serveur du bureau a refusé la vérification de version ; connectez-vous ou demandez un accès. L’application continue, et les opérations signaleront leurs propres refus.',
 };

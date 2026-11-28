@@ -343,4 +343,5 @@ export const nl: DesktopCatalogue = {
   'version/accepting': ' (accepteert {versions})',
   'version/no-answer': 'De desktopserver heeft de versiecontrole niet beantwoord; de app gaat door, en bewerkingen melden hun eigen fouten.',
   'version/foreign': 'Het adres antwoordde met iets dat niet dit desktopcontract is; de app gaat door, maar niets hier zal ermee werken.',
+  'version/refused': 'Een host vóór de desktopserver heeft de versiecontrole geweigerd; meld u aan of vraag om toegang. De app gaat door, en bewerkingen melden hun eigen weigeringen.',
 };

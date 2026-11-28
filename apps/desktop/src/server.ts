@@ -95,6 +95,7 @@ export interface Desktop {
   dispatcher: {
     dispatch: (request: any) => Promise<any>,
     close: () => Promise<void> | void,
+    drain: () => Promise<void>,
     capabilities: any,
     contract: any,
     describe: () => any,
@@ -208,8 +209,9 @@ export async function createDesktop(options: DesktopOptions = {}): Promise<Deskt
     async close() {
       // the watcher stops asking first, then every scheduler drains the
       // work it admitted, then the dispatcher ends the streams those
-      // workers were writing frames for; closing the store last releases
-      // every live registration
+      // workers were writing frames for and waits for every request still
+      // in flight (a handler whose client left included); closing the
+      // store last releases every live registration
       await watcher.close();
       await grounding.close();
       await folderScheduler.close();
@@ -217,6 +219,7 @@ export async function createDesktop(options: DesktopOptions = {}): Promise<Deskt
       await reportScheduler.close();
       await researchScheduler.close();
       await dispatcher.close();
+      await dispatcher.drain();
       await documentFetcher.close();
       await db.close();
     },

@@ -338,4 +338,5 @@ export const ko: DesktopCatalogue = {
   'version/accepting': ' ({versions} 허용)',
   'version/no-answer': '데스크톱 서버가 버전 확인에 응답하지 않았습니다. 계속 진행하며, 각 작업은 자체 실패를 보고합니다.',
   'version/foreign': '이 주소는 이 데스크톱 계약이 아닌 응답을 반환했습니다. 계속 진행하지만, 여기서는 아무것도 작동하지 않습니다.',
+  'version/refused': '데스크톱 서버 앞의 호스트가 버전 확인을 거부했습니다. 로그인하거나 액세스 권한을 요청하십시오. 계속 진행하며, 각 작업은 자체 거부를 보고합니다.',
 };

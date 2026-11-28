@@ -1,5 +1,18 @@
 # @tangleai/core
 
+## 0.76.0
+
+### Minor Changes
+
+- ee3a156: The desktop app (`apps/desktop`) speaks the person's language: English, Dutch, German, French, Spanish, Portuguese, Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese, in the formal register Tangle's other packs use. It follows the WebView's languages (the first one a pack exists for, by tag and then by base language), or a `?lang=` in the address, before anything is drawn, the version check's sentence included; Arabic is written right to left. Every sentence comes from one catalogue (`apps/desktop/src/ui/messages.ts`); what a run, the host or an instrument wrote (statuses, ids, issue details, errors, limitations) is shown as written. A sentinel render of every page over a fixture state finds no other word, and each language renders those pages with no sentence of the English catalogue left.
+
+### Patch Changes
+
+- Build on Jaren 0.247.0. A host in front of a contract that answers 401, 403 or 407 is reported as `JC2059` (`contract/refused`) instead of an undeclared answer (`JC2055`), and a version check behind such a host answers the reason `refused` (`JC2060`); the desktop app then says that a host in front of its server refused the check and asks the person to sign in or ask for access, in every language, where it used to call the address something other than the desktop. It still mounts, and each operation reports its own refusal. `drain()` on a served contract resolves once every request in flight has settled, and Tangle now waits for it before a store closes: `productJobs(...).stop()` resolves only after the queue's requests in flight have answered, so a product may close its store right after it, a supervised worker lets them settle (within its five-second grace) before it closes its store, and the desktop server does the same when it closes. On PostgreSQL a store's migration status reads its physical tables as an open does, so a retyped or dropped column is drift. Highlighted code in rendered Markdown reads at 4.5:1 or more in both schemes. The assistant's view entry grows by 7,897 bytes, all of it Jaren's, to 601,440 bytes.
+
+  A writable `openTangleDb` on a database made with the earlier, unindexed MAS trace model no longer refuses it (`JD0002`): it adds the five `runId` indexes in place, keeping every record and queued job, as Jaren now does for a declared non-unique index that is a table's only difference. That goes one way: the earlier model then no longer opens the database, and a saved migration chain's step for these indexes fails there (`JD0023`, the column exists), so an application that keeps a chain applies it before any writable open of the current model (the `@tangleai/store` README has both routes). A read-only open still refuses. A database at the previous release's model is unchanged: no store table changes, so a store this release writes still opens under the previous release.
+- @tangleai/context@0.76.0
+
 ## 0.75.2
 
 ### Patch Changes

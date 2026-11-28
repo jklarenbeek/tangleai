@@ -343,4 +343,5 @@ export const de: DesktopCatalogue = {
   'version/accepting': ' (akzeptiert {versions})',
   'version/no-answer': 'Der Desktop-Server hat auf die Versionsprüfung nicht geantwortet; die App läuft weiter, und Vorgänge melden ihre eigenen Fehler.',
   'version/foreign': 'Die Adresse hat mit etwas geantwortet, das nicht dieser Desktop-Vertrag ist; die App läuft weiter, aber nichts hier wird damit funktionieren.',
+  'version/refused': 'Ein Host vor dem Desktop-Server hat die Versionsprüfung abgelehnt; melden Sie sich an oder fordern Sie Zugriff an. Die App läuft weiter, und Vorgänge melden ihre eigenen Ablehnungen.',
 };

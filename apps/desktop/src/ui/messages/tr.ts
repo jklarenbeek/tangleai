@@ -338,4 +338,5 @@ export const tr: DesktopCatalogue = {
   'version/accepting': ' ({versions} kabul ediliyor)',
   'version/no-answer': 'Masaüstü sunucusu sürüm denetimine yanıt vermedi; devam ediliyor ve işlemler kendi hatalarını bildirecek.',
   'version/foreign': 'Adres, bu masaüstü sözleşmesi olmayan bir şeyle yanıt verdi; devam ediliyor ancak buradaki hiçbir şey onunla çalışmayacak.',
+  'version/refused': 'Masaüstü sunucusunun önündeki bir ana makine sürüm denetimini reddetti; lütfen oturum açın veya erişim isteyin. Devam ediliyor ve işlemler kendi retlerini bildirecek.',
 };

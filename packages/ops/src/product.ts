@@ -37,6 +37,7 @@ export type ProductJobs = {
   /** The address the product's queue answers at. */
   path: string,
   start(): Promise<void>,
+  /** Stop the runtime, end the queue's streams and wait for every request still in flight, so the caller may close the store next. */
   stop(): Promise<void>,
   /** Answer a request for {@link path} (and below); `false` for any other path, which the caller handles. */
   handle(req: IncomingMessage, res: ServerResponse): boolean,
@@ -59,7 +60,7 @@ export function productJobs(options: ProductJobsOptions): ProductJobs {
   return {
     runtime, path,
     start: () => runtime.start(),
-    async stop() { await runtime.stop(); await dispatcher.close(); },
+    async stop() { await runtime.stop(); await dispatcher.close(); await dispatcher.drain(); },
     handle(req, res) {
       const url = req.url ?? '/';
       const at = url.split('?')[0];

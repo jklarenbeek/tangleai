@@ -46,7 +46,7 @@ it('every MAS trace collection seeks the exact run and preserves deterministic r
   } finally { await db.close(); }
 });
 
-it('the native model migration preserves prior trace records and queued jobs through reopen and zero-effect replay', async () => {
+it('a saved migration chain, applied before any writable open, preserves prior trace records and queued jobs through reopen and zero-effect replay', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'mas-trace-index-'));
   const path = join(directory, 'trace.sqlite'), driver = pickDriver();
   let db = await openStore(legacyModel, { driver, path, jobs: { now: () => 1000, random: () => 0.5 } });
@@ -61,7 +61,7 @@ it('the native model migration preserves prior trace records and queued jobs thr
     await db.jobs!.enqueue('retained-job', { original: true }, { id: 'retained-job' });
     const jobsBefore = await db.jobs!.counts(), jobBefore = await db.jobs!.get('retained-job');
     await db.close(); open = false;
-    await assert.rejects(openTangleDb({ driver, path }), (error: unknown) => (error as { code?: string }).code === 'JD0002');
+    // a chain is applied before any writable open of the current model: such an open adds the indexes itself (below)
     const planned = planMigration(legacyModel, TANGLE_DB_MODEL, { dialect: driver.dialect, id: 'mas-trace-run-indexes' }) as {
       migration: unknown; report: { destructive: boolean; drafts: unknown[]; schemaChanged: unknown[] };
     };
@@ -71,7 +71,7 @@ it('the native model migration preserves prior trace records and queued jobs thr
     const options = { baseline: legacyModel, model: TANGLE_DB_MODEL, shadowDriver: driver };
     const preview = await migrate({ driver, path }, [planned.migration], { ...options, dryRun: true });
     assert.ok('dryRun' in preview && preview.shadowValidated);
-    // Planning and a refused incompatible open have not changed source records.
+    // Planning and the dry run have not changed source records.
     db = await openStore(legacyModel, { driver, path, jobs: true }); open = true;
     for (const name of collections) {
       assert.deepEqual(await db.collection(name).execute(query), [rows[1], rows[0]]);
@@ -95,6 +95,41 @@ it('the native model migration preserves prior trace records and queued jobs thr
     assert.deepEqual(await db.jobs!.get('retained-job'), jobBefore);
     assert.deepEqual(await db.jobs!.counts(), jobsBefore);
     assert.equal((await db.integrityCheck()).ok, true);
+  } finally {
+    if (open) await db.close();
+    await rm(directory, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
+  }
+});
+
+it('a writable open adds the trace indexes in place, keeping every record and job, and the store then takes no chain and no older model', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'mas-trace-in-place-'));
+  const path = join(directory, 'trace.sqlite'), driver = pickDriver();
+  let db = await openStore(legacyModel, { driver, path, jobs: { now: () => 1000, random: () => 0.5 } });
+  let open = true;
+  try {
+    for (const name of collections) for (const row of rows) await db.collection(name).put(row);
+    await db.collection('settings').put({ key: 'unrelated', value: { keep: true } });
+    await db.jobs!.enqueue('retained-job', { original: true }, { id: 'retained-job' });
+    const jobBefore = await db.jobs!.get('retained-job');
+    await db.close(); open = false;
+    // a read-only open adds nothing
+    await assert.rejects(openTangleDb({ driver, path, readOnly: true }), (error: unknown) => (error as { code?: string }).code === 'JD0002');
+    db = await openTangleDb({ driver, path, jobs: true }); open = true;
+    for (const name of collections) {
+      assert.deepEqual(await db.collection(name).execute(query), [rows[1], rows[0]]);
+      assert.deepEqual(await db.collection(name).execute(allRows), [rows[1], rows[2], rows[0]]);
+      const plan = await db.collection(name).explain(query) as Plan;
+      assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
+    }
+    assert.deepEqual(await db.collection('settings').get('unrelated'), { key: 'unrelated', value: { keep: true } });
+    assert.deepEqual(await db.jobs!.get('retained-job'), jobBefore);
+    assert.equal((await db.integrityCheck()).ok, true);
+    await db.close(); open = false;
+    // one way only: the earlier model no longer opens the store, and the link a chain would add finds its column there
+    await assert.rejects(openStore(legacyModel, { driver, path }), (error: unknown) => (error as { code?: string }).code === 'JD0002');
+    const planned = planMigration(legacyModel, TANGLE_DB_MODEL, { dialect: driver.dialect, id: 'mas-trace-run-indexes' }) as { migration: unknown };
+    await assert.rejects(migrate({ driver, path }, [planned.migration], { baseline: legacyModel, model: TANGLE_DB_MODEL, shadowDriver: driver }),
+      (error: unknown) => (error as { code?: string }).code === 'JD0023');
   } finally {
     if (open) await db.close();
     await rm(directory, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });

@@ -79,7 +79,7 @@ describe('desktop boot negotiation', () => {
     }
   });
 
-  it('an unreachable or foreign server reports without blocking the mount', async () => {
+  it('an unreachable, foreign or refusing server reports without blocking the mount', async () => {
     const unreachable = await negotiateBoot(
       stub({ reason: 'unreachable', error: { code: 'JC2051', message: 'unreachable' } }), '0.0.1');
     assert.equal(unreachable.mount, true, 'a transport failure is not a version refusal');
@@ -90,5 +90,22 @@ describe('desktop boot negotiation', () => {
       stub({ reason: 'not-a-contract', error: { code: 'JC2056', message: 'not a contract' } }), '0.0.1');
     assert.equal(foreign.mount, true, 'the operator sees this the moment anything is attempted');
     assert.match(foreign.message ?? '', /not this desktop contract/);
+
+    const refused = await negotiateBoot(
+      stub({ reason: 'refused', error: { code: 'JC2060', message: 'refused' } }), '0.0.1');
+    assert.equal(refused.mount, true, 'a host that asks for sign-in refuses every operation too, and each one says so');
+    assert.equal(refused.code, 'JC2060');
+    assert.match(refused.message ?? '', /refused the version check; sign in or ask for access/);
+  });
+
+  it('a host in front of the server that asks for sign-in reaches the refusal sentence through the real client', async () => {
+    const guarded = openHttpClient(compileContract(DESKTOP_CONTRACT), {
+      baseUrl: 'http://tangle.test',
+      fetch: (async () => new Response('sign in first', { status: 401, headers: { 'content-type': 'text/plain' } })) as any,
+    }) as unknown as NegotiatingClient;
+    const verdict = await negotiateBoot(guarded, DESKTOP_CONTRACT.version);
+    assert.equal(verdict.reason, 'refused');
+    assert.equal(verdict.mount, true);
+    assert.match(verdict.message ?? '', /sign in or ask for access/);
   });
 });

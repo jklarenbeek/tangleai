@@ -338,4 +338,5 @@ export const zhTW: DesktopCatalogue = {
   'version/accepting': ' （接受 {versions}）',
   'version/no-answer': '桌面伺服器未回應版本檢查；將繼續執行，各項操作會自行回報失敗。',
   'version/foreign': '此位址回應的內容不是此桌面的合約；將繼續執行，但此處的任何功能都無法對其運作。',
+  'version/refused': '桌面伺服器前方的主機拒絕了版本檢查；請登入或申請存取權。將繼續執行，各項操作會自行回報拒絕。',
 };

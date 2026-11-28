@@ -88,30 +88,45 @@ The index changes physical storage without changing trace records or the
 semantic trace-byte budget.
 
 New databases create these indexes when opened. A database created with the
-earlier unindexed MAS model needs an explicit model migration before
-`openTangleDb` can open it; an incompatible open refuses with `JD0002` and does
-not silently alter the existing tables. Use Jaren's `planMigration`, `migrate`
-and `migrationStatus` exports from `@jarenjs/db`:
+earlier unindexed MAS model takes them one of two ways, and only one:
 
-1. Stop every Store and worker using the database, retain a verified backup,
-   and load the exact prior model saved by the application.
-2. Plan from that model to the current `TANGLE_DB_MODEL` with the selected
-   driver's dialect and a stable application migration ID. Review and save the
-   complete plan. The trace-index change adds generated `runId` columns and
-   indexes, with no record-schema change or destructive draft.
-3. Append the reviewed migration to the application's immutable migration
-   chain. Keep the chain's original baseline and all previously applied steps;
-   supplying only the new step cannot replace existing migration history.
-4. Call `migrate({ driver, path }, chain, { baseline, model: TANGLE_DB_MODEL,
-   shadowDriver: driver, dryRun: true })` and inspect its shadow validation.
-   Apply that same saved chain with `dryRun` omitted, then verify
-   `migrationStatus` and reopen through `openTangleDb`.
+- **On open.** A writable `openTangleDb` adds each missing index in place, with
+  its generated `runId` column, inside its write transaction, where nothing
+  else about the table differs; every stored record and queued job stays.
+  A read-only open adds nothing and refuses with `JD0002`. Stop every Store and
+  worker on the database and retain a verified backup first, as for any
+  migration.
+- **Through a saved migration chain**, for an application that keeps one.
+  Apply it before any writable open of the current model:
+  1. Stop every Store and worker using the database, retain a verified backup,
+     and load the exact prior model saved by the application.
+  2. Plan from that model to the current `TANGLE_DB_MODEL` with the selected
+     driver's dialect and a stable application migration ID, using Jaren's
+     `planMigration`, `migrate` and `migrationStatus` from `@jarenjs/db`.
+     Review and save the complete plan. The trace-index change adds generated
+     `runId` columns and indexes, with no record-schema change or destructive
+     draft.
+  3. Append the reviewed migration to the application's immutable migration
+     chain. Keep the chain's original baseline and all previously applied
+     steps; supplying only the new step cannot replace existing migration
+     history.
+  4. Call `migrate({ driver, path }, chain, { baseline, model: TANGLE_DB_MODEL,
+     shadowDriver: driver, dryRun: true })` and inspect its shadow validation.
+     Apply that same saved chain with `dryRun` omitted, then verify
+     `migrationStatus` and reopen through `openTangleDb`.
+
+Either way the change goes one way. Once the tables hold the indexes, the
+earlier model no longer opens the database (`JD0002`, read-only too), so roll
+back only to a release that declares them. A database whose open already added
+them holds the link's target, and the link's first step fails there (`JD0023`,
+the column exists): do not apply a chain step for these indexes after such an
+open.
 
 Node and Bun regression tests qualify exact trace records, unrelated settings,
-queued jobs and database integrity across this migration. Applying the retained
-chain again performs zero migrations. The application still owns migration
-approval, backups and worker coordination; this package does not run DDL during
-normal trace operations.
+queued jobs and database integrity both ways. Applying the retained chain again
+performs zero migrations. The application still owns migration approval,
+backups and worker coordination; this package runs no DDL during normal trace
+operations, only the in-place index addition a writable open performs.
 
 ## Optional graph vector storage
 

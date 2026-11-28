@@ -372,7 +372,8 @@ describe('run frames: a database written before frames existed', () => {
       try {
         for (const name of Object.keys(legacyModel.collections)) retained[name] = await legacy.collection(name).execute(query);
       } finally { await legacy.close(); }
-      await assert.rejects(open({ path }), (error: unknown) => (error as { code?: string }).code === 'JD0002');
+      // the chain runs before any writable open of today's model, which would add the MAS run indexes itself and leave
+      // the chain's first step nothing to add (test/store/mas-trace-index.test.ts)
       const planned = planMigration(legacyModel, TANGLE_DB_MODEL, { dialect: driver.dialect, id: 'legacy-desktop-trace-indexes' }) as {
         migration: { steps: ReadonlyArray<{ draft?: boolean }> };
         report: { destructive: boolean; schemaChanged: string[]; drafts: string[] };

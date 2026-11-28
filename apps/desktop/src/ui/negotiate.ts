@@ -19,14 +19,17 @@
  * reached, or answers something that is not this contract, does NOT
  * block: the first is transient and the app reports its own transport
  * failures, and the second can only mean the port belongs to something
- * else, which the operator sees the moment anything is attempted.
+ * else, which the operator sees the moment anything is attempted. A host
+ * in front of the server that refuses the check (401, 403 or 407) does not
+ * block either: the sentence says to sign in or ask for access, and every
+ * operation reports its own refusal.
  */
 import { t } from './i18n.ts';
 
 /** What `negotiate()` answers; structural, so any client shape fits. */
 export interface NegotiationResult {
   compatible: boolean;
-  reason: 'same-version' | 'server-accepts' | 'client-accepts' | 'version-mismatch' | 'unreachable' | 'not-a-contract';
+  reason: 'same-version' | 'server-accepts' | 'client-accepts' | 'version-mismatch' | 'unreachable' | 'not-a-contract' | 'refused';
   server: { id: string | null, version: string | null, compat: string[], revision: string | null } | null;
   error: { code: string, message: string } | null;
 }
@@ -70,7 +73,7 @@ export async function negotiateBoot(
         accepting: server && server.compat.length ? t('version/accepting', { versions: server.compat.join(', ') }) : '' }) };
   }
   return { mount: true, reason: result.reason, server, code,
-    message: result.reason === 'unreachable'
-      ? t('version/no-answer')
+    message: result.reason === 'unreachable' ? t('version/no-answer')
+      : result.reason === 'refused' ? t('version/refused')
       : t('version/foreign') };
 }

@@ -187,9 +187,10 @@ describe('the desktop app speaks from its catalogue', () => {
     const fixtures = states();
     const owners = [...values(fixtures), ...CODE_OWNED].filter(v => v.length > 1).sort((a, b) => b.length - a.length);
     const verdicts = await Promise.all([
-      negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'incompatible', server: { version: 'zq-9', compat: ['zq-8'] } }) } as any, 'zq-1'),
+      negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'version-mismatch', server: { version: 'zq-9', compat: ['zq-8'] } }) } as any, 'zq-1'),
       negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'unreachable', server: null }) } as any, 'zq-1'),
-      negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'foreign', server: null }) } as any, 'zq-1'),
+      negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'not-a-contract', server: null }) } as any, 'zq-1'),
+      negotiateBoot({ negotiate: async () => ({ compatible: false, reason: 'refused', server: null }) } as any, 'zq-1'),
     ]);
     const all = [...fixtures.flatMap(render), ...verdicts.map(v => v.message ?? '')];
     const left = new Set<string>();
@@ -205,7 +206,7 @@ describe('the desktop app speaks from its catalogue', () => {
     setDesktopMessages('sentinel');
     const drawn = new Set(states().flatMap(render).join('\n').match(/⟦[^⟧]+⟧/g)?.map(m => m.slice(1, -1)) ?? []);
     // the version sentences render through negotiateBoot, the two failure texts through the app's effects
-    const elsewhere = new Set(['version/mismatch', 'version/undeclared', 'version/accepting', 'version/no-answer', 'version/foreign', 'graph/failed', 'research/subscription-ended']);
+    const elsewhere = new Set(['version/mismatch', 'version/undeclared', 'version/accepting', 'version/no-answer', 'version/foreign', 'version/refused', 'graph/failed', 'research/subscription-ended']);
     const missing = Object.keys(desktopMessagesEn).filter(key => !drawn.has(key) && !elsewhere.has(key));
     assert.deepEqual(missing, []);
   });

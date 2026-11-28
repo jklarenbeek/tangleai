@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/core",
-  "version": "0.75.2",
+  "version": "0.76.0",
   "description": "Tangle AI core — memory record model, k-means clustering, token heuristics (vector arithmetic is @jarenjs/core/vector's)",
   "license": "MIT",
   "type": "module",
@@ -26,10 +26,10 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@tangleai/context": "0.75.2",
-    "@jarenjs/validate": "0.246.0",
-    "@jarenjs/core": "0.246.0",
-    "@jarenjs/json": "0.246.0"
+    "@tangleai/context": "0.76.0",
+    "@jarenjs/validate": "0.247.0",
+    "@jarenjs/core": "0.247.0",
+    "@jarenjs/json": "0.247.0"
   },
   "private": false,
   "types": "./src/index.ts",

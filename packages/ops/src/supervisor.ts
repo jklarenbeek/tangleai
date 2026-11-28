@@ -191,6 +191,8 @@ export async function runOpsWorker(options: OpsWorkerOptions): Promise<OpsRuntim
     if (message?.ops !== 'stop') return;
     try { await runtime.stop({ graceMs: 5_000 }); } catch { /* stopping */ }
     try { server.close?.(); } catch { /* closing */ }
+    // a handler that does not honour the abort runs on: let it settle before the store closes, within the same grace
+    try { await Promise.race([server.drain?.(), new Promise(resolve => setTimeout(resolve, 5_000).unref())]); } catch { /* closing */ }
     try { await store.close(); } catch { /* closing */ }
     try { port.close(); } catch { /* closing */ }
     process.exit(0);
