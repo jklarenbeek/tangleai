@@ -1,5 +1,26 @@
 # @tangleai/store
 
+## 0.77.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/core@0.77.1
+  - @tangleai/documents@0.77.1
+  - @tangleai/evolve@0.77.1
+  - @tangleai/grounding@0.77.1
+  - @tangleai/lightrag@0.77.1
+  - @tangleai/memory@0.77.1
+  - @tangleai/outcomes@0.77.1
+  - @tangleai/experiential@0.77.1
+  - @tangleai/forecast@0.77.1
+  - @tangleai/hera@0.77.1
+  - @tangleai/research@0.77.1
+  - @tangleai/trace2skill@0.77.1
+  - @tangleai/config@0.77.1
+  - @tangleai/mas@0.77.1
+  - @tangleai/trading@0.77.1
+
 ## 0.77.0
 
 ### Patch Changes

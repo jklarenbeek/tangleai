@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/models",
-  "version": "0.77.0",
+  "version": "0.77.1",
   "description": "Injected model clients, provider adapters, embeddings, replay, routing and structured generation.",
   "license": "MIT",
   "type": "module",
@@ -27,8 +27,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.248.0",
-    "@jarenjs/validate": "0.248.0"
+    "@jarenjs/core": "0.249.0",
+    "@jarenjs/validate": "0.249.0"
   },
   "private": false,
   "files": [

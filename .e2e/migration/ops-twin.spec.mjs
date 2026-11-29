@@ -6,7 +6,9 @@
  *
  * Measured: reloads and owner-tab closes lose and double nothing — no
  * single-send task is called twice, every takeover keeps the same durable
- * store; two tabs' concurrent requests never cross; and a frozen owner tab
+ * store, and every job row committed before a close is still there after it,
+ * each finished one unchanged (a commit cut short can leave rows that are wrong
+ * yet pass SQLite's integrity check); two tabs' concurrent requests never cross; and a frozen owner tab
  * (Chromium) hands over, because the page ends its worker on `freeze`. The
  * DevTools freeze command does not fire the document's `freeze` event a real
  * browser fires first (measured), so the spec dispatches it, then freezes.
@@ -82,6 +84,8 @@ test('reloads lose and double nothing: no single-send task is called twice and e
 
 test('closing the owner tab 20 times hands the runtime to a waiting tab on the same durable store, calling nothing twice', async ({ browser }, info) => {
   const context = await browser.newContext();
+  const rows = (page) => page.evaluate(async () => [...await window.allJobs('ping.send'), ...await window.allJobs('tick.read')]);
+  const drift = { checked: 0, missing: 0, changed: 0, examples: [] };
   let owner = await context.newPage();
   await owner.goto(origin);
   expect((await state(owner, 'owner'))?.storage).toBe('opfs-sahpool');
@@ -91,9 +95,20 @@ test('closing the owner tab 20 times hands the runtime to a waiting tab on the s
   const takeovers = [], modes = new Set();
   for (let n = 0; n < 20; n++) {
     await sleep(800 + Math.random() * 1200);
+    const before = await rows(owner);
     await owner.close();
     const next = await state(standby, 'owner', 20_000);
     expect(next, `takeover ${n}`).not.toBeNull();
+    const after = new Map((await rows(standby)).map(job => [job.id, job]));
+    for (const job of before) {
+      drift.checked++;
+      const now = after.get(job.id);
+      const finished = job.state === 'done' || job.state === 'failed';
+      if (!now) drift.missing++;
+      else if (now.kind !== job.kind || (finished && JSON.stringify(now) !== JSON.stringify(job))) drift.changed++;
+      else continue;
+      if (drift.examples.length < 3) drift.examples.push({ close: n, was: job, now: now ?? null });
+    }
     takeovers.push(next.ms); modes.add(next.storage);
     owner = standby;
     standby = await context.newPage();
@@ -103,9 +118,11 @@ test('closing the owner tab 20 times hands the runtime to a waiting tab on the s
   await sleep(3000);
   const tally = await owner.evaluate(() => window.tally());
   takeovers.sort((a, b) => a - b);
-  info.annotations.push({ type: 'handover', description: JSON.stringify({ closes: 20, takeoverMsP50: takeovers[10], takeoverMsMax: takeovers.at(-1), modes: [...modes], pings: tally.pings, pingCalls: tally.pingCalls, pingsCalledTwice: tally.pingsCalledTwice, states: tally.pingStates }) });
+  info.annotations.push({ type: 'handover', description: JSON.stringify({ closes: 20, takeoverMsP50: takeovers[10], takeoverMsMax: takeovers.at(-1), modes: [...modes], pings: tally.pings, pingCalls: tally.pingCalls, pingsCalledTwice: tally.pingsCalledTwice, states: tally.pingStates, rows: drift }) });
   expect([...modes]).toEqual(['opfs-sahpool']);
   expect(tally.pingsCalledTwice).toBe(0);
+  expect(drift.checked).toBeGreaterThan(0);
+  expect(drift, 'every committed row survives each close; finished rows unchanged').toMatchObject({ missing: 0, changed: 0 });
   expect(tally.health.runtimes[0].owner).toBeTruthy();
   await context.close();
 });

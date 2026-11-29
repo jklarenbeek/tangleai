@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.77.1
+
+Build on Jaren 0.249.0. A browser store on Chromium's OPFS pool no longer comes back damaged when the tab that owned it closes mid-commit. The pool left that commit's rollback journal in place without rolling it back, so the next owner opened half-written pages: its first read failed (`JD2085`), or, worse, it read rows that were wrong yet passed SQLite's integrity check. Jaren now rolls that journal back on the next writable open, and the browser's background work always opens its store writable first, so the commit is undone before anything is read. The recovery 0.77.0 added (`openRecovering`) stays as the last resort for a file damaged some other way. No store table changes.
+
 ## 0.77.0
 
 Build on Jaren 0.248.0. A saved migration chain no longer stalls on a database whose writable open already added its indexes: where the database already holds a link's target, `migrate` records the link as applied without running its steps (its result lists it under `held`, which is part of `applied`), and the links after it run. For the MAS trace indexes, the `@tangleai/store` README's two routes, on open or through a chain, now agree, and the note that an application must apply its chain before any writable open is withdrawn. A writable open also adds an entity's declared non-unique index in place now (on PostgreSQL under a SHARE lock; build a large one ahead with `CREATE INDEX CONCURRENTLY` under the declared name). Mermaid diagrams drawn with tooltips show sequence notes, block frames, labelled sections and relation labels in their tooltips, and a sequence block label holding `<br>` draws in lines. No store table changes: a store this release writes still opens under the previous release.

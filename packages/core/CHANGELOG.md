@@ -1,5 +1,12 @@
 # @tangleai/core
 
+## 0.77.1
+
+### Patch Changes
+
+- Build on Jaren 0.249.0. A browser store on Chromium's OPFS pool no longer comes back damaged when the tab that owned it closes mid-commit. The pool left that commit's rollback journal in place without rolling it back, so the next owner opened half-written pages: its first read failed (`JD2085`), or, worse, it read rows that were wrong yet passed SQLite's integrity check. Jaren now rolls that journal back on the next writable open, and the browser's background work always opens its store writable first, so the commit is undone before anything is read. The recovery 0.77.0 added (`openRecovering`) stays as the last resort for a file damaged some other way. No store table changes.
+- @tangleai/context@0.77.1
+
 ## 0.77.0
 
 ### Minor Changes
