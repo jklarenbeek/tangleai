@@ -67,6 +67,25 @@ export function damaged(error: unknown): boolean {
   return false;
 }
 
+/**
+ * Open a store and start its runtime; where either reports the file damaged (a cut write, or a closed tab's
+ * worker ended mid-write, can leave a store that opens and then fails its first read), discard it and boot once
+ * more on a fresh file. The jobs come back from the registry; only the history is lost, and `recovered` says when.
+ */
+export async function openRecovering<T>(steps: {
+  boot: (recovered?: string) => Promise<T>,
+  discard: () => Promise<void>,
+  now: () => string,
+}): Promise<Awaited<T> & { recovered?: string }> {
+  try { return (await steps.boot()) as Awaited<T> & { recovered?: string }; }
+  catch (error) {
+    if (!damaged(error)) throw error;
+    await steps.discard();
+    const recovered = steps.now();
+    return { ...(await steps.boot(recovered)), recovered };
+  }
+}
+
 async function openDurable(sqlite3: any, scope: any, pool: string, databaseName: string, holdMs: number) {
   const failures: { storage: TwinStorage, reason: string }[] = [];
   const deadline = Date.now() + holdMs;
@@ -165,27 +184,35 @@ export function startBrowserOps(options: BrowserOpsOptions): { stop(): Promise<v
         runtime: createRuntime({ zoneProvider: zoneProvider as any, ...(options.now ? { now: options.now } : {}) }),
         jobs: { schedules: jobSchedules() },
       } as any);
-      // A store that will not open because its file is damaged (seen once in Firefox, under heavy load, after a reload
-      // cut a write) is removed and started fresh: the jobs come back from the registry, only the history is lost, and
-      // the heartbeat says when (`recovered`) so the Jobs app can tell the person.
-      let recovered: string | undefined;
-      try { store = await open(); }
-      catch (error) {
-        if (!damaged(error)) throw error;
-        await opened.remove();
-        store = await open();
-        recovered = new Date((options.now ?? Date.now)()).toISOString();
-      }
       tasks = options.taskContract ? openPortClient(compileContract(options.taskContract as any), { channel: scope, timeoutMs: 30_000 }) : null;
-      runtime = createOpsRuntime({
-        store, registry: options.registry, contracts: tasks ? { desktop: desktopClient(tasks) } : {}, ...(options.handlers ? { handlers: options.handlers } : {}),
-        id: `${options.registry.name}@browser`, about: { storage: opened.storage, ...(options.tab ? { owner: options.tab } : {}), ...(recovered ? { recovered } : {}) },
-        ...(options.now ? { now: options.now } : {}), ...(options.heartbeatMs ? { heartbeatMs: options.heartbeatMs } : {}),
-        worker: { pollInterval: 1000 },
+      const booted = await openRecovering({
+        boot: async (recovered) => {
+          const opening = await open();
+          store = opening;
+          const starting = createOpsRuntime({
+            store: opening, registry: options.registry, contracts: tasks ? { desktop: desktopClient(tasks) } : {}, ...(options.handlers ? { handlers: options.handlers } : {}),
+            id: `${options.registry.name}@browser`, about: { storage: opened.storage, ...(options.tab ? { owner: options.tab } : {}), ...(recovered ? { recovered } : {}) },
+            ...(options.now ? { now: options.now } : {}), ...(options.heartbeatMs ? { heartbeatMs: options.heartbeatMs } : {}),
+            worker: { pollInterval: 1000 },
+          });
+          runtime = starting;
+          await starting.start();
+          return { store: opening, runtime: starting };
+        },
+        discard: async () => {
+          try { await runtime?.stop({ graceMs: 0 }); } catch { /* the damaged store is being removed */ }
+          try { await store?.close(); } catch { /* the damaged store is being removed */ }
+          runtime = store = null;
+          await opened.remove();
+        },
+        now: () => new Date((options.now ?? Date.now)()).toISOString(),
       });
-      await runtime.start();
+      store = booted.store; runtime = booted.runtime;
       channel = new scope.BroadcastChannel(options.channelName);
-      server = servePort(compileContract(JOB_QUEUE_CONTRACT as any), jobQueueHandlers(jobQueueProvider(store, { runtime })) as any, { channel });
+      // a handler's failure reaches the page as JC2070 with its cause withheld: keep the cause where a developer looks
+      server = servePort(compileContract(JOB_QUEUE_CONTRACT as any), jobQueueHandlers(jobQueueProvider(store, { runtime })) as any, {
+        channel, onError: (error: unknown, ctx: any) => scope.console?.error?.('[tangle ops] the job queue failed to answer', ctx?.op ?? '', error),
+      });
       post({ ops: 'owner', storage: opened.storage, failures: opened.failures });
     } catch (error: any) {
       post({ ops: 'error', message: String(error?.message ?? error).slice(0, 500) });

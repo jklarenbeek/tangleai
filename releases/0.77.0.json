@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "version": "0.77.0",
+  "baseVersion": "0.76.0",
+  "baseCommit": "94a3203dac53d8cebf378757a0faa73904a48e1c",
+  "preparationCommit": "94a3203dac53d8cebf378757a0faa73904a48e1c",
+  "initial": false,
+  "inputHash": "9916db532b941ecc1338be3a1cdd3f96423b193c75015315453fb467d3ed20c0",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "patch"
+        },
+        {
+          "name": "@tangleai/store",
+          "type": "patch"
+        }
+      ],
+      "summary": "Build on Jaren 0.248.0. A saved migration chain no longer stalls on a database whose writable open already added its indexes: where the database already holds a link's target, `migrate` records the link as applied without running its steps (its result lists it under `held`, which is part of `applied`), and the links after it run. For the MAS trace indexes, the `@tangleai/store` README's two routes, on open or through a chain, now agree, and the note that an application must apply its chain before any writable open is withdrawn. A writable open also adds an entity's declared non-unique index in place now (on PostgreSQL under a SHARE lock; build a large one ahead with `CREATE INDEX CONCURRENTLY` under the declared name). Mermaid diagrams drawn with tooltips show sequence notes, block frames, labelled sections and relation labels in their tooltips, and a sequence block label holding `<br>` draws in lines. No store table changes: a store this release writes still opens under the previous release.",
+      "id": "jaren-0-248-0"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/ops",
+          "type": "patch"
+        }
+      ],
+      "summary": "The browser's background work recovers a store that opens and then fails its first read. When the owner tab closes mid-commit, Chromium's OPFS pool can leave the store damaged in a way the open does not notice (its journal is not rolled back; Jaren corrects that in its next release), and the next owner's runtime then failed reading its jobs (`JD2085`), so background work stopped until the site's data was cleared. The worker now treats damage found while the runtime starts as it treats damage found by the open: it removes the file and starts fresh, the jobs come back from the registry, only the history is lost, and the heartbeat's `recovered` says when. `openRecovering` from `@tangleai/ops/browser` is that step. A job-queue handler's failure, which reaches the page without its cause, is now written to the worker's console with the operation and the cause.",
+      "id": "ops-browser-recovery"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "minor"
+        }
+      ],
+      "summary": "The Pages desktop's authoring windows speak the desktop's language. Studio, Flow and Data draw their words from Jaren's own pack for it; Play starts its Messages pane in it until the reader picks another, and the reader's choice still wins. Studio's saved-project bar and the Move data window come from the Pages catalogue in all eleven packs, the refusals of an import included. Example and template content (Play's examples, Studio's templates, Flow's machines) stays English, as Jaren's examples do. Move data's import status now reads `Imported: 3; already the same: 0` in English, and it names the parts it moves (Conversation, Assistant memory, Adventure, Studio projects, Playground sessions) instead of their storage keys.",
+      "id": "pages-authoring-languages"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.77.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.77.0"
+    }
+  ]
+}

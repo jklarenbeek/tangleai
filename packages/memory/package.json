@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/memory",
-  "version": "0.76.0",
+  "version": "0.77.0",
   "description": "Tangle AI memory policies — novelty gating, crystallization, contradiction resolution, outcome learning — over an injected store",
   "license": "MIT",
   "type": "module",
@@ -27,15 +27,15 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/contract": "0.247.0",
-    "@jarenjs/core": "0.247.0",
-    "@jarenjs/json": "0.247.0",
-    "@jarenjs/locales": "0.247.0",
-    "@jarenjs/validate": "0.247.0",
-    "@tangleai/context": "0.76.0",
-    "@tangleai/core": "0.76.0",
-    "@tangleai/models": "0.76.0",
-    "@tangleai/jaren": "0.76.0"
+    "@jarenjs/contract": "0.248.0",
+    "@jarenjs/core": "0.248.0",
+    "@jarenjs/json": "0.248.0",
+    "@jarenjs/locales": "0.248.0",
+    "@jarenjs/validate": "0.248.0",
+    "@tangleai/context": "0.77.0",
+    "@tangleai/core": "0.77.0",
+    "@tangleai/models": "0.77.0",
+    "@tangleai/jaren": "0.77.0"
   },
   "private": false,
   "types": "./src/index.ts",

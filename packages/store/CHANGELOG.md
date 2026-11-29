@@ -1,5 +1,28 @@
 # @tangleai/store
 
+## 0.77.0
+
+### Patch Changes
+
+- Build on Jaren 0.248.0. A saved migration chain no longer stalls on a database whose writable open already added its indexes: where the database already holds a link's target, `migrate` records the link as applied without running its steps (its result lists it under `held`, which is part of `applied`), and the links after it run. For the MAS trace indexes, the `@tangleai/store` README's two routes, on open or through a chain, now agree, and the note that an application must apply its chain before any writable open is withdrawn. A writable open also adds an entity's declared non-unique index in place now (on PostgreSQL under a SHARE lock; build a large one ahead with `CREATE INDEX CONCURRENTLY` under the declared name). Mermaid diagrams drawn with tooltips show sequence notes, block frames, labelled sections and relation labels in their tooltips, and a sequence block label holding `<br>` draws in lines. No store table changes: a store this release writes still opens under the previous release.
+- Updated dependencies
+- Updated dependencies
+  - @tangleai/core@0.77.0
+  - @tangleai/documents@0.77.0
+  - @tangleai/evolve@0.77.0
+  - @tangleai/grounding@0.77.0
+  - @tangleai/lightrag@0.77.0
+  - @tangleai/memory@0.77.0
+  - @tangleai/outcomes@0.77.0
+  - @tangleai/experiential@0.77.0
+  - @tangleai/forecast@0.77.0
+  - @tangleai/hera@0.77.0
+  - @tangleai/research@0.77.0
+  - @tangleai/trace2skill@0.77.0
+  - @tangleai/config@0.77.0
+  - @tangleai/mas@0.77.0
+  - @tangleai/trading@0.77.0
+
 ## 0.76.0
 
 ### Patch Changes

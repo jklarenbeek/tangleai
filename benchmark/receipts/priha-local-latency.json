@@ -1,15 +1,15 @@
 {
   "document": "priha-local-latency",
-  "reportId": "585f939d15226855e606bf4689154e2979b0fe299bf463714633f02031641108",
+  "reportId": "01c8362e41034b5fbd605e255e91eb9cb2f08c84bc1300e14cc323317477f2e6",
   "registrationId": "46a22a6e31eb256cb4a2b5a58346037f50601bb527dbf64bf76013a26ecc45ca",
-  "sourceSha256": "aa75dc8376c64be71722474c536686ff6a4aa43ea05a52312a6e4e3992132abf",
+  "sourceSha256": "f6b65e6efd7aa66625997358c8ffc6687d84f3bc69e766187f832a21a1ce1160",
   "clock": "performance.now",
   "rows": [
     {
       "row": "flat-semantic/flat-450/semantic",
       "count": 56,
-      "medianMs": 1.2700440000003255,
-      "p95Ms": 2.0800500000000284,
+      "medianMs": 1.1256150000001526,
+      "p95Ms": 1.6612890000001244,
       "rebuildMs": 0,
       "budgetMs": 60000,
       "passed": true
@@ -17,8 +17,8 @@
     {
       "row": "local-hybrid/parent-2000/semantic",
       "count": 56,
-      "medianMs": 5.525267999999869,
-      "p95Ms": 9.125809000000118,
+      "medianMs": 4.342803999999887,
+      "p95Ms": 6.153830000000198,
       "rebuildMs": 0,
       "budgetMs": 60000,
       "passed": true
@@ -26,26 +26,26 @@
     {
       "row": "local-hybrid/parent-2000/lexical",
       "count": 56,
-      "medianMs": 4.792014999999992,
-      "p95Ms": 8.187087000000247,
-      "rebuildMs": 9.269888999999694,
+      "medianMs": 3.973070000000007,
+      "p95Ms": 6.33688200000006,
+      "rebuildMs": 6.17722700000013,
       "budgetMs": 60000,
       "passed": true
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "count": 56,
-      "medianMs": 5.553972000000158,
-      "p95Ms": 8.302254000000175,
-      "rebuildMs": 4.9152829999998175,
+      "medianMs": 4.306137999999919,
+      "p95Ms": 5.964563999999882,
+      "rebuildMs": 3.610319000000345,
       "budgetMs": 60000,
       "passed": true
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "count": 56,
-      "medianMs": 5.9460549999998875,
-      "p95Ms": 9.456083000000035,
+      "medianMs": 4.541150000000016,
+      "p95Ms": 6.49527900000021,
       "rebuildMs": 0,
       "budgetMs": 60000,
       "passed": true
@@ -53,18 +53,18 @@
     {
       "row": "local-hybrid/parent-1200/lexical",
       "count": 56,
-      "medianMs": 5.265042999999878,
-      "p95Ms": 7.7748209999999744,
-      "rebuildMs": 4.845443000000159,
+      "medianMs": 4.352231999999731,
+      "p95Ms": 5.51500199999964,
+      "rebuildMs": 2.3242820000000393,
       "budgetMs": 60000,
       "passed": true
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "count": 56,
-      "medianMs": 5.908271000000241,
-      "p95Ms": 9.553511000000071,
-      "rebuildMs": 3.0696860000002744,
+      "medianMs": 4.723782000000028,
+      "p95Ms": 8.229899999999816,
+      "rebuildMs": 2.618238999999903,
       "budgetMs": 60000,
       "passed": true
     }
@@ -73,2355 +73,2355 @@
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q01:registered",
-      "ms": 6.491505999999845,
+      "ms": 5.674935999999889,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q02:registered",
-      "ms": 1.734132000000045,
+      "ms": 1.4312350000000151,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q03:registered",
-      "ms": 1.5535949999998593,
+      "ms": 1.3041960000000472,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q04:registered",
-      "ms": 1.4897610000002715,
+      "ms": 1.2031369999999697,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q05:registered",
-      "ms": 1.4072100000003047,
+      "ms": 1.2267429999999422,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q06:registered",
-      "ms": 1.477748999999676,
+      "ms": 1.2986789999999928,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q07:registered",
-      "ms": 1.4598689999997987,
+      "ms": 1.315511000000015,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q08:registered",
-      "ms": 2.0800500000000284,
+      "ms": 1.2266729999998915,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q09:registered",
-      "ms": 1.555550999999923,
+      "ms": 1.1877029999998285,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q10:registered",
-      "ms": 1.5535249999998086,
+      "ms": 1.1979690000000573,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q11:registered",
-      "ms": 1.4976529999999002,
+      "ms": 1.2450420000000122,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q12:registered",
-      "ms": 1.5123899999998685,
+      "ms": 1.3618839999999182,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q13:registered",
-      "ms": 1.6214100000001963,
+      "ms": 1.3073389999999563,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q14:registered",
-      "ms": 2.0428960000003826,
+      "ms": 1.3738270000001194,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q15:registered",
-      "ms": 1.8057880000001205,
+      "ms": 1.4554699999998775,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q16:registered",
-      "ms": 1.5408139999999548,
+      "ms": 1.2018800000000738,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q17:registered",
-      "ms": 1.627766000000065,
+      "ms": 1.6612890000001244,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q18:registered",
-      "ms": 1.8115849999999227,
+      "ms": 1.8103280000000268,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q19:registered",
-      "ms": 1.5984330000001137,
+      "ms": 1.5872580000000198,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q20:registered",
-      "ms": 1.3722200000001976,
+      "ms": 1.217734000000064,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q21:registered",
-      "ms": 1.2944180000004053,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q22:registered",
-      "ms": 1.2053019999998469,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q23:registered",
-      "ms": 1.1842799999999443,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q24:registered",
-      "ms": 1.114998999999898,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "abstain-1:registered",
-      "ms": 1.100191999999879,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "abstain-2:registered",
-      "ms": 1.0918120000001181,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "abstain-3:registered",
-      "ms": 1.0377559999997175,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "abstain-4:registered",
-      "ms": 1.121353999999883,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "refuse-1:registered",
-      "ms": 1.1958039999999528,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "refuse-2:registered",
-      "ms": 1.1161160000001473,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "refuse-3:registered",
-      "ms": 1.0837099999998827,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "refuse-4:registered",
-      "ms": 1.104522999999972,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q01:paraphrase",
-      "ms": 1.1492899999998372,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q02:paraphrase",
-      "ms": 1.1450999999997293,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q03:paraphrase",
-      "ms": 1.659472999999707,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q04:paraphrase",
-      "ms": 1.2700440000003255,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q05:paraphrase",
-      "ms": 1.2824059999998099,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q06:paraphrase",
-      "ms": 2.4810029999998733,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q07:paraphrase",
-      "ms": 1.2819170000002487,
-      "rebuildMs": 0
-    },
-    {
-      "row": "flat-semantic/flat-450/semantic",
-      "query": "q08:paraphrase",
       "ms": 1.2210860000000139,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
+      "query": "q22:registered",
+      "ms": 1.2901580000000195,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q23:registered",
+      "ms": 1.443177999999989,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q24:registered",
+      "ms": 1.0793110000001889,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "abstain-1:registered",
+      "ms": 0.9868420000000242,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "abstain-2:registered",
+      "ms": 0.9983660000000327,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "abstain-3:registered",
+      "ms": 1.3244489999999587,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "abstain-4:registered",
+      "ms": 1.5801349999999275,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "refuse-1:registered",
+      "ms": 1.0526319999999032,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "refuse-2:registered",
+      "ms": 0.9950140000000829,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "refuse-3:registered",
+      "ms": 0.983071000000109,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "refuse-4:registered",
+      "ms": 1.2418990000001031,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q01:paraphrase",
+      "ms": 1.0383139999999003,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q02:paraphrase",
+      "ms": 1.0023470000000998,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q03:paraphrase",
+      "ms": 1.038383999999951,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q04:paraphrase",
+      "ms": 0.9597440000000006,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q05:paraphrase",
+      "ms": 1.0007399999999507,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q06:paraphrase",
+      "ms": 1.118001999999933,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q07:paraphrase",
+      "ms": 1.0397109999998975,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
+      "query": "q08:paraphrase",
+      "ms": 1.0054190000000744,
+      "rebuildMs": 0
+    },
+    {
+      "row": "flat-semantic/flat-450/semantic",
       "query": "q09:paraphrase",
-      "ms": 1.1663320000002386,
+      "ms": 0.9700109999998858,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q10:paraphrase",
-      "ms": 1.1263819999999214,
+      "ms": 0.9227989999999409,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q11:paraphrase",
-      "ms": 1.3623029999998835,
+      "ms": 1.1083639999999377,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q12:paraphrase",
-      "ms": 1.2021589999999378,
+      "ms": 0.9663089999999102,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q13:paraphrase",
-      "ms": 1.2270220000000336,
+      "ms": 1.0711390000001302,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q14:paraphrase",
-      "ms": 1.2850600000001577,
+      "ms": 1.2472759999998289,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q15:paraphrase",
-      "ms": 1.2160570000000916,
+      "ms": 1.0984470000000783,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q16:paraphrase",
-      "ms": 1.2247879999999896,
+      "ms": 1.1256150000001526,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q17:paraphrase",
-      "ms": 1.093069000000014,
+      "ms": 0.9840480000000298,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q18:paraphrase",
-      "ms": 1.0350320000002284,
+      "ms": 1.0050710000000436,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q19:paraphrase",
-      "ms": 1.063108000000284,
+      "ms": 0.9413060000001678,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q20:paraphrase",
-      "ms": 0.9918010000001232,
+      "ms": 0.945985999999948,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q21:paraphrase",
-      "ms": 1.0955140000000938,
+      "ms": 1.0635270000000219,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q22:paraphrase",
-      "ms": 1.0040219999996225,
+      "ms": 1.1567629999999554,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q23:paraphrase",
-      "ms": 1.4277429999997366,
+      "ms": 1.0569620000001123,
       "rebuildMs": 0
     },
     {
       "row": "flat-semantic/flat-450/semantic",
       "query": "q24:paraphrase",
-      "ms": 1.1924509999998918,
+      "ms": 0.9804870000000392,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q01:registered",
-      "ms": 7.643240999999762,
+      "ms": 7.060915000000023,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q02:registered",
-      "ms": 6.007094999999936,
+      "ms": 5.206378000000086,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q03:registered",
-      "ms": 5.037014999999883,
+      "ms": 4.920591999999942,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q04:registered",
-      "ms": 4.863252999999986,
+      "ms": 4.477175999999872,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q05:registered",
-      "ms": 6.905729000000065,
+      "ms": 4.72210599999994,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q06:registered",
-      "ms": 5.391104999999698,
+      "ms": 5.297518999999966,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q07:registered",
-      "ms": 5.5360930000001645,
+      "ms": 4.857944999999972,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q08:registered",
-      "ms": 5.525267999999869,
+      "ms": 4.833431000000019,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q09:registered",
-      "ms": 6.074211999999989,
+      "ms": 4.879036999999926,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q10:registered",
-      "ms": 5.149456999999984,
+      "ms": 5.038692000000083,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q11:registered",
-      "ms": 5.150295000000369,
+      "ms": 4.354886000000079,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q12:registered",
-      "ms": 5.2568710000000465,
+      "ms": 4.762473,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q13:registered",
-      "ms": 4.583403000000089,
+      "ms": 4.345037999999931,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q14:registered",
-      "ms": 5.246953999999732,
+      "ms": 4.1609390000000985,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q15:registered",
-      "ms": 7.416121000000203,
+      "ms": 6.397852000000057,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q16:registered",
-      "ms": 4.800466000000142,
+      "ms": 4.183497999999872,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q17:registered",
-      "ms": 5.020811999999751,
+      "ms": 3.958682999999837,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q18:registered",
-      "ms": 5.403536000000258,
+      "ms": 3.9720920000002025,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q19:registered",
-      "ms": 4.893213999999716,
+      "ms": 4.194811999999956,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q20:registered",
-      "ms": 5.995640999999978,
+      "ms": 4.453850000000102,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q21:registered",
-      "ms": 5.39487599999984,
+      "ms": 4.342803999999887,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q22:registered",
-      "ms": 4.97311099999979,
+      "ms": 4.086002000000008,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q23:registered",
-      "ms": 5.033242999999857,
+      "ms": 4.00407899999982,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q24:registered",
-      "ms": 4.921709000000192,
+      "ms": 4.0607890000001134,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "abstain-1:registered",
-      "ms": 4.846840000000157,
+      "ms": 4.078528000000006,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "abstain-2:registered",
-      "ms": 4.4046119999998155,
+      "ms": 4.0085479999997915,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "abstain-3:registered",
-      "ms": 4.41858000000002,
+      "ms": 4.194602000000032,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "abstain-4:registered",
-      "ms": 6.664850000000115,
+      "ms": 4.037112999999863,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "refuse-1:registered",
-      "ms": 6.564000999999735,
+      "ms": 5.431473000000096,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "refuse-2:registered",
-      "ms": 7.996563000000151,
+      "ms": 4.375559000000067,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "refuse-3:registered",
-      "ms": 7.457186999999976,
+      "ms": 5.835289999999986,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "refuse-4:registered",
-      "ms": 5.419600000000173,
+      "ms": 4.399652999999944,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q01:paraphrase",
-      "ms": 5.648466000000099,
+      "ms": 4.370390999999927,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q02:paraphrase",
-      "ms": 6.504286999999749,
+      "ms": 4.252848999999969,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q03:paraphrase",
-      "ms": 5.6903699999998025,
+      "ms": 4.459018000000015,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q04:paraphrase",
-      "ms": 8.099927000000207,
+      "ms": 4.025379999999586,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q05:paraphrase",
-      "ms": 5.811052999999902,
+      "ms": 4.109257999999954,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q06:paraphrase",
-      "ms": 5.100778999999875,
+      "ms": 4.189574999999877,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q07:paraphrase",
-      "ms": 6.0872019999997065,
+      "ms": 5.447047999999995,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q08:paraphrase",
-      "ms": 5.317003999999997,
+      "ms": 4.179587999999967,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q09:paraphrase",
-      "ms": 6.915995000000294,
+      "ms": 5.473027999999886,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q10:paraphrase",
-      "ms": 5.0130599999997685,
+      "ms": 4.041373000000021,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q11:paraphrase",
-      "ms": 6.692227000000003,
+      "ms": 5.3623310000002675,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q12:paraphrase",
-      "ms": 6.929544000000078,
+      "ms": 5.452984000000015,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q13:paraphrase",
-      "ms": 6.600108000000091,
+      "ms": 4.832592999999633,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q14:paraphrase",
-      "ms": 5.004889000000276,
+      "ms": 4.144877000000179,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q15:paraphrase",
-      "ms": 4.53737799999999,
+      "ms": 4.025939000000108,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q16:paraphrase",
-      "ms": 6.028257000000394,
+      "ms": 4.01371700000027,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q17:paraphrase",
-      "ms": 4.469213999999738,
+      "ms": 4.00736199999983,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q18:paraphrase",
-      "ms": 5.774457999999868,
+      "ms": 4.0424909999997,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q19:paraphrase",
-      "ms": 5.473865000000387,
+      "ms": 3.941990999999689,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q20:paraphrase",
-      "ms": 7.451599999999871,
+      "ms": 5.561445999999705,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q21:paraphrase",
-      "ms": 12.160155999999915,
+      "ms": 6.153830000000198,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q22:paraphrase",
-      "ms": 8.471266000000014,
+      "ms": 3.9809610000002067,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q23:paraphrase",
-      "ms": 9.125809000000118,
+      "ms": 4.061905999999908,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/semantic",
       "query": "q24:paraphrase",
-      "ms": 9.19292600000017,
+      "ms": 4.09605799999963,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q01:registered",
-      "ms": 18.00326700000005,
-      "rebuildMs": 9.269888999999694
+      "ms": 11.888339999999971,
+      "rebuildMs": 6.17722700000013
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q02:registered",
-      "ms": 7.153312999999798,
+      "ms": 5.493561000000227,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q03:registered",
-      "ms": 5.243881000000329,
+      "ms": 4.780980999999883,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q04:registered",
-      "ms": 5.971546000000217,
+      "ms": 5.137445000000298,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q05:registered",
-      "ms": 4.625097000000096,
+      "ms": 4.029291000000285,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q06:registered",
-      "ms": 4.844466000000011,
+      "ms": 5.166498999999931,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q07:registered",
-      "ms": 4.789291999999932,
+      "ms": 4.41452900000013,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q08:registered",
-      "ms": 5.321473999999853,
+      "ms": 4.506858000000193,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q09:registered",
-      "ms": 8.187087000000247,
+      "ms": 4.101087000000007,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q10:registered",
-      "ms": 5.8343800000002375,
+      "ms": 4.721617000000151,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q11:registered",
-      "ms": 5.213151999999809,
+      "ms": 4.239160999999967,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q12:registered",
-      "ms": 4.56412599999976,
+      "ms": 4.01176200000009,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q13:registered",
-      "ms": 4.963194000000385,
+      "ms": 4.031456999999591,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q14:registered",
-      "ms": 5.102524999999787,
+      "ms": 4.598418999999922,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q15:registered",
-      "ms": 4.792014999999992,
+      "ms": 4.61189800000011,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q16:registered",
-      "ms": 4.514469999999619,
+      "ms": 4.274081000000024,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q17:registered",
-      "ms": 10.31239400000004,
+      "ms": 4.589758999999958,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q18:registered",
-      "ms": 5.344310999999834,
+      "ms": 4.757444999999734,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q19:registered",
-      "ms": 5.227538999999979,
+      "ms": 4.5896889999999075,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q20:registered",
-      "ms": 6.555201000000125,
+      "ms": 6.33688200000006,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q21:registered",
-      "ms": 6.476281000000199,
+      "ms": 7.371983,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q22:registered",
-      "ms": 4.868978999999854,
+      "ms": 4.891747000000123,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q23:registered",
-      "ms": 4.99273600000015,
+      "ms": 4.623211999999967,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q24:registered",
-      "ms": 5.027027999999973,
+      "ms": 4.007920000000013,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "abstain-1:registered",
-      "ms": 4.202074999999695,
+      "ms": 3.3371039999997265,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "abstain-2:registered",
-      "ms": 4.054015000000163,
+      "ms": 3.2776709999998275,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "abstain-3:registered",
-      "ms": 4.413900000000012,
+      "ms": 3.0915469999999914,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "abstain-4:registered",
-      "ms": 4.922267999999804,
+      "ms": 3.291639000000032,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "refuse-1:registered",
-      "ms": 6.816683000000012,
+      "ms": 4.270658999999796,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "refuse-2:registered",
-      "ms": 4.6809000000002925,
+      "ms": 3.3138480000002346,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "refuse-3:registered",
-      "ms": 4.389317000000119,
+      "ms": 3.358756000000085,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "refuse-4:registered",
-      "ms": 5.629957999999988,
+      "ms": 3.259861000000001,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q01:paraphrase",
-      "ms": 4.288677000000007,
+      "ms": 3.448081000000002,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q02:paraphrase",
-      "ms": 3.9794950000000426,
+      "ms": 3.452690000000075,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q03:paraphrase",
-      "ms": 5.61773600000015,
+      "ms": 4.416484999999739,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q04:paraphrase",
-      "ms": 5.564238000000387,
+      "ms": 3.973070000000007,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q05:paraphrase",
-      "ms": 4.398396000000048,
+      "ms": 3.3102160000003096,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q06:paraphrase",
-      "ms": 1.9031460000001061,
+      "ms": 1.4045569999998406,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q07:paraphrase",
-      "ms": 1.8281369999999697,
+      "ms": 1.5501729999996314,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q08:paraphrase",
-      "ms": 3.7258349999997336,
+      "ms": 3.2241039999998975,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q09:paraphrase",
-      "ms": 2.111479000000145,
+      "ms": 1.8102579999999762,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q10:paraphrase",
-      "ms": 4.446307000000161,
+      "ms": 3.118713999999727,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q11:paraphrase",
-      "ms": 6.667085000000043,
+      "ms": 3.2150940000001356,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q12:paraphrase",
-      "ms": 4.3103980000000774,
+      "ms": 3.2356270000000222,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q13:paraphrase",
-      "ms": 1.6324450000001889,
+      "ms": 1.4777490000001308,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q14:paraphrase",
-      "ms": 3.569254000000001,
+      "ms": 3.1949110000000474,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q15:paraphrase",
-      "ms": 3.8795539999996436,
+      "ms": 3.7581719999998313,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q16:paraphrase",
-      "ms": 4.263603999999759,
+      "ms": 3.6545990000004167,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q17:paraphrase",
-      "ms": 1.200622999999723,
+      "ms": 0.9704299999998511,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q18:paraphrase",
-      "ms": 1.704870000000028,
+      "ms": 1.3197700000000623,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q19:paraphrase",
-      "ms": 5.254706999999598,
+      "ms": 3.8996680000000197,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q20:paraphrase",
-      "ms": 1.6724630000003344,
+      "ms": 0.9692419999996673,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q21:paraphrase",
-      "ms": 3.740711000000374,
+      "ms": 3.4841879999999037,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q22:paraphrase",
-      "ms": 3.797281000000112,
+      "ms": 3.2074109999998655,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q23:paraphrase",
-      "ms": 6.698791999999685,
+      "ms": 4.012878000000001,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/lexical",
       "query": "q24:paraphrase",
-      "ms": 5.006914000000052,
+      "ms": 4.190342999999757,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q01:registered",
-      "ms": 10.96574899999996,
-      "rebuildMs": 4.9152829999998175
+      "ms": 8.75153599999976,
+      "rebuildMs": 3.610319000000345
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q02:registered",
-      "ms": 5.117679999999837,
+      "ms": 4.410967999999684,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q03:registered",
-      "ms": 4.878617000000304,
+      "ms": 4.4261939999996684,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q04:registered",
-      "ms": 5.359606999999869,
+      "ms": 4.201796999999715,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q05:registered",
-      "ms": 6.692786000000069,
+      "ms": 5.353182999999717,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q06:registered",
-      "ms": 5.00747199999978,
+      "ms": 4.483042999999725,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q07:registered",
-      "ms": 5.29961400000002,
+      "ms": 4.783215999999811,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q08:registered",
-      "ms": 5.370082999999795,
+      "ms": 4.221002000000226,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q09:registered",
-      "ms": 6.272486999999728,
+      "ms": 4.394765000000007,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q10:registered",
-      "ms": 6.047324000000117,
+      "ms": 4.204449999999724,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q11:registered",
-      "ms": 6.620711000000028,
+      "ms": 4.309770000000299,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q12:registered",
-      "ms": 7.211209999999937,
+      "ms": 4.145645000000059,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q13:registered",
-      "ms": 6.642990000000282,
+      "ms": 4.116522000000259,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q14:registered",
-      "ms": 4.920591000000059,
+      "ms": 4.59744099999989,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q15:registered",
-      "ms": 5.123058000000128,
+      "ms": 4.270659000000251,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q16:registered",
-      "ms": 5.12152100000003,
+      "ms": 4.207313999999769,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q17:registered",
-      "ms": 5.275100000000293,
+      "ms": 4.347483000000011,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q18:registered",
-      "ms": 5.99263800000017,
+      "ms": 4.524528000000373,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q19:registered",
-      "ms": 4.928063999999722,
+      "ms": 4.406917000000249,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q20:registered",
-      "ms": 6.975219999999808,
+      "ms": 4.3082330000002,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q21:registered",
-      "ms": 7.190816000000268,
+      "ms": 5.630587999999989,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q22:registered",
-      "ms": 5.046652999999878,
+      "ms": 4.233853000000181,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q23:registered",
-      "ms": 5.5920350000001235,
+      "ms": 4.046610999999757,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q24:registered",
-      "ms": 6.216964999999618,
+      "ms": 4.0672840000002,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "abstain-1:registered",
-      "ms": 6.02909499999987,
+      "ms": 4.102275000000191,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "abstain-2:registered",
-      "ms": 4.461461000000327,
+      "ms": 3.9586129999997866,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "abstain-3:registered",
-      "ms": 7.427715000000262,
+      "ms": 4.091239999999743,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "abstain-4:registered",
-      "ms": 4.7493429999999535,
+      "ms": 4.184686000000056,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "refuse-1:registered",
-      "ms": 5.247512999999799,
+      "ms": 4.235739000000194,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "refuse-2:registered",
-      "ms": 7.2449430000001485,
+      "ms": 5.964563999999882,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "refuse-3:registered",
-      "ms": 6.103614000000107,
+      "ms": 5.693234000000302,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "refuse-4:registered",
-      "ms": 4.910812999999962,
+      "ms": 4.306137999999919,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q01:paraphrase",
-      "ms": 5.348293000000012,
+      "ms": 4.17015900000024,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q02:paraphrase",
-      "ms": 5.553972000000158,
+      "ms": 4.0715439999999035,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q03:paraphrase",
-      "ms": 5.279430000000048,
+      "ms": 4.125739999999951,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q04:paraphrase",
-      "ms": 6.195244000000002,
+      "ms": 5.236269999999877,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q05:paraphrase",
-      "ms": 4.743754999999965,
+      "ms": 4.152977999999621,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q06:paraphrase",
-      "ms": 4.702549999999974,
+      "ms": 4.154375000000073,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q07:paraphrase",
-      "ms": 6.48040200000014,
+      "ms": 5.5983210000003965,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q08:paraphrase",
-      "ms": 5.280827000000045,
+      "ms": 4.396720000000187,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q09:paraphrase",
-      "ms": 7.481072999999924,
+      "ms": 5.714046999999937,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q10:paraphrase",
-      "ms": 4.8799440000002505,
+      "ms": 4.287910000000011,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q11:paraphrase",
-      "ms": 5.09966200000008,
+      "ms": 4.524179000000004,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q12:paraphrase",
-      "ms": 4.913049000000228,
+      "ms": 4.617555000000266,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q13:paraphrase",
-      "ms": 4.859899999999925,
+      "ms": 4.531651999999667,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q14:paraphrase",
-      "ms": 4.52857800000038,
+      "ms": 4.069868000000042,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q15:paraphrase",
-      "ms": 6.397711000000072,
+      "ms": 6.09006700000009,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q16:paraphrase",
-      "ms": 8.302254000000175,
+      "ms": 5.629609999999957,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q17:paraphrase",
-      "ms": 7.52116100000012,
+      "ms": 4.03927799999974,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q18:paraphrase",
-      "ms": 7.995794999999816,
+      "ms": 5.114677999999913,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q19:paraphrase",
-      "ms": 7.856393999999909,
+      "ms": 5.6107529999999315,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q20:paraphrase",
-      "ms": 8.838416999999936,
+      "ms": 5.542938000000049,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q21:paraphrase",
-      "ms": 6.502820000000156,
+      "ms": 4.067772999999761,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q22:paraphrase",
-      "ms": 6.597454999999627,
+      "ms": 3.987666000000445,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q23:paraphrase",
-      "ms": 5.7837469999999485,
+      "ms": 4.026846999999634,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-2000/fused",
       "query": "q24:paraphrase",
-      "ms": 5.448932000000241,
+      "ms": 3.9420610000001943,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q01:registered",
-      "ms": 5.827605000000403,
+      "ms": 4.689630999999736,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q02:registered",
-      "ms": 5.123336999999992,
+      "ms": 4.280646000000161,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q03:registered",
-      "ms": 8.60151900000028,
+      "ms": 7.816726000000017,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q04:registered",
-      "ms": 5.9460549999998875,
+      "ms": 4.891329000000042,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q05:registered",
-      "ms": 5.93460099999993,
+      "ms": 4.34909000000016,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q06:registered",
-      "ms": 11.14384199999995,
+      "ms": 4.4743820000003325,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q07:registered",
-      "ms": 6.605973999999605,
+      "ms": 4.5373789999998735,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q08:registered",
-      "ms": 5.791568999999981,
+      "ms": 4.491982999999891,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q09:registered",
-      "ms": 5.5032679999999345,
+      "ms": 4.515938000000006,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q10:registered",
-      "ms": 7.68682200000012,
+      "ms": 4.664487000000008,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q11:registered",
-      "ms": 5.3899169999999685,
+      "ms": 4.548761999999897,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q12:registered",
-      "ms": 14.595972999999958,
+      "ms": 4.303692999999839,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q13:registered",
-      "ms": 7.265476000000035,
+      "ms": 4.461950999999772,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q14:registered",
-      "ms": 6.077773999999863,
+      "ms": 4.859272000000146,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q15:registered",
-      "ms": 5.187101999999868,
+      "ms": 4.558050999999978,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q16:registered",
-      "ms": 5.867553999999927,
+      "ms": 4.37025100000028,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q17:registered",
-      "ms": 6.6649899999997615,
+      "ms": 4.339590999999928,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q18:registered",
-      "ms": 7.655603000000156,
+      "ms": 5.865530000000035,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q19:registered",
-      "ms": 5.403397000000041,
+      "ms": 4.284067999999934,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q20:registered",
-      "ms": 5.844857000000047,
+      "ms": 4.247610999999779,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q21:registered",
-      "ms": 6.068484999999782,
+      "ms": 4.599745999999868,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q22:registered",
-      "ms": 5.328247999999803,
+      "ms": 4.531373000000258,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q23:registered",
-      "ms": 5.285645999999815,
+      "ms": 4.33742600000005,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q24:registered",
-      "ms": 5.731156999999712,
+      "ms": 4.226310000000012,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "abstain-1:registered",
-      "ms": 5.868253000000095,
+      "ms": 4.507346999999754,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "abstain-2:registered",
-      "ms": 5.689392000000225,
+      "ms": 4.5072769999997035,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "abstain-3:registered",
-      "ms": 4.851169999999911,
+      "ms": 4.395881999999801,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "abstain-4:registered",
-      "ms": 5.562701000000288,
+      "ms": 4.351814000000104,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "refuse-1:registered",
-      "ms": 6.313972999999805,
+      "ms": 5.2718879999997625,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "refuse-2:registered",
-      "ms": 5.296680999999808,
+      "ms": 4.560216999999739,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "refuse-3:registered",
-      "ms": 6.677980000000389,
+      "ms": 4.576000000000022,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "refuse-4:registered",
-      "ms": 8.606967000000168,
+      "ms": 6.184140999999727,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q01:paraphrase",
-      "ms": 5.836894999999913,
+      "ms": 4.453081999999995,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q02:paraphrase",
-      "ms": 5.101477000000159,
+      "ms": 4.528440000000046,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q03:paraphrase",
-      "ms": 5.417852999999923,
+      "ms": 4.5631499999999505,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q04:paraphrase",
-      "ms": 5.056640000000243,
+      "ms": 4.775184999999965,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q05:paraphrase",
-      "ms": 5.460735000000113,
+      "ms": 5.36819800000012,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q06:paraphrase",
-      "ms": 6.776315000000068,
+      "ms": 5.634288999999626,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q07:paraphrase",
-      "ms": 8.935214999999971,
+      "ms": 7.447480999999698,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q08:paraphrase",
-      "ms": 6.1365099999998165,
+      "ms": 4.39148299999988,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q09:paraphrase",
-      "ms": 8.826544000000013,
+      "ms": 5.944379000000026,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q10:paraphrase",
-      "ms": 6.119118999999955,
+      "ms": 4.541150000000016,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q11:paraphrase",
-      "ms": 6.546611000000212,
+      "ms": 4.429125999999997,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q12:paraphrase",
-      "ms": 7.435607000000346,
+      "ms": 4.421233999999913,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q13:paraphrase",
-      "ms": 5.452844000000368,
+      "ms": 5.451727000000119,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q14:paraphrase",
-      "ms": 6.992331000000377,
+      "ms": 6.49527900000021,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q15:paraphrase",
-      "ms": 6.494299999999839,
+      "ms": 4.7482960000002095,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q16:paraphrase",
-      "ms": 6.210469999999987,
+      "ms": 4.876802000000225,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q17:paraphrase",
-      "ms": 7.070341999999982,
+      "ms": 4.519290000000183,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q18:paraphrase",
-      "ms": 9.456083000000035,
+      "ms": 4.974717999999939,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q19:paraphrase",
-      "ms": 7.274206000000049,
+      "ms": 4.37898099999984,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q20:paraphrase",
-      "ms": 6.578736999999819,
+      "ms": 5.689602999999806,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q21:paraphrase",
-      "ms": 6.6462719999999536,
+      "ms": 5.305761000000075,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q22:paraphrase",
-      "ms": 5.228167999999641,
+      "ms": 4.532629999999699,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q23:paraphrase",
-      "ms": 4.993434999999863,
+      "ms": 5.023744999999963,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/semantic",
       "query": "q24:paraphrase",
-      "ms": 5.450957000000017,
+      "ms": 4.649612000000161,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q01:registered",
-      "ms": 11.946097000000009,
-      "rebuildMs": 4.845443000000159
+      "ms": 6.7977569999998195,
+      "rebuildMs": 2.3242820000000393
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q02:registered",
-      "ms": 6.0240670000002865,
+      "ms": 4.573276999999962,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q03:registered",
-      "ms": 5.288508999999976,
+      "ms": 4.599535999999716,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q04:registered",
-      "ms": 7.191725000000133,
+      "ms": 5.502220999999736,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q05:registered",
-      "ms": 5.328317999999854,
+      "ms": 4.480597999999645,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q06:registered",
-      "ms": 5.094353999999839,
+      "ms": 4.305928000000222,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q07:registered",
-      "ms": 7.7748209999999744,
+      "ms": 4.4132730000001175,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q08:registered",
-      "ms": 5.355345999999827,
+      "ms": 4.385475999999926,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q09:registered",
-      "ms": 5.3160969999999,
+      "ms": 4.352231999999731,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q10:registered",
-      "ms": 5.27279499999986,
+      "ms": 4.607078999999885,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q11:registered",
-      "ms": 5.082550000000083,
+      "ms": 4.352791000000252,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q12:registered",
-      "ms": 5.026539000000412,
+      "ms": 4.243351000000075,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q13:registered",
-      "ms": 4.942312000000129,
+      "ms": 4.457202000000052,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q14:registered",
-      "ms": 5.408703999999943,
+      "ms": 4.299293000000034,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q15:registered",
-      "ms": 6.320816999999806,
+      "ms": 4.38498699999991,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q16:registered",
-      "ms": 6.674698000000262,
+      "ms": 4.332047999999759,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q17:registered",
-      "ms": 5.037224000000151,
+      "ms": 4.693541000000096,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q18:registered",
-      "ms": 4.974576999999954,
+      "ms": 4.405659999999898,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q19:registered",
-      "ms": 7.14898200000016,
+      "ms": 5.640365000000202,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q20:registered",
-      "ms": 5.169781000000057,
+      "ms": 4.631034,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q21:registered",
-      "ms": 5.4368500000000495,
+      "ms": 4.450079000000187,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q22:registered",
-      "ms": 5.604395999999724,
+      "ms": 4.441277999999784,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q23:registered",
-      "ms": 5.389219000000139,
+      "ms": 4.374162000000069,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q24:registered",
-      "ms": 5.1459649999997055,
+      "ms": 4.726786000000175,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "abstain-1:registered",
-      "ms": 5.050424000000021,
+      "ms": 3.5499079999999594,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "abstain-2:registered",
-      "ms": 3.947787000000062,
+      "ms": 3.259093000000121,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "abstain-3:registered",
-      "ms": 3.9449930000000677,
+      "ms": 3.1688600000002225,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "abstain-4:registered",
-      "ms": 4.554838000000018,
+      "ms": 3.2331829999998263,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "refuse-1:registered",
-      "ms": 5.284597999999733,
+      "ms": 4.3897360000000845,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "refuse-2:registered",
-      "ms": 9.763939000000391,
+      "ms": 4.665885000000344,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "refuse-3:registered",
-      "ms": 6.354620000000068,
+      "ms": 4.635853000000225,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "refuse-4:registered",
-      "ms": 5.2712590000001,
+      "ms": 3.266356999999971,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q01:paraphrase",
-      "ms": 4.80151399999977,
+      "ms": 3.573374999999942,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q02:paraphrase",
-      "ms": 4.192576999999801,
+      "ms": 3.232973000000129,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q03:paraphrase",
-      "ms": 7.1617630000000645,
+      "ms": 5.51500199999964,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q04:paraphrase",
-      "ms": 6.138394999999946,
+      "ms": 4.353140000000167,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q05:paraphrase",
-      "ms": 6.612679999999727,
+      "ms": 3.2294809999998506,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q06:paraphrase",
-      "ms": 2.3589230000002317,
+      "ms": 1.4581939999998212,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q07:paraphrase",
-      "ms": 2.5519610000001194,
+      "ms": 1.7041009999998096,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q08:paraphrase",
-      "ms": 4.389106999999967,
+      "ms": 3.1350569999999607,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q09:paraphrase",
-      "ms": 1.450300999999854,
+      "ms": 1.053609999999935,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q10:paraphrase",
-      "ms": 5.265042999999878,
+      "ms": 3.0745050000000447,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q11:paraphrase",
-      "ms": 5.009287999999742,
+      "ms": 3.1140349999996033,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q12:paraphrase",
-      "ms": 4.605752000000393,
+      "ms": 3.2465219999999135,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q13:paraphrase",
-      "ms": 1.7893059999996694,
+      "ms": 1.3950589999999465,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q14:paraphrase",
-      "ms": 4.335051000000021,
+      "ms": 3.2344389999998384,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q15:paraphrase",
-      "ms": 6.579156000000239,
+      "ms": 5.0838089999997464,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q16:paraphrase",
-      "ms": 6.416568999999981,
+      "ms": 5.025632000000314,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q17:paraphrase",
-      "ms": 2.680537000000186,
+      "ms": 1.1356019999998352,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q18:paraphrase",
-      "ms": 2.754007999999885,
+      "ms": 1.42851200000041,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q19:paraphrase",
-      "ms": 6.619243999999981,
+      "ms": 4.938192000000072,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q20:paraphrase",
-      "ms": 1.375851999999668,
+      "ms": 1.0787510000000111,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q21:paraphrase",
-      "ms": 4.400560999999925,
+      "ms": 3.2953410000000076,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q22:paraphrase",
-      "ms": 4.1920179999997345,
+      "ms": 3.3784499999997024,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q23:paraphrase",
-      "ms": 5.277544000000034,
+      "ms": 4.404263999999785,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/lexical",
       "query": "q24:paraphrase",
-      "ms": 6.792029000000184,
+      "ms": 4.212831000000278,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q01:registered",
-      "ms": 10.990752000000157,
-      "rebuildMs": 3.0696860000002744
+      "ms": 8.337593000000197,
+      "rebuildMs": 2.618238999999903
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q02:registered",
-      "ms": 6.995612999999594,
+      "ms": 4.585080000000289,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q03:registered",
-      "ms": 5.951152999999977,
+      "ms": 4.485837000000174,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q04:registered",
-      "ms": 6.273047000000133,
+      "ms": 4.47061100000019,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q05:registered",
-      "ms": 7.618308999999954,
+      "ms": 4.588990000000194,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q06:registered",
-      "ms": 7.304587000000083,
+      "ms": 4.4636279999999715,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q07:registered",
-      "ms": 5.379719999999907,
+      "ms": 4.467188999999962,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q08:registered",
-      "ms": 5.7451240000000325,
+      "ms": 4.411665999999968,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q09:registered",
-      "ms": 5.497960000000148,
+      "ms": 4.607777000000169,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q10:registered",
-      "ms": 5.035549000000174,
+      "ms": 4.3994440000001305,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q11:registered",
-      "ms": 4.814573999999993,
+      "ms": 4.4989660000001095,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q12:registered",
-      "ms": 5.319377999999688,
+      "ms": 4.529276999999638,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q13:registered",
-      "ms": 9.574322999999822,
+      "ms": 4.727832000000035,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q14:registered",
-      "ms": 5.758812999999918,
+      "ms": 4.6709130000003825,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q15:registered",
-      "ms": 6.707662000000255,
+      "ms": 5.746591999999964,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q16:registered",
-      "ms": 5.607608999999684,
+      "ms": 5.123268999999709,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q17:registered",
-      "ms": 5.3641459999998915,
+      "ms": 4.48667499999965,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q18:registered",
-      "ms": 5.512347000000318,
+      "ms": 4.51349399999981,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q19:registered",
-      "ms": 5.834379999999783,
+      "ms": 4.614831000000322,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q20:registered",
-      "ms": 6.070509999999558,
+      "ms": 4.451963999999862,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q21:registered",
-      "ms": 5.8351489999995465,
+      "ms": 4.894960000000083,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q22:registered",
-      "ms": 5.772501999999804,
+      "ms": 4.723782000000028,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q23:registered",
-      "ms": 5.288997999999992,
+      "ms": 4.576978000000054,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q24:registered",
-      "ms": 5.5556479999995645,
+      "ms": 4.984145999999782,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "abstain-1:registered",
-      "ms": 5.187799999999697,
+      "ms": 4.334143999999924,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "abstain-2:registered",
-      "ms": 5.280407000000196,
+      "ms": 4.340709000000061,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "abstain-3:registered",
-      "ms": 5.979089000000386,
+      "ms": 4.72741300000007,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "abstain-4:registered",
-      "ms": 5.656218000000081,
+      "ms": 4.4386249999997744,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "refuse-1:registered",
-      "ms": 5.820483000000422,
+      "ms": 4.52264200000036,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "refuse-2:registered",
-      "ms": 9.466769000000568,
+      "ms": 8.386831000000257,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "refuse-3:registered",
-      "ms": 9.095777999999882,
+      "ms": 6.413217000000259,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "refuse-4:registered",
-      "ms": 6.345331999999871,
+      "ms": 4.351603999999952,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q01:paraphrase",
-      "ms": 9.553511000000071,
+      "ms": 5.137865000000147,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q02:paraphrase",
-      "ms": 7.216867000000093,
+      "ms": 4.524179000000004,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q03:paraphrase",
-      "ms": 7.013213000000178,
+      "ms": 4.446725999999671,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q04:paraphrase",
-      "ms": 5.54810499999985,
+      "ms": 4.962216999999782,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q05:paraphrase",
-      "ms": 6.302101000000221,
+      "ms": 4.698708999999781,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q06:paraphrase",
-      "ms": 5.200300999999854,
+      "ms": 5.0414160000000265,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q07:paraphrase",
-      "ms": 8.911399999999958,
+      "ms": 5.405702000000019,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q08:paraphrase",
-      "ms": 6.503378999999768,
+      "ms": 4.742569000000003,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q09:paraphrase",
-      "ms": 7.117484000000331,
+      "ms": 6.138605000000098,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q10:paraphrase",
-      "ms": 5.988727000000836,
+      "ms": 5.1837500000001455,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q11:paraphrase",
-      "ms": 6.693134999999529,
+      "ms": 6.009191000000101,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q12:paraphrase",
-      "ms": 7.24389599999995,
+      "ms": 5.637641000000258,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q13:paraphrase",
-      "ms": 6.771915000000263,
+      "ms": 6.126941999999872,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q14:paraphrase",
-      "ms": 7.480163999999604,
+      "ms": 5.100081000000046,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q15:paraphrase",
-      "ms": 8.135404999999992,
+      "ms": 6.584464999999909,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q16:paraphrase",
-      "ms": 7.531707000000097,
+      "ms": 8.229899999999816,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q17:paraphrase",
-      "ms": 5.371129999999539,
+      "ms": 4.88637000000017,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q18:paraphrase",
-      "ms": 5.299054999999498,
+      "ms": 4.5534419999999045,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q19:paraphrase",
-      "ms": 8.754189999999653,
+      "ms": 6.838752999999997,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q20:paraphrase",
-      "ms": 5.908271000000241,
+      "ms": 5.326223999999911,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q21:paraphrase",
-      "ms": 5.873071999999411,
+      "ms": 5.411359000000175,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q22:paraphrase",
-      "ms": 5.051332000000002,
+      "ms": 5.213850999999977,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q23:paraphrase",
-      "ms": 5.880963999999949,
+      "ms": 6.076168000000052,
       "rebuildMs": 0
     },
     {
       "row": "local-hybrid/parent-1200/fused",
       "query": "q24:paraphrase",
-      "ms": 5.100080999999591,
+      "ms": 4.609523999999965,
       "rebuildMs": 0
     }
   ],
-  "receiptId": "4e30d0d65a8729c8195ab4a863047b97489a847d3d7f0172fa728e06d532ec7c"
+  "receiptId": "5b00c962ab6b5ee76f5b618e818b371907e26df3fc128a27bb61a7e050c727d5"
 }

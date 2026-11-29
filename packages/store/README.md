@@ -88,7 +88,7 @@ The index changes physical storage without changing trace records or the
 semantic trace-byte budget.
 
 New databases create these indexes when opened. A database created with the
-earlier unindexed MAS model takes them one of two ways, and only one:
+earlier unindexed MAS model takes them in either of two ways:
 
 - **On open.** A writable `openTangleDb` adds each missing index in place, with
   its generated `runId` column, inside its write transaction, where nothing
@@ -96,8 +96,7 @@ earlier unindexed MAS model takes them one of two ways, and only one:
   A read-only open adds nothing and refuses with `JD0002`. Stop every Store and
   worker on the database and retain a verified backup first, as for any
   migration.
-- **Through a saved migration chain**, for an application that keeps one.
-  Apply it before any writable open of the current model:
+- **Through a saved migration chain**, for an application that keeps one:
   1. Stop every Store and worker using the database, retain a verified backup,
      and load the exact prior model saved by the application.
   2. Plan from that model to the current `TANGLE_DB_MODEL` with the selected
@@ -115,12 +114,13 @@ earlier unindexed MAS model takes them one of two ways, and only one:
      Apply that same saved chain with `dryRun` omitted, then verify
      `migrationStatus` and reopen through `openTangleDb`.
 
-Either way the change goes one way. Once the tables hold the indexes, the
-earlier model no longer opens the database (`JD0002`, read-only too), so roll
-back only to a release that declares them. A database whose open already added
-them holds the link's target, and the link's first step fails there (`JD0023`,
-the column exists): do not apply a chain step for these indexes after such an
-open.
+The two agree: where a writable open has already added the indexes, the
+chain's link finds its target in place, and `migrate` records it as applied
+without running its steps (its result lists it under `held`), so the links
+after it still run. `migrationStatus` reports that link pending until a
+`migrate` records it. Either way the change goes one way: once the tables hold
+the indexes, the earlier model no longer opens the database (`JD0002`,
+read-only too), so roll back only to a release that declares them.
 
 Node and Bun regression tests qualify exact trace records, unrelated settings,
 queued jobs and database integrity both ways. Applying the retained chain again

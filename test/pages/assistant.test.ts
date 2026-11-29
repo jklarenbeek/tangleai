@@ -489,7 +489,7 @@ describe('website — WebMCP over @jarenjs/ai', function () {
     assert.deepStrictEqual((await tool('jaren_list_experiments').execute({})).experiments.map((e: any) => e.name), ['demo']);
     assert.deepStrictEqual((await tool('jaren_load_experiment').execute({ name: 'demo' })), { ok: true });
     assert.strictEqual(app.getState().play.source.selector, '$..price', 'the legacy experiment loaded into play');
-    assert.match((await tool('jaren_load_experiment').execute({ name: 'nope' })).error, /no experiment/);
+    assert.match((await tool('jaren_load_experiment').execute({ name: 'nope' })).error, /No saved session is named nope/);
 
     // the share tool builds and copies a play-session link
     assert.strictEqual((await tool('jaren_share_link').execute({})).ok, true);

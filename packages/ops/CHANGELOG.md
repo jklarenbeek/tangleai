@@ -1,5 +1,12 @@
 # @tangleai/ops
 
+## 0.77.0
+
+### Patch Changes
+
+- The browser's background work recovers a store that opens and then fails its first read. When the owner tab closes mid-commit, Chromium's OPFS pool can leave the store damaged in a way the open does not notice (its journal is not rolled back; Jaren corrects that in its next release), and the next owner's runtime then failed reading its jobs (`JD2085`), so background work stopped until the site's data was cleared. The worker now treats damage found while the runtime starts as it treats damage found by the open: it removes the file and starts fresh, the jobs come back from the registry, only the history is lost, and the heartbeat's `recovered` says when. `openRecovering` from `@tangleai/ops/browser` is that step. A job-queue handler's failure, which reaches the page without its cause, is now written to the worker's console with the operation and the cause.
+- @tangleai/os@0.77.0
+
 ## 0.76.0
 
 ### Patch Changes

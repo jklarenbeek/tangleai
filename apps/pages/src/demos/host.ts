@@ -9,6 +9,8 @@ import { registerModelContext } from '@tangleai/agents';
 import { mountAssistant } from '@tangleai/assistant/component';
 import { mountGame } from './game/mount.ts';
 import { mountPlay } from './playground/mount-play.ts';
+import { jarenLanguage, jarenMessages } from './jaren-language.ts';
+import { t } from '../os/i18n.ts';
 import { createPageToolbox, SYSTEM_PROMPT } from './playground/toolbox.ts';
 import { projectHost, operatorRegistry } from './playground/services.ts';
 import { projectTemplate, PROJECT_TEMPLATE_CARDS, sharedProject, singleAppProject } from './playground/projectTemplates.ts';
@@ -25,6 +27,8 @@ export function mountPageHost(options: {
   landingNode?: HTMLElement;
   /** Windowed: each surface is attached into a window by the host instead of shown by route. */
   windowed?: boolean;
+  /** The language the host speaks (`nl`, `zh-TW`): Studio, Flow and Data draw from Jaren's pack for it, and Play starts in it until the reader picks another. */
+  language?: string;
   [key: string]: any;
 }) {
   let appliedToken: any = null;
@@ -44,6 +48,8 @@ export function mountPageHost(options: {
     panes[key] = { section, host };
   }
   const common = { schedule: options.schedule, onError: options.onError };
+  const messages = jarenMessages(options.language), playLocale = jarenLanguage(options.language);
+  const studio = messages ? { messages } : {};
   /** The model settings: the mounted assistant's, or the host's own. */
   const settingsOf = () => assistant ? assistant.read().settings : options.settings?.() ?? {};
   const dataRuntime = () => createProjectDataRuntime({ createWorker: options.projectWorker });
@@ -52,15 +58,17 @@ export function mountPageHost(options: {
     if (editors[key]) return editors[key];
     const host = panes[key].host;
     if (key === 'project') editors[key] = mountStudioEditor(host, {
-      ...common, host: projectHost,
+      ...common, ...studio, host: projectHost,
       project: snapshots.project ?? projectTemplate('starter'), projectData: dataRuntime(),
       templates: PROJECT_TEMPLATE_CARDS, projectTemplate, debounceMs: options.debounceMs, download: options.download,
     });
-    if (key === 'play') editors[key] = mountPlay(host, { ...common, ...options, state: snapshots.play, store: playStore });
+    if (key === 'play') editors[key] = mountPlay(host, { ...common, ...options,
+      // the reader's own choice on the Messages pane outlives the host's language
+      state: snapshots.play ?? (playLocale ? { locale: playLocale } : undefined), store: playStore });
     if (key === 'flow') {
       const saved = snapshots.flow;
       editors[key] = mountFlowEditor(host, {
-        ...common, kind: saved?.kind ?? null, document: saved?.document ?? null,
+        ...common, ...studio, kind: saved?.kind ?? null, document: saved?.document ?? null,
         input: saved?.input, templates: FLOW_TEMPLATES, template: flowTemplate,
         tasks: {
           lookup: async ({ input }: { input?: any; }, signal: any) => {
@@ -76,7 +84,7 @@ export function mountPageHost(options: {
     }
     if (key === 'data') {
       editors[key] = mountDataEditor(host, {
-        ...DATA_EXAMPLE, ...common, operators: operatorRegistry,
+        ...DATA_EXAMPLE, ...common, ...studio, operators: operatorRegistry,
         transport: options.transport, lifecycleTarget: options.lifecycleTarget ?? {},
       });
     }
@@ -131,7 +139,7 @@ export function mountPageHost(options: {
     navigate('#/flow'); return { ok: true as const, ...ensure('flow').read() };
   }
   function save(name: any) {
-    if (typeof name !== 'string' || !name.trim()) return { ok: false as const, error: 'Give the work a name first.' };
+    if (typeof name !== 'string' || !name.trim()) return { ok: false as const, error: t('host/name-first') };
     if (page === 'project') { docStore.save(name, { engine: 'project', project: { ...ensure('project').read().document, name }, savedAt: new Date().toISOString() }); updateSaved(); return { ok: true as const, names: docStore.names() }; }
     playStore.save(name, { ...sessionOf(ensure('play').read()), savedAt: new Date().toISOString() });
     ensure('play').dispatch('play/saved', { name, names: playStore.names() }); return { ok: true as const, names: playStore.names() };
@@ -143,20 +151,20 @@ export function mountPageHost(options: {
         : record.engine === 'studio' ? singleAppProject(record.inputs?.doc) : sharedProject(record);
       if (!candidate) {
         const session = legacyExperimentToSession(record.engine, record.inputs);
-        if (!session) return { ok: false as const, error: 'This record has no supported project or engine.' };
+        if (!session) return { ok: false as const, error: t('host/no-project') };
         navigate('#/play'); ensure('play').replace(session, name); return { ok: true as const };
       }
       const editor = ensure('project'), result = await editor.replace(candidate, { expectedRevision: editor.read().revision }); if (result.ok) navigate('#/project'); return result;
     }
-    const session = playStore.load(name); if (!session) return { error: `no experiment named '${name}'` };
+    const session = playStore.load(name); if (!session) return { error: t('host/no-session', { name }) };
     navigate('#/play'); ensure('play').replace(session, name); return { ok: true as const };
   }
   async function share() {
     const value = page === 'project' ? { e: 'project', i: { project: ensure('project').read().document } } : sessionOf(ensure('play').read());
-    const token = encodeShare(value); if (token.length > 8000) return { ok: false as const, error: 'Too large for a share link; download the document instead.' };
+    const token = encodeShare(value); if (token.length > 8000) return { ok: false as const, error: t('host/too-large') };
     const hash = `#/${page === 'project' ? 'project' : 'play'}?s=${token}`;
-    if (!options.share) return { ok: false as const, error: 'Clipboard sharing is unavailable here.', hash };
-    const url = await options.share(hash); return url ? { ok: true as const, url, note: 'A share link was copied to the clipboard.' } : { ok: false as const, error: 'The share link could not be copied.', hash };
+    if (!options.share) return { ok: false as const, error: t('host/no-clipboard'), hash };
+    const url = await options.share(hash); return url ? { ok: true as const, url, note: t('host/shared') } : { ok: false as const, error: t('host/link-failed'), hash };
   }
   const toolbox = createPageToolbox({
     project: () => ensure('project'), play: () => ensure('play'), flow: () => ensure('flow'), data: () => ensure('data'),
@@ -180,19 +188,19 @@ export function mountPageHost(options: {
   async function refreshWebMcp() { const epoch = ++bindingEpoch; await binding.dispose(); if (!disposed && epoch === bindingEpoch) return registerWebMcp().ready; }
   // The host's saved-project bar sits above the packaged project editor.
   const toolbar = element('div', panes.project.section); toolbar.className = 'demo-project-toolbar'; panes.project.section.insertBefore(toolbar, panes.project.host);
-  const nameInput = element('input', toolbar); nameInput.setAttribute('aria-label', 'Project name'); nameInput.placeholder = 'Project name';
-  const savedSelect = element('select', toolbar); savedSelect.setAttribute('aria-label', 'Saved project');
+  const nameInput = element('input', toolbar); nameInput.setAttribute('aria-label', t('host/project-name')); nameInput.placeholder = t('host/project-name');
+  const savedSelect = element('select', toolbar); savedSelect.setAttribute('aria-label', t('host/saved-project'));
   const status = element('span', toolbar); status.setAttribute('role', 'status');
   function updateSaved() {
     while (savedSelect.firstChild) savedSelect.removeChild(savedSelect.firstChild);
-    element('option', savedSelect, 'Open saved project').value = ''; for (const name of docStore.names()) element('option', savedSelect, name).value = name;
+    element('option', savedSelect, t('host/open-saved')).value = ''; for (const name of docStore.names()) element('option', savedSelect, name).value = name;
   }
   updateSaved();
-  const button = (label: any, run: any) => { const btn = element('button', toolbar, label); btn.type = 'button'; listen(btn, 'click', () => { void Promise.resolve().then(run).then((r: any) => { status.textContent = r?.error ?? (r?.ok ? label + ' complete' : 'Unavailable'); }, (e: any) => { status.textContent = e.message; }); }); };
-  button('Save', () => save(nameInput.value)); button('Share', share);
-  button('Download', () => { const done = options.download?.('tangle-project.json', JSON.stringify(ensure('project').read().document, null, 2)); return { ok: done === true }; });
-  button('Delete saved', () => { const name = savedSelect.value; if (!name) return { error: 'Choose a saved project.' }; docStore.remove(name); updateSaved(); return { ok: true as const }; });
-  listen(savedSelect, 'change', () => { if (savedSelect.value) void load(savedSelect.value).then((r: any) => { status.textContent = r.ok ? 'Project opened' : r.error ?? 'Project refused'; }); });
+  const button = (label: string, done: string, run: any) => { const btn = element('button', toolbar, label); btn.type = 'button'; listen(btn, 'click', () => { void Promise.resolve().then(run).then((r: any) => { status.textContent = r?.error ?? (r?.ok ? done : t('host/unavailable')); }, (e: any) => { status.textContent = e.message; }); }); };
+  button(t('host/save'), t('host/saved'), () => save(nameInput.value)); button(t('host/share'), t('host/shared'), share);
+  button(t('host/download'), t('host/downloaded'), () => { const done = options.download?.('tangle-project.json', JSON.stringify(ensure('project').read().document, null, 2)); return { ok: done === true }; });
+  button(t('host/delete-saved'), t('host/deleted'), () => { const name = savedSelect.value; if (!name) return { error: t('host/choose-saved') }; docStore.remove(name); updateSaved(); return { ok: true as const }; });
+  listen(savedSelect, 'change', () => { if (savedSelect.value) void load(savedSelect.value).then((r: any) => { status.textContent = r.ok ? t('host/opened') : r.error ?? t('host/refused'); }); });
   setRoute(options.hash ?? '#/');
   /** Windowed hosts: put one surface into a node (a window) and start it; detach keeps its work. */
   function attach(key: string, node: HTMLElement) {

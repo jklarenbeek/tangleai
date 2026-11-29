@@ -327,24 +327,29 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   did; no benchmark claim reaches a surface before the matrix above has put a
   number behind it. *Closes on:* n/a — surface work, held to the content rule.
 
-- [ ] **The Pages site's other pages in every language.**
+- [ ] **The Pages site's last English: the Adventure game and the classic page.**
   Tangle is used globally and must allow English and every language
   `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,
   Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese. The
   assistant, the OS chrome (`@tangleai/os/messages/*`), the Pages desktop
-  (`apps/pages/src/os`, one choice in Settings → Appearance, Arabic mirrored)
-  and the compiled desktop app (`apps/desktop/src/ui/messages`, following the
-  WebView's language) do, each checked by a sentinel render and a render per
-  language. The Pages site's other pages (the classic home page and its demos
-  outside the desktop) still write their visible English as literals outside
-  any catalogue. *Wanted:* their visible text from catalogues with the same
-  eleven packs, and layouts that mirror for right-to-left. *Constraint:* the
-  formal register the other packs use; no English left beyond named owners;
-  the home page's dated benchmark sentences keep their numbers and their
-  caveats exactly. *Stands on:* `@jarenjs/core/message`, the packs above and
-  their sentinel checks. *Closes on:* a sentinel render of those pages finding
-  no literal outside a catalogue, and a render in each language finding no
-  English beyond named owners.
+  (`apps/pages/src/os`, one choice in Settings → Appearance, Arabic mirrored),
+  the authoring windows inside it (Studio, Flow and Data from Jaren's own packs,
+  Play starting in the desktop's language, Studio's saved-project bar and Move
+  data from the Pages catalogue) and the compiled desktop app
+  (`apps/desktop/src/ui/messages`, following the WebView's language) do, each
+  checked by a sentinel render and a render per language. Example and template
+  content (Play's examples, Studio's project templates, Flow's machines) stays
+  English as Jaren's own examples do. Two places still write their visible
+  English as literals outside any catalogue: the Adventure game's own controls
+  and messages (`apps/pages/src/demos/game`), and the classic page
+  (`classic.html`, a no-index test target: its headings and its own assistant).
+  *Wanted:* their visible text from catalogues with the same eleven packs, and
+  layouts that mirror for right-to-left. *Constraint:* the formal register the
+  other packs use; no English left beyond named owners.
+  *Stands on:* `@jarenjs/core/message`, the Pages catalogue and its packs, and
+  their sentinel checks. *Closes on:* a sentinel render of the game and the
+  classic page finding no literal outside a catalogue, and a render in each
+  language finding no English beyond named owners.
 
 - [ ] **An operations desktop for background work.** A business depends on
   work that runs unattended — syncs, imports, pushes to other systems,

@@ -36,7 +36,7 @@ test('conflicts preflight every slot; failed writes are visible and a partial im
   const bundle = exportBrowserData({ transcript: slot({ messages: [{ content: 'kept' }] }), game: slot('save') }, ['transcript', 'game']);
   const transcript = slot(), game = slot('different');
   await assert.rejects(importBrowserData(bundle, { transcript, game }), /different data/); assert.equal(transcript.count(), 0);
-  await assert.rejects(importBrowserData(bundle, { transcript, game: { read: () => null, write: () => false } }), /completed: transcript/);
+  await assert.rejects(importBrowserData(bundle, { transcript, game: { read: () => null, write: () => false } }), /completed: Conversation/);
   const resumed = await importBrowserData(bundle, { transcript, game: slot() });
   assert.deepEqual(resumed.unchanged, ['transcript']); assert.deepEqual(resumed.written, ['game']); assert.equal(transcript.count(), 1);
 });

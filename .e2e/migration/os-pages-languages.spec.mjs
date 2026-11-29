@@ -7,9 +7,12 @@
  */
 import { test, expect } from './playwright.mjs';
 import { pagesMessagesEn } from '../../apps/pages/src/os/messages.ts';
+import { studioMessagesEn, ADDABLE_KINDS } from '@jarenjs/studio';
+import { PROJECT_TEMPLATES } from '../../apps/pages/src/demos/playground/projectTemplates.ts';
+import { de as jarenDe } from '@jarenjs/locales';
 
 /** Windows the Pages desktop draws itself (Jaren's applications bring their own catalogues). */
-const OWN = ['welcome', 'settings', 'about', 'todo', 'calendar', 'loop', 'docs', 'benchmarks', 'charts', 'collections', 'web', 'jobs'];
+const OWN = ['welcome', 'settings', 'about', 'todo', 'calendar', 'loop', 'docs', 'benchmarks', 'charts', 'collections', 'web', 'jobs', 'transfer'];
 
 /** The day and month names `Intl` writes in a language: the browser's, never a catalogue's. */
 const intlNames = (page, lang) => page.evaluate((lang) => {
@@ -109,4 +112,33 @@ test('one choice reaches the assistant and Jaren\'s applications too, and the pi
   await page.waitForFunction(() => window.tangleOs?.kernel);
   expect(new URL(page.url()).searchParams.has('lang')).toBe(false);
   await expect(page.locator('html')).toHaveAttribute('lang', 'nl');
+});
+
+test('Studio, Playground, Flow and Data speak the desktop\'s language through Jaren\'s own packs', async ({ page }) => {
+  // the studio's words that Jaren's German pack writes differently, as each window draws them
+  const english = new Set(Object.entries(studioMessagesEn).filter(([k, v]) => typeof v === 'string' && !v.includes('{') && v.trim().length > 3
+    && typeof jarenDe[k] === 'string' && jarenDe[k].trim() !== v.trim()).map(([, v]) => v.trim()));
+  // what the windows show as content, not as the studio's words: Tangle's project templates and the file kinds, English by design
+  const content = new Set(ADDABLE_KINDS);
+  const collect = (value) => { if (typeof value === 'string') content.add(value.trim()); else if (value && typeof value === 'object') for (const v of Object.values(value)) collect(v); };
+  collect(PROJECT_TEMPLATES);
+  for (const value of content) english.delete(value);
+  const german = new Set(Object.keys(studioMessagesEn).filter(k => typeof jarenDe[k] === 'string' && !jarenDe[k].includes('{')).map(k => jarenDe[k].trim()));
+  await page.addInitScript(() => localStorage.setItem('tangle-os-welcomed', '1'));
+  await page.goto('/?lang=de');
+  await page.waitForFunction(() => window.tangleOs?.kernel);
+  for (const module of ['studio', 'playground', 'flow', 'data']) {
+    await page.evaluate((m) => { const d = window.tangleOs.desktop; for (const w of d.state().windows) d.close(w.id); d.open(m); }, module);
+    const content = page.locator(`.tos-window[data-module="${module}"] .tos-content`);
+    await expect(content).not.toBeEmpty();
+    const found = await content.evaluate((root) => {
+      const out = new Set();
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) { const t = n.textContent.trim(); if (t && n.parentElement.checkVisibility?.() !== false) out.add(t); }
+      for (const el of root.querySelectorAll('[aria-label], [title], [placeholder]')) for (const a of ['aria-label', 'title', 'placeholder']) { const v = el.getAttribute(a)?.trim(); if (v) out.add(v); }
+      return [...out];
+    });
+    expect.soft(found.filter(t => english.has(t)), `${module}: the studio's English left`).toEqual([]);
+    expect.soft(found.some(t => german.has(t)), `${module}: draws Jaren's German`).toBe(true);
+  }
 });

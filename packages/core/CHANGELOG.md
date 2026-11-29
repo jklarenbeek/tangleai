@@ -1,5 +1,16 @@
 # @tangleai/core
 
+## 0.77.0
+
+### Minor Changes
+
+- The Pages desktop's authoring windows speak the desktop's language. Studio, Flow and Data draw their words from Jaren's own pack for it; Play starts its Messages pane in it until the reader picks another, and the reader's choice still wins. Studio's saved-project bar and the Move data window come from the Pages catalogue in all eleven packs, the refusals of an import included. Example and template content (Play's examples, Studio's templates, Flow's machines) stays English, as Jaren's examples do. Move data's import status now reads `Imported: 3; already the same: 0` in English, and it names the parts it moves (Conversation, Assistant memory, Adventure, Studio projects, Playground sessions) instead of their storage keys.
+
+### Patch Changes
+
+- Build on Jaren 0.248.0. A saved migration chain no longer stalls on a database whose writable open already added its indexes: where the database already holds a link's target, `migrate` records the link as applied without running its steps (its result lists it under `held`, which is part of `applied`), and the links after it run. For the MAS trace indexes, the `@tangleai/store` README's two routes, on open or through a chain, now agree, and the note that an application must apply its chain before any writable open is withdrawn. A writable open also adds an entity's declared non-unique index in place now (on PostgreSQL under a SHARE lock; build a large one ahead with `CREATE INDEX CONCURRENTLY` under the declared name). Mermaid diagrams drawn with tooltips show sequence notes, block frames, labelled sections and relation labels in their tooltips, and a sequence block label holding `<br>` draws in lines. No store table changes: a store this release writes still opens under the previous release.
+- @tangleai/context@0.77.0
+
 ## 0.76.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/outcomes",
-  "version": "0.76.0",
+  "version": "0.77.0",
   "description": "Evidenced decisions, deterministic retrospective checks and explicitly approved artifact promotion",
   "license": "MIT",
   "type": "module",
@@ -23,15 +23,15 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.247.0",
-    "@jarenjs/json": "0.247.0",
-    "@jarenjs/validate": "0.247.0",
-    "@tangleai/core": "0.76.0",
-    "@tangleai/memory": "0.76.0",
-    "@tangleai/models": "0.76.0",
-    "@tangleai/agents": "0.76.0",
-    "@tangleai/config": "0.76.0",
-    "@jarenjs/contract": "0.247.0"
+    "@jarenjs/core": "0.248.0",
+    "@jarenjs/json": "0.248.0",
+    "@jarenjs/validate": "0.248.0",
+    "@tangleai/core": "0.77.0",
+    "@tangleai/memory": "0.77.0",
+    "@tangleai/models": "0.77.0",
+    "@tangleai/agents": "0.77.0",
+    "@tangleai/config": "0.77.0",
+    "@jarenjs/contract": "0.248.0"
   },
   "private": false,
   "types": "./src/index.ts",

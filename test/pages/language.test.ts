@@ -5,6 +5,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { LANGUAGES, catalogues, dirOf, resolveLanguage, supported } from '../../apps/pages/src/os/language.ts';
+import { jarenLanguage, jarenMessages } from '../../apps/pages/src/demos/jaren-language.ts';
+import { studioMessagesEn } from '@jarenjs/studio';
 
 describe('the desktop language', () => {
   it('follows the browser until the person chooses, and only in a language it speaks', () => {
@@ -28,5 +30,18 @@ describe('the desktop language', () => {
     const sentinel = catalogues('sentinel');
     assert.equal(sentinel.os?.['menu/settings'], '⟦menu/settings⟧');
     assert.equal(sentinel.pages, 'sentinel');
+  });
+  it('reaches Jaren\'s applications in every language the desktop speaks but English', () => {
+    for (const { code } of LANGUAGES) {
+      if (code === 'en') { assert.equal(jarenLanguage(code), null); assert.equal(jarenMessages(code), undefined); continue; }
+      assert.equal(jarenLanguage(code), code.toLowerCase(), `${code} is Play's code`);
+      const messages = jarenMessages(code)!;
+      // the studio's Run button, in the language's own words
+      const run = messages['studio/project/run']?.({});
+      assert.equal(typeof run, 'string', `${code} has the studio's ids`);
+      assert.notEqual(run, (studioMessagesEn as any)['studio/project/run'], `${code} translates the studio`);
+      assert.equal(jarenMessages(code), messages, 'compiled once');
+    }
+    assert.equal(jarenLanguage('sentinel'), null);
   });
 });

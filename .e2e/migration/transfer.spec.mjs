@@ -42,11 +42,11 @@ test('explicit old-origin export imports once and a second import makes no write
   await page.locator('.demo-transfer summary').click();
   const file = page.getByLabel('Import browser data');
   await file.setInputFiles({ name: 'old-browser-data.json', mimeType: 'application/json', buffer: bytes });
-  await expect(page.locator('#data-transfer-controls [role="status"]')).toContainText('Imported 3 slots');
+  await expect(page.locator('#data-transfer-controls [role="status"]')).toContainText('Imported: 3; already the same: 0');
   const first = await page.evaluate(() => ({ chat: localStorage.getItem('tangle-ai-chat'), ledger: localStorage.getItem('tangle-ai-ledger'), game: localStorage.getItem('tangle-game') }));
   await page.evaluate(() => { window.transferWrites = 0; const set = Storage.prototype.setItem; Storage.prototype.setItem = function(...args) { window.transferWrites++; return set.apply(this, args); }; });
   await file.setInputFiles({ name: 'old-browser-data.json', mimeType: 'application/json', buffer: bytes });
-  await expect(page.locator('#data-transfer-controls [role="status"]')).toContainText('Imported 0 slots; 3 already matched');
+  await expect(page.locator('#data-transfer-controls [role="status"]')).toContainText('Imported: 0; already the same: 3');
   const second = await page.evaluate(() => ({ chat: localStorage.getItem('tangle-ai-chat'), ledger: localStorage.getItem('tangle-ai-ledger'), game: localStorage.getItem('tangle-game') }));
   expect(second).toEqual(first); expect(await page.evaluate(() => window.transferWrites)).toBe(0);
   expect(await page.evaluate(() => Object.fromEntries(['jaren-ai', 'jaren-ai-chat', 'jaren-ai-ledger', 'jaren-game'].map(k => [k, localStorage.getItem(k)])))).toEqual(old);

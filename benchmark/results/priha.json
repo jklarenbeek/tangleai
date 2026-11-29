@@ -1507,15 +1507,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "e35fb6258313fcc8aaf5c7e8a1a473de0d09b08dbea4676e36215afe572bce7c"
+        "sha256": "e067637fa499c4f9020504feed624539e1a861e1c2addca97fc0f02f0d157599"
       },
       {
         "path": "package.json",
-        "sha256": "7ddb178aa4bcaa16c6c1d7b1e052a84b739bf7db132fa6bda09708d14c9e449c"
+        "sha256": "7d84fe68f83f29fb261d3499f182afea357dd102be566624ca542388ca4058b5"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "efc8ba2dca1173ed35ed06a71d99bcf268fbc87f7088b4609bfc1b3a36dcdc5a"
+        "sha256": "4099eff63d4fb418449205a0a9897d639db136b6d419da4779ea760c6479a155"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -1563,7 +1563,7 @@
       },
       {
         "path": "packages/config/package.json",
-        "sha256": "c38564de9d07de25e23e2e560e14a9b07265439162f673876b86f1ff70e49aa0"
+        "sha256": "a65dbefcf52e9eadd8d227e09c8d978198722be2a63c8aef4494e6b08f3e2f24"
       },
       {
         "path": "packages/config/schemas/profile-registry.schema.json",
@@ -1599,7 +1599,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "238a0c65d14a41b8ff17223a272099edca294b064bf0e55374c205d649f27d6b"
+        "sha256": "a5f2b72904790f0d4d74865c119679e3036e246d5a1358f798e34fbb60c3afd1"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -1655,7 +1655,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "0a601e57bc9e041b13a155ff99c4f5eb1f992cf7c1eb1bdd8afc85cc4e78ddf2"
+        "sha256": "00e9f889b4761a41f613ce28e30cc5e79df7fcdf7ec05cbfdb2fca800f65e3c6"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -1731,7 +1731,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "1abe623a19da1e1a58081536e3e57c9671d601b1b0b9cd0b0f56a7c410e14088"
+        "sha256": "a12f36efb18d49d451d6e7f9be49203aac7ed7ac3167d656274572e02171ebba"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -1783,7 +1783,7 @@
       },
       {
         "path": "packages/evolve/package.json",
-        "sha256": "f83cb31845a184c2edf45f561e22d7cd93170a96775f718c2fedf852ed4cf996"
+        "sha256": "41631a4bb260924db2d618a7b3be9f59a8b54244069f70ef98318692a5efb1eb"
       },
       {
         "path": "packages/evolve/schemas/evolve.contract.json",
@@ -1971,7 +1971,7 @@
       },
       {
         "path": "packages/experiential/package.json",
-        "sha256": "9012f3f1099a30c1e09b4bf390d65f5f3d34ff1019c39f62b653d71757bd3396"
+        "sha256": "eeb1cdd726ed8585611bdf267274ca412cc98ec8e283679766bcff0627938682"
       },
       {
         "path": "packages/experiential/schemas/experiential.contract.json",
@@ -2115,7 +2115,7 @@
       },
       {
         "path": "packages/forecast/package.json",
-        "sha256": "5538b23322f26e2694963503aa42b436a19fb877c044b34c65f077caebb457e4"
+        "sha256": "ca705107f6e34f24d64848f005677baa4ef199a3ef711bd55ed1e89d98686583"
       },
       {
         "path": "packages/forecast/schemas/forecast.contract.json",
@@ -2291,7 +2291,7 @@
       },
       {
         "path": "packages/gmpl/package.json",
-        "sha256": "bcc493eba4440354182b0c4a783f734aacc86ddd8c46cc310956fdcb6838545d"
+        "sha256": "2d06688fd63a29f14a4383b89db209b4862d5e587a28fc359c8e63454f5e4361"
       },
       {
         "path": "packages/gmpl/schemas/gmpl.schema.json",
@@ -2411,7 +2411,7 @@
       },
       {
         "path": "packages/grounding/package.json",
-        "sha256": "7724d03104d57ced6958917ab38a3cdc3b79ec8de3aba59c6ba6a65f3646a9f3"
+        "sha256": "46533131f0adb817ba53841b7a552b809e118cbf8af56397463c337cf6e87239"
       },
       {
         "path": "packages/grounding/profiles/priha-hk.json",
@@ -2563,7 +2563,7 @@
       },
       {
         "path": "packages/hera/package.json",
-        "sha256": "92fc67c871b463e660db67be42de9da5caa187a23d4d8ac943149409ce26fccc"
+        "sha256": "f01c414a47b0f825dcafa58f96365a84fa0b4fdd27036beb5a880d9ce69bf57a"
       },
       {
         "path": "packages/hera/schemas/hera-definition.json",
@@ -2735,7 +2735,7 @@
       },
       {
         "path": "packages/jaren/package.json",
-        "sha256": "18149c09df7321e62aed8548744166f00413f52ca4e65d402795cecc25922ea6"
+        "sha256": "632b03d9606c3a32bc2c49139b35503f26be71d82f3fd2d51a146ab7444f6bb2"
       },
       {
         "path": "packages/jaren/src/data.ts",
@@ -2775,7 +2775,7 @@
       },
       {
         "path": "packages/lightrag/package.json",
-        "sha256": "38acd6b937a5bdfd1192061a8fe07ca639d8b3a60591f215660e57f935eccb13"
+        "sha256": "bcff9c84874355269c86a24186480f81cf2615703fc86fc934cb556f8be1f59a"
       },
       {
         "path": "packages/lightrag/schemas/lightrag.schema.json",
@@ -2907,7 +2907,7 @@
       },
       {
         "path": "packages/linq/package.json",
-        "sha256": "c7635870cf96fb9a61247493f6229871e3e7d6084263257943112381b1ebdda5"
+        "sha256": "dae3ec77cfa04f33529405f2e6a7926eadeeb6142560eaf7314e15cd65ea0ee6"
       },
       {
         "path": "packages/linq/src/errors.ts",
@@ -2923,7 +2923,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "bfe003e0f998f0992edc0804b34886f88ea45dee73cda00ab54807ab9f385055"
+        "sha256": "9139f597e3a375aa82d629881190a60d218b2d8335c552a4001078aa2bd60c29"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -3055,7 +3055,7 @@
       },
       {
         "path": "packages/memory/package.json",
-        "sha256": "8b2df2ee7a7fc45b4347bde83530c3963b03dc8095d36f274139a686adade21b"
+        "sha256": "c2d6e400a00225199ef03de9ccb21afb4c1f4e1beb09c4871e68a2e8642b3775"
       },
       {
         "path": "packages/memory/schemas/policy.contract.json",
@@ -3275,7 +3275,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "d2314cd07336cd252517a86ffc1a257a8c1a43dcf2e3d65a4d09345cc96055d6"
+        "sha256": "d67b4c76d09ee2898d86174db51cd4819bf712c1bd0ad1b4968b2432ff8e951d"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -3343,11 +3343,11 @@
       },
       {
         "path": "packages/ops/package.json",
-        "sha256": "b99aa29701b21ee204e910c196ea2d630d629aaee475840808f183012013628e"
+        "sha256": "b7b5f8d7a93ea1857977524b10062e69dfe4907f16328c806d367e1d8d0d1ebc"
       },
       {
         "path": "packages/ops/src/browser.ts",
-        "sha256": "bd99d71fa949f1ba4577d44d71a71576a0be9ec0d2753fd4fc2da4d5be0e0f0b"
+        "sha256": "850bd73c3c71886a1aa970d6837ef6536c89624ec0e39e89a13f19337bde546c"
       },
       {
         "path": "packages/ops/src/events.ts",
@@ -3387,7 +3387,7 @@
       },
       {
         "path": "packages/outcomes/package.json",
-        "sha256": "57db0f6ea73aa9a6fb5f4595415b4157995f7f78ea799bc2d40d0e2487dddcb5"
+        "sha256": "4a9a92b328611973012ec6fe8205b0077cdd4beae1b89fd3978da17c7f167f21"
       },
       {
         "path": "packages/outcomes/schemas/direction-delta.schema.json",
@@ -3519,7 +3519,7 @@
       },
       {
         "path": "packages/pipeline/package.json",
-        "sha256": "70f7bf2746e22c3382f5d60f2086ad230d607e1a39528de492e9fafc3d6894d9"
+        "sha256": "451fcb3463272e423cf289f3abe3033d21478591c6f654d820e470e5a5ffa24c"
       },
       {
         "path": "packages/pipeline/src/dag.ts",
@@ -3555,7 +3555,7 @@
       },
       {
         "path": "packages/research/package.json",
-        "sha256": "d8ed2fc99359d94e92ac0da837184d2c3ce083c52a029bb07dd0dda22d8b846e"
+        "sha256": "b1c60803af17273d5e0af93ae5730797ff53f9f0bca40f7a10058fa2b2d11a9b"
       },
       {
         "path": "packages/research/schemas/decay-hypothesis.schema.json",
@@ -4007,7 +4007,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "0cecbb8b9ab8c6243a4668f840cd63a1e6300dd8c2c0fdfdb308b28b312259cf"
+        "sha256": "e92b5f9428bf553ba2c27bd0a2427d3af68ff6a3070db4305429bb5f8320f35c"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -4215,7 +4215,7 @@
       },
       {
         "path": "packages/trace2skill/package.json",
-        "sha256": "bd3eabacb656ab832b3b59425df97c903b0786e792c99e46f2ddc18ffbf83d70"
+        "sha256": "6d3149207729789525cb5337e368b3a528367f3c2f2ef621ee4934d6886fd93d"
       },
       {
         "path": "packages/trace2skill/schemas/trace2skill.schema.json",
@@ -4347,7 +4347,7 @@
       },
       {
         "path": "packages/trading/package.json",
-        "sha256": "543243a4be4f564bb6e87e361cdc18269a1b6a2f889c564c39c8870d2fb7c366"
+        "sha256": "9e1f41ee556add22bec105a666c2c3d0c5cef2895b290e027c4d9097d7da4baf"
       },
       {
         "path": "packages/trading/schemas/trading.schema.json",
@@ -4478,7 +4478,7 @@
         "sha256": "6d610eb2919267727161294689f571c2df33166707a2fc60741f3bd152cdcd9e"
       }
     ],
-    "sha256": "aa75dc8376c64be71722474c536686ff6a4aa43ea05a52312a6e4e3992132abf"
+    "sha256": "f6b65e6efd7aa66625997358c8ffc6687d84f3bc69e766187f832a21a1ce1160"
   },
   "fixtureSource": {
     "files": [
@@ -69668,7 +69668,7 @@
     "status": "not-run",
     "plan": {
       "registrationId": "46a22a6e31eb256cb4a2b5a58346037f50601bb527dbf64bf76013a26ecc45ca",
-      "sourceSha256": "aa75dc8376c64be71722474c536686ff6a4aa43ea05a52312a6e4e3992132abf",
+      "sourceSha256": "f6b65e6efd7aa66625997358c8ffc6687d84f3bc69e766187f832a21a1ce1160",
       "fixtureId": "7f8d166096abe1c31d3604c720e7d938f2bc90f030d938a55f817901bd2930ea",
       "fixtureSourceSha256": "4762070112c1aa7cd32015ffa39f087bd3ab12998f266bb7ba57f3bd684abd33",
       "wire": {
@@ -69752,7 +69752,7 @@
         "robotsPerHop": true
       },
       "cacheHits": 0,
-      "planId": "08250180e429607fd74a26f4f0fab825d033c7e146340fa68eb7aaa553a8843e"
+      "planId": "833af9da18515db3ddd41b6f1a3f005b5f83212016499fe8bb024428af37a104"
     },
     "physicalRequests": 0,
     "reason": "A new explicit approval naming this exact plan is required. This registration is not a provider receipt; live quality and healthcare deployment remain unmeasured.",
@@ -69999,5 +69999,5 @@
     "failedControls": 0,
     "providerRequests": 0
   },
-  "reportId": "585f939d15226855e606bf4689154e2979b0fe299bf463714633f02031641108"
+  "reportId": "01c8362e41034b5fbd605e255e91eb9cb2f08c84bc1300e14cc323317477f2e6"
 }

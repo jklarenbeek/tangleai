@@ -63,4 +63,32 @@ describe('a damaged store', () => {
     assert.equal(damaged(new Error('NoModificationAllowedError: access handle held')), false);
     assert.equal(damaged(undefined), false);
   });
+
+  it('is discarded and booted once more whether the open or the first read finds it damaged', async () => {
+    const { openRecovering } = await import('../../packages/ops/src/browser.ts');
+    // the closed owner tab's worker left a file that opens, then fails the runtime's first read (seen in Chromium)
+    const corrupt = new Error('JD2085: the database file is corrupt or not a database: SQLITE_CORRUPT: sqlite3 result code 11: database disk image is malformed at /jobs');
+    const steps = (failures: unknown[]) => {
+      const log: string[] = [];
+      return { log, steps: {
+        boot: async (recovered?: string) => { log.push(`boot ${recovered ?? 'fresh'}`); const failure = failures.shift(); if (failure) throw failure; return { runtime: 'started' }; },
+        discard: async () => { log.push('discard'); },
+        now: () => '2026-11-29T01:00:00.000Z',
+      } };
+    };
+    const healthy = steps([]);
+    assert.deepEqual(await openRecovering(healthy.steps), { runtime: 'started' });
+    assert.deepEqual(healthy.log, ['boot fresh']);
+    const once = steps([corrupt]);
+    assert.deepEqual(await openRecovering(once.steps), { runtime: 'started', recovered: '2026-11-29T01:00:00.000Z' });
+    assert.deepEqual(once.log, ['boot fresh', 'discard', 'boot 2026-11-29T01:00:00.000Z']);
+    // any other failure is not damage: nothing is discarded
+    const busy = steps([new Error('SQLITE_BUSY: database is locked')]);
+    await assert.rejects(openRecovering(busy.steps), /SQLITE_BUSY/);
+    assert.deepEqual(busy.log, ['boot fresh']);
+    // a fresh file that fails too is reported, not discarded again
+    const twice = steps([corrupt, corrupt]);
+    await assert.rejects(openRecovering(twice.steps), /JD2085/);
+    assert.deepEqual(twice.log, ['boot fresh', 'discard', 'boot 2026-11-29T01:00:00.000Z']);
+  });
 });

@@ -61,7 +61,6 @@ it('a saved migration chain, applied before any writable open, preserves prior t
     await db.jobs!.enqueue('retained-job', { original: true }, { id: 'retained-job' });
     const jobsBefore = await db.jobs!.counts(), jobBefore = await db.jobs!.get('retained-job');
     await db.close(); open = false;
-    // a chain is applied before any writable open of the current model: such an open adds the indexes itself (below)
     const planned = planMigration(legacyModel, TANGLE_DB_MODEL, { dialect: driver.dialect, id: 'mas-trace-run-indexes' }) as {
       migration: unknown; report: { destructive: boolean; drafts: unknown[]; schemaChanged: unknown[] };
     };
@@ -101,7 +100,7 @@ it('a saved migration chain, applied before any writable open, preserves prior t
   }
 });
 
-it('a writable open adds the trace indexes in place, keeping every record and job, and the store then takes no chain and no older model', async () => {
+it('a writable open adds the trace indexes in place, keeping every record and job; a chain then records the link as held, and the older model no longer opens it', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'mas-trace-in-place-'));
   const path = join(directory, 'trace.sqlite'), driver = pickDriver();
   let db = await openStore(legacyModel, { driver, path, jobs: { now: () => 1000, random: () => 0.5 } });
@@ -125,11 +124,17 @@ it('a writable open adds the trace indexes in place, keeping every record and jo
     assert.deepEqual(await db.jobs!.get('retained-job'), jobBefore);
     assert.equal((await db.integrityCheck()).ok, true);
     await db.close(); open = false;
-    // one way only: the earlier model no longer opens the store, and the link a chain would add finds its column there
+    // one way only: the earlier model no longer opens the store
     await assert.rejects(openStore(legacyModel, { driver, path }), (error: unknown) => (error as { code?: string }).code === 'JD0002');
+    // a chain that holds the link records it as held (the store already holds its target), and is current after it
     const planned = planMigration(legacyModel, TANGLE_DB_MODEL, { dialect: driver.dialect, id: 'mas-trace-run-indexes' }) as { migration: unknown };
-    await assert.rejects(migrate({ driver, path }, [planned.migration], { baseline: legacyModel, model: TANGLE_DB_MODEL, shadowDriver: driver }),
-      (error: unknown) => (error as { code?: string }).code === 'JD0023');
+    const options = { baseline: legacyModel, model: TANGLE_DB_MODEL, shadowDriver: driver };
+    const held = await migrate({ driver, path }, [planned.migration], options) as { applied: string[], held?: string[] };
+    assert.deepEqual(held.held, ['mas-trace-run-indexes']);
+    assert.deepEqual(held.applied, ['mas-trace-run-indexes'], 'recorded as applied, without running its steps');
+    const replay = await migrate({ driver, path }, [planned.migration], options) as { applied: string[], held?: string[] };
+    assert.deepEqual([replay.applied, replay.held ?? []], [[], []], 'recorded once');
+    assert.equal((await migrationStatus({ driver, path }, [planned.migration], { model: TANGLE_DB_MODEL, shadowDriver: driver })).upToDate, true);
   } finally {
     if (open) await db.close();
     await rm(directory, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
