@@ -4,7 +4,8 @@
  * in English is the game's script (`gameContent.ts`: rooms, people, items,
  * dialogue, insults, and the narration around them). In German no English
  * sentence of the game's catalogue is left, and the name field's validation
- * starts in the host's language.
+ * starts in the host's language. The story's words are marked English and
+ * isolated, so a right-to-left window keeps their punctuation.
  */
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -99,6 +100,9 @@ describe('the Adventure game in the desktop\'s language', () => {
     const english = Object.entries(gameEn).filter(([key, en]) => PAGES_PACKS.de[key as keyof typeof PAGES_PACKS.de] !== en).map(([, en]) => en.replace(/\{[a-z]+\}/g, ''));
     for (const page of [html, ...played]) for (const sentence of english) assert.ok(!decode(page).includes(sentence), `English left: ${sentence}`);
     assert.match(played[1], /Reise gespeichert/);
+    // the story's words are marked English and isolated, so a right-to-left window keeps their punctuation; a log line takes its own words' direction
+    assert.match(played[1], /<h2>⚓ <bdi lang="en">The Dock of Shame<\/bdi><\/h2>/);
+    assert.match(played[1], /<p class="game-line sys" dir="auto">💾 Reise gespeichert\.<\/p>/);
     app.dispose();
   });
 });

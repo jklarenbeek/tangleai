@@ -176,4 +176,7 @@ test('the Adventure window speaks the desktop\'s language and mirrors in Arabic;
   const [direction, arrow] = await exit.evaluate((el) => [getComputedStyle(el).direction, getComputedStyle(el, '::before').content]);
   expect(direction).toBe('rtl');
   expect(arrow).toContain('←');
+  // the story's English inside it runs left to right, so its punctuation stays where English puts it
+  expect(await arabic.locator('.game-scene h2 bdi').evaluate((el) => [el.lang, getComputedStyle(el).direction])).toEqual(['en', 'ltr']);
+  expect(await arabic.locator('.game-log p').first().evaluate((el) => getComputedStyle(el).direction)).toBe('ltr');
 });

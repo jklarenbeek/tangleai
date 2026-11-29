@@ -8,11 +8,17 @@ import { NAME_FORM_ACTIONS } from './runtime.ts';
  * in the view — every gesture is an action.
  */
 
+/**
+ * The story's words (the script in gameContent.ts) are English in every language: each is
+ * marked so, and isolated, so a right-to-left window keeps its punctuation where English puts it.
+ */
+const story = (text: string | object) => ['bdi', { lang: 'en' }, text];
+
 const titleScreen =
   ['div', { class: 'game-title' },
     ['div', { class: 'game-title-card' },
-      ['h1', {}, '🏴‍☠️ ', '$.title'],
-      ['p', { class: 'game-goal' }, '🥪 ', '$.goal'],
+      ['h1', {}, '🏴‍☠️ ', story('$.title')],
+      ['p', { class: 'game-goal' }, '🥪 ', story('$.goal')],
       ['div', { class: 'game-name' },
         ['div', { class: 'game-name-head' },
           ['span', {}, '$.labels.namePirate'],
@@ -28,8 +34,8 @@ const dialogueOverlay =
   ['div', { class: 'game-dialogue' },
     ['div', { class: 'gd-inner' },
       ['button', { class: 'gd-close', type: 'button', title: '$.labels.endConversation', on: { click: 'game/dialogue-close' } }, '✕'],
-      ['h3', {}, '$.dialogue.who'],
-      ['div', { class: 'gd-text' }, ['jaren-widget', { name: 'markdown', props: { source: '$.dialogue.text' } }]],
+      ['h3', {}, story('$.dialogue.who')],
+      ['div', { class: 'gd-text', lang: 'en', dir: 'auto' }, ['jaren-widget', { name: 'markdown', props: { source: '$.dialogue.text' } }]],
       ['div', { class: 'gd-options' }, [{ $apply: '$.dialogue.options[*]' }]],
       ['div', { class: 'gd-ask' },
         ['input', { type: 'text', value: '$.ask', placeholder: '$.labels.askPlaceholder', on: { input: 'game/ask-draft' } }],
@@ -42,13 +48,13 @@ const duelOverlay =
   ['div', { class: 'game-dialogue game-duel' },
     ['div', { class: 'gd-inner' },
       ['button', { class: 'gd-close', type: 'button', title: '$.labels.stepBack', on: { click: 'game/duel-flee' } }, '✕'],
-      ['h3', {}, '⚔️ ', '$.duel.who'],
+      ['h3', {}, '⚔️ ', story('$.duel.who')],
       ['div', { class: 'duel-meters' },
         ['span', { class: 'duel-poise' }, '$.labels.poise', ' ', ['b', {}, '$.duel.poiseText']],
         ['span', { class: 'duel-landed' }, '$.labels.landed', ' ', ['b', {}, '$.duel.landed', ' / ', '$.duel.win']]],
       ['div', { class: 'duel-chart' },
         ['jaren-widget', { name: 'chart', props: { config: '$.duel.chart' } }]],
-      ['p', { class: 'gd-text duel-insult' }, '“', '$.duel.insult', '”'],
+      ['p', { class: 'gd-text duel-insult' }, story({ $concat: ['“', '$.duel.insult', '”'] })],
       ['div', { class: 'gd-options' }, [{ $apply: '$.duel.known[*]' }]],
       ['div', { class: 'duel-controls' },
         {
@@ -65,12 +71,12 @@ const hotGroup = (title: any, path: any) => { return { $if: [{ $exists: path }, 
 const playScreen =
   ['div', { class: 'game-play' },
     ['div', { class: 'game-goalbar' },
-      ['strong', {}, '🥪 '], '$.goal',
+      ['strong', {}, '🥪 '], story('$.goal'),
       { $if: ['$.won', ['span', { class: 'game-won' }, ' ', '$.labels.truce'], ''] }],
     ['div', { class: 'game-stage' },
       ['section', { class: 'game-scene' },
-        ['h2', {}, '$.room.icon', ' ', '$.room.name'],
-        ['div', { class: 'game-look' }, ['jaren-widget', { name: 'markdown', props: { source: '$.room.look' } }]],
+        ['h2', {}, '$.room.icon', ' ', story('$.room.name')],
+        ['div', { class: 'game-look', lang: 'en', dir: 'auto' }, ['jaren-widget', { name: 'markdown', props: { source: '$.room.look' } }]],
         ['div', { class: 'game-hotspots' },
           ['div', { class: 'hs-group' }, ['h4', {}, '$.labels.exits'], ['div', { class: 'hs' }, [{ $apply: '$.room.exits[*]' }]]],
           hotGroup('$.labels.items', '$.room.items[*]'),
@@ -78,7 +84,7 @@ const playScreen =
           hotGroup('$.labels.people', '$.room.npcs[*]')],
       ],
       ['aside', { class: 'game-side' },
-        ['h4', {}, { $if: ['$.held', { $concat: ['✋ ', '$.heldName'] }, '$.labels.inventory'] }],
+        ['h4', {}, { $if: ['$.held', ['span', {}, '✋ ', story('$.heldName')], '$.labels.inventory'] }],
         ['div', { class: 'game-inv' },
           { $if: [{ $exists: '$.inv[*]' }, [{ $apply: '$.inv[*]' }], ['p', { class: 'game-muted' }, '$.labels.empty']] }],
         ['h4', { class: 'game-maph' }, '$.labels.map'],
@@ -117,7 +123,7 @@ export const GAME_RULES = [
     body: ['button', {
       type: 'button', class: 'hs-btn exit',
       on: { click: { action: 'game/go', with: '$.id' } }
-    }, '$.name'],
+    }, story('$.name')],
   },
   // items / scenery / people — all resolve the armed verb
   {
@@ -125,21 +131,21 @@ export const GAME_RULES = [
     body: ['button', {
       type: 'button', class: 'hs-btn item',
       on: { click: { action: 'game/hotspot', with: '$.id' } }
-    }, '$.name'],
+    }, story('$.name')],
   },
   {
     match: '$.ui.game.room.scenery[*]', mode: 'game',
     body: ['button', {
       type: 'button', class: 'hs-btn scenery',
       on: { click: { action: 'game/hotspot', with: '$.id' } }
-    }, '$.name'],
+    }, story('$.name')],
   },
   {
     match: '$.ui.game.room.npcs[*]', mode: 'game',
     body: ['button', {
       type: 'button', class: 'hs-btn npc',
       on: { click: { action: 'game/hotspot', with: '$.id' } }
-    }, '🗣 ', '$.name'],
+    }, '🗣 ', story('$.name')],
   },
   // inventory (click to arm / combine)
   {
@@ -148,12 +154,13 @@ export const GAME_RULES = [
       type: 'button',
       class: { $if: ['$.held', 'game-item armed', 'game-item'] },
       on: { click: { action: 'game/inv', with: '$.id' } },
-    }, '$.name'],
+    }, story('$.name')],
   },
   // narration feed
   {
     match: '$.ui.game.log[*]', mode: 'game',
-    body: ['p', { class: { $concat: ['game-line ', '$.kind'] } }, '$.text'],
+    // a line is the story's English or the catalogue's sentence: each takes the direction of its own words
+    body: ['p', { class: { $concat: ['game-line ', '$.kind'] }, dir: 'auto' }, '$.text'],
   },
   // dialogue options
   {
@@ -161,7 +168,7 @@ export const GAME_RULES = [
     body: ['button', {
       type: 'button', class: 'gd-option',
       on: { click: { action: 'game/say-pick', with: '$.index' } }
-    }, '$.text'],
+    }, story('$.text')],
   },
   // learned comebacks in the insult duel
   {
@@ -169,7 +176,7 @@ export const GAME_RULES = [
     body: ['button', {
       type: 'button', class: 'gd-option duel-comeback',
       on: { click: { action: 'game/duel-say', with: '$.index' } }
-    }, '“', '$.text', '”'],
+    }, story({ $concat: ['“', '$.text', '”'] })],
   },
   // the validation-language picker on the title card
   {

@@ -351,7 +351,9 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   text from catalogues with the same eleven packs, and layouts that mirror for
   right-to-left. *Constraint:* the formal register the other packs use; no
   English left beyond named owners; the story's names and narration translated
-  together, so no sentence carries a name in another language. *Stands on:*
+  together, so no sentence carries a name in another language.
+  *Open:* whether the classic page, a test target no person is sent to, needs
+  packs at all or is named an English test fixture. *Stands on:*
   `@jarenjs/core/message`, the Pages catalogue and its packs, and their
   sentinel checks (`test/pages/game-language.test.ts` already holds the
   game's). *Closes on:* a sentinel render of the classic page and of the game
@@ -418,6 +420,10 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   `createFormView` and `createFormActions`, as the Pages forms are, in place of
   hand-built inputs. *Constraint:* the settings pane has its own layout,
   secret fields and per-field help, which the generated form must carry.
+  *Open:* Jaren's forms come only as stylesheet rules (`createFormView`), and the
+  desktop draws plain vnodes computed in its view model, so a generated settings
+  form needs either a second rendering style for this one page or a form renderer
+  that returns vnodes, which Jaren does not offer yet.
   *Closes on:* the desktop settings tests and a visual check in every locale.
 
 ## The loop that runs the workflows
