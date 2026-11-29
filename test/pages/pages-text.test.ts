@@ -14,11 +14,13 @@ const dir = new URL('../../apps/pages/src/os/', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, dir), 'utf8');
 // every key the desktop's files render, wherever it is rendered
 // the authoring surfaces' own controls (Studio's saved-project bar, Move data) draw from the same catalogue
-const demos = ['../demos/host.ts', '../demos/transfer-controls.ts', '../demos/storage-transfer.ts'];
+const demos = ['../demos/host.ts', '../demos/transfer-controls.ts', '../demos/storage-transfer.ts', '../demos/game/views.ts', '../demos/game/runtime.ts'];
 const everything = [...readdirSync(dir).filter(file => file.endsWith('.ts') && file !== 'messages.ts' && file !== 'i18n.ts'), ...demos].map(read).join('\n');
 // the applications whose sentences live in the catalogue (the classic page's own headings and assistant in host.ts are not yet)
 const source = ['settings-app.ts', 'welcome-app.ts', 'calendar-app.ts', 'calendar-model.ts', 'loop-app.ts', 'assistant-app.ts', 'surfaces.ts', 'modules.ts', 'reader-app.ts',
-  '../demos/transfer-controls.ts', '../demos/storage-transfer.ts'].map(read).join('\n');
+  '../demos/transfer-controls.ts', '../demos/storage-transfer.ts',
+  // the Adventure game's controls and messages; its script (`gameContent.ts`) is the story, and stays English
+  '../demos/game/views.ts', '../demos/game/runtime.ts'].map(read).join('\n');
 
 /** What a literal says once its `${…}` expressions are gone; a JSLT path (`$.draft`) says nothing. */
 const words = (text: string) => text.startsWith('$') ? '' : text.replace(/\$\{[^}]*\}/g, '');
@@ -54,8 +56,8 @@ describe('the Pages desktop catalogue', () => {
       // h(tag, 'class', '…'): Welcome's helper takes a class name, then the text
       ...literals(String.raw`\bh\('[a-z0-9]+',\s*'[^'\n]*',\s*` + quoted, wordy),
       // a sentence chosen by a condition or held in a table: cond ? 'Show' : 'Hide', { weave: 'Threads' }
-      // (class names, addresses, provider names as parameters, contract `doc:` strings and headers are not sentences)
-      ...literals(String.raw`(?:\?|(?<!\b(?:class|href|path|prodId|provider|doc|Authorization)):)\s*` + quoted, sentence),
+      // (class names, addresses and pointers, provider names as parameters, contract `doc:` strings and headers are not sentences)
+      ...literals(String.raw`(?:\?|(?<!\b(?:class|href|path|dataPointer|prodId|provider|doc|Authorization)):)\s*` + quoted, sentence),
     ];
     assert.deepEqual(found, []);
   });

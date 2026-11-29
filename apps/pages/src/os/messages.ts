@@ -17,6 +17,7 @@ import { enginesEn } from './messages/engines.ts';
 import { webEn } from './messages/web.ts';
 import { jobsEn } from './messages/jobs.ts';
 import { surfacesEn } from './messages/surfaces.ts';
+import { gameEn } from './messages/game.ts';
 
 export const pagesMessagesEn = {
   // ── manifests: the names of the desktop's applications (dock, window title, Settings) ──
@@ -383,6 +384,7 @@ export const pagesMessagesEn = {
   ...webEn,
   ...jobsEn,
   ...surfacesEn,
+  ...gameEn,
 } as const;
 
 export type PagesMessageKey = keyof typeof pagesMessagesEn;

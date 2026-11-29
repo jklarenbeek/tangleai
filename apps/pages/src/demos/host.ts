@@ -8,6 +8,7 @@ import { createSlotLedgerStorage } from '@tangleai/context/storage/slot';
 import { registerModelContext } from '@tangleai/agents';
 import { mountAssistant } from '@tangleai/assistant/component';
 import { mountGame } from './game/mount.ts';
+import { createGameState } from './game/state.ts';
 import { mountPlay } from './playground/mount-play.ts';
 import { jarenLanguage, jarenMessages } from './jaren-language.ts';
 import { t } from '../os/i18n.ts';
@@ -89,7 +90,8 @@ export function mountPageHost(options: {
       });
     }
     if (key === 'game') editors[key] = mountGame(host, {
-      ...common, state: snapshots.game,
+      // the name field's messages start in the host's language; a saved voyage keeps the language its player chose
+      ...common, state: snapshots.game ?? (playLocale ? { ...createGameState(), locale: playLocale } : undefined),
       settings: () => settingsOf(), aiFetch: options.aiFetch, saveSlot: options.gameSave, download: options.download
     });
     return editors[key];

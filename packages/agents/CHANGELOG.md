@@ -1,5 +1,12 @@
 # @tangleai/agents
 
+## 0.78.0
+
+### Patch Changes
+
+- @tangleai/context@0.78.0
+  - @tangleai/models@0.78.0
+
 ## 0.77.1
 
 ### Patch Changes

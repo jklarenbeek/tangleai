@@ -3,7 +3,7 @@
  * The site page stays a stylesheet; JavaScript lives only here, at the
  * derivation (the page view model) and the resolver/AI effects.
  *
- * Scene navigation is the @jarenjs/flow engine: `sceneApp()` bakes the
+ * Scene navigation is the @jarenjs/flow engine, where `sceneApp()` bakes the
  * location-graph FSM into pure app actions (scene/go-<room>). The verb
  * resolver is a small effect that reads state.game and dispatches narration
  * + inventory patches — no game rule is hand-wired into the view. When the
@@ -17,23 +17,36 @@ import { playCatalogs, LOCALES } from '../playground/validator.ts';
 import { stringifyCsv } from '@jarenjs/josl/csv';
 import { stringifyJsonx, parseJsonx } from '@jarenjs/josl/jsonx';
 import { sceneApp } from './gameFsms.ts';
+import { t, pagesLanguage } from '../../os/i18n.ts';
 import {
-  TITLE, GOAL, VERBS,
+  TITLE, GOAL, VERBS, STORY, NARRATION,
   LOCATIONS, CHARACTERS, ITEMS, SCENERY, PUZZLES, DIALOGUE, DUEL, INSULTS, GAGS,
 } from './gameContent.ts';
 
 const POISE_MAX = 3;
+/** The name a provider shows the key's owner for these calls; not text on the page. */
+const APP_NAME = 'Tangle adventure';
 
 // The "name your pirate" form (@jarenjs/forms) with localized validation
 // (@jarenjs/locales). Custom action names so it never collides with another
 // surface's generated-form actions (the flowstudio inspector does the same).
-const NAME_MODEL = buildFormModel({
-  type: 'object',
-  properties: {
-    name: { type: 'string', minLength: 3, maxLength: 24, title: 'Pirate name', description: 'A true pirate name is 3–24 characters.' },
-  },
-  required: ['name'],
-});
+// Its label and description are the desktop's language, so it is built once per language.
+const nameModels = new Map<string, any>();
+function nameModel() {
+  const lang = pagesLanguage();
+  if (!nameModels.has(lang)) nameModels.set(lang, buildFormModel({
+    type: 'object',
+    properties: {
+      name: { type: 'string', minLength: 3, maxLength: 24, title: t('game/pirate-name'), description: t('game/pirate-name-hint') },
+    },
+    required: ['name'],
+  }));
+  return nameModels.get(lang);
+}
+/** Each verb's label in the desktop's language. */
+const verbLabel = (id: typeof VERBS[number]) => ({
+  look: t('game/verb-look'), take: t('game/verb-take'), use: t('game/verb-use'), talk: t('game/verb-talk'), give: t('game/verb-give'),
+})[id];
 export const NAME_FORM_ACTIONS = {
   input: 'game/f-input', check: 'game/f-check', number: 'game/f-number',
   json: 'game/f-json', add: 'game/f-add', remove: 'game/f-remove',
@@ -67,7 +80,7 @@ export const GAME_ACTIONS = {
   'game/start': {
     patch: [
       { op: 'replace', path: '/game/started', value: true },
-      { op: 'add', path: '/game/log/-', value: { kind: 'sys', text: "A rival CULINARY pirate fleet docks at dawn. Assemble the World's Most Delicious Sea-Sandwich before they do. The gulls are already judging you." } },
+      { op: 'add', path: '/game/log/-', value: { kind: 'sys', text: STORY.start } },
     ],
   },
   // the "name your pirate" form writes through custom-namespaced form actions
@@ -121,7 +134,7 @@ export const GAME_ACTIONS = {
   'game/duel-flee': {
     patch: [
       { op: 'replace', path: '/game/duel', value: null },
-      { op: 'add', path: '/game/log/-', value: { kind: 'sys', text: 'You step back from the duel. Finch strikes a pose at the empty air. (You can return whenever your wit recovers.)' } },
+      { op: 'add', path: '/game/log/-', value: { kind: 'sys', text: STORY.stepBack } },
     ],
   },
 
@@ -157,18 +170,27 @@ export function gamePageViewModel(game: any) {
   const npc = dlg ? CHARACTERS[dlg.who] : null;
   const node = dlg ? DIALOGUE[dlg.who]?.nodes[dlg.node] : null;
   return {
+    // the controls' words, in the desktop's language when they are drawn
+    labels: {
+      namePirate: t('game/name-pirate'), validationLanguage: t('game/validation-language'), setSail: t('game/set-sail'), hint: t('game/hint'),
+      endConversation: t('game/end-conversation'), askPlaceholder: t('game/ask-placeholder'), ask: t('game/ask'),
+      stepBack: t('game/step-back'), poise: t('game/poise'), landed: t('game/landed'), learn: t('game/learn'), retortKnown: t('game/retort-known'),
+      truce: t('game/truce'), exits: t('game/exits'), items: t('game/items'), scenery: t('game/scenery'), people: t('game/people'),
+      inventory: t('game/inventory'), empty: t('game/empty'), map: t('game/map'), save: t('game/save'), load: t('game/load'),
+      forms: t('game/forms', { count: game.forms.length }),
+    },
     title: TITLE,
     goal: GOAL,
     started: game.started,
     pirate: game.nameForm.name,
     // the @jarenjs/forms name field, its validation localized (@jarenjs/locales)
-    nameForm: buildFormViewModel(NAME_MODEL, game.nameForm, { validateFields: true, catalog: playCatalogs.catalogFor(game.locale) }),
+    nameForm: buildFormViewModel(nameModel(), game.nameForm, { validateFields: true, catalog: playCatalogs.catalogFor(game.locale) }),
     locales: GAME_LOCALES.map((l) => ({ ...l, active: l.id === game.locale })),
     won: game.won,
     verb: game.verb,
     held: game.held,
     heldName: game.held ? (ITEMS[game.held]?.name ?? game.held) : null,
-    verbs: VERBS.map((v) => ({ ...v, active: v.id === game.verb })),
+    verbs: VERBS.map((id) => ({ id, label: verbLabel(id), active: id === game.verb })),
     room: {
       id: room.id, name: room.name, icon: room.icon, look: room.look,
       exits: room.exits.map((id: any) => ({ id, name: LOCATIONS[id].name, event: `scene/go-${id}` })),
@@ -193,8 +215,8 @@ export function gamePageViewModel(game: any) {
       canLearn: !game.duel.known.includes(game.duel.insult),
       // the poise/score gauge as a @jarenjs/charts bar
       chart: {
-        type: 'bar', title: 'The duel', valLabel: '',
-        categories: ['Poise', 'Landed'],
+        type: 'bar', title: t('game/duel-chart'), valLabel: '',
+        categories: [t('game/poise'), t('game/landed')],
         series: [{ name: '', values: [game.duel.poise, game.duel.landed] }],
       },
     } : null,
@@ -259,63 +281,64 @@ export function createGameRuntime(env: {
     // export the collected admiralty forms as a CSV download (@jarenjs/josl)
     'game-export-forms': (_props: any, dispatch: any) => {
       const forms = env.getApp().getState().game.forms;
-      if (!forms.length) { say(dispatch, 'You have no forms to file. The admiralty is, briefly, at peace.', 'sys'); return; }
-      const rows = forms.map((f: any, i: any) => ({ 'Form No.': `${i + 1}/${i + 1}/${i + 1}`, 'Item surrendered': f.item, Recipient: f.to, Status: 'FILED IN TRIPLICATE' }));
+      if (!forms.length) { say(dispatch, t('game/no-forms'), 'sys'); return; }
+      const filed = t('game/csv-filed');
+      const rows = forms.map((f: any, i: any) => ({ [t('game/csv-number')]: `${i + 1}/${i + 1}/${i + 1}`, [t('game/csv-item')]: f.item, [t('game/csv-recipient')]: f.to, [t('game/csv-status')]: filed }));
       env.download?.('admiralty-forms.csv', stringifyCsv(rows));
-      say(dispatch, `You file ${forms.length} form(s) with the admiralty. A gull carries the CSV away, unimpressed.`, 'sys');
+      say(dispatch, t('game/forms-filed', { count: forms.length }), 'sys');
     },
 
     // save / load the run, serialized with JSONX (@jarenjs/josl)
     'game-save': (_props: any, dispatch: any) => {
       try {
         if (!env.saveSlot || env.saveSlot.write(stringifyJsonx(env.getApp().getState().game)!) === false) throw new Error('Save unavailable');
-        say(dispatch, '💾 Voyage saved.', 'sys');
+        say(dispatch, t('game/saved'), 'sys');
       }
-      catch { say(dispatch, 'The parrot ate the save file. Try again.', 'sys'); }
+      catch { say(dispatch, t('game/save-failed'), 'sys'); }
     },
     'game-load': (_props: any, dispatch: any) => {
       const raw = env.saveSlot?.read();
-      if (!raw) { say(dispatch, 'No saved voyage found.', 'sys'); return; }
-      try { dispatch('game/restore', parseJsonx(raw)); say(dispatch, '📂 Voyage restored.', 'sys'); }
-      catch { say(dispatch, 'The save file is written in a dialect of Gull. Unreadable.', 'sys'); }
+      if (!raw) { say(dispatch, t('game/no-save'), 'sys'); return; }
+      try { dispatch('game/restore', parseJsonx(raw)); say(dispatch, t('game/restored'), 'sys'); }
+      catch { say(dispatch, t('game/unreadable'), 'sys'); }
     },
 
     // resolve the armed verb against a clicked target
     'game-interact': (props: any, dispatch: any) => {
       const g = env.getApp().getState().game;
       const id = props.target;
-      const t = thing(id);
-      if (t === null) return;
+      const it = thing(id);
+      if (it === null) return;
       const verb = g.verb;
 
-      if (verb === 'look') { say(dispatch, `${cap(t.name)}: ${t.examine ?? ('look' in t ? t.look : undefined) ?? 'Nothing remarkable.'}`); return; }
+      if (verb === 'look') { say(dispatch, NARRATION.examine(it.name, it.examine ?? ('look' in it ? it.look : undefined) ?? STORY.nothingRemarkable)); return; }
 
       if (verb === 'talk') {
         if (CHARACTERS[id]) dispatch('game/talk', id);
-        else say(dispatch, `You try talking to the ${t.name}. It does not talk back. This is a relief.`);
+        else say(dispatch, NARRATION.talkToThing(it.name));
         return;
       }
 
       if (verb === 'take') {
         if (ITEMS[id] && ITEMS[id].at === g.room.current && ITEMS[id].portable && !g.inv.includes(id)) {
           dispatch('game/give', id);
-          say(dispatch, `You pocket the ${t.name}. It fits, morally and spatially.`);
-        } else if (CHARACTERS[id]) say(dispatch, `${cap(t.name)} declines to be pocketed.`);
-        else say(dispatch, `You can't take the ${t.name}.`);
+          say(dispatch, NARRATION.pocket(it.name));
+        } else if (CHARACTERS[id]) say(dispatch, NARRATION.declinesPocket(it.name));
+        else say(dispatch, NARRATION.cannotTake(it.name));
         return;
       }
 
       if (verb === 'use') {
         const held = g.held;
-        if (!held) { say(dispatch, `Use the ${t.name} with WHAT? Arm an inventory item first (click it).`); return; }
+        if (!held) { say(dispatch, t('game/use-needs-item')); return; }
         resolveUse(dispatch, g, held, id);
         return;
       }
 
       if (verb === 'give') {
         const held = g.held;
-        if (!held) { say(dispatch, 'Give WHICH item? Arm one from your inventory first.'); return; }
-        if (!CHARACTERS[id]) { say(dispatch, `The ${t.name} has no hands, no needs, and no interest.`); return; }
+        if (!held) { say(dispatch, t('game/give-needs-item')); return; }
+        if (!CHARACTERS[id]) { say(dispatch, NARRATION.noHands(it.name)); return; }
         resolveGive(dispatch, g, held, id);
         return;
       }
@@ -335,11 +358,11 @@ export function createGameRuntime(env: {
       if (props.who === DUEL.who) {
         const g = env.getApp().getState().game;
         if (!g.flags.solved_duel) { dispatch('game/duel-start'); return; }
-        say(dispatch, `${CHARACTERS[DUEL.who].name} bows, only slightly theatrically. "Sharpest wit on the rock. The switch is yours, friend."`, 'npc');
+        say(dispatch, NARRATION.duelDone(CHARACTERS[DUEL.who].name), 'npc');
         return;
       }
       const tree = DIALOGUE[props.who];
-      if (!tree) { say(dispatch, `${cap(CHARACTERS[props.who]?.name ?? 'They')} has nothing to say (yet — bring a key and they will).`); return; }
+      if (!tree) { say(dispatch, NARRATION.nothingToSay(CHARACTERS[props.who]?.name)); return; }
       dispatch('game/dialogue', { who: props.who, node: tree.root });
     },
 
@@ -347,7 +370,7 @@ export function createGameRuntime(env: {
     'game-duel-start': (_props: any, dispatch: any) => {
       say(dispatch, DUEL.intro, 'npc');
       dispatch('game/duel', { poise: POISE_MAX, landed: 0, insult: 0, known: [] });
-      say(dispatch, `${CHARACTERS[DUEL.who].name}: "${INSULTS[0].insult}"`, 'npc');
+      say(dispatch, NARRATION.says(CHARACTERS[DUEL.who].name, INSULTS[0].insult), 'npc');
     },
     // answer with a known comeback: matching index lands it, else costs poise
     'game-duel-say': (props: any, dispatch: any) => {
@@ -355,7 +378,7 @@ export function createGameRuntime(env: {
       if (!d || !d.known.includes(props.index)) return;
       if (props.index === d.insult) {
         const landed = d.landed + 1;
-        say(dispatch, `You riposte: "${INSULTS[props.index].comeback}" — Finch reels!`, 'win');
+        say(dispatch, NARRATION.riposte(INSULTS[props.index].comeback), 'win');
         if (landed >= DUEL.win) {
           dispatch('game/duel', null);
           dispatch('game/flag', 'solved_duel');
@@ -365,8 +388,8 @@ export function createGameRuntime(env: {
         throwNext(dispatch, { poise: d.poise, landed, known: d.known }, d.insult);
       } else {
         let poise = d.poise - 1;
-        say(dispatch, 'Finch: "That made no sense at all." Your poise wavers.');
-        if (poise <= 0) { poise = 1; say(dispatch, 'You breathe, reset your stance, and refuse to lose. (You can only learn here — never die.)', 'sys'); }
+        say(dispatch, STORY.duelMiss);
+        if (poise <= 0) { poise = 1; say(dispatch, STORY.duelReset, 'sys'); }
         dispatch('game/duel', { ...d, poise });
       }
     },
@@ -374,8 +397,8 @@ export function createGameRuntime(env: {
     'game-duel-learn': (_props: any, dispatch: any) => {
       const d = env.getApp().getState().game.duel;
       if (!d) return;
-      if (d.known.includes(d.insult)) { say(dispatch, 'You already have a retort for that one — use it!'); return; }
-      say(dispatch, `Finch lands the jibe — but you file away the perfect retort: "${INSULTS[d.insult].comeback}"`, 'sys');
+      if (d.known.includes(d.insult)) { say(dispatch, t('game/retort-known')); return; }
+      say(dispatch, NARRATION.learn(INSULTS[d.insult].comeback), 'sys');
       const poise = Math.max(1, d.poise - 1);
       throwNext(dispatch, { poise, landed: d.landed, known: [...d.known, d.insult] }, d.insult);
     },
@@ -405,14 +428,14 @@ export function createGameRuntime(env: {
       const question = (g.ask ?? '').trim();
       if (!question) return;
       if (!env.isConfigured?.(s)) {
-        say(dispatch, `(${npc.name} would answer live if you configured a provider in the assistant settings.)`, 'sys');
+        say(dispatch, t('game/no-provider', { name: npc.name }), 'sys');
         return;
       }
       dispatch('game/ai-thinking', true);
       const client = createChatClient({
         provider: s.provider, baseUrl: s.baseUrl, apiKey: s.apiKey, model: s.model,
         fetch: env.aiFetch,
-        headers: env.headers ?? { 'X-Title': 'Tangle adventure' },
+        headers: env.headers ?? { 'X-Title': APP_NAME },
       });
       const out = createStructuredOutput({
         client, name: 'npc_line', maxRepairs: 1,
@@ -421,10 +444,10 @@ export function createGameRuntime(env: {
       const sys = `You are ${npc.name}, a character in a comedy pirate adventure. VOICE (stay in it, always): ${npc.voice}. The player's goal: ${GOAL}. Keep replies to 1-2 sentences, in-character, funny, never breaking the game. Reply as JSON {"line": "...", "mood": "..."}.`;
       return out.generate([{ role: 'system', content: sys }, { role: 'user', content: question }], { signal: lifetime.signal })
         .then((r) => {
-          const line = r.value?.line ?? "(...they lost their train of thought. Very in-character.)";
-          dispatch('game/ai-reply', { kind: 'npc', who: npc!.name, text: `${npc.name}: ${line}` });
+          const line = r.value?.line ?? STORY.lostThought;
+          dispatch('game/ai-reply', { kind: 'npc', who: npc!.name, text: NARRATION.answers(npc.name, line) });
         })
-        .catch((err: any) => dispatch('game/ai-reply', { kind: 'sys', text: `(${npc.name} is briefly speechless: ${String(err.message ?? err).slice(0, 80)})` }));
+        .catch((err: any) => dispatch('game/ai-reply', { kind: 'sys', text: t('game/speechless', { name: npc.name, reason: String(err.message ?? err).slice(0, 80) }) }));
     },
   };
 
@@ -432,7 +455,7 @@ export function createGameRuntime(env: {
   function throwNext(dispatch: any, base: any, from: any) {
     const next = (from + 1) % INSULTS.length;
     dispatch('game/duel', { ...base, insult: next });
-    say(dispatch, `${CHARACTERS[DUEL.who].name}: "${INSULTS[next].insult}"`, 'npc');
+    say(dispatch, NARRATION.says(CHARACTERS[DUEL.who].name, INSULTS[next].insult), 'npc');
   }
 
   /** use held item on target: combine, or solve a puzzle, else a funny miss. */
@@ -443,7 +466,7 @@ export function createGameRuntime(env: {
       if (ITEMS[targetId] && g.inv.includes(targetId)) dispatch('game/consume', targetId);
       dispatch('game/give', combined);
       dispatch('game/clear-held');
-      say(dispatch, `You combine the ${ITEMS[held].name} with the ${thing(targetId).name}. Now you have ${ITEMS[combined].name}.`);
+      say(dispatch, NARRATION.combine(ITEMS[held].name, thing(targetId)!.name, ITEMS[combined].name));
       return;
     }
     const puz = Object.values(PUZZLES).find((p) => p.solve.verb === 'use' && p.solve.item === held && p.solve.target === targetId && !g.flags[`solved_${p.id}`]);
@@ -454,7 +477,7 @@ export function createGameRuntime(env: {
       say(dispatch, puz.done, 'win');
       return;
     }
-    say(dispatch, `You wave the ${ITEMS[held]?.name ?? held} at the ${thing(targetId)?.name ?? targetId}. Nothing happens, but you feel briefly powerful.`);
+    say(dispatch, NARRATION.wave(ITEMS[held]?.name ?? held, thing(targetId)?.name ?? targetId));
   }
 
   /** give held item to an NPC: solve a give-puzzle, else a polite refusal. */
@@ -466,12 +489,12 @@ export function createGameRuntime(env: {
       if (puz.reward && ITEMS[puz.reward]) dispatch('game/give', puz.reward);
       dispatch('game/clear-held');
       say(dispatch, puz.done, 'win');
-      if (puz.reward === 'recipe') dispatch('game/won', { kind: 'win', text: `🏆 You hold the legendary recipe. Both crews gather, share the World's Most Delicious Sea-Sandwich, and declare a culinary truce. THE END — and a lovely one at that.` });
+      if (puz.reward === 'recipe') dispatch('game/won', { kind: 'win', text: STORY.won });
       return;
     }
     // the running gag: never consume the item (no soft-lock) — it comes back
     // with a form for the admiralty records
-    say(dispatch, `${cap(CHARACTERS[npcId].name)} accepts the ${ITEMS[held].name}, sighs, stamps a clipboard, hands it straight back, and issues you an admiralty form in triplicate. "For the records."`);
+    say(dispatch, NARRATION.paperwork(CHARACTERS[npcId].name, ITEMS[held].name));
     dispatch('game/form', { item: ITEMS[held].name, to: CHARACTERS[npcId].name });
     dispatch('game/clear-held');
   }
@@ -482,4 +505,3 @@ export function createGameRuntime(env: {
   return { effects, dispose() { if (disposed) return; disposed = true; lifetime.abort(); } };
 }
 
-const cap = (s: any) => (s ? s[0].toUpperCase() + s.slice(1) : s);

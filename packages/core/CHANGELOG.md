@@ -1,5 +1,15 @@
 # @tangleai/core
 
+## 0.78.0
+
+### Minor Changes
+
+- The Pages desktop's Adventure game speaks the desktop's language: its title card, verbs, scene and side panels, the duel's controls, the name field's label, saving and loading, the forms export (its CSV headers included) and the live tier's notices come from the Pages catalogue in all eleven packs, in the formal register the others use. The name field's validation starts in the desktop's language, and a saved voyage keeps the language its player chose. In Arabic the window mirrors: the dialogue's close button and its options sit on the reading side, and an exit's arrow points the way Arabic reads. The story stays English — rooms, people, items, dialogue, the duel's insults and the narration around their names, now gathered in the game's script (`gameContent.ts`) — so a translated sentence never carries an English name. A log line keeps the language it was said in. A few English lines read differently: Use and Give with no item chosen now say `Use it with what? Arm an inventory item first (click it).` and `Give which item? Arm one from your inventory first.`, filing forms says `Forms filed with the admiralty: 2. A gull carries the CSV away, unimpressed.`, and learning a retort already known says what the duel's note says, `You already know a retort for this — use it!`
+
+### Patch Changes
+
+- @tangleai/context@0.78.0
+
 ## 0.77.1
 
 ### Patch Changes

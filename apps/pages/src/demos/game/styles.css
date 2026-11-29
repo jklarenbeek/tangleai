@@ -2,7 +2,7 @@
 :where(.tangle-game) .game-title { display: grid; place-items: center; padding-block: var(--space-8); }
 :where(.tangle-game) .game-title-card { max-width: 44rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-8); }
 :where(.tangle-game) .game-goal { font-size: 1.1rem; color: var(--fg); background: var(--accent-soft); border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4); }
-:where(.tangle-game) .game-name { display: flex; flex-direction: column; gap: var(--space-2); max-width: 24rem; margin: var(--space-6) auto; text-align: left; }
+:where(.tangle-game) .game-name { display: flex; flex-direction: column; gap: var(--space-2); max-width: 24rem; margin: var(--space-6) auto; text-align: start; }
 :where(.tangle-game) .game-name-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 :where(.tangle-game) .game-locales { display: flex; gap: 2px; }
 /* dense in-flow chrome, so the 2.2rem tier (DESIGN §5) — these were 18px */
@@ -54,10 +54,10 @@
 
 :where(.tangle-game) .game-dialogue { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: grid; place-items: center; z-index: 50; padding: var(--space-4); }
 :where(.tangle-game) .gd-inner { position: relative; max-width: 36rem; width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-6); }
-:where(.tangle-game) .gd-close { position: absolute; top: var(--space-3); right: var(--space-3); border: none; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
+:where(.tangle-game) .gd-close { position: absolute; top: var(--space-3); inset-inline-end: var(--space-3); border: none; background: transparent; color: var(--muted); font-size: 1.1rem; cursor: pointer; }
 :where(.tangle-game) .gd-text { line-height: 1.6; }
 :where(.tangle-game) .gd-options { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-4) 0; }
-:where(.tangle-game) .gd-option { text-align: left; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); cursor: pointer; }
+:where(.tangle-game) .gd-option { text-align: start; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); cursor: pointer; }
 :where(.tangle-game) .gd-option:hover { border-color: var(--accent); color: var(--accent); }
 :where(.tangle-game) .gd-ask { display: flex; gap: var(--space-2); border-top: 1px dashed var(--border); padding-top: var(--space-4); }
 :where(.tangle-game) .gd-ask input { flex: 1; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); }
@@ -71,3 +71,6 @@
 :where(.tangle-game) .duel-controls { display: flex; flex-wrap: wrap; gap: var(--space-2); border-top: 1px dashed var(--border); padding-top: var(--space-4); align-items: center; }
 :where(.tangle-game) .duel-chart { margin: var(--space-2) 0; }
 :where(.tangle-game) .duel-chart svg { max-width: 100%; height: auto; max-height: 9rem; }
+/* an exit points the way the page reads */
+:where(.tangle-game) .hs-btn.exit::before { content: '→\00a0'; }
+:where(.tangle-game) .hs-btn.exit:dir(rtl)::before { content: '←\00a0'; }

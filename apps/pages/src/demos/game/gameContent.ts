@@ -20,14 +20,8 @@ export interface Dialogue { root: string; nodes: Record<string, { text: string; 
 export const TITLE = 'The Unbearable Lightness of Being a Pirate';
 export const GOAL = "Assemble the World's Most Delicious Sea-Sandwich before the rival culinary pirate fleet docks at dawn.";
 
-/** The point-and-click verbs. */
-export const VERBS = [
-  { id: 'look', label: 'Look at' },
-  { id: 'take', label: 'Pick up' },
-  { id: 'use', label: 'Use' },
-  { id: 'talk', label: 'Talk to' },
-  { id: 'give', label: 'Give' },
-];
+/** The point-and-click verbs; their labels are controls, in the Pages catalogue (`game/verb-*`). */
+export const VERBS = ['look', 'take', 'use', 'talk', 'give'] as const;
 
 /** Locations. `exits` is bidirectional by construction (see gameFsms). */
 export const LOCATIONS: Record<string, Location> = {
@@ -231,4 +225,36 @@ export const DUEL = {
 export const GAGS = {
   reginald: 'A polite skeleton named Reginald walks through the wall. "Terribly sorry — any word on the time?" He clips through a table and is gone.',
   fourthWall: "You squint at a distant, low-resolution crate. Someone off-screen mutters: “Don’t stare at the pixel bleed, kid. The developers are still drinking coffee.”",
+};
+
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/** The script's own lines outside a room, a person or a puzzle. */
+export const STORY = {
+  start: "A rival CULINARY pirate fleet docks at dawn. Assemble the World's Most Delicious Sea-Sandwich before they do. The gulls are already judging you.",
+  stepBack: 'You step back from the duel. Finch strikes a pose at the empty air. (You can return whenever your wit recovers.)',
+  nothingRemarkable: 'Nothing remarkable.',
+  duelMiss: 'Finch: "That made no sense at all." Your poise wavers.',
+  duelReset: 'You breathe, reset your stance, and refuse to lose. (You can only learn here — never die.)',
+  lostThought: '(...they lost their train of thought. Very in-character.)',
+  won: "🏆 You hold the legendary recipe. Both crews gather, share the World's Most Delicious Sea-Sandwich, and declare a culinary truce. THE END — and a lovely one at that.",
+};
+
+/** The narration around the script's nouns: each line takes the names it tells of. */
+export const NARRATION = {
+  examine: (name: string, text: string) => `${cap(name)}: ${text}`,
+  talkToThing: (name: string) => `You try talking to the ${name}. It does not talk back. This is a relief.`,
+  pocket: (name: string) => `You pocket the ${name}. It fits, morally and spatially.`,
+  declinesPocket: (name: string) => `${cap(name)} declines to be pocketed.`,
+  cannotTake: (name: string) => `You can't take the ${name}.`,
+  noHands: (name: string) => `The ${name} has no hands, no needs, and no interest.`,
+  duelDone: (name: string) => `${name} bows, only slightly theatrically. "Sharpest wit on the rock. The switch is yours, friend."`,
+  nothingToSay: (name: string | undefined) => `${cap(name ?? 'They')} has nothing to say (yet — bring a key and they will).`,
+  says: (name: string, line: string) => `${name}: "${line}"`,
+  answers: (name: string, line: string) => `${name}: ${line}`,
+  riposte: (comeback: string) => `You riposte: "${comeback}" — Finch reels!`,
+  learn: (comeback: string) => `Finch lands the jibe — but you file away the perfect retort: "${comeback}"`,
+  combine: (held: string, target: string, made: string) => `You combine the ${held} with the ${target}. Now you have ${made}.`,
+  wave: (held: string, target: string) => `You wave the ${held} at the ${target}. Nothing happens, but you feel briefly powerful.`,
+  paperwork: (npc: string, item: string) => `${cap(npc)} accepts the ${item}, sighs, stamps a clipboard, hands it straight back, and issues you an admiralty form in triplicate. "For the records."`,
 };

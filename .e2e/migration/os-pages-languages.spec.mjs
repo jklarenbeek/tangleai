@@ -142,3 +142,38 @@ test('Studio, Playground, Flow and Data speak the desktop\'s language through Ja
     expect.soft(found.some(t => german.has(t)), `${module}: draws Jaren's German`).toBe(true);
   }
 });
+
+test('the Adventure window speaks the desktop\'s language and mirrors in Arabic; only its story stays English', async ({ page }) => {
+  // the game's own sentences German writes differently; the story (its script) is English by design
+  const { gameEn, gamePacks } = await import('../../apps/pages/src/os/messages/game.ts');
+  const plain = (text) => text.replace(/\{[a-z]+\}/g, '').trim();
+  const english = Object.entries(gameEn).filter(([key, en]) => gamePacks.de[key] !== en).map(([, en]) => plain(en));
+  const open = async (lang) => {
+    await page.addInitScript(() => localStorage.setItem('tangle-os-welcomed', '1'));
+    await page.goto(`/?lang=${lang}`);
+    await page.waitForFunction(() => window.tangleOs?.kernel);
+    await page.evaluate(() => { const d = window.tangleOs.desktop; for (const w of d.state().windows) d.close(w.id); d.open('adventure'); });
+    const game = page.locator('.tos-window[data-module="adventure"] .tangle-game');
+    await expect(game).toBeVisible();
+    return game;
+  };
+  const shown = (game) => game.evaluate((root) => [root.innerText, ...[...root.querySelectorAll('[title], [placeholder]')].flatMap(el => [el.title, el.getAttribute('placeholder') ?? ''])].join('\n'));
+  const game = await open('de');
+  await expect(game.getByText('Benennen Sie Ihren Piraten')).toBeVisible();
+  // the name field's message comes from Jaren's German pack: the field starts in the desktop's language
+  await expect(game.locator('.jaren-form-error')).not.toContainText('Must be at least');
+  await game.getByRole('button', { name: /In See stechen/ }).click();
+  await expect(game.getByRole('button', { name: 'Aufheben', exact: true })).toBeVisible();
+  await game.getByRole('button', { name: /Speichern/ }).click();
+  await expect(game.locator('.game-log')).toContainText('Reise gespeichert.');
+  const text = await shown(game);
+  expect(english.filter(sentence => sentence.length > 3 && text.includes(sentence)), 'the game\'s English left').toEqual([]);
+  // Arabic: the window mirrors, and an exit points the way Arabic reads
+  const arabic = await open('ar');
+  await arabic.getByRole('button', { name: /أبحِر/ }).click();
+  const exit = arabic.locator('.hs-btn.exit').first();
+  await expect(exit).toBeVisible();
+  const [direction, arrow] = await exit.evaluate((el) => [getComputedStyle(el).direction, getComputedStyle(el, '::before').content]);
+  expect(direction).toBe('rtl');
+  expect(arrow).toContain('←');
+});
