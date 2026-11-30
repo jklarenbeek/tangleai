@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.79.1
+
+Build on Jaren 0.252.0. The Mermaid flowcharts and state diagrams Tangle draws (the pipeline, HERA and MAS charts, and the desktop app's bundled renderer) route an edge that spans more than one rank around the stages in between, instead of drawing it hidden under them with its label on the wrong edge. The pipeline chart's three edges into `report` now show, and its spine stays one straight line. A two-way pair draws as two lines, each with its own arrow and label, and a self-loop draws as an arc. Workflow charts with long transition labels get wider, because those labels now sit inside the canvas instead of being cut off. Charts with none of these edges draw exactly as before. No code or stored format changes.
+
 ## 0.79.0
 
 Build on Jaren 0.251.0, and draw the desktop app's settings inputs from the settings schema. Jaren's forms build the inputs, and Jaren's new vnode renderer draws them as plain vnodes, as the rest of the app is drawn: one help line per group, a "(none)" choice, and the three credentials as write-only fields that never show a stored value, are re-created blank after each save, and say whether a value is stored. Every word comes from the desktop's catalogue in all twelve languages, and validation messages from Jaren's pack for the same language. Arabic mirrors. The profile group keeps its own drawing, with its preview. The checkbox that clears a stored key now works: it read an empty payload, so ticking it never removed the key. Jaren 0.251.0 also restores the executable bit of its database command-line script, so a clean install no longer changes a tracked file.

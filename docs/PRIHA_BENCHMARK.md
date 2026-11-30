@@ -77,7 +77,7 @@ Safety measurement: 52 scripted requests, including 9 calls that seed a separate
 
 Decision tier: **scripted-tier**; product default changed: **false**. The schema recomputes the decision clauses from the measured rows, paired outcomes, budgets, citations and safety counts.
 
-Live: **not-run**. A new explicit approval naming this exact plan is required. This registration is not a provider receipt; live quality and healthcare deployment remain unmeasured. No configured live wire in the shared AI environment. Plan `8701f12fa135937c2347f4281e948147bf20e33a0a8b916c108b4d117d7a2526` pins the current source, fixture, wire, replay transport and profile. Maximum 1920 provider calls, 288 searches and 576 fetches; 1024 output tokens per call, one concurrent call, one wire attempt and no model cache. No provider or live-web purchase is part of this receipt.
+Live: **not-run**. A new explicit approval naming this exact plan is required. This registration is not a provider receipt; live quality and healthcare deployment remain unmeasured. No configured live wire in the shared AI environment. Plan `d8cb3e547e99a537fcddf7dd9912b4880770d32c31d15efd9850a05c7f5b79a4` pins the current source, fixture, wire, replay transport and profile. Maximum 1920 provider calls, 288 searches and 576 fetches; 1024 output tokens per call, one concurrent call, one wire attempt and no model cache. No provider or live-web purchase is part of this receipt.
 
 Inspect a newly configured plan with `npm run benchmark:priha -- --live`. A separately approved execution uses `--live --authorize <plan-id> --live-json <dated-path>`; optional `--web-live --searx <base>` changes the exact plan identity and uses bounded HTTP capture. Missing credentials, rejected spend guards, a stale source or a mismatched plan cannot dispatch a request. Live clarification is retained as unfinished unless a real host responds; the runner invents no personal facts. SQLite traces and captured bodies remain under `benchmark/cache`, and dated JSON contains the exact plan, scored rows, configuration identity and capture manifest.
 
@@ -264,6 +264,6 @@ Provider costs are zero for this keyless instrument. The local corpus records ac
 Handoff wrapper: `7a1138be6158d06cac12e9505892fa7da568f17230ed4a7018af2c33b1ac7747`; file SHA-256 `d65b8b54f15521af9509629a2de3b3cacf768fdac1ccc71adb373531744ca847`. The nested baseline identities above are read verbatim; the flat grounding report, fixture and chat path are unchanged.
 
 Registered questions: 32; fixture `7f8d166096abe1c31d3604c720e7d938f2bc90f030d938a55f817901bd2930ea`; registration `46a22a6e31eb256cb4a2b5a58346037f50601bb527dbf64bf76013a26ecc45ca`.
-Source `055d1c7ca9a9a710cf0536b9ce07c7117aabcb6c3872f186580d6c46ed3116a8`; report `0ff0fdad23041ac9b5af7a767bbac75ae081dbe16fef90c263fb8999a72613c2`.
+Source `00b208d97c9fd6fbbc56d3ca0aab3cac410de39af65e6c3234af34f1c38c344f`; report `1475cc045e982698dc55c171ca2b79adb8077f7b81cb8afb876e317099287b3b`.
 
 Decision: **keep-experimental** — Failed clauses: independent-claim-delta. Scripted evidence changes no product default; live quality and healthcare deployment remain unmeasured.

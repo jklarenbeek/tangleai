@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.79.1",
+  "baseVersion": "0.79.0",
+  "baseCommit": "89ddd9720c221d1bf4092887b3e839b7350d1f3a",
+  "preparationCommit": "89ddd9720c221d1bf4092887b3e839b7350d1f3a",
+  "initial": false,
+  "inputHash": "9c7e89b79d9be2c973af9050a9ca05bad096b89e6f59c45170dc11ac2af262e7",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "patch"
+        }
+      ],
+      "summary": "Build on Jaren 0.252.0. The Mermaid flowcharts and state diagrams Tangle draws (the pipeline, HERA and MAS charts, and the desktop app's bundled renderer) route an edge that spans more than one rank around the stages in between, instead of drawing it hidden under them with its label on the wrong edge. The pipeline chart's three edges into `report` now show, and its spine stays one straight line. A two-way pair draws as two lines, each with its own arrow and label, and a self-loop draws as an arc. Workflow charts with long transition labels get wider, because those labels now sit inside the canvas instead of being cut off. Charts with none of these edges draw exactly as before. No code or stored format changes.",
+      "id": "jaren-edge-routing"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.79.1"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.79.1"
+    }
+  ]
+}

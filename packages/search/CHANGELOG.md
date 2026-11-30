@@ -1,5 +1,12 @@
 # @tangleai/search
 
+## 0.79.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/core@0.79.1
+
 ## 0.79.0
 
 ### Patch Changes

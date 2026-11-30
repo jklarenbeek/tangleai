@@ -1,5 +1,14 @@
 # @tangleai/documents
 
+## 0.79.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/core@0.79.1
+  - @tangleai/context@0.79.1
+  - @tangleai/models@0.79.1
+
 ## 0.79.0
 
 ### Patch Changes
