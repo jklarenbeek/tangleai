@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.79.3
+
+Build on Jaren 0.254.0. The Mermaid text of the multi-agent plans (`projectMasPlan`, and HERA's trajectory charts) now reads back in Jaren's own renderer: Jaren refused the `t:<task>` node ids Tangle prints for every task, which Mermaid itself reads. A switch region's `run-<branch>` states print through Mermaid's alias form (`state "run-stop" as run_stop`), so the text also renders in Mermaid itself, for example on GitHub; the drawing and a read-back keep the state's own name. The trading README's decision chart is regenerated from the current projection, with its edge labels quoted, so it renders again.
+
 ## 0.79.2
 
 Build on Jaren 0.253.0. In the Mermaid flowcharts and state diagrams Tangle draws, edges that meet one side of a node spread along it, so the pipeline chart's four arrowheads into `report` no longer overlap in one point. A long edge's label sits in a room of its own beside its first bend, so no label hides another edge's line. Charts with such labels get wider. Jaren's Mermaid reader now refuses the lines Mermaid itself refuses; every chart Tangle prints reads as before. No code or stored format changes.

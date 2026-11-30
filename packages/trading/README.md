@@ -431,84 +431,84 @@ t:check-fund-manager[[t:check-fund-manager]]
 t:order-validate[[t:order-validate]]
 t:decision-output[[t:decision-output]]
 expose(((expose)))
-scope -->|request · $.input['request']| t:snapshot-project
+scope -->|"request · $.input['request']"| t:snapshot-project
 t:snapshot-project -->|snapshot-project| expose
-t:snapshot-project -->|snapshot · $['snapshot']| t:prepare-analyst-fundamentals
+t:snapshot-project -->|"snapshot · $['snapshot']"| t:prepare-analyst-fundamentals
 t:prepare-analyst-fundamentals -->|prepare-analyst-fundamentals| expose
-t:prepare-analyst-fundamentals -->|variables · $['variables']| t:analyst-fundamentals
+t:prepare-analyst-fundamentals -->|"variables · $['variables']"| t:analyst-fundamentals
 t:analyst-fundamentals -->|analyst-fundamentals| expose
-t:prepare-analyst-fundamentals -->|variables · $['variables']| t:check-analyst-fundamentals
-t:analyst-fundamentals -->|out · $['out']| t:check-analyst-fundamentals
+t:prepare-analyst-fundamentals -->|"variables · $['variables']"| t:check-analyst-fundamentals
+t:analyst-fundamentals -->|"out · $['out']"| t:check-analyst-fundamentals
 t:check-analyst-fundamentals -->|check-analyst-fundamentals| expose
-t:snapshot-project -->|snapshot · $['snapshot']| t:prepare-analyst-sentiment
+t:snapshot-project -->|"snapshot · $['snapshot']"| t:prepare-analyst-sentiment
 t:prepare-analyst-sentiment -->|prepare-analyst-sentiment| expose
-t:prepare-analyst-sentiment -->|variables · $['variables']| t:analyst-sentiment
+t:prepare-analyst-sentiment -->|"variables · $['variables']"| t:analyst-sentiment
 t:analyst-sentiment -->|analyst-sentiment| expose
-t:prepare-analyst-sentiment -->|variables · $['variables']| t:check-analyst-sentiment
-t:analyst-sentiment -->|out · $['out']| t:check-analyst-sentiment
+t:prepare-analyst-sentiment -->|"variables · $['variables']"| t:check-analyst-sentiment
+t:analyst-sentiment -->|"out · $['out']"| t:check-analyst-sentiment
 t:check-analyst-sentiment -->|check-analyst-sentiment| expose
-t:snapshot-project -->|snapshot · $['snapshot']| t:prepare-analyst-news
+t:snapshot-project -->|"snapshot · $['snapshot']"| t:prepare-analyst-news
 t:prepare-analyst-news -->|prepare-analyst-news| expose
-t:prepare-analyst-news -->|variables · $['variables']| t:analyst-news
+t:prepare-analyst-news -->|"variables · $['variables']"| t:analyst-news
 t:analyst-news -->|analyst-news| expose
-t:prepare-analyst-news -->|variables · $['variables']| t:check-analyst-news
-t:analyst-news -->|out · $['out']| t:check-analyst-news
+t:prepare-analyst-news -->|"variables · $['variables']"| t:check-analyst-news
+t:analyst-news -->|"out · $['out']"| t:check-analyst-news
 t:check-analyst-news -->|check-analyst-news| expose
-t:snapshot-project -->|snapshot · $['snapshot']| t:prepare-analyst-technical
+t:snapshot-project -->|"snapshot · $['snapshot']"| t:prepare-analyst-technical
 t:prepare-analyst-technical -->|prepare-analyst-technical| expose
-t:prepare-analyst-technical -->|variables · $['variables']| t:analyst-technical
+t:prepare-analyst-technical -->|"variables · $['variables']"| t:analyst-technical
 t:analyst-technical -->|analyst-technical| expose
-t:prepare-analyst-technical -->|variables · $['variables']| t:check-analyst-technical
-t:analyst-technical -->|out · $['out']| t:check-analyst-technical
+t:prepare-analyst-technical -->|"variables · $['variables']"| t:check-analyst-technical
+t:analyst-technical -->|"out · $['out']"| t:check-analyst-technical
 t:check-analyst-technical -->|check-analyst-technical| expose
-t:check-analyst-fundamentals -->|fundamentals · $['report']| t:evidence-project
-t:check-analyst-sentiment -->|sentiment · $['report']| t:evidence-project
-t:check-analyst-news -->|news · $['report']| t:evidence-project
-t:check-analyst-technical -->|technical · $['report']| t:evidence-project
+t:check-analyst-fundamentals -->|"fundamentals · $['report']"| t:evidence-project
+t:check-analyst-sentiment -->|"sentiment · $['report']"| t:evidence-project
+t:check-analyst-news -->|"news · $['report']"| t:evidence-project
+t:check-analyst-technical -->|"technical · $['report']"| t:evidence-project
 t:evidence-project -->|evidence-project| expose
-t:evidence-project -->|reports · $['reports']| t:prepare-research
+t:evidence-project -->|"reports · $['reports']"| t:prepare-research
 t:prepare-research -->|prepare-research| expose
-t:prepare-research -->|input · $['input']| t:research
+t:prepare-research -->|"input · $['input']"| t:research
 t:research -->|research| expose
-t:prepare-research -->|reports · $['reports']| t:check-research
-t:research -->|result · $['result']| t:check-research
+t:prepare-research -->|"reports · $['reports']"| t:check-research
+t:research -->|"result · $['result']"| t:check-research
 t:check-research -->|check-research| expose
-t:prepare-research -->|reports · $['reports']| t:prepare-trader
-t:check-research -->|verdict · $['verdict']| t:prepare-trader
+t:prepare-research -->|"reports · $['reports']"| t:prepare-trader
+t:check-research -->|"verdict · $['verdict']"| t:prepare-trader
 t:prepare-trader -->|prepare-trader| expose
-t:prepare-trader -->|variables · $['variables']| t:trader
+t:prepare-trader -->|"variables · $['variables']"| t:trader
 t:trader -->|trader| expose
-t:prepare-trader -->|variables · $['variables']| t:check-trader
-t:trader -->|out · $['out']| t:check-trader
+t:prepare-trader -->|"variables · $['variables']"| t:check-trader
+t:trader -->|"out · $['out']"| t:check-trader
 t:check-trader -->|check-trader| expose
-t:evidence-project -->|reports · $['reports']| t:assemble-risk
-t:check-research -->|verdict · $['verdict']| t:assemble-risk
-t:check-trader -->|proposal · $['proposal']| t:assemble-risk
+t:evidence-project -->|"reports · $['reports']"| t:assemble-risk
+t:check-research -->|"verdict · $['verdict']"| t:assemble-risk
+t:check-trader -->|"proposal · $['proposal']"| t:assemble-risk
 t:assemble-risk -->|assemble-risk| expose
-t:assemble-risk -->|input · $['input']| t:prepare-risk
+t:assemble-risk -->|"input · $['input']"| t:prepare-risk
 t:prepare-risk -->|prepare-risk| expose
-t:prepare-risk -->|input · $['input']| t:risk
+t:prepare-risk -->|"input · $['input']"| t:risk
 t:risk -->|risk| expose
-t:prepare-risk -->|proposal · $['proposal']| t:prepare-fund-manager
-t:risk -->|verdict · $['verdict']| t:prepare-fund-manager
+t:prepare-risk -->|"proposal · $['proposal']"| t:prepare-fund-manager
+t:risk -->|"verdict · $['verdict']"| t:prepare-fund-manager
 t:prepare-fund-manager -->|prepare-fund-manager| expose
-t:prepare-fund-manager -->|variables · $['variables']| t:fund-manager
+t:prepare-fund-manager -->|"variables · $['variables']"| t:fund-manager
 t:fund-manager -->|fund-manager| expose
-t:prepare-fund-manager -->|variables · $['variables']| t:check-fund-manager
-t:fund-manager -->|out · $['out']| t:check-fund-manager
+t:prepare-fund-manager -->|"variables · $['variables']"| t:check-fund-manager
+t:fund-manager -->|"out · $['out']"| t:check-fund-manager
 t:check-fund-manager -->|check-fund-manager| expose
-t:prepare-risk -->|proposal · $['proposal']| t:order-validate
-t:risk -->|verdict · $['verdict']| t:order-validate
-t:check-fund-manager -->|decision · $['decision']| t:order-validate
+t:prepare-risk -->|"proposal · $['proposal']"| t:order-validate
+t:risk -->|"verdict · $['verdict']"| t:order-validate
+t:check-fund-manager -->|"decision · $['decision']"| t:order-validate
 t:order-validate -->|order-validate| expose
-t:evidence-project -->|reports · $['reports']| t:decision-output
-t:check-research -->|research-verdict · $['verdict']| t:decision-output
-t:check-research -->|debate-turns · $['turns']| t:decision-output
-t:check-trader -->|proposal · $['proposal']| t:decision-output
-t:risk -->|risk-verdict · $['verdict']| t:decision-output
-t:risk -->|risk-turns · $['turns']| t:decision-output
-t:check-fund-manager -->|decision · $['decision']| t:decision-output
-t:order-validate -->|admission · $['admission']| t:decision-output
+t:evidence-project -->|"reports · $['reports']"| t:decision-output
+t:check-research -->|"research-verdict · $['verdict']"| t:decision-output
+t:check-research -->|"debate-turns · $['turns']"| t:decision-output
+t:check-trader -->|"proposal · $['proposal']"| t:decision-output
+t:risk -->|"risk-verdict · $['verdict']"| t:decision-output
+t:risk -->|"risk-turns · $['turns']"| t:decision-output
+t:check-fund-manager -->|"decision · $['decision']"| t:decision-output
+t:order-validate -->|"admission · $['admission']"| t:decision-output
 t:decision-output -->|decision-output| expose
 ```
 

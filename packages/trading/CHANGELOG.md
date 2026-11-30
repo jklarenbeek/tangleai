@@ -1,5 +1,13 @@
 # @tangleai/trading
 
+## 0.79.3
+
+### Patch Changes
+
+- Build on Jaren 0.254.0. The Mermaid text of the multi-agent plans (`projectMasPlan`, and HERA's trajectory charts) now reads back in Jaren's own renderer: Jaren refused the `t:<task>` node ids Tangle prints for every task, which Mermaid itself reads. A switch region's `run-<branch>` states print through Mermaid's alias form (`state "run-stop" as run_stop`), so the text also renders in Mermaid itself, for example on GitHub; the drawing and a read-back keep the state's own name. The trading README's decision chart is regenerated from the current projection, with its edge labels quoted, so it renders again.
+- @tangleai/gmpl@0.79.3
+  - @tangleai/mas@0.79.3
+
 ## 0.79.2
 
 ### Patch Changes

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "version": "0.79.3",
+  "baseVersion": "0.79.2",
+  "baseCommit": "8399f4369b252c79f496b9988c054706ab4b8165",
+  "preparationCommit": "8399f4369b252c79f496b9988c054706ab4b8165",
+  "initial": false,
+  "inputHash": "4124a3554e90fbe75037b4276b2d664501cf861ca7e8a9f1f583fe14350428c4",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "patch"
+        },
+        {
+          "name": "@tangleai/trading",
+          "type": "patch"
+        }
+      ],
+      "summary": "Build on Jaren 0.254.0. The Mermaid text of the multi-agent plans (`projectMasPlan`, and HERA's trajectory charts) now reads back in Jaren's own renderer: Jaren refused the `t:<task>` node ids Tangle prints for every task, which Mermaid itself reads. A switch region's `run-<branch>` states print through Mermaid's alias form (`state \"run-stop\" as run_stop`), so the text also renders in Mermaid itself, for example on GitHub; the drawing and a read-back keep the state's own name. The trading README's decision chart is regenerated from the current projection, with its edge labels quoted, so it renders again.",
+      "id": "jaren-mermaid-ids"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.79.3"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.79.3"
+    }
+  ]
+}

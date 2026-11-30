@@ -1,5 +1,21 @@
 # @tangleai/research
 
+## 0.79.3
+
+### Patch Changes
+
+- @tangleai/documents@0.79.3
+  - @tangleai/evolve@0.79.3
+  - @tangleai/outcomes@0.79.3
+  - @tangleai/search@0.79.3
+  - @tangleai/trace2skill@0.79.3
+  - @tangleai/agents@0.79.3
+  - @tangleai/config@0.79.3
+  - @tangleai/context@0.79.3
+  - @tangleai/gmpl@0.79.3
+  - @tangleai/mas@0.79.3
+  - @tangleai/models@0.79.3
+
 ## 0.79.2
 
 ### Patch Changes
