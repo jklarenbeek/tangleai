@@ -205,7 +205,6 @@ export const ru: DesktopCatalogue = {
   'settings/slots': 'слоты ключей — беседа: {chat} · векторизация: {embed} · отрисовка: {renderer}. Значения доступны только для записи и никогда не показываются.',
   'settings/slot-none': 'нет',
   'settings/folder': 'Папка',
-  'settings/path': 'путь',
   'settings/path-placeholder': '/path/to/your/notes',
   'settings/folder-hint': 'Папка, из которой Tangle формирует память. Синхронизация выполняется на странице Loom; неизменённые файлы пропускаются по хешу содержимого.',
   'settings/chat-model': 'Модель для бесед',

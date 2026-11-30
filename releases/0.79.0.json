@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.79.0",
+  "baseVersion": "0.78.2",
+  "baseCommit": "54d012651b3e9a20e4e16fdf1ecba5678039e1d6",
+  "preparationCommit": "54d012651b3e9a20e4e16fdf1ecba5678039e1d6",
+  "initial": false,
+  "inputHash": "3da194977a91fa6a30ff7d7015d1dd743280b67a8edeba513409458fca5c4281",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "minor"
+        }
+      ],
+      "summary": "Build on Jaren 0.251.0, and draw the desktop app's settings inputs from the settings schema. Jaren's forms build the inputs, and Jaren's new vnode renderer draws them as plain vnodes, as the rest of the app is drawn: one help line per group, a \"(none)\" choice, and the three credentials as write-only fields that never show a stored value, are re-created blank after each save, and say whether a value is stored. Every word comes from the desktop's catalogue in all twelve languages, and validation messages from Jaren's pack for the same language. Arabic mirrors. The profile group keeps its own drawing, with its preview. The checkbox that clears a stored key now works: it read an empty payload, so ticking it never removed the key. Jaren 0.251.0 also restores the executable bit of its database command-line script, so a clean install no longer changes a tracked file.",
+      "id": "desktop-settings-form"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.79.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.79.0"
+    }
+  ]
+}

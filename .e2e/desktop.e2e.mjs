@@ -33,11 +33,13 @@ await page.waitForSelector('.brand', { timeout: 8000 }).catch(() => fail('header
 
 // settings: preset folder made it into the draft
 await page.click('.tabs button:has-text("Settings")');
-const folderValue = await page.inputValue('.group input[placeholder="/path/to/your/notes"]');
+// the inputs below the profile group are generated from the settings schema; each carries its data pointer
+const folderValue = await page.inputValue('.sf-field[data-pointer="/folder"] input');
 if (!folderValue.includes('tangle-e2e')) await fail(`folder draft wrong: '${folderValue}'`);
 
-await page.fill('input[placeholder="provider default"]', '256');
-await page.locator('select').filter({ has: page.locator('option[value="max_completion_tokens"]') }).selectOption('max_completion_tokens');
+await page.fill('.sf-field[data-pointer="/chat/maxTokens"] input', '256');
+// a generated select's option values are JSON text ('"max_completion_tokens"'); choose by its label
+await page.locator('.sf-field[data-pointer="/chat/maxTokensField"] select').selectOption({ label: 'max_completion_tokens' });
 await page.click('button.send:has-text("save")');
 await page.waitForSelector('span.saved:has-text("saved ✓")');
 const persisted = await page.evaluate(async () => (await fetch('/api/settings')).json());

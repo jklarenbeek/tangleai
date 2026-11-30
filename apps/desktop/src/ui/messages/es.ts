@@ -177,7 +177,6 @@ export const es: DesktopCatalogue = {
   'settings/slots': 'ranuras de claves — chat: {chat} · vectorización: {embed} · renderizador: {renderer}. Los valores son de solo escritura y nunca se muestran.',
   'settings/slot-none': 'ninguna',
   'settings/folder': 'Carpeta',
-  'settings/path': 'ruta',
   'settings/path-placeholder': '/ruta/a/sus/notas',
   'settings/folder-hint': 'La carpeta de la que Tangle depura la memoria. La sincronización se realiza en la página Loom; los archivos sin cambios se omiten por el hash de su contenido.',
   'settings/chat-model': 'Modelo de chat',

@@ -177,7 +177,6 @@ export const pt: DesktopCatalogue = {
   'settings/slots': 'espaços de chaves — chat: {chat} · vetorização: {embed} · renderizador: {renderer}. Os valores são somente de gravação e nunca são exibidos.',
   'settings/slot-none': 'nenhuma',
   'settings/folder': 'Pasta',
-  'settings/path': 'caminho',
   'settings/path-placeholder': '/caminho/para/suas/notas',
   'settings/folder-hint': 'A pasta da qual o Tangle cura a memória. A sincronização acontece na página Loom; arquivos inalterados são ignorados pelo hash do conteúdo.',
   'settings/chat-model': 'Modelo de chat',

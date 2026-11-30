@@ -177,7 +177,6 @@ export const ko: DesktopCatalogue = {
   'settings/slots': '키 슬롯 — 채팅: {chat} · 임베딩: {embed} · 렌더러: {renderer}. 값은 쓰기 전용이며 표시되지 않습니다.',
   'settings/slot-none': '없음',
   'settings/folder': '폴더',
-  'settings/path': '경로',
   'settings/path-placeholder': '/path/to/your/notes',
   'settings/folder-hint': 'Tangle이 메모리를 선별하는 폴더입니다. 동기화는 Loom 페이지에서 합니다. 변경되지 않은 파일은 콘텐츠 해시로 건너뜁니다.',
   'settings/chat-model': '채팅 모델',

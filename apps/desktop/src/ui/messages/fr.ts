@@ -183,7 +183,6 @@ export const fr: DesktopCatalogue = {
   'settings/slots': 'emplacements de clés — conversation : {chat} · vectorisation : {embed} · moteur de rendu : {renderer}. Les valeurs sont en écriture seule et ne sont jamais affichées.',
   'settings/slot-none': 'aucun',
   'settings/folder': 'Dossier',
-  'settings/path': 'chemin',
   'settings/path-placeholder': '/chemin/vers/vos/notes',
   'settings/folder-hint': 'Le dossier à partir duquel Tangle organise la mémoire. La synchronisation se fait sur la page Loom ; les fichiers inchangés sont ignorés d’après le hachage de leur contenu.',
   'settings/chat-model': 'Modèle de conversation',

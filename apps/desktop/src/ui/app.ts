@@ -21,7 +21,7 @@
  * browser, no socket.
  */
 
-import { createApp } from '@jarenjs/app';
+import { createApp, formEventFields } from '@jarenjs/app';
 import { applyJSONPatch } from '@jarenjs/json';
 
 import { ACTIONS, INITIAL_STATE } from './actions.ts';
@@ -484,6 +484,8 @@ export function createTangleUi(options: TangleUiOptions): any {
     document: options.document,
     effects,
     subs,
+    // the settings form's selects hand over their JSON value (`$event.formJsonValue`)
+    eventFields: formEventFields(),
     viewModel: (state: any) => ({ ...state, ui: rootView(state) }),
     onError: options.onError ?? ((report: any) => console.error('[tangle-ui]', report)),
   });

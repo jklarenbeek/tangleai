@@ -203,7 +203,6 @@ export const desktopMessagesEn = {
   'settings/slots': 'key slots — chat: {chat} · embeddings: {embed} · renderer: {renderer}. Values are write-only and never shown.', // Settings: which keys are stored
   'settings/slot-none': 'none', // Settings: a key slot is empty
   'settings/folder': 'Folder', // Settings: heading of the folder group
-  'settings/path': 'path', // Settings: label of the folder path
   'settings/path-placeholder': '/path/to/your/notes', // Settings: placeholder of the folder path
   'settings/folder-hint': 'The folder Tangle curates memory from. Sync happens on the Loom page; unchanged files are skipped by content hash.', // Settings: what the folder is for
   'settings/chat-model': 'Chat model', // Settings: heading of the chat model group

@@ -1,5 +1,20 @@
 # @tangleai/grounding
 
+## 0.79.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/core@0.79.0
+  - @tangleai/documents@0.79.0
+  - @tangleai/search@0.79.0
+  - @tangleai/agents@0.79.0
+  - @tangleai/config@0.79.0
+  - @tangleai/context@0.79.0
+  - @tangleai/gmpl@0.79.0
+  - @tangleai/mas@0.79.0
+  - @tangleai/models@0.79.0
+
 ## 0.78.2
 
 ### Patch Changes

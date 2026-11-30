@@ -177,7 +177,6 @@ export const zhTW: DesktopCatalogue = {
   'settings/slots': '金鑰欄位 — 聊天：{chat} · 嵌入：{embed} · 轉譯器：{renderer}。值僅能寫入，永遠不會顯示。',
   'settings/slot-none': '無',
   'settings/folder': '資料夾',
-  'settings/path': '路徑',
   'settings/path-placeholder': '/path/to/your/notes',
   'settings/folder-hint': 'Tangle 從這個資料夾整理記憶。同步在 Loom 頁面上進行；未變更的檔案會依內容雜湊略過。',
   'settings/chat-model': '聊天模型',

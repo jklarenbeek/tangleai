@@ -182,7 +182,6 @@ export const de: DesktopCatalogue = {
   'settings/slots': 'Schlüsselplätze — Chat: {chat} · Einbettungen: {embed} · Renderer: {renderer}. Werte sind nur schreibbar und werden nie angezeigt.',
   'settings/slot-none': 'keiner',
   'settings/folder': 'Ordner',
-  'settings/path': 'Pfad',
   'settings/path-placeholder': '/pfad/zu/ihren/notizen',
   'settings/folder-hint': 'Der Ordner, aus dem Tangle das Gedächtnis kuratiert. Synchronisiert wird auf der Seite Loom; unveränderte Dateien werden anhand ihres Inhaltshashs übersprungen.',
   'settings/chat-model': 'Chatmodell',

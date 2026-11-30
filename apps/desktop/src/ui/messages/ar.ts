@@ -201,7 +201,6 @@ export const ar: DesktopCatalogue = {
   'settings/slots': 'خانات المفاتيح — المحادثة: {chat} · التضمين: {embed} · أداة العرض: {renderer}. القيم للكتابة فقط ولا تُعرض أبدًا.',
   'settings/slot-none': 'لا شيء',
   'settings/folder': 'المجلد',
-  'settings/path': 'المسار',
   'settings/path-placeholder': '/path/to/your/notes',
   'settings/folder-hint': 'المجلد الذي ينتقي Tangle منه الذاكرة. تجري المزامنة في صفحة Loom؛ وتُتخطّى الملفات غير المتغيّرة بحسب تجزئة محتواها.',
   'settings/chat-model': 'نموذج المحادثة',

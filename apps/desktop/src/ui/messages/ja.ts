@@ -177,7 +177,6 @@ export const ja: DesktopCatalogue = {
   'settings/slots': 'キーのスロット — チャット: {chat} · 埋め込み: {embed} · レンダラー: {renderer}。値は書き込み専用で、表示されることはありません。',
   'settings/slot-none': 'なし',
   'settings/folder': 'フォルダー',
-  'settings/path': 'パス',
   'settings/path-placeholder': '/path/to/your/notes',
   'settings/folder-hint': 'Tangle がメモリーを選別する元のフォルダーです。同期は Loom ページで行います。変更されていないファイルは、内容のハッシュによってスキップされます。',
   'settings/chat-model': 'チャット モデル',

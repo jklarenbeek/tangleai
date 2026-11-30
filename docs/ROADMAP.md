@@ -415,16 +415,6 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   artifacts may change. *Closes on:* per site, a decision on member order and
   `undefined`, and the trace2skill refusal tested, with the artifacts
   regenerated.
-- [ ] **The desktop settings form from its schema.** *Wanted:* the desktop
-  settings inputs generated from `SETTINGS_SCHEMA` through `buildFormModel`,
-  `createFormView` and `createFormActions`, as the Pages forms are, in place of
-  hand-built inputs. *Constraint:* the settings pane has its own layout,
-  secret fields and per-field help, which the generated form must carry.
-  *Open:* Jaren's forms come only as stylesheet rules (`createFormView`), and the
-  desktop draws plain vnodes computed in its view model, so a generated settings
-  form needs either a second rendering style for this one page or a form renderer
-  that returns vnodes, which Jaren does not offer yet.
-  *Closes on:* the desktop settings tests and a visual check in every locale.
 
 ## The loop that runs the workflows
 

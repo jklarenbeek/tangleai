@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/jaren",
-  "version": "0.78.2",
+  "version": "0.79.0",
   "description": "Grammar authors and revision-checked editor adapters over public Jaren APIs.",
   "license": "MIT",
   "type": "module",
@@ -21,17 +21,17 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.250.0",
-    "@jarenjs/validate": "0.250.0",
-    "@jarenjs/json": "0.250.0",
-    "@jarenjs/app": "0.250.0",
-    "@jarenjs/flow": "0.250.0",
-    "@jarenjs/db": "0.250.0",
-    "@jarenjs/studio": "0.250.0",
-    "@jarenjs/linq": "0.250.0",
-    "@tangleai/models": "0.78.2",
-    "@tangleai/context": "0.78.2",
-    "@tangleai/agents": "0.78.2"
+    "@jarenjs/core": "0.251.0",
+    "@jarenjs/validate": "0.251.0",
+    "@jarenjs/json": "0.251.0",
+    "@jarenjs/app": "0.251.0",
+    "@jarenjs/flow": "0.251.0",
+    "@jarenjs/db": "0.251.0",
+    "@jarenjs/studio": "0.251.0",
+    "@jarenjs/linq": "0.251.0",
+    "@tangleai/models": "0.79.0",
+    "@tangleai/context": "0.79.0",
+    "@tangleai/agents": "0.79.0"
   },
   "private": false,
   "files": [

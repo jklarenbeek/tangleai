@@ -177,7 +177,6 @@ export const tr: DesktopCatalogue = {
   'settings/slots': 'anahtar yuvaları — sohbet: {chat} · vektörleştirme: {embed} · işleyici: {renderer}. Değerler yalnızca yazılabilir ve asla gösterilmez.',
   'settings/slot-none': 'yok',
   'settings/folder': 'Klasör',
-  'settings/path': 'yol',
   'settings/path-placeholder': '/notlarınızın/yolu',
   'settings/folder-hint': 'Tangle\'ın belleği düzenlediği klasör. Eşitleme Loom sayfasında yapılır; değişmemiş dosyalar içerik karmasına göre atlanır.',
   'settings/chat-model': 'Sohbet modeli',

@@ -1,5 +1,15 @@
 # @tangleai/core
 
+## 0.79.0
+
+### Minor Changes
+
+- Build on Jaren 0.251.0, and draw the desktop app's settings inputs from the settings schema. Jaren's forms build the inputs, and Jaren's new vnode renderer draws them as plain vnodes, as the rest of the app is drawn: one help line per group, a "(none)" choice, and the three credentials as write-only fields that never show a stored value, are re-created blank after each save, and say whether a value is stored. Every word comes from the desktop's catalogue in all twelve languages, and validation messages from Jaren's pack for the same language. Arabic mirrors. The profile group keeps its own drawing, with its preview. The checkbox that clears a stored key now works: it read an empty payload, so ticking it never removed the key. Jaren 0.251.0 also restores the executable bit of its database command-line script, so a clean install no longer changes a tracked file.
+
+### Patch Changes
+
+- @tangleai/context@0.79.0
+
 ## 0.78.2
 
 ### Patch Changes

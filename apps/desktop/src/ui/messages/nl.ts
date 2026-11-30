@@ -182,7 +182,6 @@ export const nl: DesktopCatalogue = {
   'settings/slots': 'sleutelplaatsen — chat: {chat} · inbeddingen: {embed} · renderer: {renderer}. Waarden kunnen alleen worden geschreven en worden nooit getoond.',
   'settings/slot-none': 'geen',
   'settings/folder': 'Map',
-  'settings/path': 'pad',
   'settings/path-placeholder': '/pad/naar/uw/notities',
   'settings/folder-hint': 'De map waaruit Tangle geheugen samenstelt. Synchroniseren gebeurt op de pagina Loom; ongewijzigde bestanden worden op inhoudshash overgeslagen.',
   'settings/chat-model': 'Chatmodel',

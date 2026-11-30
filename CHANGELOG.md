@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.79.0
+
+Build on Jaren 0.251.0, and draw the desktop app's settings inputs from the settings schema. Jaren's forms build the inputs, and Jaren's new vnode renderer draws them as plain vnodes, as the rest of the app is drawn: one help line per group, a "(none)" choice, and the three credentials as write-only fields that never show a stored value, are re-created blank after each save, and say whether a value is stored. Every word comes from the desktop's catalogue in all twelve languages, and validation messages from Jaren's pack for the same language. Arabic mirrors. The profile group keeps its own drawing, with its preview. The checkbox that clears a stored key now works: it read an empty payload, so ticking it never removed the key. Jaren 0.251.0 also restores the executable bit of its database command-line script, so a clean install no longer changes a tracked file.
+
 ## 0.78.2
 
 Build on Jaren 0.250.0. A page served outside a secure context, for example over plain http on a LAN address, now gets identifiers and SHA-256 digests from Jaren instead of failing on a missing `crypto.randomUUID` or `crypto.subtle`, and Jaren's refusals name the host call that threw. The browser jobs runtime names its tab the same way, so the desktop's tab worker starts on such a page too.

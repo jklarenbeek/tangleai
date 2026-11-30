@@ -5,6 +5,25 @@
  * which dispatch a different action for ok and for error. The document
  * never needs to express a conditional it cannot see.
  */
+import { createFormActions } from '@jarenjs/app';
+
+/** The settings form's action names (`./settings-form.ts` binds its inputs to them). */
+export const SETTINGS_FORM_NAMES = {
+  input: 'settings/form-input',
+  check: 'settings/form-check',
+  number: 'settings/form-number',
+  json: 'settings/form-json',
+  add: 'settings/form-add',
+  remove: 'settings/form-remove',
+};
+
+/**
+ * Jaren's standard form actions (plain JSON), writing into the settings draft.
+ * A cleared text field writes `''` and a cleared number `null`
+ * (`cleared: 'empty'`): the save merges the draft over what is stored, so a
+ * removed member would keep the old value.
+ */
+const SETTINGS_FORM_ACTIONS = createFormActions({ dataPointer: '/settings/draft', cleared: 'empty', actions: SETTINGS_FORM_NAMES });
 
 export const INITIAL_STATE = {
   page: 'chat',
@@ -558,25 +577,8 @@ export const ACTIONS: Record<string, any> = {
       { op: 'replace', path: '/settings/saved', value: false },
     ],
   },
-  'settings/folder': { patch: [{ op: 'replace', path: '/settings/draft/folder', value: '$event.value' }] },
-  'settings/chat-provider': { patch: [{ op: 'replace', path: '/settings/draft/chat/provider', value: '$event.value' }] },
-  'settings/chat-baseurl': { patch: [{ op: 'replace', path: '/settings/draft/chat/baseUrl', value: '$event.value' }] },
-  'settings/chat-model': { patch: [{ op: 'replace', path: '/settings/draft/chat/model', value: '$event.value' }] },
-  'settings/chat-max-tokens': { patch: [{ op: 'add', path: '/settings/draft/chat/maxTokens', value: '$event.value' }] },
-  'settings/chat-max-field': { patch: [{ op: 'add', path: '/settings/draft/chat/maxTokensField', value: '$event.value' }] },
-  'settings/chat-apikey': { patch: [{ op: 'replace', path: '/settings/draft/chat/apiKey', value: '$event.value' }] },
-  'settings/embed-provider': { patch: [{ op: 'replace', path: '/settings/draft/embed/provider', value: '$event.value' }] },
-  'settings/embed-baseurl': { patch: [{ op: 'replace', path: '/settings/draft/embed/baseUrl', value: '$event.value' }] },
-  'settings/embed-model': { patch: [{ op: 'replace', path: '/settings/draft/embed/model', value: '$event.value' }] },
-  'settings/embed-apikey': { patch: [{ op: 'replace', path: '/settings/draft/embed/apiKey', value: '$event.value' }] },
-  'settings/document-chunker': { patch: [{ op: 'replace', path: '/settings/draft/documents/chunker', value: '$event.value' }] },
-  'settings/document-max': { patch: [{ op: 'replace', path: '/settings/draft/documents/maxTokens', value: '$event.value' }] },
-  'settings/document-overlap': { patch: [{ op: 'replace', path: '/settings/draft/documents/overlapTokens', value: '$event.value' }] },
-  'settings/browser-mode': { patch: [{ op: 'replace', path: '/settings/draft/browser/mode', value: '$event.value' }] },
-  'settings/browser-endpoint': { patch: [{ op: 'replace', path: '/settings/draft/browser/endpoint', value: '$event.value' }] },
-  'settings/browser-token': { patch: [{ op: 'replace', path: '/settings/draft/browser/token', value: '$event.value' }] },
-  'settings/browser-unsafe': { patch: [{ op: 'replace', path: '/settings/draft/browser/allowUnsafeLocal', value: '$event.checked' }] },
-  'settings/search-url': { patch: [{ op: 'replace', path: '/settings/draft/search/searxngUrl', value: '$event.value' }] },
+  // every input below the profile group: Jaren's standard form actions, writing into the draft
+  ...SETTINGS_FORM_ACTIONS,
   // selecting a profile previews it at once: the operator sees the
   // refusal a save would produce before saving it
   'settings/profile': {
@@ -587,9 +589,9 @@ export const ACTIONS: Record<string, any> = {
   'settings/save': {
     effects: [{ run: 'saveSettings', with: { settings: '$.settings.draft', clear: '$.settings.clear' } }],
   },
-  'settings/clear-chat-key': { patch: [{ op: 'replace', path: '/settings/clear/chatKey', value: '$payload' }] },
-  'settings/clear-embed-key': { patch: [{ op: 'replace', path: '/settings/clear/embedKey', value: '$payload' }] },
-  'settings/clear-browser-token': { patch: [{ op: 'replace', path: '/settings/clear/browserToken', value: '$payload' }] },
+  'settings/clear-chat-key': { patch: [{ op: 'replace', path: '/settings/clear/chatKey', value: '$event.checked' }] },
+  'settings/clear-embed-key': { patch: [{ op: 'replace', path: '/settings/clear/embedKey', value: '$event.checked' }] },
+  'settings/clear-browser-token': { patch: [{ op: 'replace', path: '/settings/clear/browserToken', value: '$event.checked' }] },
   'config/done': { patch: [{ op: 'replace', path: '/settings/inspect', value: '$payload' }] },
   'settings/saved': {
     patch: [

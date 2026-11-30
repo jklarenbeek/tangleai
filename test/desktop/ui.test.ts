@@ -361,6 +361,51 @@ describe('tangle desktop UI (headless)', () => {
     assert.equal(app.getState().settings.inspect.resolution.state, 'ready');
   });
 
+  it('draws the settings inputs from the schema, writes them through the form actions, and never renders a stored key back', async () => {
+    app.dispatch('nav', 'settings');
+    await settle(() => app.getState().settings.draft !== null);
+    const at = (pointer: string) => ({ pointer, element: false });
+    const fieldAt = (pointer: string): any => {
+      const find = (node: any): any => {
+        if (!Array.isArray(node)) return null;
+        if (typeof node[0] === 'string' && node[1]?.['data-pointer'] === pointer) return node;
+        for (const child of node) { const hit = find(child); if (hit !== null) return hit; }
+        return null;
+      };
+      return find(app.getVnode());
+    };
+    assert.ok(fieldAt('/folder') && fieldAt('/chat/provider') && fieldAt('/search/searxngUrl'), 'every wire setting has a generated input');
+    assert.equal(fieldAt('/profile'), null, 'the profile is drawn by its own group, not by the form');
+
+    // a select hands over its JSON value, a number its text, a key its text
+    app.dispatch('settings/form-json', at('/chat/maxTokensField'), { target: { value: '"max_completion_tokens"' } }, ['formJsonValue']);
+    app.dispatch('settings/form-number', at('/chat/maxTokens'), { target: { value: '256' } }, ['value']);
+    app.dispatch('settings/form-input', at('/chat/apiKey'), { target: { value: 'sk-never-drawn' } }, ['value']);
+    await settle(() => app.getState().settings.draft.chat.apiKey === 'sk-never-drawn');
+    assert.equal(app.getState().settings.draft.chat.maxTokens, 256);
+    assert.equal(app.getState().settings.draft.chat.maxTokensField, 'max_completion_tokens');
+    assert.equal(JSON.stringify(app.getVnode()).includes('sk-never-drawn'), false, 'a typed key is never drawn');
+
+    app.dispatch('settings/save');
+    await settle(() => app.getState().settings.saved === true && app.getState().settings.draft.slots.chatKey === true);
+    assert.equal(app.getState().settings.draft.chat.maxTokens, 256);
+    assert.equal(app.getState().settings.draft.chat.maxTokensField, 'max_completion_tokens');
+    const key = JSON.stringify(fieldAt('/chat/apiKey'));
+    assert.match(key, /"sf-configured"/, 'the stored key is badged as configured');
+    assert.equal(key.includes('sk-never-drawn'), false);
+
+    // a cleared number is null, not 0; the clear checkbox removes the stored key on the next save
+    app.dispatch('settings/form-number', at('/chat/maxTokens'), { target: { value: '' } }, ['value']);
+    app.dispatch('settings/form-json', at('/chat/maxTokensField'), { target: { value: '"max_tokens"' } }, ['formJsonValue']);
+    app.dispatch('settings/clear-chat-key', null, { target: { checked: true } }, ['checked']);
+    await settle(() => app.getState().settings.clear.chatKey === true);
+    assert.equal(app.getState().settings.draft.chat.maxTokens, null);
+    app.dispatch('settings/save');
+    await settle(() => app.getState().settings.draft.slots.chatKey === false);
+    assert.equal(app.getState().settings.draft.chat.maxTokens, null);
+    assert.match(JSON.stringify(fieldAt('/chat/apiKey')), /"sf-missing"/);
+  });
+
   it('renders every refusal code as a fixable item, stale name included', async () => {
     // a stored name the registry no longer declares: the panel says refused,
     // and the group must say the same thing rather than "(none)"

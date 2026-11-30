@@ -1,5 +1,16 @@
 # @tangleai/outcomes
 
+## 0.79.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/core@0.79.0
+  - @tangleai/memory@0.79.0
+  - @tangleai/agents@0.79.0
+  - @tangleai/config@0.79.0
+  - @tangleai/models@0.79.0
+
 ## 0.78.2
 
 ### Patch Changes

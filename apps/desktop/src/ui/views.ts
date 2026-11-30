@@ -16,6 +16,7 @@ import { compileChart } from '@jarenjs/charts';
 import { createMdComponent } from '@jarenjs/md/component';
 import { encodeJSONPointerSegment } from '@jarenjs/json/pointer';
 import { t } from './i18n.ts';
+import { settingsForm } from './settings-form.ts';
 import type { DesktopMessageKey } from './messages.ts';
 
 const md = createMdComponent({ headingIds: false });
@@ -722,15 +723,6 @@ function reportsPage(state: any): any {
   ];
 }
 
-function field(label: string, action: string, value: any, placeholder = ''): any {
-  return ['label', { class: 'field' },
-    ['span', {}, label],
-    ['input', {
-      type: 'text', value: value ?? '', placeholder,
-      on: { input: on(action, undefined, ['value']) },
-    }]];
-}
-
 function select(label: string, action: string, value: any, options: Array<string | null>): any {
   return ['label', { class: 'field' },
     ['span', {}, label],
@@ -738,23 +730,6 @@ function select(label: string, action: string, value: any, options: Array<string
       options.map((o) => ['option', {
         key: String(o), value: o ?? '', selected: (value ?? '') === (o ?? '') ? true : null,
       }, o ?? t('settings/none')])]];
-}
-
-/** A write-only credential input: blank after every save (the key re-mounts it), badge says configured, clearing is an explicit checkbox. Uncontrolled on purpose — a controlled empty value would wipe each keystroke, and the typed value must never render back. */
-function secretField(label: string, action: string, clearAction: string, configured: boolean, pendingClear: boolean, epoch: number): any {
-  return ['div', { class: 'field secret' },
-    ['label', { class: 'field' },
-      ['span', {}, label],
-      ['input', {
-        key: `${action}-${epoch}`,
-        placeholder: configured ? t('settings/secret-configured') : t('settings/secret-missing'),
-        on: { input: on(action, undefined, ['value']) },
-      }]],
-    ['label', { class: 'check' },
-      ['input', { type: 'checkbox', checked: pendingClear ? true : null,
-        on: { change: on(clearAction, undefined, ['checked']) } }],
-      t('settings/secret-clear', { label })],
-    ['span', { class: configured ? 'saved' : 'hint' }, configured ? t('settings/configured') : t('settings/not-configured')]];
 }
 
 /** Resolver issues, verbatim: the code to look up, the path to fix, the reason. */
@@ -839,45 +814,7 @@ function settingsPage(state: any): any {
     ['h2', {}, t('settings/title')],
     configPanel(state),
     profileGroup(state),
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/folder')],
-      field(t('settings/path'), 'settings/folder', draft.folder, t('settings/path-placeholder')),
-      ['p', { class: 'hint' }, t('settings/folder-hint')]],
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/chat-model')],
-      select(t('settings/provider'), 'settings/chat-provider', draft.chat.provider, [null, 'ollama', 'lmstudio', 'openrouter', 'custom']),
-      field(t('settings/base-url'), 'settings/chat-baseurl', draft.chat.baseUrl, 'http://localhost:11434'),
-      field(t('settings/model'), 'settings/chat-model', draft.chat.model, 'qwen3.8:27b'),
-      field(t('settings/max-tokens'), 'settings/chat-max-tokens', draft.chat.maxTokens ?? null, t('settings/max-tokens-default')),
-      select(t('settings/max-field'), 'settings/chat-max-field', draft.chat.maxTokensField ?? 'max_tokens', ['max_tokens', 'max_completion_tokens']),
-      secretField(t('settings/api-key'), 'settings/chat-apikey', 'settings/clear-chat-key', state.settings.draft?.slots?.chatKey === true, state.settings.clear.chatKey, state.settings.saveCount),
-      ['p', { class: 'hint' }, t('settings/chat-hint')]],
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/embeddings')],
-      select(t('settings/provider'), 'settings/embed-provider', draft.embed.provider, ['builtin', 'ollama', 'lmstudio', 'openrouter', 'custom']),
-      field(t('settings/base-url'), 'settings/embed-baseurl', draft.embed.baseUrl, 'http://localhost:11434'),
-      field(t('settings/model'), 'settings/embed-model', draft.embed.model, 'nomic-embed-text'),
-      secretField(t('settings/api-key'), 'settings/embed-apikey', 'settings/clear-embed-key', state.settings.draft?.slots?.embedKey === true, state.settings.clear.embedKey, state.settings.saveCount),
-      ['p', { class: 'hint' }, t('settings/embed-hint')]],
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/corpus')],
-      select(t('settings/chunker'), 'settings/document-chunker', draft.documents.chunker, ['recursive', 'semantic-boundary', 's2']),
-      field(t('settings/max-chunk'), 'settings/document-max', draft.documents.maxTokens, '450'),
-      field(t('settings/overlap'), 'settings/document-overlap', draft.documents.overlapTokens, '48'),
-      ['p', { class: 'hint' }, t('settings/corpus-hint')]],
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/fallback')],
-      select(t('settings/mode'), 'settings/browser-mode', draft.browser.mode, ['disabled', 'webview', 'remote']),
-      field(t('settings/endpoint'), 'settings/browser-endpoint', draft.browser.endpoint, 'http://127.0.0.1:4720'),
-      secretField(t('settings/renderer-token'), 'settings/browser-token', 'settings/clear-browser-token', state.settings.draft?.slots?.browserToken === true, state.settings.clear.browserToken, state.settings.saveCount),
-      ['label', { class: 'check' },
-        ['input', { type: 'checkbox', checked: draft.browser.allowUnsafeLocal ? true : null,
-          on: { change: on('settings/browser-unsafe', undefined, ['checked']) } }],
-        t('settings/unsafe-local')],
-      ['p', { class: 'hint' }, t('settings/fallback-hint')]],
-    ['div', { class: 'group' },
-      ['h3', {}, t('settings/discovery')],
-      field(t('settings/searxng'), 'settings/search-url', draft.search.searxngUrl, 'http://127.0.0.1:8080')],
+    settingsForm(state.settings),
     ['div', { class: 'actions-row' },
       ['button', { class: 'send', on: { click: on('settings/save') } }, t('settings/save')],
       ['button', { class: 'tab', on: { click: on('probe') } }, t('settings/probe-chat')],
