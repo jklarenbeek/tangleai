@@ -45,9 +45,13 @@ Tangle, the shared product suite, then the products.
   application can fail while the desktop installs, starts or opens it — a
   manifest that does not validate, a mount that throws, a framed page that never
   says hello, a provider whose port is refused — leaves that application's
-  window or tile failed and the rest of the desktop working. *Stands on:* the
-  shell already catches a throwing mount (the window says so and reports
-  through `onError`), `kernel.install` answers a bad manifest with its issues
+  window or tile failed and the rest of the desktop working; and an
+  application drawn with Jaren's `createApp` whose view throws on a later
+  render says so in its own window instead of raising an uncaught error on the
+  page (Jaren keeps the last tree and reports through `onError`; without one it
+  rethrows from the render microtask, and some of Tangle's windows pass none or
+  only log). *Stands on:* the shell already catches a throwing mount (the
+  window says so and reports through `onError`), `kernel.install` answers a bad manifest with its issues
   instead of throwing, and a framed application that does not connect within
   `connectTimeoutMs` offers to try again; none of these is pinned by a browser
   test. *Constraint:* a host's own code that throws before or around
