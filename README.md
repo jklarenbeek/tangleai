@@ -507,7 +507,11 @@ Tangle consumes Jaren as candidate tarballs packed from the source submodule
 `vendor/jarenjs`, recorded in
 [`foundations.json`](jaren/foundations.json). Run
 `node scripts/jaren-artifacts.ts --bootstrap` before `npm ci --ignore-scripts`;
-`npm run jaren:check` verifies the pins. How the foundation and its gates work:
+`npm run jaren:check` verifies the pins. The bootstrap rebuilds the tarballs and
+checks them byte for byte against their recorded digests, so it runs only on the
+Node and npm they were captured with (Node 24.20.0, as `.nvmrc` says, and npm
+11.12.1) and refuses any other; an application that packs Tangle from a
+submodule through `npm run release:build` runs on the same two. How the foundation and its gates work:
 [ARCHITECTURE.md](docs/ARCHITECTURE.md#the-jaren-foundation-and-the-consumer-gate).
 [The Node/Bun comparison](docs/JARENJS_BENCHMARK.md) measures history reads.
 The [paid refresh](docs/PAID_REFRESH.md) records fresh OpenRouter answer,

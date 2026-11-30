@@ -3,8 +3,7 @@
 The substrate is Jaren, pinned in
 [`foundations.json`](../jaren/foundations.json). Before building
 anything below, check what the suite already publishes
-([ARCHITECTURE.md](ARCHITECTURE.md#what-the-suite-already-has)): the open
-entries need their own corpus and quality measurements, not new plumbing.
+([ARCHITECTURE.md](ARCHITECTURE.md#what-the-suite-already-has)).
 
 This is the single roadmap for the repository: what Tangle wants to have and
 does not yet.
@@ -22,6 +21,142 @@ when it closes it retires or narrows the entry it served.
 Each entry states what we want, the constraint that makes it hard, what already
 exists to stand on, and the measurement that would close it. An entry that no
 longer matches the code is a bug in this file — delete it or fix it.
+
+The entries are grouped by kind. **Part one is the OS and its parts**, the
+packages applications build their desktops on; a product release can wait on an
+entry there, so it comes first, and a product's need reaches it as a generic
+want, never under the product's name. **Part two is the engine**, where most of
+what is open is a measurement, not an implementation. **Part three is the repository**
+itself: its reuse of the suite and its gate.
+
+## Part one — The OS and its parts
+
+What applications build their desktops on: `@tangleai/os` (the shell and its
+applications: the dock, Files, Jobs, the Calendar layer, Settings, themes and
+the inbox), `@tangleai/ops` (the background runtime and its browser twin),
+`@tangleai/assistant`, and the seams a host fills to keep the desktop's state
+and data behind its own backend (`@tangleai/os/state-server`, the store's
+model). Applications take them through a pinned release, in the order Jaren,
+Tangle, the shared product suite, then the products.
+
+### The desktop shell and its applications
+
+- [ ] **A desktop that survives a failing application.** *Wanted:* every way an
+  application can fail while the desktop installs, starts or opens it — a
+  manifest that does not validate, a mount that throws, a framed page that never
+  says hello, a provider whose port is refused — leaves that application's
+  window or tile failed and the rest of the desktop working. *Stands on:* the
+  shell already catches a throwing mount (the window says so and reports
+  through `onError`), `kernel.install` answers a bad manifest with its issues
+  instead of throwing, and a framed application that does not connect within
+  `connectTimeoutMs` offers to try again; none of these is pinned by a browser
+  test. *Constraint:* a host's own code that throws before or around
+  `mountDesktop` (an application bundle whose `import()` fails) is outside the
+  desktop's reach, so the host guards it, and the OS README should say how.
+  *Closes on:* one browser test per failure, each finding the dock, the other
+  windows and Settings still working after it.
+
+- [ ] **Formula authoring for documents outside Studio.** *Wanted:* a formula
+  author (the `$formula` grammar, profile, compile gate and repair loop) with
+  revision-checked propose/accept adapters for view, form and flow documents
+  outside Studio, as applications already have (`apps.read` and `apps.revise`
+  on the desktop: a new version waits in the inbox and is refused on a stale
+  revision; see the OS [README](../components/os/README.md)). *Stands on:*
+  `createGrammarAuthor`, `@tangleai/mas/inbox`, `tangle_os_apps`. *Closes on:* a
+  generated formula compiling and evaluating against sample rows.
+
+### Background work
+
+- [ ] **Background work adopted by the products.** *Wanted:* the adoption kit:
+  a mapping guide and a parity fixture, driven by the browser twin's clock,
+  that move a product's own scheduler onto Jaren schedules without changing a
+  single fire instant, with each job's safety class (safe to repeat or not)
+  settled with the team that owns the job. *Constraint:* Jaren owns the queue
+  and the schedules; Tangle keeps no queue of its own; a job's payload never
+  reaches the desktop unasked; a job that is not safe to repeat is never
+  retried; the product layer of the runtime belongs to the shared product
+  suite, while the product-neutral engine and the desktop side stay here.
+  *Stands on:* `@jarenjs/db` jobs and `@jarenjs/db/schedules`, the `job_queue`
+  contract and the Jobs app (`@tangleai/os/jobs`), the Calendar layer of
+  upcoming runs, and the runtime, its supervisor, the browser twin and its
+  clock control (`@tangleai/ops`). *Closes on:* a product's scheduled jobs
+  replaced with exact fire parity across both daylight-saving changes, and a
+  simulated week on the twin's clock with no doubled or lost fire.
+
+### Storage behind the host
+
+- [ ] **The MAS store and the run log on a host's own database.** *Wanted:* the
+  MAS store and the run log running on a host-supplied `@jarenjs/db` Store and
+  inside a host transaction, over a published model fragment of Tangle's
+  collections, with the run log in an entry whose closure is small.
+  *Constraint:* the store split must not fork the store's own conformance.
+  *Stands on:* `createRunLog`'s `RunLogStore`, `TANGLE_DB_MODEL`. *Closes on:*
+  MAS and the run log running on a host-owned SQLite Store without opening
+  another.
+
+- [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
+  the site elects one writer tab there. *Closes on:* a storage host with
+  demonstrated coherent reads; timing delays are not evidence.
+
+### The compiled desktop app
+
+- [ ] **The desktop's open ends.** Streamed chat, run-addressed resumable
+  subscriptions, the watched folder, evidenced outcome feedback, the instrument
+  as an operation whose report is kept by identity, the breaking-change gate on
+  the surface's shape and named profile selection all shipped; what they do is
+  described in [ARCHITECTURE.md](ARCHITECTURE.md) §"The operator control plane"
+  and §"Configuration identity". *Wanted:* the two ends still open.
+  (1) **macOS and Windows verification of the compiled desktop.** The WebView
+  lifecycle and the compiled document path are Linux x64 facts; the other
+  platforms are unverified, not known broken, and the documentation names them
+  as unverified rather than ticking them. (2) **A report tier that may spend.**
+  The runner registers keyless instruments only, and a run supplying a budget is
+  refused before any child starts — the seam is declared with no spend path
+  behind it. A tier that may call a paid provider needs its own authorization,
+  its own ceiling and its own evidence before it exists.
+  *Constraint — the content rule:* every surface shows only what a run actually
+  did; no benchmark claim reaches a surface before the matrix above has put a
+  number behind it. *Closes on:* n/a — surface work, held to the content rule.
+
+### The Pages site
+
+- [ ] **The Pages site's last English: the classic page and the Adventure's story.**
+  Tangle is used globally and must allow English and every language
+  `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,
+  Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese. The
+  assistant, the OS chrome (`@tangleai/os/messages/*`), the Pages desktop
+  (`apps/pages/src/os`, one choice in Settings → Appearance, Arabic mirrored),
+  the authoring windows inside it (Studio, Flow and Data from Jaren's own packs,
+  Play starting in the desktop's language, Studio's saved-project bar and Move
+  data from the Pages catalogue), the Adventure game's controls and messages
+  (its verbs, panels, duel, name field, saving, forms export and live-tier
+  notices; the name field validating in the desktop's language) and the
+  compiled desktop app (`apps/desktop/src/ui/messages`, following the WebView's
+  language) do, each checked by a sentinel render and a render per language.
+  Example and template content (Play's examples, Studio's project templates,
+  Flow's machines) stays English as Jaren's own examples do. Two places still
+  show English: the classic page (`static/classic.html` and `src/main.ts`, a
+  no-index test target: its headings, its measurement prose and its own
+  assistant), and the Adventure's story — the script in
+  `apps/pages/src/demos/game/gameContent.ts`: rooms, people, items, dialogue,
+  the duel's insults and the narration around their names, a comedy whose
+  jokes would be rewritten rather than translated. *Wanted:* their visible
+  text from catalogues with the same eleven packs, and layouts that mirror for
+  right-to-left. *Constraint:* the formal register the other packs use; no
+  English left beyond named owners; the story's names and narration translated
+  together, so no sentence carries a name in another language.
+  *Open:* whether the classic page, a test target no person is sent to, needs
+  packs at all or is named an English test fixture. *Stands on:*
+  `@jarenjs/core/message`, the Pages catalogue and its packs, and their
+  sentinel checks (`test/pages/game-language.test.ts` already holds the
+  game's). *Closes on:* a sentinel render of the classic page and of the game
+  finding no literal outside a catalogue, and a render in each language finding
+  no English beyond named owners.
+
+## Part two — The engine
+
+The open entries here need their own corpus and quality measurements, not new
+plumbing.
 
 **The standing rule, learned twice** (once by the predecessor's self-evolving
 tiers, once by the suite's recursive agent): **no self-evolving capability ships
@@ -41,7 +176,7 @@ answer quality and corpus-scale retrieval under budgets that cannot scan the
 whole input; it must be measured against this recorded policy and its same-question
 direct-answer comparisons rather than against the earlier empty-answer count.
 
-## Memory policies
+### Memory policies
 
 - [ ] **Embedding width against a variable-dimension semantic embedder.**
   *Wanted:* test whether the offline width decision transfers to semantic
@@ -52,6 +187,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   width comparison using a provider that supports variable dimensions, with
   held-out answer F1, evidence recall, latency and token/call cost beside each
   width. Existing policy and lexical-width identities remain the baselines.
+
 - [ ] **Consolidation live qualification and host adoption.** The opt-in
   deterministic, supported semantic and combined tiers now preserve immutable
   evidence, stage callbacks durably and expose host-driven count/time/manual
@@ -68,6 +204,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   the default stays off. Hosts own actual provider budgets, cadence and lifecycle;
   no desktop timer or automatic pipeline integration is shipped. Historical
   predecessor policies are not a blanket commitment to port all 22 modules.
+
 - [ ] **Experiential learning, live.** *Wanted:* an authorized training and
   evaluation run over a registered domain, a configuration adapter component
   that includes the learned artifact reference in the run identity, and a local
@@ -83,7 +220,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   even when the claim fails; the adapter component and local backend each pass
   the same identity, receipt, resume and bounded-execution contracts.
 
-## Time and place
+### Time and place
 
 - [ ] **Temporal quality and scale qualification.** The explicit temporal API is
   implemented: occurrence-preserving sources, exact cited claims, independent
@@ -120,6 +257,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   periods; unsupported inputs currently refuse. BEAM, RealMem and HaluMem remain
   researched future options, not implemented adapters. No resampling, timeline
   UI or spatial inference is implied by the temporal API.
+
 - [ ] **Live place extraction and placement proposals.** The sourced
   [place API](../packages/memory/docs/PLACE.md) computes cited joins, movement
   and bounded nearby answers; its [fixture measurement](PLACE_BENCHMARK.md)
@@ -135,7 +273,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   refusals, losses and full retrieval cost beside the quality result and unchanged
   canonical LoCoMo controls. No fixture result is a LoCoMo spatial score.
 
-## Learning from outcomes and traces
+### Learning from outcomes and traces
 
 - [ ] **The skill loop, live.** *Wanted:* the evolved skill directory measured
   where it would be used. `@tangleai/trace2skill` ships the mechanism — frozen-skill
@@ -161,6 +299,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   that ran under a second executor identity and an `ood` row that ran under a
   second adapter; and a learned support threshold beating the configured one on
   held-out results, with the regression count beside it.
+
 - [ ] **Real-domain outcome quality and policy.** The generic evidenced lifecycle,
   checked artifact promotion/rollback and adapter kit now ship in
   `@tangleai/outcomes` ([capability](../packages/outcomes/README.md),
@@ -170,6 +309,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   mechanism behavior only. Source-correction semantics, learned gate/retention
   policy, automatic promotion and consumer review UI remain unimplemented and
   need separate registered comparisons and host authority decisions.
+
 - [ ] **Live forecasting quality and benchmark parity (Milkyway).** *Wanted:*
   a prospective controlled comparison on a real forecasting domain with actual
   provider spend and independently scored outcomes. The shipped scripted
@@ -183,6 +323,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   *Closes on:* a registered live comparison publishing paired uncertainty,
   costs, failures and losses; official scorer parity on the named slices; and
   an evidenced, idempotent correction/revocation protocol with recovery tests.
+
 - [ ] **Trading quality and operations on licensed evidence (TradingAgents).**
   *Wanted:* live model evaluation on a named, licensed historical replay corpus,
   followed by an operator surface and guarded shadow execution. *Constraint:*
@@ -195,7 +336,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   independently reproduced quality results, and restart-safe shadow operations.
   ADX, CCI, VWAP, volume ratio and KDJ already use the shipped Jaren kernels.
 
-## Multi-agent patterns
+### Multi-agent patterns
 
 - [ ] **Live quality of reusable multi-agent patterns.** Six GMPL families,
   schemas, immutable prompt artifacts and domain binding mechanisms execute
@@ -209,6 +350,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   *Closes on:* a separately approved live comparison publishing paired answer
   quality, eligibility, original physical/token/latency costs and losses beside
   gains. Trading/research domain applications remain separate.
+
 - [ ] **Live orchestration quality and HERA extensions.** The eight-role
   executor, scoped experience and prompt learning, registered-role topology
   mutation, and fourteen-operation read contract ship with a scripted
@@ -221,6 +363,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   *Closes on:* measured live held-out improvement with the paired interval
   excluding zero, complete cost/violation accounting and losses reported,
   followed by separate evidence for each additional capability.
+
 - [ ] **Staged workflow authoring and its operator surface (the open half of
   MASFactory).** *Wanted:* natural-language workflow authoring as three
   durable, human-reviewed stages — a `RolePlan`, a `TopologyPlan` and a
@@ -244,7 +387,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   the manual weekly-report baseline as the comparison floor — with
   failures, human-edit counts and costs published beside successes.
 
-## Grounding and retrieval
+### Grounding and retrieval
 
 - [ ] **Live qualification of governed dual retrieval (PriHA / DRAG).** The
   [scripted mechanism and ablations](PRIHA_BENCHMARK.md) ship, but the full
@@ -260,6 +403,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   of being explicitly refreshed. *Closes on:* dated paired live evidence,
   reviewed domain/privacy gates, measured search scale and a resumable session
   event projection with exact accounting.
+
 - [ ] **Graph retrieval qualification.** The claims, canonical projections,
   incremental admission, dual-level retrieval and grounded answer engine ship;
   the [measurement](LIGHTRAG_BENCHMARK.md) publishes their keyless ablations,
@@ -282,7 +426,14 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   canonical validation, retained reactivation and atomic rollback, with peak RSS
   measured on the same corpus.
 
-## Configuration and persistence
+- [ ] **Flat chat accounting and citation targets.** Degradation events are
+  recorded, but generation retains only the final provider usage rather than
+  complete repair and failed-call spend, and cited neighbour chunks are remapped
+  to ranked candidates. The graph answer engine's complete attempt accounting
+  and exact named chunk targets are the reference for a separately measured
+  correction; the immutable flat control must remain reproducible.
+
+### Configuration and persistence
 
 - [ ] **Memory, document and ledger vector adoption.** *Wanted:* `recallByEmbedding` and
   `recallDocumentChunks` over `@jarenjs/db`'s `derive: 'vector'` column and its
@@ -300,123 +451,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   sizes, complete retrieval parity, settled identity migrations, and a measured
   complete-call improvement with build, storage and write costs included.
 
-## Surfaces
-
-- [ ] **Flat chat accounting and citation targets.** Degradation events are
-  recorded, but generation retains only the final provider usage rather than
-  complete repair and failed-call spend, and cited neighbour chunks are remapped
-  to ranked candidates. The graph answer engine's complete attempt accounting
-  and exact named chunk targets are the reference for a separately measured
-  correction; the immutable flat control must remain reproducible.
-
-- [ ] **The desktop's open ends.** Streamed chat, run-addressed resumable
-  subscriptions, the watched folder, evidenced outcome feedback, the instrument
-  as an operation whose report is kept by identity, the breaking-change gate on
-  the surface's shape and named profile selection all shipped; what they do is
-  described in [ARCHITECTURE.md](ARCHITECTURE.md) §"The operator control plane"
-  and §"Configuration identity". *Wanted:* the two ends still open.
-  (1) **macOS and Windows verification of the compiled desktop.** The WebView
-  lifecycle and the compiled document path are Linux x64 facts; the other
-  platforms are unverified, not known broken, and the documentation names them
-  as unverified rather than ticking them. (2) **A report tier that may spend.**
-  The runner registers keyless instruments only, and a run supplying a budget is
-  refused before any child starts — the seam is declared with no spend path
-  behind it. A tier that may call a paid provider needs its own authorization,
-  its own ceiling and its own evidence before it exists.
-  *Constraint — the content rule:* every surface shows only what a run actually
-  did; no benchmark claim reaches a surface before the matrix above has put a
-  number behind it. *Closes on:* n/a — surface work, held to the content rule.
-
-- [ ] **The Pages site's last English: the classic page and the Adventure's story.**
-  Tangle is used globally and must allow English and every language
-  `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,
-  Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese. The
-  assistant, the OS chrome (`@tangleai/os/messages/*`), the Pages desktop
-  (`apps/pages/src/os`, one choice in Settings → Appearance, Arabic mirrored),
-  the authoring windows inside it (Studio, Flow and Data from Jaren's own packs,
-  Play starting in the desktop's language, Studio's saved-project bar and Move
-  data from the Pages catalogue), the Adventure game's controls and messages
-  (its verbs, panels, duel, name field, saving, forms export and live-tier
-  notices; the name field validating in the desktop's language) and the
-  compiled desktop app (`apps/desktop/src/ui/messages`, following the WebView's
-  language) do, each checked by a sentinel render and a render per language.
-  Example and template content (Play's examples, Studio's project templates,
-  Flow's machines) stays English as Jaren's own examples do. Two places still
-  show English: the classic page (`static/classic.html` and `src/main.ts`, a
-  no-index test target: its headings, its measurement prose and its own
-  assistant), and the Adventure's story — the script in
-  `apps/pages/src/demos/game/gameContent.ts`: rooms, people, items, dialogue,
-  the duel's insults and the narration around their names, a comedy whose
-  jokes would be rewritten rather than translated. *Wanted:* their visible
-  text from catalogues with the same eleven packs, and layouts that mirror for
-  right-to-left. *Constraint:* the formal register the other packs use; no
-  English left beyond named owners; the story's names and narration translated
-  together, so no sentence carries a name in another language.
-  *Open:* whether the classic page, a test target no person is sent to, needs
-  packs at all or is named an English test fixture. *Stands on:*
-  `@jarenjs/core/message`, the Pages catalogue and its packs, and their
-  sentinel checks (`test/pages/game-language.test.ts` already holds the
-  game's). *Closes on:* a sentinel render of the classic page and of the game
-  finding no literal outside a catalogue, and a render in each language finding
-  no English beyond named owners.
-
-- [ ] **An operations desktop for background work.** A business depends on
-  work that runs unattended — syncs, imports, pushes to other systems,
-  sweeps — and today that work is invisible until someone notices it did not
-  happen. *Wanted:* every job and recurring schedule a host registers with
-  Jaren's durable queue running in a background process (in a browser, a
-  worker owning the page's own store), shown on the desktop — a Jobs app, the
-  upcoming runs in the Calendar, the assistant reading both and proposing
-  changes through the inbox — and a failure reaching the person who owns it at
-  a time they work. *Constraint:* Jaren owns the queue and the schedules;
-  Tangle keeps no queue of its own; a job's payload never reaches the desktop
-  unasked; a scheduled operation declares whether it is safe to repeat, and one
-  that is not is never retried; the runtime side is built to move into the
-  shared product suite. *Stands on:* `@jarenjs/db` jobs and
-  `@jarenjs/db/schedules`, the `job_queue` contract (`@tangleai/os/jobs`) and
-  its provider over a store (`@tangleai/ops`). *Closes on:* a host's jobs
-  running in a background process and visible in the Jobs app and the
-  Calendar; a dead job reaching its owner's inbox within one tick; a browser
-  twin replaying a simulated week with no doubled or lost fire.
-
-- [ ] **A host's own database and formula authoring.** *Wanted:* the MAS store and the run log running on a
-  host-supplied `@jarenjs/db` Store and inside a host transaction, over a
-  published model fragment of Tangle's collections, with the run log in an
-  entry whose closure is small; and a formula author (the `$formula`
-  grammar, profile, compile gate and repair loop) with revision-checked
-  propose/accept adapters for view, form and flow documents outside Studio,
-  as applications already have (`apps.read` and `apps.revise` on the desktop:
-  a new version waits in the inbox and is refused on a stale revision; see the
-  OS [README](../components/os/README.md)).
-  *Constraint:* the store split must not fork the store's own conformance.
-  *Stands on:* `createRunLog`'s `RunLogStore`, `TANGLE_DB_MODEL`,
-  `createGrammarAuthor`, `@tangleai/mas/inbox`, `tangle_os_apps`.
-  *Closes on:* MAS and the run log running on a host-owned SQLite Store
-  without opening another; a generated formula compiling and evaluating
-  against sample rows.
-
-## Reuse of the suite
-
-
-- [ ] **JSON equality and copies by meaning.** *Wanted:* `equalsJson` from
-  `@jarenjs/core/object` where Tangle compares `JSON.stringify` texts (agents'
-  refinement `sameJson`, the context ledger, the Pages storage transfer), and
-  one copy rule in place of about twelve `JSON.parse(JSON.stringify(value))`
-  round-trips (models replay, memory store, context ledger and evidence,
-  grounding workflow, gmpl specialisation). *Constraint:* the meanings differ.
-  `equalsJson` ignores member order and tells `{ a: undefined }` from `{}`. A
-  reordered goal is then no longer an `AI0104` refusal, and the ledger's
-  "exact" comparisons may rely on order. Neither Jaren `cloneJson` matches the
-  round-trip: core's keeps `undefined` and copies a Date as `{}`, and
-  canonical's refuses both and sorts members. Trace2skill's `identity.ts`
-  claims to refuse non-JSON, functions and non-finite numbers, but its
-  round-trip silently drops or converts them. The canonical copy would refuse
-  them, but it reorders members its schemas are built from, so its emitted
-  artifacts may change. *Closes on:* per site, a decision on member order and
-  `undefined`, and the trace2skill refusal tested, with the artifacts
-  regenerated.
-
-## The loop that runs the workflows
+### The loop that runs the workflows
 
 - [ ] **Repository evolution beyond the registered fixture.** *Wanted:* evaluate
   live model-authored proposals under an explicitly authorized model, attempt and
@@ -433,6 +468,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   selection improvement over both controls under the registered refusal checks,
   and independently approved promotion. Fixture success alone closes none of
   these target or live-model claims.
+
 - [ ] **Research learning under live, comparable evidence.** *Wanted:* a
   reproducible held-out lesson gain and measured human-review efficacy across
   the shipped domains. *Constraint:* the [scripted matrix](RESEARCH_BENCHMARK.md)
@@ -446,7 +482,7 @@ direct-answer comparisons rather than against the earlier empty-answer count.
   licensed, checksummed slice and its independent evaluator are admitted;
   adapter availability establishes no external parity.
 
-## Models, context and agents
+### Models, context and agents
 
 The missing piece in each entry is a measurement, not an implementation: no
 ranker, evictor or de-duplicator is added before the number that says whether
@@ -466,15 +502,34 @@ it helps.
   ([benchmark](../benchmark/README.md#labelled-recall-and-repeated-refinement))
   keeps exact search; the sparse contender lost. *Closes on:* a larger external
   labelled corpus showing a quality-preserving crossover past the exact ceiling.
-- [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
-  the site elects one writer tab there. *Closes on:* a storage host with
-  demonstrated coherent reads; timing delays are not evidence.
 - [ ] **The spatial authoring profile on a live model.** Its three refusals are
   proven on recorded fixtures only, and its intent reader is an English word
   list (hosts can pass their own `gates`). *Closes on:* a first live row beside
   the stylesheet author's measurements in `@tangleai/jaren`.
 
-## The gate
+## Part three — The repository
+
+### Reuse of the suite
+
+- [ ] **JSON equality and copies by meaning.** *Wanted:* `equalsJson` from
+  `@jarenjs/core/object` where Tangle compares `JSON.stringify` texts (agents'
+  refinement `sameJson`, the context ledger, the Pages storage transfer), and
+  one copy rule in place of about twelve `JSON.parse(JSON.stringify(value))`
+  round-trips (models replay, memory store, context ledger and evidence,
+  grounding workflow, gmpl specialisation). *Constraint:* the meanings differ.
+  `equalsJson` ignores member order and tells `{ a: undefined }` from `{}`. A
+  reordered goal is then no longer an `AI0104` refusal, and the ledger's
+  "exact" comparisons may rely on order. Neither Jaren `cloneJson` matches the
+  round-trip: core's keeps `undefined` and copies a Date as `{}`, and
+  canonical's refuses both and sorts members. Trace2skill's `identity.ts`
+  claims to refuse non-JSON, functions and non-finite numbers, but its
+  round-trip silently drops or converts them. The canonical copy would refuse
+  them, but it reorders members its schemas are built from, so its emitted
+  artifacts may change. *Closes on:* per site, a decision on member order and
+  `undefined`, and the trace2skill refusal tested, with the artifacts
+  regenerated.
+
+### The gate
 
 - [ ] **A gate whose cost follows the change.** *Wanted:* a change gate that
   runs what a change can reach, in minutes for a typical change and at most 30

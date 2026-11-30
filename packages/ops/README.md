@@ -92,7 +92,9 @@ The product's queue answers at `/<scope>/api/job-queue` only, so the host's auth
 product's jobs — reads and steers alike — with that product's rights. The work runs on the product's worker loop, off
 the request path; it shares the product's process, so a native crash of the product takes its jobs with it. A desktop
 shows several products in one Jobs app through `combinedJobQueue` (`@tangleai/os/jobs`), one `httpJobQueue` per
-product's address; every call then names its product's scope.
+product's address; every call then names its product's scope. A product without a queue is not an entry: list only the
+products that have one. Where none has, the desktop either shows no Jobs app or passes `unconfiguredJobQueue()` with
+the Jobs app's `configure: null`, which then says that no background work runs here and offers no way to Settings.
 
 The Tangle desktop app is its own host: `--ops a.ts,b.ts` runs each host module (`{ registry, handlers?, contracts?,
 scope?, title? }`, top level free of side effects) in its own supervised worker with its own store, each under its scope.
