@@ -1,5 +1,11 @@
 # @tangleai/context
 
+## 0.78.2
+
+### Patch Changes
+
+- @tangleai/models@0.78.2
+
 ## 0.78.1
 
 ### Patch Changes

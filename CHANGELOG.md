@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.78.2
+
+Build on Jaren 0.250.0. A page served outside a secure context, for example over plain http on a LAN address, now gets identifiers and SHA-256 digests from Jaren instead of failing on a missing `crypto.randomUUID` or `crypto.subtle`, and Jaren's refusals name the host call that threw. The browser jobs runtime names its tab the same way, so the desktop's tab worker starts on such a page too.
+
 ## 0.78.1
 
 The Adventure game's English story reads correctly in a right-to-left window. In Arabic its lines lost their punctuation to the wrong end (`?Any advice about that crate`, `.Assemble the World's…`): every word of the script the game draws (the title and goal, rooms, people, items, exits, dialogue and the duel's lines) is now marked English and isolated, so it runs left to right inside the mirrored window, and each line of the log takes the direction of its own words, the story's English or the catalogue's Arabic. The exits' arrows still point the way Arabic reads. The Pages deployment now tries its publishing step up to three times, 30 and 60 seconds apart, because GitHub's publishing step twice missed a site its run had already uploaded.

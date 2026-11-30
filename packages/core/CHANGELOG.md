@@ -1,5 +1,12 @@
 # @tangleai/core
 
+## 0.78.2
+
+### Patch Changes
+
+- Build on Jaren 0.250.0. A page served outside a secure context, for example over plain http on a LAN address, now gets identifiers and SHA-256 digests from Jaren instead of failing on a missing `crypto.randomUUID` or `crypto.subtle`, and Jaren's refusals name the host call that threw. The browser jobs runtime names its tab the same way, so the desktop's tab worker starts on such a page too.
+- @tangleai/context@0.78.2
+
 ## 0.78.1
 
 ### Patch Changes

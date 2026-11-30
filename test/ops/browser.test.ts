@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { compileContract } from '@jarenjs/contract';
-import { accessHandleHeld, forgetBrowserOps, browserJobQueue, desktopTaskContract } from '@tangleai/ops/browser';
+import { accessHandleHeld, forgetBrowserOps, browserJobQueue, desktopTaskContract, startTwin } from '@tangleai/ops/browser';
 import { JOB_CODES } from '@tangleai/os/jobs';
 
 const named = (name: string, cause?: unknown) => Object.assign(new Error(name), { name, ...(cause ? { cause } : {}) });
@@ -50,6 +50,18 @@ describe('the browser runtime', () => {
     assert.equal(op.kind, 'command');
     assert.deepEqual(op.input.required, ['job', 'input']);
     assert.deepEqual(Object.keys(op.input.properties.job.properties), ['id', 'attempt', 'kind']);
+  });
+});
+
+describe('a tab on a page outside a secure context', () => {
+  it('still names itself when the page has no crypto.randomUUID (plain http on a LAN address)', () => {
+    const urls: URL[] = [];
+    class FakeWorker { constructor(url: URL) { urls.push(url); } addEventListener() {} terminate() {} }
+    const scope = { location: { href: 'http://192.168.1.20:4715/' }, Worker: FakeWorker, crypto: {} };
+    const twin = startTwin({ workerUrl: 'ops-worker.js', channelName: 'c', lockName: 'l', scope } as any);
+    assert.match(twin.tab, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    assert.equal(urls[0].searchParams.get('tab'), twin.tab);
+    twin.stop();
   });
 });
 

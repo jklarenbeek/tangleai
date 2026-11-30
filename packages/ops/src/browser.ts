@@ -20,7 +20,7 @@ import { servePort, openPortClient } from '@jarenjs/contract/port';
 import { openStore } from '@jarenjs/db';
 import { wasmDriver, sqlite3Handle, indexedDbSnapshotHandle } from '@jarenjs/db/wasm';
 import { jobSchedules } from '@jarenjs/db/schedules';
-import { createRuntime } from '@jarenjs/core/runtime';
+import { createRuntime, platformUuid } from '@jarenjs/core/runtime';
 import { createIntlZoneProvider } from '@jarenjs/locales/intl-zones';
 import { JOB_QUEUE_CONTRACT, type JobQueue } from '@tangleai/os/jobs';
 import { portJobQueue, jobQueuePortClient } from './port-queue.ts';
@@ -260,7 +260,8 @@ export type TwinOptions = {
  */
 export function startTwin(options: TwinOptions): { stop(): void, tab: string } {
   const scope = options.scope ?? globalThis;
-  const tab = options.tab ?? scope.crypto.randomUUID();
+  // A page served over plain http (a LAN address) has no crypto.randomUUID; Jaren's platformUuid draws the id from getRandomValues there.
+  const tab = options.tab ?? (typeof scope.crypto?.randomUUID === 'function' ? scope.crypto.randomUUID() : platformUuid());
   let worker: any = null, server: any = null;
   const compiledTasks = options.taskContract && options.tasks ? compileContract(options.taskContract as any) : null;
   const start = () => {
