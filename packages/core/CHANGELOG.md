@@ -1,5 +1,12 @@
 # @tangleai/core
 
+## 0.79.2
+
+### Patch Changes
+
+- Build on Jaren 0.253.0. In the Mermaid flowcharts and state diagrams Tangle draws, edges that meet one side of a node spread along it, so the pipeline chart's four arrowheads into `report` no longer overlap in one point. A long edge's label sits in a room of its own beside its first bend, so no label hides another edge's line. Charts with such labels get wider. Jaren's Mermaid reader now refuses the lines Mermaid itself refuses; every chart Tangle prints reads as before. No code or stored format changes.
+- @tangleai/context@0.79.2
+
 ## 0.79.1
 
 ### Patch Changes

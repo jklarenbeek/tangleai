@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.79.2
+
+Build on Jaren 0.253.0. In the Mermaid flowcharts and state diagrams Tangle draws, edges that meet one side of a node spread along it, so the pipeline chart's four arrowheads into `report` no longer overlap in one point. A long edge's label sits in a room of its own beside its first bend, so no label hides another edge's line. Charts with such labels get wider. Jaren's Mermaid reader now refuses the lines Mermaid itself refuses; every chart Tangle prints reads as before. No code or stored format changes.
+
 ## 0.79.1
 
 Build on Jaren 0.252.0. The Mermaid flowcharts and state diagrams Tangle draws (the pipeline, HERA and MAS charts, and the desktop app's bundled renderer) route an edge that spans more than one rank around the stages in between, instead of drawing it hidden under them with its label on the wrong edge. The pipeline chart's three edges into `report` now show, and its spine stays one straight line. A two-way pair draws as two lines, each with its own arrow and label, and a self-loop draws as an arc. Workflow charts with long transition labels get wider, because those labels now sit inside the canvas instead of being cut off. Charts with none of these edges draw exactly as before. No code or stored format changes.

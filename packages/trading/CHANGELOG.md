@@ -1,5 +1,12 @@
 # @tangleai/trading
 
+## 0.79.2
+
+### Patch Changes
+
+- @tangleai/gmpl@0.79.2
+  - @tangleai/mas@0.79.2
+
 ## 0.79.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @tangleai/ops
 
+## 0.79.2
+
+### Patch Changes
+
+- @tangleai/os@0.79.2
+
 ## 0.79.1
 
 ### Patch Changes
