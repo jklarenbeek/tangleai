@@ -117,6 +117,78 @@ manifest's `minWidth` and `minHeight` when the person resizes it, and opens
 wholly on the desktop, sized to it. Motion stops under
 `prefers-reduced-motion`.
 
+### When an application fails
+
+One application failing leaves the rest of the desktop working; each way is
+pinned by a browser test that finds the dock, the other windows and Settings
+still working after it:
+
+- **A manifest that does not validate.** `kernel.install` answers
+  `{ ok: false, issues }` (each with a code and a JSON pointer) and installs
+  nothing; it never throws.
+- **A mount that throws.** The window says "… could not start", reports the
+  error through `onError` and a `failed` event, and closes like any other.
+- **A framed page that never says hello.** After `connectTimeoutMs` the window
+  says so and offers to try again.
+- **A provider whose port is refused.** The refusal is reported; the window
+  and its other ports go on, and calls to that contract are refused.
+- **A view that fails after it started.** A window drawn with Jaren's
+  `createApp` keeps its last frame when a later render throws, and reports the
+  error to `onError` (Jaren's APP-FORMAT §8.1, "A render that fails after
+  boot"). Pass the window's
+  `context.fail` as that `onError`. The window then says, under its title bar,
+  that it could not update its view and that what it shows may be out of date.
+  A document module does this by itself, from its frame (`window.failed`).
+
+What runs before or around `mountDesktop` is the host's own code, and the
+desktop cannot catch it. A host that loads an application bundle with
+`import()` wraps that import, so a bundle that fails to load leaves the desktop
+standing:
+
+```ts
+const shipped: Record<string, ShippedMount> = {};
+try { Object.assign(shipped, (await import('./orders.js')).mounts); }
+catch (error) { report(error); }   // the desktop starts without those screens
+mountDesktop(node, { kernel, shipped });
+```
+
+A module whose mount is missing from `shipped` opens to a window that says it
+could not start, like a mount that throws.
+
+### Telling the person: badges and notices
+
+A module tells the person something new even while its window is closed or
+the dock is hidden. A module's code runs only while its window is open, so the
+kernel keeps both, and the host sets them for a closed module (a message
+arrived on its server, say):
+
+```ts
+kernel.setBadge('chat', 3);                       // a count on its dock tile; 'dot' for "something new"; null or 0 takes it away
+kernel.notify('chat', { title: 'Ann wrote', body: 'Is the order ready?' });   // one standing notice; the next replaces it; null takes it away
+```
+
+An open window does the same through its context (`context.setBadge`,
+`context.notify`) or, framed, its connection (`connection.setBadge`,
+`connection.notify`). A badge is a whole number from 1, `'dot'` or `null`; a
+notice is plain text, a title of up to 120 characters and a body of up to 500
+(`OS0125` otherwise).
+
+- **The tile.** The count, or a dot while a notice stands, sits on the
+  module's tile and its folder, and is in the tile's name for a screen reader
+  ("Open Chat, 3 new").
+- **The toast.** A notice shows on arrival at the desktop's top corner, in a
+  polite live region, over the windows whether the dock is there or not, and
+  across the screen's width on a phone. It goes after a few seconds (not while
+  the pointer or focus is on it); the notice itself stands.
+- **Until seen.** The mail panel lists the standing notices first, each with
+  Open and Dismiss. Opening the module, from the toast, the panel or its own
+  tile, counts its notice as seen. The badge is the module's own to clear.
+- **The desktop's attention stays its own.** A notice never makes the mail
+  tile ask for attention, and one module has one notice standing, replaced,
+  never a stack. A module toasts at most once in ten seconds: a newer notice
+  inside that time replaces the standing one quietly, on its tile and in the
+  mail panel.
+
 ## Proposals: one inbox for what the person decides
 
 An application, or the assistant working through it, often prepares
@@ -444,8 +516,9 @@ kiosk) asks for it in its manifest:
 "window": { "singleton": true, "fullscreen": true }
 ```
 
-While that window is maximized and in front, the dock slides away and the window
-reaches the screen's bottom. A window that does not ask keeps the dock, exactly
+The window opens maximized (`desktop.maximize` toggles, so a host does not call it
+after opening one). While it is maximized and in front, the dock slides away and
+the window reaches the screen's bottom. A window that does not ask keeps the dock, exactly
 as before. The person calls a hidden dock back with a swipe up from the bottom
 edge (a handle shows where), with the pointer resting on that edge, or with the
 window's icon at the start of its title bar, which is a button while the dock is
@@ -638,6 +711,51 @@ const manifest = authoredManifest(doc, { id: 'bill-splitter', title: { en: 'Bill
   application, still asking for nothing, and its windows start again on it.
 
 Measured in [AUTHORING_BENCHMARK.md](../../docs/AUTHORING_BENCHMARK.md).
+
+### Formulas for documents outside Studio
+
+`@tangleai/os/formula` does the same for one formula: Jaren's `$formula`
+document (`@jarenjs/json/formula`), a JSON Query expression with an id and a
+revision, placed at a JSON pointer in a document the host keeps. Jaren's app,
+form and flow formats have no formula slot of their own, so the host decides
+where a formula lives and evaluates it there with `compileFormula`. It is
+model-free too. The author runs where the host keeps a model client:
+
+```ts
+import { createStructuredOutput } from '@tangleai/models/structured';
+import { FORMULA_INSTRUCTIONS, FORMULA_PROFILE, FORMULA_REFS, formulaGate, formulaProposal, decideFormula } from '@tangleai/os/formula';
+const check = { rows: [{ price: 2.5, quantity: 4 }], expected: [10] };   // the host's sample rows
+const author = createStructuredOutput({ client, schema: FORMULA_PROFILE, refs: FORMULA_REFS, tier: 'json', maxRepairs: 2, gate: formulaGate(check) });
+const { value } = await author.generate([{ role: 'system', content: FORMULA_INSTRUCTIONS }, { role: 'user', content: 'The total of a line.' }]);
+context.propose(formulaProposal({ id: 'total', title: 'Total = price × quantity', pointer: '/columns/2/formula', formula: value, revision }));
+context.onDecision((decision) => { const answer = decideFormula(decision, { document, revision }, check); … });
+```
+
+- **The gate.** `formulaGate` compiles the document with Jaren's compiler and
+  evaluates it on every sample row. A formula that does not compile names its
+  place and code. A row that gives no value (`OS0162`) or another answer than
+  expected (`OS0163`, numbers within a relative 1e-9) goes back to the model
+  with the row and both answers, for its repair round.
+- **The instruction.** `FORMULA_INSTRUCTIONS` names Jaren's `$` operators.
+  Without it, a model may write an object of its own operators, such as
+  JSON-Logic's `{"*": […]}`, which Jaren reads as a literal value; the gate
+  refuses that, but only the instruction prevents it.
+- **The tier.** The query grammar is recursive, and a provider's
+  `json_schema` mode may refuse a recursive schema (Anthropic does). JSON mode
+  (`tier: 'json'`) sends the schema in the prompt, and the local validator and
+  the gate stay the authority.
+- **Placing it.** A module files the formula as its own proposal
+  (`formula.place`, listed in its manifest's `proposals`), against the
+  revision of the document the author read. `decideFormula` places it at its
+  JSON pointer when the person accepts it, and refuses it when the document
+  moved since that revision, or when the formula no longer passes.
+
+Measured live on 2026-12-01 with `scripts/formula-live-smoke.ts`: Claude
+Haiku 5.5 wrote a line total, a bulk-order flag and a gross price, and each
+passed the gate on its first attempt (three requests, under a second each).
+An earlier run of the same three tasks, with a one-line instruction in place
+of `FORMULA_INSTRUCTIONS`, needed a repair for the flag and did not pass the
+gross price within its two repairs, writing JSON-Logic each time.
 
 ## The kernel
 

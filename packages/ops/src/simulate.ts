@@ -21,11 +21,15 @@ import { jobSchedules } from '@jarenjs/db/schedules';
 import { createRuntime } from '@jarenjs/core/runtime';
 import { createOpsRuntime } from './runtime.ts';
 import { OPS_EVENTS_COLLECTIONS } from './events.ts';
-import { FIRE_KIND, type JobRegistry } from './registry.ts';
+import { isFireKind, type JobRegistry } from './registry.ts';
 
 export type SimulatedJobDay = { kind: string, fired: number, completed: number, retried: number, failed: number, dead: number, notRepeated: number, skipped: number, marks: ('gap' | 'fold')[] };
 export type SimulatedDay = { date: string, jobs: SimulatedJobDay[] };
-export type Simulation = { from: number, days: SimulatedDay[], totals: Omit<SimulatedJobDay, 'marks'> & { kinds: number }, wallMs: number, simulated: true };
+/**
+ * `fires`: per job kind, every instant a run fired in the window (its schedule occurrence, budget-skipped runs
+ * included), ascending; an instant listed twice fired twice.
+ */
+export type Simulation = { from: number, to: number, days: SimulatedDay[], totals: Omit<SimulatedJobDay, 'marks'> & { kinds: number }, fires: Record<string, number[]>, wallMs: number, simulated: true };
 export type SimulateOptions = {
   /** A Jaren driver that opens an in-memory database (`nodeDriver()`, or `wasmDriver(sqlite3Handle(sqlite3))`). */
   driver: any,
@@ -104,7 +108,7 @@ export async function simulateRegistry(registry: JobRegistry, options: SimulateO
     await runtime.stop({ graceMs: 1000 });
     // per day and job: the run's own instant is its schedule occurrence (the fire job's runAt), else when it ran
     const rows: any[] = [];
-    for await (const job of store.jobs.page({ limit: 1_000_000 })) if (job.kind !== FIRE_KIND) rows.push(job);
+    for await (const job of store.jobs.page({ limit: 1_000_000 })) if (!isFireKind(job.kind)) rows.push(job);
     const events: any[] = [];
     { const all = await store.collection('ops_events').execute({ $for: { it: '$[*]' }, $where: { $ne: ['$it.event', 'heartbeat'] }, $return: '$it' }); events.push(...(all === undefined ? [] : Array.isArray(all) ? all : [all])); }
     const ofJob = new Map<string, any[]>();
@@ -115,10 +119,12 @@ export async function simulateRegistry(registry: JobRegistry, options: SimulateO
       return d.get(kind) ?? d.set(kind, { kind, fired: 0, completed: 0, retried: 0, failed: 0, dead: 0, notRepeated: 0, skipped: 0, marks: [] }).get(kind)!;
     };
     const safety = new Map(registry.jobs.map(j => [j.kind, j.safety]));
+    const fires: Record<string, number[]> = {};
     for (const job of rows) {
       const fire = String(job.id).replace(/^run:simulation:/, 'ops:simulation:');
       const occurrence = fire !== job.id ? (await store.jobs.get(fire))?.runAt ?? job.createdAt : job.createdAt;
       if (occurrence < from || occurrence >= to) continue;
+      (fires[job.kind] ??= []).push(occurrence);
       const c = cell(dateIn(occurrence, zone), job.kind);
       const es = ofJob.get(job.id) ?? [];
       if (es.some(e => e.event === 'budget')) { c.skipped++; continue; }
@@ -140,11 +146,29 @@ export async function simulateRegistry(registry: JobRegistry, options: SimulateO
       .map(([date, m]) => ({ date, jobs: [...m.values()].sort((a, b) => a.kind.localeCompare(b.kind)) }));
     const totals = { kind: '*', kinds: new Set(rows.map(r => r.kind)).size, fired: 0, completed: 0, retried: 0, failed: 0, dead: 0, notRepeated: 0, skipped: 0 };
     for (const d of daysOut) for (const j of d.jobs) for (const k of ['fired', 'completed', 'retried', 'failed', 'dead', 'notRepeated', 'skipped'] as const) totals[k] += j[k];
-    return { from, days: daysOut, totals, wallMs: Math.round(performance.now() - started), simulated: true };
+    for (const list of Object.values(fires)) list.sort((a, b) => a - b);
+    return { from, to, days: daysOut, totals, fires, wallMs: Math.round(performance.now() - started), simulated: true };
   } finally {
     try { await runtime.stop({ graceMs: 100 }); } catch { /* stopped */ }
     await store.close();
   }
+}
+
+/**
+ * Fire parity: whether a registry fires exactly when a product's own scheduler did. `expected` is, per job kind,
+ * every instant the product's scheduler fires in the simulated window (from its own code or its log); `fires` is
+ * what `simulateRegistry` answered. Per kind: the instants the registry misses, the ones it adds, and the ones it
+ * fires twice. Equal only when all three are empty for every kind on either side.
+ */
+export function checkFireParity(simulation: Pick<Simulation, 'fires'>, expected: Record<string, readonly number[]>):
+  { equal: boolean, kinds: Record<string, { missing: number[], extra: number[], doubled: number[] }> } {
+  const kinds: Record<string, { missing: number[], extra: number[], doubled: number[] }> = {};
+  for (const kind of new Set([...Object.keys(simulation.fires), ...Object.keys(expected)])) {
+    const fired = simulation.fires[kind] ?? [], want = new Set(expected[kind] ?? []), got = new Set(fired);
+    const doubled = [...new Set(fired.filter((at, i) => fired.indexOf(at) !== i))];
+    kinds[kind] = { missing: [...want].filter(at => !got.has(at)).sort((a, b) => a - b), extra: [...got].filter(at => !want.has(at)).sort((a, b) => a - b), doubled };
+  }
+  return { equal: Object.values(kinds).every(k => !k.missing.length && !k.extra.length && !k.doubled.length), kinds };
 }
 
 /** An RFC 5545 rule's text from the rule object Jaren stores (`{ FREQ: 'WEEKLY', BYDAY: ['MO'] }`); `null` for a part it cannot spell. */

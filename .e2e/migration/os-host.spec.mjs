@@ -65,6 +65,13 @@ async function host(page, query, viewport) {
   await page.goto(`${origin}/?${query}`);
   await page.waitForFunction(() => window.harness);
 }
+/** After an application failed, the rest of the desktop goes on: a screen opens from the dock, and Settings opens with its sections. */
+async function desktopWorks(page) {
+  await page.locator('.tos-dock-item[data-module="screen-1"]').click();
+  await expect(page.locator('.tos-window[data-module="screen-1"] .screen')).toHaveText('Screen 1');
+  await page.evaluate(() => window.harness.desktop.open('settings'));
+  await expect(page.locator('.tos-window[data-module="settings"] .tos-settings-nav button').first()).toBeVisible();
+}
 const dockBox = (page) => page.locator('.tos-dock').evaluate(el => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, width: innerWidth }; });
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 760, height: 640 }]) {
@@ -181,8 +188,8 @@ test('a host glyph renders in the dock, a title bar and a menu', async ({ page }
 });
 
 test('a minified stylesheet keeps the glass, and a window is a region that opens with its animation once', async ({ page }) => {
-  // windows, the dock, the mail, menus, the dock's folder panel and the install sheet
-  expect(minified.match(/(?<!-webkit-)backdrop-filter:var\(--os-glass\)/g)?.length).toBe(6);
+  // windows, the dock, the mail, menus, the dock's folder panel, the install sheet and the notices' toasts
+  expect(minified.match(/(?<!-webkit-)backdrop-filter:var\(--os-glass\)/g)?.length).toBe(7);
   await host(page, 'modules=2', { width: 1280, height: 800 });
   const id = await page.evaluate(() => window.harness.desktop.open('screen-1'));
   const win = page.locator(`.tos-window[data-window="${id}"]`);
@@ -194,7 +201,7 @@ test('a minified stylesheet keeps the glass, and a window is a region that opens
 });
 
 test('a framed application that never answers is reported, holds nothing open, and can be tried again', async ({ page }) => {
-  await host(page, 'modules=1&framed=1&deadline=600', { width: 1280, height: 800 });
+  await host(page, 'modules=1&framed=1&deadline=600&settings=1', { width: 1280, height: 800 });
   const id = await page.evaluate(() => window.harness.desktop.open('silent'));
   const win = page.locator(`.tos-window[data-window="${id}"]`);
   await expect(win.getByRole('alert')).toContainText('Silent did not answer');
@@ -203,12 +210,13 @@ test('a framed application that never answers is reported, holds nothing open, a
   await expect(win.getByRole('alert')).toHaveCount(0);
   await expect(win.getByRole('alert')).toContainText('Silent did not answer');
   expect(await page.evaluate(() => window.harness.events.filter(e => e.module === 'silent' && e.type === 'failed').length)).toBe(2);
+  await desktopWorks(page);
 });
 
 test('a screen that throws while it mounts fails in its own window and leaves the desktop working', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
-  await host(page, 'modules=2&broken=1', { width: 1280, height: 800 });
+  await host(page, 'modules=2&broken=1&settings=1', { width: 1280, height: 800 });
   const windows = page.locator('.tos-window');
   await page.locator('.tos-dock-item[data-module="broken"]').click();
   const broken = page.locator('.tos-window[data-module="broken"]');
@@ -235,6 +243,48 @@ test('a screen that throws while it mounts fails in its own window and leaves th
   await expect(page.locator('.tos-window[data-module="screen-1"] .screen')).toHaveText('Screen 1');
   // the fixture page itself is not framed (OS0402); the screen's own failure is never left uncaught
   expect(errors.filter(e => e.includes('labels service')), 'the failure is reported, never left uncaught').toEqual([]);
+  await desktopWorks(page);
+});
+
+test('a view that fails after it started says so in its window, keeps what it showed, and leaves the desktop working', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await host(page, 'modules=2&flaky=1&settings=1', { width: 1280, height: 800 });
+  const id = await page.evaluate(() => window.harness.desktop.open('flaky'));
+  const win = page.locator(`.tos-window[data-window="${id}"]`);
+  await expect(win.locator('.count')).toHaveText('Counted 0');
+  await win.locator('.more').click();
+  await expect(win.getByRole('alert')).toHaveText('Flaky could not update its view: the counter broke. What it shows may be out of date.');
+  await expect(win.locator('.count'), 'the last frame stays').toHaveText('Counted 0');
+  expect(await page.evaluate(() => window.harness.events.filter(e => e.module === 'flaky').map(e => e.type))).toContain('failed');
+  expect(errors.filter(e => e.includes('counter broke')), 'never an uncaught error on the page').toEqual([]);
+  await desktopWorks(page);
+});
+
+test('a manifest that does not validate is refused with its issues, and the desktop goes on', async ({ page }) => {
+  await host(page, 'modules=2&settings=1', { width: 1280, height: 800 });
+  const tiles = await page.locator('.tos-dock-item').count();
+  const outcome = await page.evaluate(() => window.harness.kernel.install({ $module: '0.1', id: 'Not An Id', version: '1.0.0', title: { en: 'Odd' }, host: { kind: 'shipped', mount: 'odd' } }, 'suite'));
+  expect(outcome.ok).toBe(false);
+  expect(outcome.issues.map(i => [i.code, i.path])).toContainEqual(['OS0001', '/id']);
+  await expect(page.locator('.tos-dock-item')).toHaveCount(tiles);
+  await desktopWorks(page);
+});
+
+test('a provider whose port is refused is reported; its application and the desktop go on', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await host(page, 'modules=1&framed=1&settings=1', { width: 1280, height: 800 });
+  // the kernel refuses the port Echo serves its contract on
+  await page.evaluate(() => { window.harness.kernel.connectProvider = () => { throw Object.assign(new Error('the port is refused'), { code: 'OS0011' }); }; });
+  const id = await page.evaluate(() => window.harness.desktop.open('echo-app'));
+  await expect.poll(() => page.evaluate((id) => window.harness.events.filter(e => e.window === id).map(e => e.type), id)).toContain('ready');
+  const win = page.locator(`.tos-window[data-window="${id}"]`);
+  await expect(win.locator('.tos-notice')).toHaveCount(0);
+  const call = await page.evaluate(() => window.harness.kernel.call('shell', 'echo', 'echo.say', { text: 'hi' }));
+  expect(call.ok, 'no provider answers for the refused port').toBe(false);
+  expect(errors.filter(e => e.includes('port is refused')), 'reported, never left uncaught').toEqual([]);
+  await desktopWorks(page);
 });
 
 test('a window that asks for the whole screen hides the dock until the person calls it back', async ({ page }) => {
@@ -244,8 +294,8 @@ test('a window that asks for the whole screen hides the dock until the person ca
   const screen = await page.evaluate(() => { const id = window.harness.desktop.open('screen-1'); window.harness.desktop.maximize(id); return id; });
   await expect(desk).not.toHaveClass(/is-dock-away/);
   await expect(handle).toBeHidden();
-  // the till, maximized in front: the dock goes, the window reaches the bottom of the screen
-  const till = await page.evaluate(() => { const id = window.harness.desktop.open('till'); window.harness.desktop.maximize(id); return id; });
+  // the till asks for the whole screen: it opens maximized in front, the dock goes, the window reaches the bottom of the screen
+  const till = await page.evaluate(() => window.harness.desktop.open('till'));
   const win = page.locator(`.tos-window[data-window="${till}"]`);
   await expect(desk).toHaveClass(/is-dock-away/);
   await expect(dock).toHaveAttribute('inert', '');
@@ -289,6 +339,49 @@ test('a window that asks for the whole screen hides the dock until the person ca
   await page.evaluate(() => window.harness.kernel.setDockHiding('maximized'));
   await page.evaluate((id) => window.harness.desktop.focus(id), screen);
   await expect(desk).toHaveClass(/is-dock-away/);
+});
+
+test('a module with no window open tells the person: a count on its tile, a toast, and a notice kept until seen', async ({ page }) => {
+  await host(page, 'modules=3&till=1', { width: 1280, height: 800 });
+  await page.evaluate(() => { window.harness.kernel.setBadge('screen-2', 3); window.harness.kernel.notify('screen-2', { title: 'Ann wrote', body: 'Is the order ready?' }); });
+  const tile = page.locator('.tos-dock-item[data-module="screen-2"]');
+  await expect(tile.locator('.tos-badge')).toHaveText('3');
+  await expect(tile).toHaveAttribute('aria-label', 'Open Screen 2, 3 new');
+  const toasts = page.locator('.tos-toasts');
+  await expect(toasts).toHaveAttribute('aria-live', 'polite');
+  await expect(toasts.locator('.tos-toast')).toContainText('Ann wrote');
+  await expect(toasts.locator('.tos-toast')).toContainText('Is the order ready?');
+  // kept in the mail panel until seen
+  await page.locator('.tos-dock-mail').click();
+  await expect(page.locator('.tos-mail .tos-notices')).toContainText('Ann wrote');
+  await page.locator('.tos-dock-mail').click();
+  // Open from the toast: the module's window opens and the notice is seen; its own count stays its own
+  await toasts.locator('.tos-notice-open').click();
+  await expect(page.locator('.tos-window[data-module="screen-2"]')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.harness.kernel.notices().length)).toBe(0);
+  await expect(toasts.locator('.tos-toast')).toHaveCount(0);
+  await expect(tile.locator('.tos-badge')).toHaveText('3');
+  // on a phone the toast stays on screen
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.harness.kernel.notify('screen-1', { title: 'Bob wrote' }));
+  const toast = toasts.locator('.tos-toast');
+  await expect(toast).toContainText('Bob wrote');
+  const box = await toast.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(390);
+  await expect(page.locator('.tos-dock-item[data-module="screen-1"] .tos-badge')).toHaveClass(/is-dot/);
+  // a module toasts once in ten seconds: a newer notice replaces the standing one quietly
+  await page.evaluate(() => window.harness.kernel.notify('screen-1', { title: 'Bob wrote again' }));
+  await expect(toast).toHaveCount(0);
+  expect(await page.evaluate(() => window.harness.kernel.notices().map(n => n.title))).toEqual(['Bob wrote again']);
+  // with the dock hidden behind a full-screen window, another module's notice still reaches the person, and Dismiss takes it away
+  await page.evaluate(() => window.harness.desktop.open('till'));
+  await expect(page.locator('.tos')).toHaveClass(/is-dock-away/);
+  await page.evaluate(() => window.harness.kernel.notify('screen-3', { title: 'Stock low' }));
+  await expect(toast).toContainText('Stock low');
+  await expect(toast).toBeInViewport();
+  await toast.locator('.tos-notice-dismiss').click();
+  await expect.poll(() => page.evaluate(() => window.harness.kernel.notices().map(n => n.module))).toEqual(['screen-1']);
 });
 
 test('a framed application that reloads connects again on fresh ports', async ({ page }) => {

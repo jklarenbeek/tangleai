@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "version": "0.81.0",
+  "baseVersion": "0.80.0",
+  "baseCommit": "8048c4d17fc9305d9062a565ed2e047d545977ff",
+  "preparationCommit": "8048c4d17fc9305d9062a565ed2e047d545977ff",
+  "initial": false,
+  "inputHash": "fba5def01831664b0f35e66c27a37c261f68f29cc2ec090e00ab6daf92c00185",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "Applications tell the person. A module puts a count or a dot on its own dock tile and gives the person a notice, even while its window is closed or the dock is hidden. The kernel keeps both, so the host sets them for a closed module: `kernel.setBadge(module, n | 'dot' | null)` and `kernel.notify(module, { title, body } | null)`. An open window sets them through its context, or a framed page through its connection (the `dock.badge` and `notice.give` operations). One notice stands per module, and the next replaces it. It shows as a toast in a polite live region, on a phone too. The mail panel lists it under Notices, with Open and Dismiss, until the person opens the module. The tile's name says what is new for a screen reader, and every text is in all twelve languages.",
+      "id": "badges-notices"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "Formulas for documents outside Studio. `@tangleai/os/formula` gives an author model what it needs and a host what it checks; it is model-free. It provides Jaren's `$formula` document as a profile to generate against (`FORMULA_PROFILE`, `FORMULA_REFS`) and an instruction naming Jaren's `$` operators (`FORMULA_INSTRUCTIONS`). `formulaGate` compiles a formula with Jaren's compiler and evaluates it on the host's sample rows. A formula that does not compile, gives no value on a row (`OS0162`) or gives another answer (`OS0163`) goes back for repair with the row and both answers. `formulaProposal` and `decideFormula` place an accepted formula at a JSON pointer in the host's document through the inbox. They work against the revision the author read, and refuse once the document moved. Measured live: Claude Haiku 5.5 wrote a line total, a bulk-order flag and a gross price, each passing the gate on its first attempt.",
+      "id": "formula-authoring"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "A window whose manifest asks for the whole screen (`window.fullscreen`) opens maximized, as the manifest describes, so the dock goes away behind it without the host maximizing it; on a phone it stays maximized when the desktop widens again. `desktop.maximize` toggles, so a host no longer calls it after opening such a window.",
+      "id": "fullscreen-opens-maximized"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "patch"
+        }
+      ],
+      "summary": "Build on Jaren 0.255.0. A chart whose edge labels would overlap is laid out again: each gap's labels stand in rows on their own edges, two edges between the same nodes are drawn on two lines, and the arrowheads into one side of a node spread apart. Every label of the research workflow's switch-region state chart now reads whole, though edges still cross the label rows in its lower gap. Jaren also states what an app does when a render fails after boot: the last frame stays, and the error reaches `onError`. The desktop builds on that.",
+      "id": "jaren-switch-chart"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/ops",
+          "type": "minor"
+        }
+      ],
+      "summary": "The adoption kit for a product's own scheduler. `simulateRegistry` now also answers `fires`, every instant each job fired in the window, and `to`, the window's end. `checkFireParity` compares those fires with the instants the product's own scheduler gives, per job: the ones missing, the extra ones and the doubled ones. The README maps cron and intervals onto registry schedules, and says how each daylight-saving policy differs from a cron with a time zone for a night job inside the hour a clock change moves. `reject` stalls the schedule at the change (Jaren's JOBS-FORMAT), so it never means \"skip\". A fixture proves that a 15-minute interval, a daily and a weekly cron move with no instant changed across both clock changes of 2027.",
+      "id": "ops-fire-parity"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/ops",
+          "type": "minor"
+        },
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "Several registries run on one store. Before, every registry's schedules fired the same kind, `ops.fire`: on a store two runtimes shared, one claimed the other's fire, found no such job and dropped it (two registries over 24 hours: 50 fires, one run). Each registry now fires its own kind, `ops.fire.<registry name>` (`fireKindOf`, `isFireKind`), and a schedule written before is rewritten at the next start, its waiting fires still run by their own registry. A product's queue (`productJobs`, or `jobQueueProvider` with `{ runtime, only: 'registry' }`) answers for its registry only — its jobs, schedules, history and heartbeat — so one application's queue neither shows nor steers another's; without `only` a provider still answers for the whole store. A runtime records `lost` only for its own kinds. Two registries on one store must not share a job kind: prefix each registry's kinds with its own name. A runtime older than 0.81 does not run the schedules a newer one rewrote, so a store does not move back. The Jobs app keeps every registry's fires out of its list and its waiting count.",
+      "id": "ops-shared-store"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "A window whose view fails after it started says so in place. A shipped module passes its window's new `context.fail` as the Jaren app's `onError`. When a later render throws, the window keeps what it last showed and says under its title bar that it could not update its view, and the desktop reports the error and a `failed` event. A document module does the same from its frame (the new `window.failed` operation, and `connection.fail` in the module side). The Settings form section says so in its own status line. On the Pages desktop, Charts, the memory loop, Calculator, Converter and the assistant now mark their window instead of only logging. The page-host windows (Studio, Playground, Flow, Data, the Adventure) still only log; the roadmap keeps them. Browser tests now cover each way one application can fail: a manifest that does not validate, a mount that throws, a framed page that never says hello, a provider whose port is refused, and a view that fails later. Each test finds the dock, the other windows and Settings still working afterwards. The OS README says how a host guards its own `import()` of an application bundle. The new sentence comes in all twelve languages.",
+      "id": "window-failures"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.81.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.81.0"
+    }
+  ]
+}

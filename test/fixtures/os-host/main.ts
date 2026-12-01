@@ -20,6 +20,8 @@
  *                granted the dock contract
  *   ?state=server  the desktop's state kept by the test server (POST /state/<op>)
  *   ?till=1      a shipped screen "Till" whose window asks for the whole screen (`window.fullscreen`)
+ *   ?flaky=1     a shipped screen "Flaky" drawn by Jaren's app runtime whose view throws once its counter
+ *                is clicked: a render that fails after boot (its window says so through `context.fail`)
  *   ?broken=1    a shipped screen "Broken" whose mount draws half its content, listens for
  *                visibility and then throws, as a screen whose service is down does
  *   ?files=1     the desktop's Files with "This browser" (a folder of OPFS), and
@@ -65,6 +67,7 @@ import { ru } from '../../../components/os/src/messages/ru.ts';
 import { tr } from '../../../components/os/src/messages/tr.ts';
 import { zhTW } from '../../../components/os/src/messages/zh-tw.ts';
 import { combinedJobQueue } from '../../../components/os/src/jobs.ts';
+import { createApp } from '@jarenjs/app';
 
 const query = new URLSearchParams(location.search);
 const PACKS: Record<string, OsCatalogue> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
@@ -121,6 +124,20 @@ for (let i = 1; i <= count; i++) {
 if (query.get('till') === '1') {
   kernel.install({ $module: '0.1', id: 'till', version: '1.0.0', title: { en: 'Till' }, icon: { glyph: 'tag', hue: 150 }, host: { kind: 'shipped', mount: 'till' }, window: { singleton: true, fullscreen: true } }, 'shipped');
   shipped.till = (node: HTMLElement) => { node.innerHTML = '<p class="screen">Till</p><button type="button" class="pay">Pay</button>'; };
+}
+if (query.get('flaky') === '1') {
+  kernel.install({ $module: '0.1', id: 'flaky', version: '1.0.0', title: { en: 'Flaky' }, icon: { glyph: 'records', hue: 30 }, host: { kind: 'shipped', mount: 'flaky' } }, 'shipped');
+  shipped.flaky = (node: HTMLElement, context: any) => {
+    const app = createApp({
+      $app: '0.1', state: { n: 0 },
+      view: [{ match: '$', body: ['div', {}, ['p', { class: 'count' }, '$.label'], ['button', { type: 'button', class: 'more', on: { click: 'more' } }, 'Count']] }],
+      actions: { more: { patch: [{ op: 'replace', path: '/n', value: 1 }] } },
+    } as any, {
+      node, onError: (error: unknown) => context.fail(error),
+      viewModel: (state: any) => { if (state.n > 0) throw new Error('the counter broke'); return { label: `Counted ${state.n}` }; },
+    } as any);
+    return () => app.destroy();
+  };
 }
 if (query.get('broken') === '1') {
   kernel.install({ $module: '0.1', id: 'broken', version: '1.0.0', title: { en: 'Broken' }, icon: { glyph: 'records', hue: 0 }, host: { kind: 'shipped', mount: 'broken' } }, 'shipped');

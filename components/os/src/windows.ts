@@ -25,7 +25,8 @@ export type WindowState = {
  * `compact` option).
  */
 export type Desktop = { windows: WindowState[], focus: string | null, nextId: number, viewport: { w: number, h: number }, compact?: boolean };
-export type WindowRequest = { module: string, title: string, width?: number, height?: number, minWidth?: number, minHeight?: number, singleton?: boolean };
+/** `fullscreen`: the window opens maximized, and stays maximized when a compact desktop widens again. */
+export type WindowRequest = { module: string, title: string, width?: number, height?: number, minWidth?: number, minHeight?: number, singleton?: boolean, fullscreen?: boolean };
 
 export const emptyDesktop = (viewport = { w: 1280, h: 800 }): Desktop => ({ windows: [], focus: null, nextId: 1, viewport });
 
@@ -45,7 +46,8 @@ export function fit(rect: Rect, viewport: Desktop['viewport'], min = { w: 200, h
 /**
  * Open a window, or focus the existing one of a single-instance module. New
  * windows cascade, sized to the desktop and placed wholly on it; on a compact
- * desktop they open maximized.
+ * desktop they open maximized, as a window that asks for the whole screen
+ * (`fullscreen`) does everywhere.
  */
 export function openWindow(d: Desktop, request: WindowRequest): Desktop {
   if (request.singleton) {
@@ -63,7 +65,8 @@ export function openWindow(d: Desktop, request: WindowRequest): Desktop {
   };
   const id = `w${d.nextId}`;
   const placed: WindowState = { id, module: request.module, title: request.title, rect, z: topZ(d) + 1, minimized: false, maximized: false, min };
-  const win = d.compact ? { ...placed, maximized: true, compacted: true, restore: rect, rect: full(d) } : placed;
+  const win = d.compact ? { ...placed, maximized: true, ...(request.fullscreen ? {} : { compacted: true }), restore: rect, rect: full(d) }
+    : request.fullscreen ? { ...placed, maximized: true, restore: rect, rect: full(d) } : placed;
   return { ...d, windows: [...d.windows, win], focus: id, nextId: d.nextId + 1 };
 }
 

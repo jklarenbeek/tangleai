@@ -189,8 +189,10 @@ export function nextRuns(series: Series, zone: string | null, n: number, from: n
   } catch { return null; }
 }
 
-/** The small job a schedule fires to enqueue the real one: kept out of the list and the waiting count. */
+/** The small job a schedule fires to enqueue the real one: kept out of the list and the waiting count. Each registry
+ * fires its own kind, `ops.fire.<registry>`; `ops.fire` itself is what older runtimes wrote. */
 export const FIRE_KIND = 'ops.fire';
+export const isFireKind = (kind: string) => kind === FIRE_KIND || kind.startsWith(`${FIRE_KIND}.`);
 /** The code of a background runtime that has not answered yet (the browser twin starting or changing tabs). */
 export const STARTING = 'OS0195';
 
@@ -479,7 +481,7 @@ function mountJobs(node: HTMLElement, context: ShippedContext, options: JobsOpti
     if (!counts) return;
     for (const state of STATE_ORDER) {
       // the schedules' own enqueue jobs are not the person's work: they are said once below, not counted here
-      const count = Math.max(0, (counts[state] ?? 0) - (state === 'pending' ? counts.pendingKinds?.[FIRE_KIND] ?? 0 : 0));
+      const count = Math.max(0, (counts[state] ?? 0) - (state === 'pending' ? Object.entries(counts.pendingKinds ?? {}).reduce((n, [kind, k]) => isFireKind(kind) ? n + k : n, 0) : 0));
       const b = button('tos-jobs-state-count', '', () => { current = 'queue'; filter = state; selected = null; header(); void loadQueue(true); });
       b.dataset.state = state;
       if (DANGER.has(state) && count > 0) b.dataset.tone = 'danger';
@@ -743,11 +745,11 @@ function mountJobs(node: HTMLElement, context: ShippedContext, options: JobsOpti
     const mine = ++ticket;
     try {
       let page = await queue.page({ ...(filter ? { state: filter } : {}), limit: 50, ...(!reset && next ? { after: next } : {}) });
-      let shown = page.items.filter(job => job.kind !== FIRE_KIND);
+      let shown = page.items.filter(job => !isFireKind(job.kind));
       // a page of only schedule ticks says nothing: read on, a few pages at most
       for (let more = 0; !shown.length && page.next && more < 4; more++) {
         page = await queue.page({ ...(filter ? { state: filter } : {}), limit: 50, after: page.next });
-        shown = page.items.filter(job => job.kind !== FIRE_KIND);
+        shown = page.items.filter(job => !isFireKind(job.kind));
       }
       if (mine !== ticket || closed) return;
       items = reset ? shown : [...items, ...shown]; next = page.next;

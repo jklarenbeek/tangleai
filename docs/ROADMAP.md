@@ -39,53 +39,24 @@ and data behind its own backend (`@tangleai/os/state-server`, the store's
 model). Applications take them through a pinned release, in the order Jaren,
 Tangle, the shared product suite, then the products.
 
-### The desktop shell and its applications
-
-- [ ] **A desktop that survives a failing application.** *Wanted:* every way an
-  application can fail while the desktop installs, starts or opens it — a
-  manifest that does not validate, a mount that throws, a framed page that never
-  says hello, a provider whose port is refused — leaves that application's
-  window or tile failed and the rest of the desktop working; and an
-  application drawn with Jaren's `createApp` whose view throws on a later
-  render says so in its own window instead of raising an uncaught error on the
-  page (Jaren keeps the last tree and reports through `onError`; without one it
-  rethrows from the render microtask, and some of Tangle's windows pass none or
-  only log). *Stands on:* the shell already catches a throwing mount (the
-  window says so and reports through `onError`), `kernel.install` answers a bad manifest with its issues
-  instead of throwing, and a framed application that does not connect within
-  `connectTimeoutMs` offers to try again; none of these is pinned by a browser
-  test. *Constraint:* a host's own code that throws before or around
-  `mountDesktop` (an application bundle whose `import()` fails) is outside the
-  desktop's reach, so the host guards it, and the OS README should say how.
-  *Closes on:* one browser test per failure, each finding the dock, the other
-  windows and Settings still working after it.
-
-- [ ] **Formula authoring for documents outside Studio.** *Wanted:* a formula
-  author (the `$formula` grammar, profile, compile gate and repair loop) with
-  revision-checked propose/accept adapters for view, form and flow documents
-  outside Studio, as applications already have (`apps.read` and `apps.revise`
-  on the desktop: a new version waits in the inbox and is refused on a stale
-  revision; see the OS [README](../components/os/README.md)). *Stands on:*
-  `createGrammarAuthor`, `@tangleai/mas/inbox`, `tangle_os_apps`. *Closes on:* a
-  generated formula compiling and evaluating against sample rows.
-
 ### Background work
 
-- [ ] **Background work adopted by the products.** *Wanted:* the adoption kit:
-  a mapping guide and a parity fixture, driven by the browser twin's clock,
-  that move a product's own scheduler onto Jaren schedules without changing a
-  single fire instant, with each job's safety class (safe to repeat or not)
-  settled with the team that owns the job. *Constraint:* Jaren owns the queue
-  and the schedules; Tangle keeps no queue of its own; a job's payload never
-  reaches the desktop unasked; a job that is not safe to repeat is never
-  retried; the product layer of the runtime belongs to the shared product
-  suite, while the product-neutral engine and the desktop side stay here.
-  *Stands on:* `@jarenjs/db` jobs and `@jarenjs/db/schedules`, the `job_queue`
-  contract and the Jobs app (`@tangleai/os/jobs`), the Calendar layer of
-  upcoming runs, and the runtime, its supervisor, the browser twin and its
-  clock control (`@tangleai/ops`). *Closes on:* a product's scheduled jobs
-  replaced with exact fire parity across both daylight-saving changes, and a
-  simulated week on the twin's clock with no doubled or lost fire.
+- [ ] **Background work adopted by the products.** *Wanted:* a product's own
+  scheduled jobs moved onto a job registry with exact fire parity, each job's
+  safety class (safe to repeat or not) settled with the team that owns the job.
+  *Constraint:* Jaren owns the queue and the schedules; Tangle keeps no queue of
+  its own; a job's payload never reaches the desktop unasked; a job that is not
+  safe to repeat is never retried; the product layer of the runtime belongs to
+  the shared product suite, while the product-neutral engine and the desktop
+  side stay here. *Stands on:* the adoption kit, which is in place: the mapping
+  guide and `checkFireParity` over `simulateRegistry` (the `@tangleai/ops`
+  README, "Moving a product's own scheduler onto the registry"), with its
+  fixture proving an interval, a daily and a weekly cron move with no instant
+  changed across both clock changes; the Jobs app, the Calendar layer and the
+  browser twin. *Closes on:* one product's scheduled jobs replaced with
+  `checkFireParity` equal over a week around each clock change (or each
+  difference settled with its team), and a simulated week with no doubled or
+  lost fire.
 
 ### Storage behind the host
 
@@ -123,6 +94,15 @@ Tangle, the shared product suite, then the products.
   number behind it. *Closes on:* n/a — surface work, held to the content rule.
 
 ### The Pages site
+
+- [ ] **The Pages desktop's page-host windows say when they fail.** Studio,
+  Playground, Flow, Data and the Adventure are one page host, attached into a
+  window each, and the host's `onError` only logs: it cannot tell which window
+  failed. *Wanted:* each attached surface reports through its own window's
+  `context.fail`, as Charts, the memory loop, the calculators and the
+  assistant already do. *Stands on:* `mountPageHost`'s `onError`, the shell's
+  `context.fail`. *Closes on:* a browser test in which one surface's render
+  fails after boot and only its window says so.
 
 - [ ] **The Pages site's last English: the classic page and the Adventure's story.**
   Tangle is used globally and must allow English and every language

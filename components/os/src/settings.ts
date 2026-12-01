@@ -186,6 +186,9 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
       ...context, module: manifest,
       call: (contract, op, input) => kernel.call(manifest.id, contract, op, input),
       sendMail: (envelope) => { kernel.sendMail(manifest.id, envelope); },
+      // the section's badge and notice are its module's own, not Settings'
+      setBadge: (badge) => { kernel.setBadge(manifest.id, badge); },
+      notify: (notice) => { kernel.notify(manifest.id, notice); },
       setTitle: () => {},
       // the Settings window's header bar is the desktop's own; a section draws none
       setHeader: () => {},
@@ -258,9 +261,17 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     } as any, {
       node: host, document: doc, eventFields: { ...formEventFields() },
       viewModel: (state: any) => ({ form: buildFormViewModel(model, state.data, { validateFields: true }) }),
+      // a render that fails after boot keeps the form as it was; the section says so instead of the page raising it
+      onError: (error: unknown) => {
+        win.console?.error?.(error);
+        status.textContent = t('window/render-failed', { title: localized(manifest.settings?.title ?? manifest.title, locale), detail: String((error as any)?.message ?? error) });
+        status.dataset.tone = 'fail';
+        status.setAttribute('role', 'alert');
+      },
     } as any);
     const stop = app.subscribe((state: any) => {
       const outcome = kernel.setSettings(manifest.id, state.data);
+      status.setAttribute('role', 'status');
       status.textContent = outcome.ok ? t('settings/saved') : t('settings/refused', { detail: outcome.error.message });
       status.dataset.tone = outcome.ok ? 'ok' : 'fail';
     });

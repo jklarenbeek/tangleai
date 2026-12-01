@@ -1,5 +1,21 @@
 # @tangleai/ops
 
+## 0.81.0
+
+### Minor Changes
+
+- The adoption kit for a product's own scheduler. `simulateRegistry` now also answers `fires`, every instant each job fired in the window, and `to`, the window's end. `checkFireParity` compares those fires with the instants the product's own scheduler gives, per job: the ones missing, the extra ones and the doubled ones. The README maps cron and intervals onto registry schedules, and says how each daylight-saving policy differs from a cron with a time zone for a night job inside the hour a clock change moves. `reject` stalls the schedule at the change (Jaren's JOBS-FORMAT), so it never means "skip". A fixture proves that a 15-minute interval, a daily and a weekly cron move with no instant changed across both clock changes of 2027.
+- Several registries run on one store. Before, every registry's schedules fired the same kind, `ops.fire`: on a store two runtimes shared, one claimed the other's fire, found no such job and dropped it (two registries over 24 hours: 50 fires, one run). Each registry now fires its own kind, `ops.fire.<registry name>` (`fireKindOf`, `isFireKind`), and a schedule written before is rewritten at the next start, its waiting fires still run by their own registry. A product's queue (`productJobs`, or `jobQueueProvider` with `{ runtime, only: 'registry' }`) answers for its registry only — its jobs, schedules, history and heartbeat — so one application's queue neither shows nor steers another's; without `only` a provider still answers for the whole store. A runtime records `lost` only for its own kinds. Two registries on one store must not share a job kind: prefix each registry's kinds with its own name. A runtime older than 0.81 does not run the schedules a newer one rewrote, so a store does not move back. The Jobs app keeps every registry's fires out of its list and its waiting count.
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+- Updated dependencies
+  - @tangleai/os@0.81.0
+
 ## 0.80.0
 
 ### Patch Changes

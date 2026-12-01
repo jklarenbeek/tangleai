@@ -358,3 +358,43 @@ describe('proposals in the inbox', () => {
     } finally { channel.port1.close(); channel.port2.close(); }
   });
 });
+
+describe('badges and notices', () => {
+  it("keeps a module's count and one standing notice, replaced by the next, and refuses anything else", () => {
+    const kernel = createKernel();
+    kernel.install(manifest('chat'), 'suite');
+    const events: string[] = [];
+    kernel.subscribe(e => { if (e.kind === 'notice') events.push(e.module!); });
+    assert.equal(kernel.setBadge('chat', 3).ok, true);
+    assert.equal(kernel.badge('chat'), 3);
+    assert.equal(kernel.setBadge('chat', 'dot').ok, true);
+    assert.equal(kernel.badge('chat'), 'dot');
+    assert.equal(kernel.setBadge('chat', 0).ok, true);
+    assert.equal(kernel.badge('chat'), null);
+    for (const wrong of [-1, 1.5, 'three', {}]) { const o = kernel.setBadge('chat', wrong); assert.equal(!o.ok && o.error.code, 'OS0125'); }
+    assert.equal((kernel.setBadge('nobody', 1) as any).error.code, 'OS0108');
+    assert.equal(kernel.notify('chat', { title: 'Ann wrote', body: 'Is the order ready?' }).ok, true);
+    assert.equal(kernel.notify('chat', { title: 'Ann wrote again' }).ok, true);
+    assert.deepEqual(kernel.notices().map(n => [n.module, n.title, n.body]), [['chat', 'Ann wrote again', undefined]], 'the next notice replaces the last');
+    for (const wrong of [{}, { title: '' }, { title: 'x'.repeat(121) }, { title: 'ok', body: 7 }]) { const o = kernel.notify('chat', wrong); assert.equal(!o.ok && o.error.code, 'OS0125'); }
+    assert.equal(kernel.dismissNotice('chat').ok, true);
+    assert.deepEqual(kernel.notices(), []);
+    assert.ok(events.length >= 5 && events.every(m => m === 'chat'));
+  });
+
+  it('takes a framed module\'s badge and notice over its own port', async () => {
+    const kernel = createKernel();
+    kernel.install(manifest('chat', { host: { kind: 'origin', url: 'https://chat.example/app' } }), 'suite');
+    const os = new MessageChannel();
+    try {
+      kernel.serveModule('chat', os.port1); os.port1.start();
+      const client: any = openPortClient(systemContracts().os, { channel: os.port2, timeoutMs: 5000 }); os.port2.start();
+      await client.invoke('dock.badge', { badge: 2 });
+      await client.invoke('notice.give', { notice: { title: 'Bob wrote' } });
+      assert.equal(kernel.badge('chat'), 2);
+      assert.deepEqual(kernel.notices().map(n => n.title), ['Bob wrote']);
+      const refused = await client.invoke('dock.badge', { badge: 'many' });
+      assert.equal(refused.ok, false, 'the contract refuses what is not a badge');
+    } finally { os.port1.close(); os.port2.close(); }
+  });
+});

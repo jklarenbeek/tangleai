@@ -55,7 +55,7 @@ export function productJobs(options: ProductJobsOptions): ProductJobs {
   });
   const path = `/${options.scope}/api/job-queue`;
   const dispatcher = serveHttp(compileContract(JOB_QUEUE_CONTRACT as any),
-    jobQueueHandlers(jobQueueProvider(options.store, { runtime, scope: options.scope })) as any, { validateOutput: 'always' });
+    jobQueueHandlers(jobQueueProvider(options.store, { runtime, scope: options.scope, only: 'registry' })) as any, { validateOutput: 'always' });
   const node = toNodeHandler(dispatcher);
   return {
     runtime, path,

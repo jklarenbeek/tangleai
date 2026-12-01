@@ -215,6 +215,8 @@ export const chartsMount: ShippedMount = (node, context) => {
     },
   } as any, {
     node: host,
+    // a render that fails after boot: the window says so and keeps what it showed
+    onError: (error: unknown) => context.fail(error),
     viewModel: (state: any) => ({ ...state, ui: chartsView(state, charts) }),
     effects: {
       ingest: (props: any, dispatch: (a: string, p?: unknown) => void) => {
@@ -238,7 +240,6 @@ export const chartsMount: ShippedMount = (node, context) => {
         if (checked.ok) dispatch('edit/good', checked.definition); else dispatch('edit/bad', checked);
       },
     },
-    onError: (error: unknown) => console.error('[tangle-os charts]', error),
   });
   // a window opened on Charts shows a run, not an empty axis
   app.dispatch('run');

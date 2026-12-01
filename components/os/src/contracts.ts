@@ -84,6 +84,24 @@ export const OS_CONTRACT = {
       input: { type: 'object', additionalProperties: false, required: ['title'], properties: { title: { type: 'string', maxLength: 200 } } },
       output: { type: 'object' },
     },
+    'dock.badge': {
+      kind: 'command',
+      doc: 'Put a count (a whole number from 1) or a dot on this module\'s dock tile; null takes it away.',
+      input: { type: 'object', additionalProperties: false, required: ['badge'], properties: { badge: { anyOf: [{ type: 'integer', minimum: 0 }, { const: 'dot' }, { type: 'null' }] } } },
+      output: { type: 'object' },
+    },
+    'notice.give': {
+      kind: 'command',
+      doc: 'Give the person a notice from this module (it replaces the last one); null takes it away. The desktop keeps it until the person opens the module or dismisses it.',
+      input: { type: 'object', additionalProperties: false, required: ['notice'], properties: { notice: { anyOf: [{ type: 'null' }, { type: 'object', additionalProperties: false, required: ['title'], properties: { title: { type: 'string', minLength: 1, maxLength: 120 }, body: { type: 'string', maxLength: 500 } } }] } } },
+      output: { type: 'object' },
+    },
+    'window.failed': {
+      kind: 'command',
+      doc: 'Say that this module\'s window could not update its view (a render that failed after it started): the desktop says so in the window, which keeps what it last showed.',
+      input: { type: 'object', additionalProperties: false, required: ['detail'], properties: { detail: { type: 'string', maxLength: 2000 } } },
+      output: { type: 'object' },
+    },
     'window.header': {
       kind: 'command',
       doc: 'Set the header bar of this module\'s window: its buttons, toggles, menus, tabs and search field, drawn by the desktop. null takes it away.',

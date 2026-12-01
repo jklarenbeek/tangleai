@@ -1,5 +1,12 @@
 # @tangleai/core
 
+## 0.81.0
+
+### Patch Changes
+
+- Build on Jaren 0.255.0. A chart whose edge labels would overlap is laid out again: each gap's labels stand in rows on their own edges, two edges between the same nodes are drawn on two lines, and the arrowheads into one side of a node spread apart. Every label of the research workflow's switch-region state chart now reads whole, though edges still cross the label rows in its lower gap. Jaren also states what an app does when a render fails after boot: the last frame stays, and the error reaches `onError`. The desktop builds on that.
+- @tangleai/context@0.81.0
+
 ## 0.80.0
 
 ### Patch Changes

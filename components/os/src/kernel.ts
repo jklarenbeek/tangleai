@@ -47,12 +47,16 @@ export type Outcome = { ok: true, value: unknown } | { ok: false, error: { code:
  * (`window.fullscreen`, the default), `maximized` behind every maximized window in front, `always`, or `never`.
  */
 export type DockHiding = 'app' | 'maximized' | 'always' | 'never';
+/** A module's count on its dock tile: a whole number, or a dot for "something new". */
+export type Badge = number | 'dot';
+/** A module's standing notice: one per module, replaced by the next, kept until the person opens or dismisses it. */
+export type Notice = { module: string, title: string, body?: string, at: number };
 export const DOCK_HIDING: readonly DockHiding[] = ['app', 'maximized', 'always', 'never'];
 /**
  * `header`: a window's header bar changed (`window`), or one of its items was
  * used (`item`, and `by`: `shell` for the person, else the caller).
  */
-export type KernelEvent = { kind: 'modules' | 'mail' | 'ledger' | 'providers' | 'title' | 'settings' | 'header' | 'dock' | 'state', module?: string, title?: string, window?: string, item?: string, by?: string };
+export type KernelEvent = { kind: 'modules' | 'mail' | 'ledger' | 'providers' | 'title' | 'settings' | 'header' | 'dock' | 'state' | 'notice', module?: string, title?: string, window?: string, item?: string, by?: string };
 /**
  * Where the desktop keeps the values of a `form` module's settings (a module
  * with no server of its own). A host passes its own storage; the default keeps
@@ -321,6 +325,8 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   const providers = new Map<string, Provider[]>();
   const ledger: LedgerEntry[] = [];
   const mail: MailEnvelope[] = [];
+  const badges = new Map<string, Badge>();
+  const notices = new Map<string, Notice>();
   const listeners = new Set<(event: KernelEvent) => void>();
   let seq = 0, mailSeq = 0;
   /** Per module, the windows that can carry a decision to it, most recent last. */
@@ -1480,6 +1486,52 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       return { ok: true, value: { noticed: true } };
     },
 
+    /**
+     * A module's count on its own dock tile: a whole number from 1, `'dot'`, or
+     * `null` (or 0) to take it away; `OS0125` for anything else. The host sets it
+     * for a module whose window is closed; an open window sets its own.
+     */
+    setBadge(module: string, badge: unknown): Outcome {
+      if (!kernel.effective(module)) return refusal('OS0108', `no module '${module}'`);
+      if (badge === null || badge === 0) badges.delete(module);
+      else if (badge === 'dot' || (Number.isSafeInteger(badge) && (badge as number) > 0)) badges.set(module, badge as Badge);
+      else return refusal('OS0125', 'a badge is a whole number from 1, "dot", or null');
+      emit({ kind: 'notice', module });
+      return { ok: true, value: {} };
+    },
+
+    /** The module's count on its dock tile, or null. */
+    badge(module: string): Badge | null { return badges.get(module) ?? null; },
+
+    /**
+     * Give the person a notice from a module: a title (up to 120 characters)
+     * and an optional body (up to 500), plain text. One stands per module and
+     * the next replaces it; `null` takes it away; `OS0125` for anything else.
+     * The desktop shows it, keeps it until the person opens the module or
+     * dismisses it, and never reads it aloud as the desktop's own.
+     */
+    notify(module: string, notice: unknown): Outcome {
+      if (!kernel.effective(module)) return refusal('OS0108', `no module '${module}'`);
+      if (notice === null) { if (notices.delete(module)) emit({ kind: 'notice', module }); return { ok: true, value: {} }; }
+      const n = notice as { title?: unknown, body?: unknown };
+      if (typeof n?.title !== 'string' || !n.title.trim() || n.title.length > 120 || (n.body !== undefined && (typeof n.body !== 'string' || n.body.length > 500)))
+        return refusal('OS0125', 'a notice is { title } of up to 120 characters, with a body of up to 500');
+      // a notice's time moves on even within one millisecond: the desktop tells two notices apart by it
+      const at = Math.max(now(), (notices.get(module)?.at ?? 0) + 1);
+      notices.set(module, { module, title: n.title.trim(), ...(typeof n.body === 'string' && n.body.trim() ? { body: n.body.trim() } : {}), at });
+      emit({ kind: 'notice', module });
+      return { ok: true, value: {} };
+    },
+
+    /** Every standing notice, the newest first. */
+    notices(): Notice[] { return [...notices.values()].sort((a, b) => b.at - a.at).map(n => ({ ...n })); },
+
+    /** The person opened the module or dismissed its notice. */
+    dismissNotice(module: string): Outcome {
+      if (notices.delete(module)) emit({ kind: 'notice', module });
+      return { ok: true, value: {} };
+    },
+
     suggestDock(caller: string, layout: unknown): Outcome {
       const checked = checkDock(layout);
       if (!checked) return refusal('OS0119', 'the dock layout is refused: it does not match the dock schema');
@@ -1574,7 +1626,7 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
      * Serve `tangle_os` to one module over its own port. The module's id is
      * bound here, by the port it was handed, never taken from its input.
      */
-    serveModule(module: string, port: any, hooks: { setTitle?: (title: string) => void, openSettings?: () => void, window?: string, menu?: (items: unknown, at: unknown, check: boolean) => Promise<{ id: string | null } | { refused: { code: string, message: string } }> } = {}): ServedContract {
+    serveModule(module: string, port: any, hooks: { setTitle?: (title: string) => void, failed?: (detail: string) => void, openSettings?: () => void, window?: string, menu?: (items: unknown, at: unknown, check: boolean) => Promise<{ id: string | null } | { refused: { code: string, message: string } }> } = {}): ServedContract {
       const { os } = systemContracts();
       return servePortLazily(os, {
         'os.call': async ({ contract, op, input }: any) => kernel.call(module, contract, op, input ?? {}),
@@ -1582,6 +1634,9 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
         'mail.propose': (input: any) => { const outcome = kernel.propose(module, input); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); return outcome.value as { id: string }; },
         'mail.withdraw': ({ id }: any) => { const outcome = kernel.withdrawProposal(module, id); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); return {}; },
         'window.title': ({ title }: any) => { hooks.setTitle?.(title); emit({ kind: 'title', module, title }); return {}; },
+        'window.failed': ({ detail }: any) => { hooks.failed?.(detail); return {}; },
+        'dock.badge': ({ badge }: any) => { const outcome = kernel.setBadge(module, badge); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); return {}; },
+        'notice.give': ({ notice }: any) => { const outcome = kernel.notify(module, notice); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); return {}; },
         'settings.get': () => ({ values: kernel.settings(module) }),
         'settings.open': () => { hooks.openSettings?.(); return {}; },
         'window.header': ({ header }: any) => { const outcome = kernel.setHeader(module, hooks.window ?? module, header); return outcome.ok ? {} : { refused: outcome.error }; },

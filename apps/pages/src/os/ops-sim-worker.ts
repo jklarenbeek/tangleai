@@ -14,7 +14,9 @@ self.onmessage = async (event: MessageEvent) => {
   try {
     const sqlite3: any = await initializeSqlite({ locateFile: (name: string) => new URL(name, import.meta.url).href, print: () => {}, printErr: () => {} });
     const simulation = await simulateRegistry(registry, { driver: wasmDriver(sqlite3Handle(sqlite3)), days, failRate, seed, from, zoneProvider: createIntlZoneProvider({ revision: 'browser ICU' }) });
-    (self as any).postMessage({ ok: true, simulation });
+    // Jobs reads the days and totals; every run's instant (for fire parity) stays here
+    const { fires: _fires, ...shown } = simulation;
+    (self as any).postMessage({ ok: true, simulation: shown });
   } catch (error: any) {
     (self as any).postMessage({ ok: false, message: String(error?.message ?? error) });
   }

@@ -40,8 +40,16 @@ export type RegistryJob = {
 export type JobRegistry = { $registry: '0.1', name: string, zone?: string, jobs: RegistryJob[] };
 export type RegistryProblem = { pointer: string, message: string };
 
-/** The kind the runtime's schedules fire; a registry job may not take it. */
+/**
+ * The schedules' fire kind. Each registry fires its own, `ops.fire.<registry name>` (`fireKindOf`), so registries
+ * sharing one store never claim each other's fires; `ops.fire` itself is the kind 0.80 and older wrote, still
+ * answered for the fires pending when a store moves over. A registry job may take none of them (`isFireKind`).
+ */
 export const FIRE_KIND = 'ops.fire';
+/** The fire kind of one registry's schedules. */
+export const fireKindOf = (registry: string) => `${FIRE_KIND}.${registry}`;
+/** Whether a job kind is a schedule's fire (any registry's, or the kind older runtimes wrote). */
+export const isFireKind = (kind: unknown) => typeof kind === 'string' && (kind === FIRE_KIND || kind.startsWith(`${FIRE_KIND}.`));
 const KIND = /^[a-z][a-z0-9._-]{0,63}$/;
 const NAME = /^[a-z][a-z0-9-]{0,39}$/;
 const LANG = /^[a-z]{2}(-[A-Za-z]{2,4})?$/;
@@ -71,7 +79,7 @@ export function checkRegistry(value: unknown): { ok: true, registry: JobRegistry
     const at = `/jobs/${i}`;
     if (!isRecord(job)) { say(at, 'is an object'); return; }
     for (const key of Object.keys(job)) if (!['kind', 'title', 'description', 'handler', 'safety', 'payload', 'schedule', 'limits', 'budget', 'owner'].includes(key)) say(`${at}/${key}`, 'is not a job member');
-    if (typeof job.kind !== 'string' || !KIND.test(job.kind) || job.kind === FIRE_KIND) say(`${at}/kind`, `is a kind of lower-case letters, digits, dots and hyphens, not '${FIRE_KIND}'`);
+    if (typeof job.kind !== 'string' || !KIND.test(job.kind) || isFireKind(job.kind)) say(`${at}/kind`, `is a kind of lower-case letters, digits, dots and hyphens, not '${FIRE_KIND}' nor one starting '${FIRE_KIND}.'`);
     else if (seen.has(job.kind)) say(`${at}/kind`, `'${job.kind}' is registered twice`);
     else seen.add(job.kind);
     if (!texts(job.title)) say(`${at}/title`, 'has an English text (en) and texts per language');

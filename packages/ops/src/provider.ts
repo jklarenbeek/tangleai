@@ -8,9 +8,16 @@
  * running job is cancelled only with the lease this host holds for it (the
  * worker's `leases()`, when this process runs the worker); a job another
  * process runs is refused as held, not stolen.
+ *
+ * With `only: 'registry'` (and a runtime) the provider answers for that
+ * runtime's registry only: its jobs' kinds, its schedules' fires and its own
+ * heartbeat, so several registries share one store (several applications on one
+ * database) without one product's queue showing or steering another's jobs.
+ * Otherwise it answers for the whole store.
  */
 import { JOB_CODES, type JobCounts, type JobEvent, type JobItem, type JobQueue, type JobSchedule, type JobState, type RegisteredJob } from '@tangleai/os/jobs';
 import { OPS_EVENTS, oldestFirst, opsEvents } from './events.ts';
+import { FIRE_KIND, fireKindOf } from './registry.ts';
 import type { OpsRuntime } from './runtime.ts';
 
 /** The part of a Jaren store this provider reads: `store.jobs`, opened with `jobs` (and `jobs.schedules` for schedules). */
@@ -24,6 +31,8 @@ export type JobQueueProviderOptions = {
   leases?: () => readonly JobLease[],
   /** The runtime this host runs: its registry and Run now. Without one the registry is empty and `run` is unknown. */
   runtime?: OpsRuntime,
+  /** `'registry'`: answer for the runtime's registry only, on a store other registries share (default: the whole store). */
+  only?: 'registry',
 };
 
 const coded = (code: string, message: string) => Object.assign(new Error(message), { code });
@@ -59,6 +68,16 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
   const runtime = options.runtime;
   const leases = options.leases ?? (runtime ? () => runtime.leases() as readonly JobLease[] : undefined);
   const registryPrefix = runtime ? `ops:${runtime.registry.name}:` : 'ops:';
+  /** The kinds this provider answers for (all, without a runtime): the registry's jobs and its schedules' fire. */
+  const kinds = runtime && options.only === 'registry' ? new Set([...runtime.registry.jobs.map(j => j.kind), fireKindOf(runtime.registry.name)]) : null;
+  /** A job or schedule of this registry; an `ops.fire` (written before 0.81) is by its id. */
+  const owns = (record: { id?: unknown, kind?: unknown }) => !kinds || kinds.has(record.kind as string)
+    || (record.kind === FIRE_KIND && typeof record.id === 'string' && record.id.startsWith(registryPrefix));
+  /** Every job of this registry, through Jaren's cursor per kind (the legacy fire kind filtered by id). */
+  async function* ownJobs(filter: { state?: JobState } = {}) {
+    for (const kind of [...kinds!, FIRE_KIND])
+      for await (const job of jobs.page({ ...filter, kind, limit: Number.MAX_SAFE_INTEGER })) if (owns(job)) yield job;
+  }
   /** The history, when the host's model holds its collection. */
   const history = () => {
     try { (store as any).collection(OPS_EVENTS); return opsEvents(store as any); }
@@ -70,12 +89,21 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
   };
   const known = async (id: string) => {
     const job = await jobs.get(id);
-    if (!job) throw coded(JOB_CODES.unknown, `there is no job ${id}`);
+    if (!job || !owns(job)) throw coded(JOB_CODES.unknown, `there is no job ${id}`);
     return job;
   };
   return {
     async counts(input) {
       inScope(input);
+      if (kinds) {
+        // Jaren counts the whole store; a registry's share is counted from its own kinds' rows
+        const out: JobCounts = { pending: 0, leased: 0, done: 0, failed: 0, dead: 0, cancelled: 0, pendingKinds: {} };
+        for await (const job of ownJobs()) {
+          (out as any)[job.state] = ((out as any)[job.state] ?? 0) + 1;
+          if (job.state === 'pending') out.pendingKinds[job.kind] = (out.pendingKinds[job.kind] ?? 0) + 1;
+        }
+        return out;
+      }
       const c = await jobs.counts();
       return { pending: c.pending ?? 0, leased: c.leased ?? 0, done: c.done ?? 0, failed: c.failed ?? 0, dead: c.dead ?? 0, cancelled: c.cancelled ?? 0, pendingKinds: c.pendingKinds ?? {} } as JobCounts;
     },
@@ -83,6 +111,17 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
       inScope(input);
       const limit = input.limit ?? 100;
       const items: JobItem[] = [];
+      if (kinds) {
+        if (input.kind && !kinds.has(input.kind) && input.kind !== FIRE_KIND) return { items };
+        // one id order across the registry's kinds: Jaren's cursor per kind, merged
+        const all: any[] = [];
+        for (const kind of input.kind ? [input.kind] : [...kinds, FIRE_KIND])
+          for await (const job of jobs.page({ ...(input.state ? { state: input.state } : {}), kind, ...(input.after ? { after: input.after } : {}), limit: kind === FIRE_KIND ? Number.MAX_SAFE_INTEGER : limit }))
+            if (owns(job)) all.push(job);
+        all.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+        for (const job of all.slice(0, limit)) items.push(itemOf(job));
+        return items.length === limit ? { items, next: items[items.length - 1].id } : { items };
+      }
       for await (const job of jobs.page({ ...(input.state ? { state: input.state } : {}), ...(input.kind ? { kind: input.kind } : {}), ...(input.after ? { after: input.after } : {}), limit }))
         items.push(itemOf(job));
       return items.length === limit ? { items, next: items[items.length - 1].id } : { items };
@@ -93,7 +132,7 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
     },
     async schedules(input) {
       inScope(input);
-      try { return { schedules: (await jobs.schedules()).map(scheduleOf) }; }
+      try { return { schedules: (await jobs.schedules()).filter(owns).map(scheduleOf) }; }
       catch (error) { if (codeOf(error) === 'JD0016') return { schedules: [] }; throw error; }
     },
     async cancel(input) {
@@ -120,6 +159,12 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
       inScope(input);
       if (input.id.startsWith(registryPrefix)) throw coded(JOB_CODES.refused, `the schedule ${input.id} is set by the host's registry`);
       let removed = false;
+      if (kinds) {
+        let visible = false;
+        try { visible = (await jobs.schedules()).some((s: any) => s.id === input.id && owns(s)); }
+        catch (error) { if (codeOf(error) !== 'JD0016') throw error; }
+        if (!visible) throw coded(JOB_CODES.unknown, `there is no schedule ${input.id}`);
+      }
       try { removed = await jobs.unschedule(input.id); }
       catch (error) { if (codeOf(error) !== 'JD0016') throw error; }
       if (!removed) throw coded(JOB_CODES.unknown, `there is no schedule ${input.id}`);
@@ -134,7 +179,7 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
       try { rows = input.jobId ? await h.ofJob(input.jobId) : await h.all(); }
       catch { return { events: [] }; }
       const events = rows
-        .filter(e => e.event !== 'heartbeat' && (!input.kind || e.kind === input.kind) && (input.after === undefined || e.at > input.after))
+        .filter(e => e.event !== 'heartbeat' && (!kinds || kinds.has(e.kind)) && (!input.kind || e.kind === input.kind) && (input.after === undefined || e.at > input.after))
         .sort((a, b) => oldestFirst(b, a))
         .slice(0, limit)
         .map(eventOf);
@@ -145,6 +190,7 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
       const h = history();
       let rows: any[] = [];
       if (h) { try { rows = await h.heartbeats(); } catch { rows = []; } }
+      if (runtime && kinds) rows = rows.filter(r => String(r.runtime ?? r.id) === runtime.health().runtime);
       return { now: (runtime?.health().at) ?? Date.now(), runtimes: rows.map(r => ({ runtime: String(r.runtime ?? r.id), at: r.at, stats: numbers(r.stats), ...(typeof r.storage === 'string' ? { storage: r.storage.slice(0, 40) } : {}), ...(typeof r.owner === 'string' ? { owner: r.owner.slice(0, 120) } : {}), ...(typeof r.recovered === 'string' ? { recovered: r.recovered.slice(0, 40) } : {}) })) };
     },
     async registry(input) {

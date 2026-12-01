@@ -55,7 +55,8 @@ describe('joining a desktop from a framed page', () => {
       page.deliver({ source: page.host.parent, origin: 'https://evil.example', data: connectMessage('records-app', ['os', 'module', 'records']), ports: [] });
       assert.equal(page.listeners.size, 1, 'neither a foreign window nor a foreign origin is accepted');
 
-      kernel.serveModule('records-app', os.port1); os.port1.start();
+      const failures: string[] = [];
+      kernel.serveModule('records-app', os.port1, { failed: (detail) => failures.push(detail) }); os.port1.start();
       kernel.connectProvider('records-app', RECORDS, records.port1);
       const moduleClient: any = openPortClient(systemContracts().module, { channel: control.port1, timeoutMs: 5000 }); control.port1.start();
       page.deliver({ source: page.host.parent, origin: 'https://desk.example', data: connectMessage('records-app', ['os', 'module', 'records']), ports: [os.port2, control.port2, records.port2] });
@@ -76,6 +77,9 @@ describe('joining a desktop from a framed page', () => {
       const mail = await connection.sendMail({ subject: 'Ready' });
       assert.equal(mail.ok, true);
       assert.deepEqual(kernel.mail().map(m => [m.from, m.subject]), [['records-app', 'Ready']]);
+      // a render that failed after boot: the page says so, and the desktop's window hears the reason
+      await connection.fail(new Error('the view broke'));
+      assert.deepEqual(failures, ['the view broke']);
       connection.close();
     } finally { for (const c of [os, control, records]) { c.port1.close(); c.port2.close(); } }
   });
@@ -191,6 +195,15 @@ describe('the window document', () => {
     assert.deepEqual([d.windows[0].rect.w, d.windows[0].rect.h], [320, 240], "the resize grip keeps the manifest's minimum");
     d = setViewport(d, { w: 900, h: 600 });
     assert.deepEqual([d.windows[0].rect.w, d.windows[0].rect.h], [320, 240]);
+  });
+  it('opens a window that asks for the whole screen maximized, and keeps it so when a compact desktop widens', () => {
+    let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'till', title: 'Till', width: 400, height: 300, fullscreen: true });
+    assert.deepEqual([d.windows[0].maximized, d.windows[0].rect], [true, { x: 0, y: 0, w: 1000, h: 700 }]);
+    d = toggleMaximize(d, 'w1');
+    assert.equal(d.windows[0].rect.w, 400, 'the person may still restore it');
+    d = openWindow(resizeDesktop(emptyDesktop({ w: 1000, h: 700 }), { w: 390, h: 768 }, true), { module: 'till', title: 'Till', fullscreen: true });
+    d = resizeDesktop(d, { w: 1000, h: 700 }, false);
+    assert.deepEqual([d.windows[0].maximized, d.windows[0].rect], [true, { x: 0, y: 0, w: 1000, h: 700 }]);
   });
   it('on a compact desktop opens every window maximized, shows only the focused one, and restores on leaving', () => {
     let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });

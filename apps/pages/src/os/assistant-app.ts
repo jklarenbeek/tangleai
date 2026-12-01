@@ -55,7 +55,8 @@ export function assistantMount(kernel: Kernel, prefs: Preferences, openSettings:
         aiStorage, aiChat: prefs.chat, toolbox: liveToolbox(kernel, extra?.toolbox), system: extra ? `${SYSTEM}\n\n${extra.system}` : SYSTEM,
         lang: context.locale, dir: context.dir,
         ...(assistantMessages() ? { messages: assistantMessages() } : {}),
-        onError: (error) => console.error(error),
+        // what the panel does not handle itself: the window says so and keeps what it showed
+        onError: (error) => context.fail(error),
       });
       // the panel's own close button would leave only its launcher; in a
       // window the window's close button closes, so the panel stays open

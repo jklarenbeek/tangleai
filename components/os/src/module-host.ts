@@ -54,7 +54,8 @@ export async function bootDocumentModule(options: ModuleHostOptions = {}) {
     effects: { os },
     capabilities: { effects: ['os'], eventFields: Object.keys(formEventFields()) } as any,
     eventFields: { ...formEventFields() },
-    onError: report,
+    // a render that fails after boot keeps the last frame; the desktop says so in this window
+    onError: (error: unknown) => { report(error); connection.fail(error).catch(() => {}); },
   });
   // The frame has no form submission (its sandbox omits allow-forms, so an authored document cannot
   // send a form anywhere), and the browser refuses a submission BEFORE it fires the form's submit

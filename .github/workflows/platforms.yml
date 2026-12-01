@@ -1,0 +1,57 @@
+name: Platforms
+
+# The compiled desktop on macOS and Windows: the standalone binary started from
+# outside its checkout, the compiled document path, and the compiled WebView
+# lifecycle. Run by hand for a release (`gh workflow run platforms.yml -f
+# commit=<sha>`); what it finds is what the documentation may claim.
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to verify
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    steps:
+      # the Jaren bootstrap compares tarballs byte for byte: no line endings rewritten on checkout
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ inputs.commit }}
+          fetch-depth: 0
+          submodules: true
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Compile the standalone desktop
+        shell: bash
+        run: npm run desktop:compile
+      - name: Start the compiled desktop from outside its checkout
+        shell: bash
+        run: node scripts/release/binary.ts
+      - name: The compiled document path (HTML and PDF to chunks, SQLite and recall)
+        shell: bash
+        env:
+          TANGLE_EXPECT_STANDALONE: '1'
+        run: |
+          bun build --compile scripts/document-compile-smoke.ts --outfile dist/document-smoke
+          ./dist/document-smoke
+      - name: The compiled WebView lifecycle (navigate, extract, abort, close)
+        shell: bash
+        env:
+          TANGLE_EXPECT_STANDALONE: '1'
+        run: |
+          bun build --compile scripts/webview-compile-smoke.ts --outfile dist/webview-smoke
+          ./dist/webview-smoke

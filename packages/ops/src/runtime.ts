@@ -5,7 +5,8 @@
  * background process gives it, writes each attempt into the history, and
  * keeps a heartbeat a watcher outside it reads.
  *
- * A schedule fires a small job (`ops.fire`) whose only work is to enqueue the
+ * A schedule fires a small job (`ops.fire.<registry>`, a kind of the registry's
+ * own, so several registries share one store) whose only work is to enqueue the
  * real job by id (`run:<registry>:<kind>@<recurrence>`) with the attempts the
  * registry allows. Enqueue by id is idempotent, so a repeated fire cannot
  * double it; a `single-send` job gets one attempt, so Jaren itself
@@ -16,8 +17,15 @@
  * `started` is committed before the operation is called, so "never sent" and
  * "maybe sent" stay apart; an attempt whose process died leaves a `started`
  * without an outcome, which the next start records as `lost`.
+ *
+ * Several registries may run on one store (several applications on one
+ * database): each claims only its own kinds and fires and records `lost` only
+ * for its own kinds. Two registries on one store must not share a job kind (each
+ * would run the other's jobs with its own handler): prefix a registry's kinds
+ * with its own name. Retention is the store's: Jaren sweeps settled jobs store
+ * wide, so give the registries on one store the same `keepDays`.
  */
-import { FIRE_KIND, maxAttemptsOf, seriesOf, type JobRegistry, type RegistryJob } from './registry.ts';
+import { FIRE_KIND, fireKindOf, isFireKind, maxAttemptsOf, seriesOf, type JobRegistry, type RegistryJob } from './registry.ts';
 import { eventId, opsEvents, type OpsEvent } from './events.ts';
 
 /** A contract the runtime calls a job's operation on: an `openHttpClient`, or an in-process dispatcher. */
@@ -86,6 +94,7 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
   const byKind = new Map(registry.jobs.map(j => [j.kind, j]));
   const scheduleId = (kind: string) => `ops:${registry.name}:${kind}`;
   const runId = (kind: string, tail: string) => `run:${registry.name}:${kind}@${tail}`;
+  const fireKind = fireKindOf(registry.name), mine_ = `ops:${registry.name}:`;
   const zoneOf = (job: RegistryJob) => job.schedule?.utc ? undefined : job.schedule?.zone ?? registry.zone;
   const pending = new Set<Promise<unknown>>();
   const startedAt = new Map<string, number>();
@@ -107,16 +116,17 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
       if (registry.jobs.some(j => j.schedule)) throw coded('OPS0001', 'the registry has schedules but the store was opened without jobs.schedules');
       return;
     }
-    const mine = new Map(existing.filter(s => typeof s.id === 'string' && s.id.startsWith(`ops:${registry.name}:`)).map(s => [s.id, s]));
+    const mine = new Map(existing.filter(s => typeof s.id === 'string' && s.id.startsWith(mine_)).map(s => [s.id, s]));
     for (const job of registry.jobs) {
       if (!job.schedule) continue;
       const sid = scheduleId(job.kind), zone = zoneOf(job), print = fingerprint(job, zone);
       const current = mine.get(sid);
       mine.delete(sid);
-      if (current?.payload?.fingerprint === print) continue;   // unchanged: a rewrite would move updatedAt and stale pending suggestions
+      // unchanged: a rewrite would move updatedAt and stale pending suggestions (a schedule written before 0.81 fires `ops.fire`: rewritten once)
+      if (current?.payload?.fingerprint === print && current.kind === fireKind) continue;
       const s = job.schedule;
       await jobs.schedule({
-        id: sid, kind: FIRE_KIND, payload: { kind: job.kind, fingerprint: print }, series: seriesOf(s),
+        id: sid, kind: fireKind, payload: { kind: job.kind, fingerprint: print }, series: seriesOf(s),
         ...(zone ? { zone, zoneSource: 'explicit' } : {}), ...(s.utc ? {} : { policy: s.policy ?? 'rfc5545' }),
         missed: s.missed ?? 'skip', ...(s.latenessMs ? { latenessMs: s.latenessMs } : {}),
       });
@@ -129,7 +139,8 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
    * cut off by a takeover inside its lease is recorded once the lease runs out, without another restart. */
   async function reconcile(since?: number) {
     for (const orphan of await events.orphans(since)) {
-      if (!orphan.jobId || orphan.attempt === undefined) continue;
+      // another registry's attempt on a shared store is that registry's to record
+      if (!orphan.jobId || orphan.attempt === undefined || !orphan.kind || !byKind.has(orphan.kind)) continue;
       const job = await jobs.get(orphan.jobId);
       if (job?.state === 'leased' && (job.leaseUntil ?? 0) > now()) continue;   // still running elsewhere
       await record({ id: eventId(orphan.jobId, orphan.attempt, 'lost'), at: now(), event: 'lost', kind: orphan.kind, jobId: orphan.jobId, attempt: orphan.attempt, message: 'the process running this attempt stopped' });
@@ -179,12 +190,21 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
       await syncSchedules();
       await reconcile(now() - (options.keepDays ?? 30) * 86_400_000);   // bounded: restarts do not slow as history grows
       await retain();
+      const fire: OpsHandler = async (payload: any, { job }) => {
+        const target = byKind.get(payload?.kind);
+        if (!target) return;   // the registry dropped it since the schedule fired
+        const recurrence = String(job.id).slice(String(job.id).indexOf('@') + 1);
+        await jobs.enqueue(target.kind, target.payload ?? {}, { id: runId(target.kind, recurrence), maxAttempts: maxAttemptsOf(target) });
+      };
       const handlers: Record<string, OpsHandler> = {
-        [FIRE_KIND]: async (payload: any, { job }) => {
-          const target = byKind.get(payload?.kind);
-          if (!target) return;   // the registry dropped it since the schedule fired
-          const recurrence = String(job.id).slice(String(job.id).indexOf('@') + 1);
-          await jobs.enqueue(target.kind, target.payload ?? {}, { id: runId(target.kind, recurrence), maxAttempts: maxAttemptsOf(target) });
+        [fireKind]: fire,
+        // a fire an older runtime wrote (`ops.fire`, pending when the store moved over): this registry's is run here,
+        // another registry's is handed to that registry's own fire kind, never dropped
+        [FIRE_KIND]: async (payload: any, context) => {
+          const fid = String(context.job.id);
+          if (fid.startsWith(mine_)) return fire(payload, context);
+          const other = fid.startsWith('ops:') ? fid.slice(4, fid.indexOf(':', 4)) : '';
+          if (other) await jobs.enqueue(fireKindOf(other), payload, { id: `moved:${fid}`, maxAttempts: context.job.maxAttempts ?? 3 });
         },
       };
       for (const job of registry.jobs) handlers[job.kind] = handlerFor(job);
@@ -193,7 +213,7 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
         concurrency: options.worker?.concurrency ?? 1, pollInterval: options.worker?.pollInterval ?? 500,
         ...(options.worker?.leaseMs ? { leaseMs: options.worker.leaseMs } : {}),
         onOutcome: (o: any) => {
-          if (o.kind === FIRE_KIND || !byKind.has(o.kind)) return;
+          if (isFireKind(o.kind) || !byKind.has(o.kind)) return;
           const key = `${o.jobId}#${o.attempt}`, began = startedAt.get(key);
           startedAt.delete(key);
           if (o.outcome === 'completed' && began === undefined) return;   // a budget refusal settles without starting

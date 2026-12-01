@@ -32,7 +32,8 @@ export function calcMount(kind: 'calculator' | 'converter'): ShippedMount {
     const host = node.ownerDocument.createElement('div');
     host.className = 'tos-calc';
     node.append(host);
-    const app = createCalcComponent({ messages: messagesFor(context.locale) } as any).createApp({ node: host });
+    // a render that fails after boot: the window says so and keeps what it showed
+    const app = createCalcComponent({ messages: messagesFor(context.locale) } as any).createApp({ node: host, onError: (error: unknown) => context.fail(error) });
     if (kind === 'converter') app.dispatch('calc/mode', { mode: 'converter' });
     return () => { app.destroy(); host.remove(); };
   };

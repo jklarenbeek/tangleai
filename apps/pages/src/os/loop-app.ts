@@ -83,7 +83,7 @@ function view(state: any, diagram: any): any {
   ];
 }
 
-export const loopMount: ShippedMount = (node) => {
+export const loopMount: ShippedMount = (node, context) => {
   const host = node.ownerDocument.createElement('div');
   host.className = 'tos-surface tos-loop';
   node.append(host);
@@ -113,6 +113,8 @@ export const loopMount: ShippedMount = (node) => {
     },
   } as any, {
     node: host,
+    // a render that fails after boot: the window says so and keeps what it showed
+    onError: (error: unknown) => context.fail(error),
     viewModel: (state: any) => ({ ...state, ui: view(state, diagram) }),
     effects: {
       pipeline: (_: unknown, dispatch: (a: string, p?: unknown) => void) => {
@@ -128,7 +130,6 @@ export const loopMount: ShippedMount = (node) => {
         });
       },
     },
-    onError: (error: unknown) => console.error('[tangle-os loop]', error),
   });
   return () => { live = false; app.destroy?.(); host.remove(); };
 };

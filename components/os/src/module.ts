@@ -86,6 +86,12 @@ export type OsConnection = {
   call(contract: string, op: string, input?: unknown): Promise<any>;
   sendMail(envelope: { to?: string, subject: string, body?: string, data?: unknown }): Promise<any>;
   setTitle(title: string): Promise<any>;
+  /** Say that the window could not update its view (a render that failed after it started); the desktop shows it in the window. */
+  fail(error: unknown): Promise<any>;
+  /** Put a count (a whole number from 1) or a dot on this module's dock tile; null takes it away. */
+  setBadge(badge: number | 'dot' | null): Promise<any>;
+  /** Give the person a notice from this module, replacing the last; null takes it away. */
+  notify(notice: { title: string, body?: string } | null): Promise<any>;
   /**
    * Put buttons, toggles, menus, tabs and a search field in this window's
    * title bar, drawn by the desktop (`null` takes them away). Set it again
@@ -214,6 +220,9 @@ export function connectToOs(options: ConnectOptions): Promise<OsConnection> {
         call: (contract, op, input = {}) => client.invoke('os.call', { contract, op, input }),
         sendMail: (envelope) => client.invoke('mail.send', envelope),
         setTitle: (title) => client.invoke('window.title', { title }),
+        fail: (error) => client.invoke('window.failed', { detail: String((error as any)?.message ?? error).slice(0, 2000) }),
+        setBadge: (badge) => client.invoke('dock.badge', { badge }),
+        notify: (notice) => client.invoke('notice.give', { notice }),
         setHeader: async (header) => {
           const outcome: any = await client.invoke('window.header', { header });
           const refused = outcome?.ok === false ? outcome.error : outcome?.value?.refused;

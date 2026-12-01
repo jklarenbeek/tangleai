@@ -21,7 +21,7 @@ import {
   closeWindow, emptyDesktop, focusWindow, isVisible, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setTitle, stacked, toggleMaximize,
   type Desktop, type WindowState,
 } from './windows.ts';
-import type { Kernel, Decider } from './kernel.ts';
+import type { Kernel, Decider, Notice } from './kernel.ts';
 import type { OpenedFile } from './module.ts';
 import { HEADER_CONTRACT, HEADER_GLYPHS, fitHeader, headerItems, type Header, type HeaderHandler, type HeaderItem, type HeaderMenu } from './header.ts';
 import { arrangeDock, dockIcons, folderTitles, groupInDock, hideInDock, moveInDock, renameDockFolder, showInDock, type DockIcon, type DockLayout } from './dock.ts';
@@ -32,6 +32,15 @@ export type ShippedContext = {
   call(contract: string, op: string, input?: unknown): ReturnType<Kernel['call']>;
   sendMail(envelope: { to?: string, subject: string, body?: string, data?: unknown }): void;
   setTitle(title: string): void;
+  /**
+   * Say that the window could not update its view (pass it as a Jaren app's `onError`): the window keeps
+   * what it last showed, says so under its title bar, and the desktop reports the error and a `failed` event.
+   */
+  fail(error: unknown): void;
+  /** Put a count (a whole number from 1) or a dot on the module's dock tile; null takes it away (`OS0125` otherwise). */
+  setBadge(badge: number | 'dot' | null): void;
+  /** Give the person a notice from the module, replacing the last; null takes it away (`OS0125` when it is not a notice). */
+  notify(notice: { title: string, body?: string } | null): void;
   provide(contract: unknown, handlers: Record<string, (input: any) => unknown>): void;
   locale: string;
   dir: 'ltr' | 'rtl';
@@ -170,7 +179,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const handle = doc.createElement('button'); handle.type = 'button'; handle.className = 'tos-dock-handle';
   handle.setAttribute('aria-label', t('dock/reveal')); handle.title = t('dock/reveal');
   edge.append(handle);
-  node.replaceChildren(wallpaper, layer, shield, mailPanel, edge, dock);
+  // notices from the modules, on arrival: a polite live region, shown over the windows whether the dock is there or not
+  const toasts = doc.createElement('section'); toasts.className = 'tos-toasts'; toasts.setAttribute('aria-live', 'polite'); toasts.setAttribute('aria-label', t('notice/title'));
+  node.replaceChildren(wallpaper, layer, shield, mailPanel, toasts, edge, dock);
   /** The window layer's size: it stops above the dock, or reaches the bottom while the dock is away. */
   const layerArea = () => ({ w: layer.clientWidth || node.clientWidth, h: layer.clientHeight || node.clientHeight });
 
@@ -218,6 +229,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       for (const listener of [...entry.listeners]) { try { listener(visible); } catch (error) { report(error); } }
     }
     if (listeners.size) for (const event of changes(prev, desktop)) tell(event);
+    // the person opened (or came back to) a module: its notice has been seen
+    const focused = desktop.windows.find(x => x.id === desktop.focus);
+    if (focused && desktop.focus !== prev.focus && kernel.notices().some(n => n.module === focused.module)) Promise.resolve().then(() => kernel.dismissNotice(focused.module));
   }
   function tell(event: DesktopEvent) { for (const listener of [...listeners]) { try { listener(event); } catch (error) { report(error); } } }
   /** A module's lifecycle in its window, reported beside the window changes. */
@@ -307,6 +321,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       const provided = (manifest.provides ?? []).map(contract => ({ contract, channel: new MessageChannel() }));
       entry.served = kernel.serveModule(manifest.id, os.port1, {
         setTitle: (title) => setDesktop(setTitle(desktop, w.id, title)), openSettings: () => openSettings(manifest.id), window: w.id,
+        failed: (detail) => { report(new Error(`${manifest.id}: ${detail}`)); windowFailed(w.id, detail); },
         // a framed page's point is its own: the frame's place on the page turns it into the desktop's
         menu: async (items, at, check) => {
           const checked = checkMenu(items);
@@ -374,6 +389,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
         call: (contract, op, input) => kernel.call(manifest.id, contract, op, input),
         sendMail: (envelope) => { kernel.sendMail(manifest.id, envelope); },
         setTitle: (title) => setDesktop(setTitle(desktop, w.id, title)),
+        fail: (error) => { report(error); windowFailed(w.id, String((error as any)?.message ?? error)); },
+        setBadge: (badge) => { const outcome = kernel.setBadge(manifest.id, badge); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); },
+        notify: (notice) => { const outcome = kernel.notify(manifest.id, notice); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); },
         setHeader: (header) => { const outcome = kernel.setHeader(manifest.id, w.id, header); if (!outcome.ok) throw Object.assign(new Error(outcome.error.message), { code: outcome.error.code }); },
         onHeader: (handler) => { entry.releaseHeader?.(); return (entry.releaseHeader = kernel.registerHeaderHandler(manifest.id, w.id, handler)); },
         screen: entry.screen,
@@ -478,6 +496,23 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     drag(bar, w.id, 'move');
     for (const grip of grips) drag(grip, w.id, 'resize', grip.dataset.edge as ResizeEdge);
     return { el, content, title, dispose: () => {}, ports: [], header, screens: new Set(), opens: [] };
+  }
+
+  /**
+   * A window whose view could not update keeps what it last showed and says so under its title bar, once,
+   * with the latest reason; it is reported as `failed`, and the rest of the desktop goes on.
+   */
+  function windowFailed(id: string, detail: string) {
+    const entry = mounted.get(id), w = desktop.windows.find(x => x.id === id);
+    if (!entry || !w) return;
+    let line = entry.el.querySelector<HTMLElement>(':scope > .tos-window-failure');
+    if (!line) {
+      line = doc.createElement('p'); line.className = 'tos-window-failure'; line.setAttribute('role', 'alert');
+      entry.el.insertBefore(line, entry.content);
+      entry.el.classList.add('has-failure');
+    }
+    line.textContent = t('window/render-failed', { title: w.title, detail });
+    lifecycle('failed', id);
   }
 
   /** Pointer drags over frames: a shield takes the pointer for the drag's duration. */
@@ -731,11 +766,27 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     (dock.querySelector(next ? '.tos-dock-item[data-icon], .tos-dock-folder' : '.tos-dock-item') as HTMLElement | null)?.focus({ preventScroll: true });
   }
 
+  /** A module's mark on its tile: its own count, a dot while a notice of it stands, or nothing. */
+  function markOf(module: string): number | 'dot' | null {
+    return kernel.badge(module) ?? (kernel.notices().some(n => n.module === module) ? 'dot' : null);
+  }
+  function badgeEl(mark: number | 'dot'): HTMLElement {
+    const badge = doc.createElement('span'); badge.className = mark === 'dot' ? 'tos-badge is-dot' : 'tos-badge'; badge.setAttribute('aria-hidden', 'true');
+    if (mark !== 'dot') badge.textContent = mark > 99 ? '99+' : new Intl.NumberFormat(locale.locale).format(mark);
+    return badge;
+  }
+
   function iconTile(icon: DockIcon, running: Set<string>, transient = false): HTMLElement {
     const b = doc.createElement('button');
     b.type = 'button'; b.className = 'tos-dock-item'; b.dataset.module = icon.module; b.dataset.icon = icon.id;
     b.setAttribute('aria-label', editing ? icon.title : t('dock/open', { title: icon.title })); b.title = icon.title;
     b.append(glyphOf(icon.icon));
+    // the module's own count, or a dot while a notice of it stands
+    const mark = markOf(icon.module);
+    if (mark !== null && !editing) {
+      b.append(badgeEl(mark));
+      b.setAttribute('aria-label', mark === 'dot' ? t('dock/open-dot', { title: icon.title }) : t('dock/open-count', { title: icon.title, count: mark }));
+    }
     if (running.has(icon.module)) b.classList.add('is-running');
     if (transient) b.classList.add('is-transient');
     b.addEventListener('click', () => { if (!editing && !dragging) launch(icon); });
@@ -759,6 +810,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const grid = doc.createElement('span'); grid.className = 'tos-dock-folder-grid'; grid.setAttribute('aria-hidden', 'true');
     for (const icon of folder.icons.slice(0, 4)) grid.append(glyphOf(icon.icon));
     b.append(grid);
+    if (folder.icons.some(i => markOf(i.module) !== null)) { b.append(badgeEl('dot')); b.setAttribute('aria-label', t('dock/folder-new', { title: folder.title })); }
     if (folder.icons.some(i => running.has(i.module))) b.classList.add('is-running');
     b.addEventListener('click', () => { if (!dragging) { if (openFolderId === folder.id) closeFolder(); else openFolder(folder.id, b); } });
     return b;
@@ -813,7 +865,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function renderDock(force = false) {
     // a drag in progress holds the dock still; it draws again when the drop lands
     if (dragging) return;
-    const signature = JSON.stringify([kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, desktop.focus]);
+    const signature = JSON.stringify([kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, desktop.focus, kernel.modules().map(m => kernel.badge(m.id)), kernel.notices().map(n => [n.module, n.at])]);
     if (!force && signature === dockSignature) return;
     dockSignature = signature;
     const { view } = dockState();
@@ -1236,6 +1288,58 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   win.addEventListener('blur', onMenuBlur);
   win.addEventListener('resize', onMenuBlur);
 
+  // ── notices ───────────────────────────────────────────────────────────────
+  /** When each module's notice was last shown as a toast, so a redraw does not show it again. */
+  const toasted = new Map<string, number>();
+  /** When each module last toasted, on the page's clock: a module toasts (and is announced) at most once in ten seconds. */
+  const toastedAt = new Map<string, number>();
+  const toastTimers = new Set<any>();
+  /** Open the module a notice is from (its window, or a new one) and count the notice as seen. */
+  function openNotice(module: string) {
+    kernel.dismissNotice(module);
+    const running = windowsOf(module);
+    if (running.length) setDesktop(focusWindow(desktop, running[running.length - 1].id)); else open(module);
+  }
+  /** A notice as the toast and the mail panel show it: its module's glyph, its words, Open and Dismiss. */
+  function noticeEl(notice: Notice, tag: 'div' | 'li'): HTMLElement {
+    const manifest = kernel.effective(notice.module);
+    const el = doc.createElement(tag); el.className = 'tos-notice-item'; el.dataset.module = notice.module;
+    const text = doc.createElement('div');
+    const title = doc.createElement('strong'); title.textContent = notice.title;
+    const from = doc.createElement('span'); from.className = 'tos-muted'; from.textContent = t('mail/from', { sender: manifest ? localized(manifest.title, locale.locale) : notice.module });
+    text.append(title, from);
+    if (notice.body) { const body = doc.createElement('p'); body.textContent = notice.body; text.append(body); }
+    const openButton = doc.createElement('button'); openButton.type = 'button'; openButton.className = 'tos-notice-open'; openButton.textContent = t('notice/open');
+    openButton.addEventListener('click', () => { el.remove(); openNotice(notice.module); });
+    const dismiss = doc.createElement('button'); dismiss.type = 'button'; dismiss.className = 'tos-notice-dismiss'; dismiss.textContent = '×';
+    dismiss.setAttribute('aria-label', t('notice/dismiss')); dismiss.title = t('notice/dismiss');
+    dismiss.addEventListener('click', () => { el.remove(); kernel.dismissNotice(notice.module); });
+    el.append(manifest ? glyphOf(appGlyph(manifest)) : doc.createElement('span'), text, openButton, dismiss);
+    return el;
+  }
+  /** Show a module's new notice as a toast for a few seconds (longer while the pointer or focus is on it); take away toasts whose notice went. */
+  function renderToasts(module?: string) {
+    const standing = kernel.notices();
+    for (const el of [...toasts.children] as HTMLElement[]) if (!standing.some(n => n.module === el.dataset.module && String(n.at) === el.dataset.at)) el.remove();
+    for (const seen of [...toasted.keys()]) if (!standing.some(n => n.module === seen)) toasted.delete(seen);
+    const notice = module ? standing.find(n => n.module === module) : undefined;
+    if (!notice || toasted.get(notice.module) === notice.at) return;
+    toasted.set(notice.module, notice.at);
+    // a newer notice inside ten seconds replaces the standing one quietly: the tile and the mail panel show it, no new toast
+    const clock = win.performance?.now?.() ?? Date.now();
+    if (clock - (toastedAt.get(notice.module) ?? -Infinity) < 10_000) return;
+    toastedAt.set(notice.module, clock);
+    const el = noticeEl(notice, 'div'); el.classList.add('tos-toast'); el.dataset.at = String(notice.at);
+    toasts.prepend(el);
+    const hide = () => {
+      toastTimers.delete(timer);
+      if (!el.isConnected) return;
+      if (el.matches(':hover') || el.contains(doc.activeElement)) { timer = win.setTimeout(hide, 2000); toastTimers.add(timer); return; }
+      el.remove();
+    };
+    let timer = win.setTimeout(hide, 8000); toastTimers.add(timer);
+  }
+
   function renderMail() {
     if (mailPanel.hidden) return;
     const heading = doc.createElement('h2'); heading.textContent = t('mail/title');
@@ -1244,6 +1348,14 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const open = items.filter(m => m.proposal && (m.proposal.status === 'pending' || m.proposal.status === 'deciding'));
     const rest = items.filter(m => !open.includes(m));
     const sections: HTMLElement[] = [heading];
+    // the modules' standing notices come first: each one until the person opens it or dismisses it
+    const standing = kernel.notices();
+    if (standing.length) {
+      const title = doc.createElement('h3'); title.className = 'tos-mail-group'; title.textContent = t('notice/title');
+      const list = doc.createElement('ul'); list.className = 'tos-notices';
+      for (const notice of standing) list.append(noticeEl(notice, 'li'));
+      sections.push(title, list);
+    }
     if (open.length) {
       const title = doc.createElement('h3'); title.className = 'tos-mail-group'; title.textContent = t('mail/to-decide');
       const list = doc.createElement('ul'); list.className = 'tos-proposals';
@@ -1264,7 +1376,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       }
       sections.push(list);
     }
-    if (!open.length && !rest.length) { const empty = doc.createElement('p'); empty.className = 'tos-muted'; empty.textContent = t('mail/empty'); sections.push(empty); }
+    if (!open.length && !rest.length && !standing.length) { const empty = doc.createElement('p'); empty.className = 'tos-muted'; empty.textContent = t('mail/empty'); sections.push(empty); }
     mailPanel.replaceChildren(...sections);
   }
 
@@ -1695,6 +1807,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   // ── wiring ──────────────────────────────────────────────────────────────
   const unsubscribe = kernel.subscribe((event) => {
     if (event.kind === 'mail') { renderDock(); renderMail(); }
+    if (event.kind === 'notice') { renderDock(); renderMail(); renderToasts(event.module); }
     if (event.kind === 'header' && event.window && mounted.has(event.window)) {
       renderHeader(event.window);
       if (event.item && event.by !== 'shell') showUse(event.window, event.item);
@@ -1776,7 +1889,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       unsubscribe(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide);
       closeMenu(); node.removeEventListener('contextmenu', onContextMenu); doc.removeEventListener('pointerdown', onOutside, true);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
-      win.clearTimeout(dockTimer); win.clearTimeout(dwell);
+      win.clearTimeout(dockTimer); win.clearTimeout(dwell); for (const timer of toastTimers) win.clearTimeout(timer);
       for (const id of [...mounted.keys()]) close(id);
       listeners.clear(); visibility.clear();
       node.replaceChildren(); node.classList.remove('tos', 'is-compact', 'is-dock-away', 'is-dock-called');

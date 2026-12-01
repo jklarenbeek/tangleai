@@ -6,7 +6,7 @@
  */
 export { jobQueueProvider, jobQueueHandlers } from './provider.ts';
 export type { JobStore, JobLease, JobQueueProviderOptions } from './provider.ts';
-export { checkRegistry, seriesOf, maxAttemptsOf, FIRE_KIND } from './registry.ts';
+export { checkRegistry, seriesOf, maxAttemptsOf, FIRE_KIND, fireKindOf, isFireKind } from './registry.ts';
 export type { JobRegistry, RegistryJob, RegistrySchedule, JobSafety, RegistryProblem } from './registry.ts';
 export { createOpsRuntime } from './runtime.ts';
 export type { OpsRuntime, OpsRuntimeOptions, OpsContract, OpsHandler } from './runtime.ts';

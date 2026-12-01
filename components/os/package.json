@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/os",
-  "version": "0.80.0",
+  "version": "0.81.0",
   "description": "A browser operating system for Tangle suites: modules as JSON manifests and contracts, one desktop, one assistant.",
   "license": "MIT",
   "type": "module",
@@ -20,6 +20,7 @@
     "./state-server": "./src/state-server.ts",
     "./testing": "./src/testing.ts",
     "./authoring": "./src/authoring.ts",
+    "./formula": "./src/formula.ts",
     "./messages": "./src/messages.ts",
     "./messages/ar": "./src/messages/ar.ts",
     "./messages/de": "./src/messages/de.ts",
@@ -44,12 +45,12 @@
     "./src/module-host.ts"
   ],
   "dependencies": {
-    "@jarenjs/core": "0.254.0",
-    "@jarenjs/json": "0.254.0",
-    "@jarenjs/validate": "0.254.0",
-    "@jarenjs/contract": "0.254.0",
-    "@jarenjs/app": "0.254.0",
-    "@jarenjs/forms": "0.254.0"
+    "@jarenjs/core": "0.255.0",
+    "@jarenjs/json": "0.255.0",
+    "@jarenjs/validate": "0.255.0",
+    "@jarenjs/contract": "0.255.0",
+    "@jarenjs/app": "0.255.0",
+    "@jarenjs/forms": "0.255.0"
   },
   "private": false,
   "files": [

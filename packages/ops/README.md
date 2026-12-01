@@ -29,9 +29,9 @@ const provider = jobQueueProvider(store, { leases: ops.leases });
 - **Heartbeat:** the runtime writes one row with its stats every 30 s; a watcher outside it judges it.
 
 Measured (`benchmark/ops-guard.ts`, 40 kills of the runtime's process, 20 of them during a push's operation):
-47 single-send pushes were called 47 times — **0 twice**; 23 were lost
+48 single-send pushes were called 48 times — **0 twice**; 23 were lost
 and dead-lettered, each with `not-repeated` (23 of 23); after the person's requeue each was called exactly once
-more (23 of 23, 0 more than once). Safe-read pulls repeated after a kill 20 times, as they may.
+more (23 of 23, 0 more than once). Safe-read pulls repeated after a kill 18 times, as they may.
 
 ## In a browser
 
@@ -96,8 +96,60 @@ product's address; every call then names its product's scope. A product without 
 products that have one. Where none has, the desktop either shows no Jobs app or passes `unconfiguredJobQueue()` with
 the Jobs app's `configure: null`, which then says that no background work runs here and offers no way to Settings.
 
+### Several registries on one store
+
+Applications that share one database run each registry's runtime on the same store. Each registry's schedules fire a
+kind of their own (`ops.fire.<registry name>`), so a runtime claims only its own fires and its own jobs' kinds, and
+records a crashed attempt as `lost` only for its own kinds. A product's queue (`productJobs`, or `jobQueueProvider`
+with `{ runtime, only: 'registry' }`) answers for its registry only — its jobs, schedules, history and heartbeat — so
+one application's queue neither shows nor steers another's; without `only` a provider answers for the whole store.
+Two registries on one store must not share a job kind (each would run the other's jobs with its own handler): prefix
+each registry's kinds with its own name. Retention is the store's: Jaren sweeps settled jobs across the store, so
+give every registry on it the same `keepDays`. Jaren counts only the whole store, so a registry's counts read its own
+kept jobs: 112 ms over 20,000 (8 ms for the store's), once per refresh of an open Jobs window. A schedule written
+before 0.81 (it fired `ops.fire`) is rewritten at the next start, and a fire of it still waiting is run by its own
+registry; a runtime older than 0.81 does not run the schedules a newer one rewrote. `test/ops/shared-store.test.ts`:
+three registries on one store, 24 hours, every hourly run fired once with its own handler.
+
 The Tangle desktop app is its own host: `--ops a.ts,b.ts` runs each host module (`{ registry, handlers?, contracts?,
 scope?, title? }`, top level free of side effects) in its own supervised worker with its own store, each under its scope.
+
+## Moving a product's own scheduler onto the registry
+
+A product that already runs its jobs on a scheduler of its own (cron with a time zone, `setInterval`, a loop) moves
+each job onto a registry schedule without changing a single fire instant, and proves it before it switches.
+
+| The product's own | The registry's `schedule` |
+| --- | --- |
+| `*/15 * * * *`, or `setInterval` every 15 minutes | `{ utc: '<a local midnight, in UTC>', rrule: 'FREQ=MINUTELY;INTERVAL=15' }`: elapsed time, so a clock change neither skips nor repeats a run |
+| `0 3 * * *` in a time zone | `{ at: { date: '<any past day>', time: '03:00' }, rrule: 'FREQ=DAILY', zone }` |
+| `0 6 * * 1` (Mondays) | `{ at: { …, time: '06:00' }, rrule: 'FREQ=WEEKLY;BYDAY=MO', zone }` |
+| `0 4 1 * *` (the 1st of the month) | `{ at: { …, time: '04:00' }, rrule: 'FREQ=MONTHLY;BYMONTHDAY=1', zone }` |
+| a wall time inside the hour a clock change moves (02:00–02:59 in most of Europe) | no exact equivalent: see below |
+
+A cron with a time zone skips a wall time the spring change removes and fires twice at one the autumn change repeats.
+No Jaren policy does both. `rfc5545` binds the missing time an hour later and keeps the first of two, and `later` keeps
+the second of two; each differs from the cron by one run per change. `reject` stalls the schedule at the first change
+(Jaren's JOBS-FORMAT), so every run after it is lost until someone acts: never use it to mean "skip". The product's
+team chooses `rfc5545` or `later` for such a job, or moves it out of that hour.
+
+**Safety.** Each job's class comes from what it calls, settled with the team that owns it: `safe-read` for a read that
+may repeat, `provider-idempotent` when the provider takes the job id as its idempotency key, `single-send` for anything
+else that must never go twice. After downtime, `missed` says what a schedule does with the runs it slept through
+(`skip`, `once`, or `{ catchUp: n }`), and `latenessMs` how late a run may still start.
+
+**Parity.** Simulate the registry over a week around each clock change and compare every fire with the instants the
+product's own scheduler gives for the same week (from its code, or from its log):
+
+```js
+import { simulateRegistry, checkFireParity } from '@tangleai/ops/simulate';
+const sim = await simulateRegistry(registry, { driver, from, days: 7, zoneProvider });   // its own clock, nothing real called
+const parity = checkFireParity(sim, { 'stock.full': productFires('stock.full', sim.from, sim.to), … });
+parity.equal;            // per kind: parity.kinds[kind].missing, .extra and .doubled
+```
+
+`test/ops/parity.test.ts` is the fixture: a 15-minute interval, a daily and a weekly cron move with no instant
+changed in both weeks of 2027 (Europe/Amsterdam), and a night job at 02:30 shows the one run each policy differs by.
 
 Install with `npm install @tangleai/ops`. The npm distribution provides ESM JavaScript, TypeScript declarations, and the documented package subpaths for Node 24 and Bun 1.4 or newer.
 
