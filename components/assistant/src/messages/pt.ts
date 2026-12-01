@@ -39,6 +39,7 @@ export const pt = {
   'provider/custom': 'Compatível com OpenAI',
   'intro/text': 'Descreva o que deseja fazer. O assistente pode usar as ferramentas que este host oferece.',
   'intro/setup': 'Escolha um provedor acima, adicione um modelo (e uma chave para o OpenRouter) e salve — o chat abre aqui mesmo. Nada sai do seu navegador além das chamadas ao provedor que escolher.',
+  'intro/setup-host': 'O assistente ainda não está configurado nesta instalação. Peça à pessoa que a administra para escolher o provedor e o modelo.',
   'composer/placeholder': 'Pergunte ao assistente…',
   'composer/send': 'Enviar',
   'composer/cancel': 'Cancelar',

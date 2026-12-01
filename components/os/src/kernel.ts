@@ -25,6 +25,13 @@ export type Layer = 'shipped' | 'suite' | 'user';
 export type JournalEntry = { seq: number, at: number, layer: Layer, module: string, kind: 'install' | 'patch' | 'remove', patch?: unknown[], inverse?: unknown[], consent?: Consent };
 export type LedgerEntry = { seq: number, at: number, caller: string, contract: string, op: string, ok: boolean, code?: string, ms: number };
 /**
+ * What the person is asked before the assistant runs an operation that changes something (`assistantConfirm`):
+ * the module serving it, the operation, its documented purpose, and the input as the operation's schema reads it.
+ */
+export type ConfirmRequest = { caller: string, module: string, contract: string, op: string, doc?: string, input: unknown, schema?: unknown };
+/** The shell's (or the host's) way to ask the person: true when they allow it. */
+export type Confirmer = (request: ConfirmRequest) => Promise<boolean>;
+/**
  * A proposal in the inbox, kept by the kernel: its kind, status and sender come
  * from the module's port and manifest, never from what the module wrote.
  */
@@ -289,7 +296,8 @@ type Entry = { base: ModuleManifest, layer: Layer, overlays: { layer: Layer, pat
 export type ContractClient = { invoke: (op: string, input: unknown, ctx?: unknown) => Promise<any>, close?: () => void };
 /** A served contract: what `servePort` returns. */
 export type ServedContract = { close?: () => void };
-type Provider = { module: string, owner: string, contract: any, client: ContractClient };
+/** `clientFor`: a shipped module's handlers, bound once per caller, so each handler hears who called (`ctx.caller`). */
+type Provider = { module: string, owner: string, contract: any, client: ContractClient, clientFor?: (caller: string) => ContractClient };
 /** One operation a caller may call, as plain data: what any agent stack needs to offer it as a tool. */
 export type GrantedOperation = { tool: string, contract: string, op: string, kind: string, doc?: string, input?: unknown, output?: unknown };
 /**
@@ -314,8 +322,12 @@ const scopeOf = (contract: string, op: string) => [`${contract}.${op}`, `${contr
 /**
  * `assistantGrants`: what the assistant may call — `'all'`, or scopes
  * (`contract.op`, `contract.*`). Nothing by default: a host decides.
+ * `assistantConfirm: 'commands'`: before the assistant runs a module's `command` operation the person is asked
+ * (`setConfirmer`, which the shell registers); a "no", or no one to ask, refuses the call (`OS0126`, `OS0127`).
+ * `onCall`: every call as the ledger keeps it (caller, contract, operation, outcome, time; never input or result),
+ * for a host that keeps an audit of its own.
  */
-export function createKernel(options: { recovery?: boolean, now?: () => number, assistantGrants?: 'all' | string[], tools?: ToolBuilder, settings?: SettingsStore, state?: StateOption, web?: WebReader, webBudget?: WebBudget, jobs?: JobQueue } = {}) {
+export function createKernel(options: { recovery?: boolean, now?: () => number, assistantGrants?: 'all' | string[], assistantConfirm?: 'commands', onCall?: (entry: LedgerEntry) => void, tools?: ToolBuilder, settings?: SettingsStore, state?: StateOption, web?: WebReader, webBudget?: WebBudget, jobs?: JobQueue } = {}) {
   const now = options.now ?? (() => Date.now());
   const recovery = options.recovery === true;
   const entries = new Map<string, Entry>();
@@ -371,7 +383,7 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     if (!known || !known.assistant) return { [REFUSED]: { code: 'OS0122', message: `'${location}' is not a file location the assistant may read` } };
     const provider = providers.get(location)?.at(-1);
     if (!provider) return { [REFUSED]: { code: 'OS0102', message: `no module serves '${location}' now` } };
-    try { return fileAnswer(await provider.client.invoke(op, input)); }
+    try { return fileAnswer(await (provider.clientFor?.('assistant') ?? provider.client).invoke(op, input)); }
     catch (error: any) { return { [REFUSED]: { code: error?.code ?? 'OS0103', message: String(error?.message ?? error) } }; }
   }
   let dockContract: any = null;
@@ -379,6 +391,8 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   let dockRevision = 0;
   /** The host's own switch on the dock (a start-up that is not done yet): not the person's, not kept. */
   let dockOn = true;
+  /** Who asks the person before an assistant command runs (the shell registers itself). */
+  let confirmer: Confirmer | null = null;
 
   // ── the desktop's state: a cache of documents, loaded once, saved through ──
   const cache = new Map<string, StateDocument>();
@@ -792,11 +806,11 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
      * Only the module whose manifest declares the contract may serve it
      * (`OS0011` otherwise), so one module cannot take over another's.
      */
-    provide(module: string, contractDoc: unknown, client: Provider['client'], owner = module) {
+    provide(module: string, contractDoc: unknown, client: Provider['client'], owner = module, clientFor?: Provider['clientFor']) {
       const contract = compileContract(contractDoc as any);
       const id = contract.doc?.id ?? (contractDoc as any).id;
       mayServe(module, id);
-      providers.set(id, [...(providers.get(id) ?? []).filter(p => p.owner !== owner), { module, owner, contract, client }]);
+      providers.set(id, [...(providers.get(id) ?? []).filter(p => p.owner !== owner), { module, owner, contract, client, ...(clientFor ? { clientFor } : {}) }]);
       emit({ kind: 'providers', module });
       // the application the host named serves the desktop's state: load it from there (again, after it reconnects)
       if (id === STATE_CONTRACT.id && options.state && 'module' in options.state && options.state.module === module) {
@@ -805,11 +819,25 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
         else void loadState(store);
       }
     },
-    /** A shipped module serves a contract from inside the page. */
-    provideLocal(module: string, contractDoc: unknown, handlers: Record<string, (input: any) => unknown>, owner = module) {
+    /**
+     * A shipped module serves a contract from inside the page. Each handler's context carries `caller`: who asked
+     * (`assistant`, a module id, `shell`), so a module can mark the assistant's calls in its own requests. A mark,
+     * never a boundary: the person's session and rights are the boundary.
+     */
+    provideLocal(module: string, contractDoc: unknown, handlers: Record<string, (input: any, ctx?: any) => unknown>, owner = module) {
       mayServe(module, (contractDoc as any)?.id);
       const contract = compileContract(contractDoc as any);
-      kernel.provide(module, contractDoc, openLocalClient(contract, handlers as any) as any, owner);
+      const byCaller = new Map<string, ContractClient>();
+      const clientFor = (caller: string) => {
+        let client = byCaller.get(caller);
+        if (!client) {
+          const bound = Object.fromEntries(Object.entries(handlers).map(([op, handler]) => [op, (input: any, ctx: any) => handler(input, Object.freeze({ ...ctx, caller }))]));
+          client = openLocalClient(contract, bound as any) as any;
+          byCaller.set(caller, client!);
+        }
+        return client!;
+      };
+      kernel.provide(module, contractDoc, clientFor('host'), owner, clientFor);
     },
     /** Withdraw what one owner (a window) registered; another window of the same module keeps serving. */
     withdraw(module: string, owner = module) {
@@ -827,8 +855,10 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     async call(caller: string, contract: string, op: string, input: unknown = {}): Promise<Outcome> {
       const started = now();
       const write = (outcome: Outcome) => {
-        ledger.push({ seq: ledger.length + 1, at: started, caller, contract, op, ok: outcome.ok, ...(outcome.ok ? {} : { code: outcome.error.code }), ms: now() - started });
+        const entry: LedgerEntry = { seq: ledger.length + 1, at: started, caller, contract, op, ok: outcome.ok, ...(outcome.ok ? {} : { code: outcome.error.code }), ms: now() - started };
+        ledger.push(entry);
         emit({ kind: 'ledger' });
+        try { options.onCall?.({ ...entry }); } catch { /* the host's audit does not break the call */ }
         return outcome;
       };
       if (contract === FILES_CONTRACT.id) {
@@ -997,8 +1027,17 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       const provider = providers.get(contract)?.at(-1);
       if (!provider) return write(refusal('OS0102', `no module serves '${contract}'`));
       if (!kernel.allowed(caller, contract, op)) return write(refusal('OS0101', `'${caller}' is not granted ${contract}.${op}`));
+      // what changes something runs on the assistant's word only after the person said yes
+      const declared = provider.contract.doc?.operations?.[op];
+      if (caller === 'assistant' && options.assistantConfirm === 'commands' && declared?.kind === 'command') {
+        if (!confirmer) return write(refusal('OS0127', `${contract}.${op} changes something and needs the person's yes, and no one can be asked here. It was not done.`));
+        let yes = false;
+        try { yes = await confirmer({ caller, module: provider.module, contract, op, ...(typeof declared.doc === 'string' ? { doc: declared.doc } : {}), input: cloneJson(input ?? {}), ...(declared.input ? { schema: declared.input } : {}) }) === true; }
+        catch { yes = false; }
+        if (!yes) return write(refusal('OS0126', `The person did not allow ${contract}.${op}. It was not done: tell them so, and do not try it again unless they ask.`));
+      }
       try {
-        const outcome = await provider.client.invoke(op, input);
+        const outcome = await (provider.clientFor?.(caller) ?? provider.client).invoke(op, input);
         if (outcome?.ok) return write({ ok: true, value: outcome.value });
         return write(refusal(outcome?.error?.code ?? 'OS0103', outcome?.error?.message ?? 'the operation failed'));
       } catch (error: any) {
@@ -1006,6 +1045,12 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       }
     },
     ledger(): LedgerEntry[] { return cloneJson(ledger); },
+
+    /** Register who asks the person before an assistant command runs (`assistantConfirm`); the shell does. Returns a release. */
+    setConfirmer(ask: Confirmer | null): () => void {
+      confirmer = ask;
+      return () => { if (confirmer === ask) confirmer = null; };
+    },
 
     sendMail(from: string, envelope: { to?: string, subject: string, body?: string, data?: unknown }): MailEnvelope {
       const item: MailEnvelope = { id: `m${++mailSeq}`, at: now(), from, to: envelope.to ?? 'person', subject: envelope.subject, ...(envelope.body !== undefined ? { body: envelope.body } : {}), ...(envelope.data !== undefined ? { data: cloneJson(envelope.data) } : {}), read: false };

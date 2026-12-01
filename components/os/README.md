@@ -799,6 +799,18 @@ fits as it is. The package itself depends on Jaren alone.
   nothing until the person grants it (`OS0101`).
   The assistant is granted nothing unless the host says so
   (`assistantGrants`).
+- **What the assistant may change.** With `createKernel({ assistantConfirm:
+  'commands' })` the person is asked before the assistant runs a module's
+  `command` operation: the desktop shows a sheet that names the application, the
+  operation's documented purpose and the input as fields its schema labels, with
+  the keyboard on "Do not allow" (one sheet at a time). A "no", or no desktop to
+  ask, refuses the call (`OS0126`, `OS0127`) with a sentence the model passes on
+  rather than retries; reads, and calls of other modules or the shell, are not
+  asked. A shipped module's handler hears who called (`ctx.caller`:
+  `assistant`, a module id, `shell`), so it can mark the assistant's requests to
+  its own server; a mark, never a boundary. `createKernel({ onCall })` hands the
+  host every call as the ledger keeps it (`seq`, `at`, `caller`, `contract`,
+  `op`, `ok`, `code`, `ms`; never input or result), for an audit of its own.
 - **Joined applications.** An application a person joins (from a suite
   document a link names) is installed in their layer with their consent:
   `kernel.join(manifest, { scopes, assistant, source })` grants exactly the

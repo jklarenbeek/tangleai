@@ -8,6 +8,7 @@ import type { ResizeEdge } from './windows.ts';
 import { checkMenu, menuPoint, type MenuDocument, type MenuItem, type MenuPoint } from './menu.ts';
 import { openPortClientLazily, loadPorts, portsLoaded } from './ports.ts';
 import { joinSuite, type SuiteDocument, type JoinResult } from './install-sheet.ts';
+import { createConfirmer } from './confirm-sheet.ts';
 export type { SuiteDocument, JoinResult } from './install-sheet.ts';
 import { isLocalOrigin } from './consent.ts';
 import { originHostProblem } from './shell-origin.ts';
@@ -41,7 +42,11 @@ export type ShippedContext = {
   setBadge(badge: number | 'dot' | null): void;
   /** Give the person a notice from the module, replacing the last; null takes it away (`OS0125` when it is not a notice). */
   notify(notice: { title: string, body?: string } | null): void;
-  provide(contract: unknown, handlers: Record<string, (input: any) => unknown>): void;
+  /**
+   * Serve a contract from this window. Each handler gets the input and a context whose `caller` says who asked
+   * (`assistant`, another module's id, `shell`), so the module can mark the assistant's requests to its own server.
+   */
+  provide(contract: unknown, handlers: Record<string, (input: any, ctx: { caller: string, [key: string]: unknown }) => unknown>): void;
   locale: string;
   dir: 'ltr' | 'rtl';
   /** Whether the window is on screen: not minimized, and on a compact desktop the focused one. */
@@ -1876,6 +1881,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   observer?.observe(node);
 
   let joining: Promise<unknown> = Promise.resolve();
+  // the person's yes before the assistant changes something (createKernel({ assistantConfirm: 'commands' }))
+  const releaseConfirmer = kernel.setConfirmer(createConfirmer({ doc, node, get locale() { return locale.locale; }, t, manifest: (module) => kernel.effective(module) ?? null }));
   desktop = resized(desktop, area());
   applyShellTheme(theme);
   applyShellLocale(locale);
@@ -1911,7 +1918,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     /** The framed module's own context row, for the assistant. */
     context: (id: string) => mounted.get(id)?.moduleClient?.invoke('module.context', {}),
     dispose() {
-      unsubscribe(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide);
+      unsubscribe(); releaseConfirmer(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide);
       closeMenu(); node.removeEventListener('contextmenu', onContextMenu); doc.removeEventListener('pointerdown', onOutside, true);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
       win.clearTimeout(dockTimer); win.clearTimeout(dwell); for (const timer of toastTimers) win.clearTimeout(timer);

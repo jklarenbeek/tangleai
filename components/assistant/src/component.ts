@@ -18,6 +18,7 @@ export function mountAssistant(node: HTMLElement | null, options: AssistantOptio
   const aiStorage = options.aiStorage ?? { read: () => settings, write: (value: any) => { settings = structuredClone(value); } };
   const aiChat = options.aiChat ?? { read: () => transcript, write: (value: any) => { transcript = structuredClone(value); } };
   const md = replyMarkdown(id, messages), renderMarkdown = options.renderMarkdown ?? md.render;
+  const hostSettings = options.providerSettings === 'host';
   const controller = createAssistantController({
     ...options, messages, aiStorage, aiChat,
     ledger: options.ledger ?? createLedger(), toolbox: options.toolbox ?? createToolbox(), getApp: () => app
@@ -39,6 +40,8 @@ export function mountAssistant(node: HTMLElement | null, options: AssistantOptio
       ui: {
         assistant: {
           ...assistantView(state.ai, renderMarkdown, messages, PROVIDER_OPTIONS), ...state.presentation,
+          // the installation sets the provider, the model and the key: the person is offered no place to type one
+          ...(hostSettings ? { showSettings: false, hostSettings: true, personSettings: false } : {}),
           capabilities: state.presentation.capabilities.map((text: any) => ({ text }))
         }
       }
@@ -79,6 +82,12 @@ export type AssistantPresentation = {
  };
 export type AssistantOptions = AssistantPresentation & Partial<Omit<Parameters<typeof createAssistantController>[0], 'getApp'>> & {
   settings?: any, transcript?: any, open?: boolean,
+  /**
+   * `'host'`: the installation sets the provider, the model and any key (its `aiStorage` answers them, from its
+   * server): the panel draws no settings form and no settings button, and an assistant not set up yet says to ask
+   * whoever manages it. Default `'person'`: the person chooses in the panel.
+   */
+  providerSettings?: 'person' | 'host',
   /** The assistant root's language tag and direction; without them the page's apply. */
   lang?: string, dir?: 'ltr' | 'rtl' | 'auto',
   schedule?: (flush: () => void) => void, onError?: (error: Error) => void,

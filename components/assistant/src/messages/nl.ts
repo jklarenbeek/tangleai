@@ -39,6 +39,7 @@ export const nl = {
   'provider/custom': 'OpenAI-compatibel',
   'intro/text': 'Beschrijf wat u gedaan wilt krijgen. De assistent kan de tools gebruiken die deze host aanbiedt.',
   'intro/setup': 'Kies hierboven een provider, voeg een model toe (en een sleutel voor OpenRouter) en sla op — de chat opent dan meteen hier. Er gaat niets uw browser uit behalve de verzoeken aan de provider die u kiest.',
+  'intro/setup-host': 'De assistent is op deze installatie nog niet ingesteld. Vraag de beheerder om de provider en het model te kiezen.',
   'composer/placeholder': 'Vraag het de assistent…',
   'composer/send': 'Versturen',
   'composer/cancel': 'Annuleren',

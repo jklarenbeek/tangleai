@@ -287,6 +287,43 @@ test('a provider whose port is refused is reported; its application and the desk
   await desktopWorks(page);
 });
 
+test("the person reads and answers what the assistant asks to change, and a no is a refusal", async ({ page }) => {
+  await host(page, 'modules=1&confirm=1&settings=1', { width: 1280, height: 800 });
+  // the assistant asks; the call waits for the person
+  await page.evaluate(() => { window.pending = window.harness.kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: -2 }); });
+  const sheet = page.locator('.tos-confirm[role="alertdialog"]');
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('.tos-sheet-title')).toHaveText('The assistant asks to change something');
+  await expect(sheet.locator('.tos-confirm-what')).toHaveText('In Stock: Change the stock of a product.');
+  await expect(sheet.locator('.tos-confirm-fields dt')).toHaveText(['Product', 'Change']);
+  await expect(sheet.locator('.tos-confirm-fields dd')).toHaveText(['oak-1', '-2']);
+  // the keyboard starts on "Do not allow"; Tab stays in the sheet
+  await expect(sheet.locator('[data-answer="no"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sheet.locator('[data-answer="yes"]')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(sheet.locator('[data-answer="no"]')).toBeFocused();
+  await sheet.locator('[data-answer="yes"]').click();
+  await expect(sheet).toHaveCount(0);
+  expect(await page.evaluate(() => window.pending)).toEqual({ ok: true, value: { done: true } });
+  expect(await page.evaluate(() => window.harness.adjusted)).toEqual([{ sku: 'oak-1', by: -2 }]);
+  // two asks wait their turn; Escape is a no, which nothing runs past
+  await page.evaluate(() => {
+    window.first = window.harness.kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'pine-2', by: 1 });
+    window.second = window.harness.kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'elm-3', by: 4 });
+  });
+  await expect(sheet).toHaveCount(1);
+  await expect(sheet.locator('.tos-confirm-fields dd').first()).toHaveText('pine-2');
+  await page.keyboard.press('Escape');
+  await expect(sheet.locator('.tos-confirm-fields dd').first()).toHaveText('elm-3');
+  await sheet.locator('[data-answer="no"]').click();
+  await expect(sheet).toHaveCount(0);
+  const [first, second] = await page.evaluate(async () => [await window.first, await window.second]);
+  expect([first.error.code, second.error.code]).toEqual(['OS0126', 'OS0126']);
+  expect(await page.evaluate(() => window.harness.adjusted.length)).toBe(1);
+  await desktopWorks(page);
+});
+
 test('each window hears when it takes the focus and when another does, a shipped and a framed one alike', async ({ page }) => {
   await host(page, 'modules=1&framed=1', { width: 1280, height: 800 });
   const screen = await page.evaluate(() => window.harness.desktop.open('screen-1'));

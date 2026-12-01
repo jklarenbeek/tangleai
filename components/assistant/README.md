@@ -29,6 +29,12 @@ must throw or return false on failure. An injected ledger remains host-owned
 unless `onDispose` explicitly closes it. Never put provider settings in a data
 export.
 
+An installation that sets the provider itself (its own model route on its own
+server, with the key there) passes `providerSettings: 'host'` and answers the
+settings from its `aiStorage` (`{ provider: 'custom', baseUrl: <absolute URL>,
+model }`): the panel then draws no settings form and no settings button, and
+until it is set up it says to ask whoever manages the installation.
+
 The root exports state/actions/controller without rendering dependencies.
 `/component` imports the Jaren app, Markdown and Mermaid renderers. CSS selectors
 are scoped to `.tangle-assistant`; host tokens have fallbacks. Each mount owns

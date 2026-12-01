@@ -234,6 +234,80 @@ describe('the contract bus', () => {
     const gone = await kernel.call('shell', 'records', 'records.search', { query: '' });
     assert.equal(!gone.ok && gone.error.code, 'OS0102');
   });
+
+  it("tells a shipped module's handler who called, so it can mark the assistant's requests", async () => {
+    const kernel = createKernel({ assistantGrants: 'all' });
+    kernel.install(manifest('records-app', { provides: [RECORDS] }), 'suite');
+    kernel.install(manifest('linked', { requires: [{ contract: 'records' }] }), 'suite');
+    const heard: string[] = [];
+    kernel.provideLocal('records-app', RECORDS, { 'records.search': (_input: unknown, ctx: any) => { heard.push(ctx.caller); return [ctx.caller]; }, 'records.get': () => ({}) });
+    assert.deepEqual(await kernel.call('assistant', 'records', 'records.search', { query: '' }), { ok: true, value: ['assistant'] });
+    assert.deepEqual(await kernel.call('linked', 'records', 'records.search', { query: '' }), { ok: true, value: ['linked'] });
+    assert.deepEqual(await kernel.call('shell', 'records', 'records.search', { query: '' }), { ok: true, value: ['shell'] });
+    assert.deepEqual(heard, ['assistant', 'linked', 'shell']);
+  });
+});
+
+describe("the assistant's changes, asked and audited", () => {
+  const STOCK = {
+    $contract: '0.1', id: 'stock',
+    operations: {
+      'stock.count': { kind: 'read', input: { type: 'object', properties: {} }, output: { type: 'object' } },
+      'stock.adjust': { kind: 'command', doc: 'Change the stock of a product. The count may not go below zero.', input: { type: 'object', required: ['sku', 'by'], properties: { sku: { type: 'string', title: 'Product' }, by: { type: 'integer', title: 'Change' } } }, output: { type: 'object' } },
+    },
+  };
+  const setup = (options: object = {}) => {
+    const calls: unknown[] = [], audit: any[] = [];
+    const kernel = createKernel({ assistantGrants: 'all', assistantConfirm: 'commands', onCall: (entry) => audit.push(entry), ...options });
+    kernel.install(manifest('shop', { provides: [STOCK] }), 'suite');
+    kernel.provideLocal('shop', STOCK, { 'stock.count': () => ({ n: 3 }), 'stock.adjust': (input: unknown) => { calls.push(input); return { done: true }; } });
+    return { kernel, calls, audit };
+  };
+
+  it('asks the person before an assistant command runs, and a no comes back as a refusal to pass on', async () => {
+    const { kernel, calls } = setup();
+    const asked: any[] = [];
+    let answer = false;
+    kernel.setConfirmer(async (request) => { asked.push(request); return answer; });
+    const no = await kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: -2 });
+    assert.equal(!no.ok && no.error.code, 'OS0126');
+    assert.match(!no.ok ? no.error.message : '', /did not allow stock\.stock\.adjust\. It was not done: tell them so, and do not try it again unless they ask/);
+    assert.deepEqual(calls, [], 'nothing ran');
+    assert.equal(asked[0].module, 'shop');
+    assert.equal(asked[0].doc, STOCK.operations['stock.adjust'].doc);
+    assert.deepEqual(asked[0].input, { sku: 'oak-1', by: -2 });
+    assert.equal(asked[0].schema.properties.sku.title, 'Product');
+    answer = true;
+    assert.deepEqual(await kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: -2 }), { ok: true, value: { done: true } });
+    assert.equal(calls.length, 1);
+    // a read is not asked, and nor is a call another module or the shell makes
+    assert.equal((await kernel.call('assistant', 'stock', 'stock.count', {})).ok, true);
+    assert.equal((await kernel.call('shell', 'stock', 'stock.adjust', { sku: 'oak-1', by: 1 })).ok, true);
+    assert.equal(asked.length, 2);
+  });
+
+  it('refuses an assistant command when no one can be asked, and leaves a desktop without the option as before', async () => {
+    const { kernel, calls } = setup();
+    const refused = await kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: 1 });
+    assert.equal(!refused.ok && refused.error.code, 'OS0127');
+    const release = kernel.setConfirmer(async () => true);
+    release();
+    assert.equal((await kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: 1 })).ok, false, 'a released confirmer no longer answers');
+    assert.deepEqual(calls, []);
+    const plain = setup({ assistantConfirm: undefined });
+    assert.equal((await plain.kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: 1 })).ok, true);
+  });
+
+  it('hands every call to the host as the ledger keeps it, never its input or result', async () => {
+    const { kernel, audit } = setup();
+    kernel.setConfirmer(async () => false);
+    await kernel.call('assistant', 'stock', 'stock.count', {});
+    await kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'secret-sku', by: 5 });
+    assert.deepEqual(audit.map(e => [e.caller, e.contract, e.op, e.ok, e.code ?? null]), [['assistant', 'stock', 'stock.count', true, null], ['assistant', 'stock', 'stock.adjust', false, 'OS0126']]);
+    assert.ok(audit.every(e => typeof e.at === 'number' && typeof e.ms === 'number'));
+    assert.equal(JSON.stringify(audit).includes('secret-sku'), false);
+    assert.deepEqual(kernel.ledger().map(e => e.seq), audit.map(e => e.seq));
+  });
 });
 
 describe('settings', () => {

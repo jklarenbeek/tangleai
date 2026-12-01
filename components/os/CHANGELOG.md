@@ -1,5 +1,11 @@
 # @tangleai/os
 
+## 0.83.0
+
+### Minor Changes
+
+- The person decides what the assistant changes. `createKernel({ assistantConfirm: 'commands' })` asks before the assistant runs a module's `command` operation: a sheet names the application, the operation's documented purpose and the input as fields its schema labels, the keyboard starts on "Do not allow", and several asks wait their turn. A "no", or no desktop to ask, refuses the call (`OS0126`, `OS0127`) with a sentence the model passes on instead of retrying. A shipped module's handlers hear who called (`ctx.caller`), so a module can mark the assistant's requests to its own server. `createKernel({ onCall })` hands the host every call as the ledger keeps it, never its input or result, for an audit of its own. New text keys: `confirm/title`, `confirm/what`, `confirm/lead`, `confirm/more`, `confirm/nothing`, `confirm/deny`, `confirm/allow`.
+
 ## 0.82.0
 
 ### Minor Changes

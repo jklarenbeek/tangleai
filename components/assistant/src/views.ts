@@ -142,7 +142,7 @@ export function createAssistantRules(modelListId: any) {
   // form above instead of presenting a chat that cannot send
   const setupIntro =
     ['div', { class: 'ai-intro' },
-      ['p', {}, '$.text.setup'],
+      ['p', {}, { $if: ['$.hostSettings', '$.text.setupHost', '$.text.setup'] }],
     ];
 
   // The ledger surface: one objective that outlives the tab, what has
@@ -191,10 +191,11 @@ export function createAssistantRules(modelListId: any) {
     ['div', { class: 'ai-panel' },
       ['div', { class: 'ai-head' },
         title,
-        ['button', {
+        // an installation that sets the provider itself offers no settings form
+        { $if: ['$.personSettings', ['button', {
           type: 'button', class: 'ai-icon', title: '$.text.settingsTitle',
           'aria-label': '$.text.settingsLabel', on: { click: 'ai/settings-toggle' },
-        }, '⚙'],
+        }, '⚙']] },
         ['button', {
           type: 'button', class: 'ai-icon', title: '$.text.clearTitle',
           'aria-label': '$.text.clearLabel', on: { click: 'ai/clear' },

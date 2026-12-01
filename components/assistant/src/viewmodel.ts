@@ -8,7 +8,7 @@ const TEXT = {
   provider: 'settings/provider', apiKey: 'settings/api-key', apiKeyExample: 'settings/api-key-example',
   baseUrl: 'settings/base-url', baseUrlExample: 'settings/base-url-example', model: 'settings/model',
   modelExample: 'settings/model-example', save: 'settings/save', test: 'settings/test', testing: 'settings/testing',
-  setup: 'intro/setup', composer: 'composer/placeholder', send: 'composer/send', cancel: 'composer/cancel',
+  setup: 'intro/setup', setupHost: 'intro/setup-host', composer: 'composer/placeholder', send: 'composer/send', cancel: 'composer/cancel',
   goalPlaceholder: 'goal/placeholder', goalSet: 'goal/set', objective: 'goal/objective',
   goalClearTitle: 'goal/clear-title', goalClearLabel: 'goal/clear-label', remember: 'goal/remember', remembering: 'goal/remembering',
 } as const satisfies Record<string, AssistantMessageKey>;
@@ -43,6 +43,8 @@ export function assistantView(ai: any, renderMarkdown: (source: string) => any, 
     // the settings form shows until the assistant can actually run, or
     // whenever the user opens it explicitly
     showSettings: ai.settingsOpen || !configured,
+    // the person chooses the provider here, unless the host's installation does (`providerSettings: 'host'`)
+    personSettings: true, hostSettings: false,
     settings: {
       provider: s.provider,
       baseUrl: s.baseUrl,

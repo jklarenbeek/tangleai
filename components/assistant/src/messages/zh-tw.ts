@@ -40,6 +40,7 @@ export const zhTW = {
   'provider/custom': '相容 OpenAI',
   'intro/text': '請描述您想完成的工作。助理可以使用此應用程式提供的工具。',
   'intro/setup': '請在上方選擇提供者、新增模型（使用 OpenRouter 時還需要金鑰），然後儲存 — 對話會直接在這裡開啟。除了傳送給您所選提供者的呼叫之外，沒有任何資料會離開您的瀏覽器。',
+  'intro/setup-host': '此安裝尚未設定助理。請管理者選擇提供者與模型。',
   'composer/placeholder': '向助理提問…',
   'composer/send': '傳送',
   'composer/cancel': '取消',

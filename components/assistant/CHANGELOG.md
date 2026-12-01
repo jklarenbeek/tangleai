@@ -1,5 +1,17 @@
 # @tangleai/assistant
 
+## 0.83.0
+
+### Minor Changes
+
+- `mountAssistant({ providerSettings: 'host' })`: an installation that sets the provider, the model and the key on its own server offers the person no settings form and no settings button, and an assistant not set up yet says to ask whoever manages the installation. New text key `intro/setup-host`.
+
+### Patch Changes
+
+- @tangleai/agents@0.83.0
+  - @tangleai/context@0.83.0
+  - @tangleai/models@0.83.0
+
 ## 0.82.0
 
 ### Patch Changes

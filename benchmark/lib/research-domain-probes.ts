@@ -7,9 +7,10 @@ import { researchBytesSha256 } from './research-fixture.ts';
 export async function researchControlPlaneParity(root = process.cwd(), ids = ['computational', 'tabular-statistics']) {
   const sources = [], text: string[] = [];
   for await (const path of glob('packages/research/src/{stages,control}/**/*.ts', { cwd: root })) {
-    const content = await readFile(join(root, path)); sources.push({ path, sha256: researchBytesSha256(content) }); text.push(content.toString('utf8'));
+    // the same path on every platform (glob answers `\\` on Windows), in code-point order (no locale decides it)
+    const content = await readFile(join(root, path)); sources.push({ path: path.replaceAll('\\', '/'), sha256: researchBytesSha256(content) }); text.push(content.toString('utf8'));
   }
-  sources.sort((a, b) => a.path.localeCompare(b.path));
+  sources.sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   if (!sources.length) throw Error('The control-plane source inventory is empty.');
   const content = text.join('\n');
   const profileLiterals = ids.reduce((count, id) => count + content.split(id).length - 1, 0);

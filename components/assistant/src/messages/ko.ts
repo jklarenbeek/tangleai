@@ -41,6 +41,7 @@ export const ko = {
   'provider/custom': 'OpenAI 호환',
   'intro/text': '원하시는 작업을 설명해 주세요. 어시스턴트는 이 호스트가 제공하는 도구를 사용할 수 있습니다.',
   'intro/setup': '위에서 공급자를 선택하고 모델(OpenRouter의 경우 키도)을 추가한 뒤 저장하세요. 그러면 바로 이곳에서 채팅이 열립니다. 선택하신 공급자로 보내는 호출 외에는 아무것도 브라우저 밖으로 전송되지 않습니다.',
+  'intro/setup-host': '이 설치에는 어시스턴트가 아직 설정되지 않았습니다. 관리자에게 제공자와 모델을 선택해 달라고 요청해 주십시오.',
   'composer/placeholder': '어시스턴트에게 질문하세요…',
   'composer/send': '보내기',
   'composer/cancel': '취소',

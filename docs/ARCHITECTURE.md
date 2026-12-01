@@ -261,9 +261,15 @@ subscriber loses and repeats nothing.
   identity; a document whose bytes moved reads as unverified. Only keyless
   instruments register; a run that supplies a budget is refused.
 
-Verified on Linux x64 only (full gate, desktop end to end in Chromium and
-WebKit, the compiled binary and WebView). macOS and Windows are unverified, not
-known broken.
+Verified on Linux x64 (full gate, desktop end to end in Chromium and WebKit,
+the compiled binary and WebView). On macOS arm64 the compiled desktop builds,
+starts from outside its checkout and serves its version, API and embedded
+assets, and the compiled document path and WebView lifecycle pass
+(`platforms.yml`, GitHub's `macos-latest`, 2026-12-01). Windows is unverified,
+not known broken: its run builds as far as the compile, where the research
+report the binary embeds recorded a source path with backslashes; 0.83.0
+records it with `/`, and Windows is checked again on that release. Run
+`gh workflow run platforms.yml -f commit=<sha>` for a release.
 
 ## Browser hosts
 

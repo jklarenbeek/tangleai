@@ -42,6 +42,7 @@ export const assistantMessagesEn = {
   'provider/custom': 'OpenAI-compatible',
   'intro/text': 'Describe what you want to get done. The assistant can use the tools this host provides.',
   'intro/setup': 'Pick a provider above, add a model (and a key for OpenRouter), then save — the chat opens right here. Nothing leaves your browser except the calls to the provider you choose.',
+  'intro/setup-host': 'The assistant is not set up on this installation yet. Ask the person who manages it to choose its provider and model.',
   'composer/placeholder': 'Ask the assistant…',
   'composer/send': 'Send',
   'composer/cancel': 'Cancel',

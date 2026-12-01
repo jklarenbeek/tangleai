@@ -40,6 +40,7 @@ export const fr = {
   'provider/custom': 'Compatible OpenAI',
   'intro/text': 'Décrivez ce que vous souhaitez accomplir. L’assistant peut utiliser les outils que fournit cet hôte.',
   'intro/setup': 'Choisissez un fournisseur ci-dessus, ajoutez un modèle (et une clé pour OpenRouter), puis enregistrez — la discussion s’ouvre alors ici même. Rien ne quitte votre navigateur, hormis les appels au fournisseur que vous choisissez.',
+  'intro/setup-host': 'L’assistant n’est pas encore configuré sur cette installation. Demandez à la personne qui la gère de choisir le fournisseur et le modèle.',
   'composer/placeholder': 'Posez votre question à l’assistant…',
   'composer/send': 'Envoyer',
   'composer/cancel': 'Annuler',

@@ -2,7 +2,7 @@
   "instrument": "forecast",
   "schemaVersion": 1,
   "source": {
-    "head": "b55049ad24fe652c9b168fd6e9e1582c1b24ae64",
+    "head": "f1f15554ef2f154e318af3fac32f07e8b7b6145c",
     "clean": false,
     "files": [
       {
@@ -771,7 +771,7 @@
       },
       {
         "path": "benchmark/lib/research-domain-probes.ts",
-        "sha256": "bda5329651050431dce1d3cc75f3b88fe9364c0e0278e9ceef8715b0044e9d5e"
+        "sha256": "12a72ab18b3c4b666bb872b8ddb9621f59289b7a96d3261d6dba71fbff05b4b6"
       },
       {
         "path": "benchmark/lib/research-domain-runtime.ts",
@@ -1167,19 +1167,19 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "a7aad500aabc39ad2303dd646baf4399437b9034acadb4be25f6a9ef0277e08c"
+        "sha256": "84b30678a8c28bab076c9597471790c83ef2b4187a3b3dd21d62acc98a01f858"
       },
       {
         "path": "package.json",
-        "sha256": "5acacc65c18b323a80ec389fac7fcace3873f31234e03db853227be99f0a5bd4"
+        "sha256": "103895837a577ea055612b5bc22d42ec9beb6a779a86f68ca2a29af8c780a78a"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "765bfde4de4124cd23f9965cee470749a2c9e715841aa37bb16b45f0b31f6abb"
+        "sha256": "a27c827f702e2d287e832105a8c95888a59f4f0ed59aa5f8f8fb61d786142998"
       },
       {
         "path": "packages/agents/src/agent.ts",
-        "sha256": "93b8b0ff292d3e35aa30d2f4789be9b41cf4b83e534ead59b7f08e99d3e48e36"
+        "sha256": "0ee359c1f028f73909cfe6c299c4d84d55895723af1dd364175126b21ee2abc9"
       },
       {
         "path": "packages/agents/src/index.ts",
@@ -1223,7 +1223,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "c6b309fcf5ec5839f119d93203f507befe6f8cda6f203b9706194dbb24b50836"
+        "sha256": "b532865208a9da0f1da06d5f14151198362c0666fb8638dead5559e712f79bfc"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -1279,7 +1279,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "ec32f956745164275ddd77bf207c0a6dee9f9e13216f31c6d1a37d8ab14ba34c"
+        "sha256": "96eb07b34eefd06a37316d53fbb382f7f1832a296880fc429c6761c8b3ad5479"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -1331,7 +1331,7 @@
       },
       {
         "path": "packages/forecast/package.json",
-        "sha256": "b26dbf623195d7ec40e9cc7f43dd59393737f0706029f01312ca55c65068a711"
+        "sha256": "923b46a7d38f51ae7e12edea358b4ef3a2272333db8e4c076ec1982db26c4cff"
       },
       {
         "path": "packages/forecast/schemas/forecast.contract.json",
@@ -1503,7 +1503,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "09c4de5199bb12aeca6d1390fc5ed35da1c9bf6cfa636e463cf5959600857271"
+        "sha256": "abf798e144da3ca10b1d370cfafba72f12577048da47c5d116a0faf7f7751c50"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -1635,7 +1635,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "dbe092a6c05d3f363aaf000e94206bc8bfc38167b085c4a2bff87e1ca4c03eef"
+        "sha256": "1b2695340a3d240b97957f4db862fcb8241dc5bbe36fcc0762b384fdb75b0bf0"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -1715,7 +1715,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "989ea7c1a5c9db325dc866771d5244317378f26387d4464496f34bc4982cb814"
+        "sha256": "425c7b2a2d0ddd0917d643ce7ae00f884583eaf4440f8a1aa1b5444d199f30a8"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -1926,7 +1926,7 @@
         "sha256": "f0a13346c1fdf713a10982507b06b2890afc177169e3ab8d1d2a821949f31d6c"
       }
     ],
-    "sha256": "ba030181ea0a83979873fcfac6b0bce2642405562d704134b7e0f0161ba7a1b7"
+    "sha256": "e1b1e956607dc8d00f46fccf2a12089e7e2c887f3c864f9e4b231bb895762315"
   },
   "registrationId": "f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3",
   "fixture": {
@@ -45391,5 +45391,5 @@
     "No provider stack executes; the provider identity envelope stays not-run. Runtime rows bind actual configuration, role prompts, toolset, artifacts and request digests. All four runtime identities are retained.",
     "Live forecasting quality is unmeasured. The credential-free live registration is not a provider execution receipt."
   ],
-  "reportId": "06a0f527234213da892197115060a214229fa3910cfb366fdc772e16f89258ff"
+  "reportId": "798f2f4c248357f4a70338f7d4a42c4170eb1dc4a603b47cd6d78602ed71b4db"
 }

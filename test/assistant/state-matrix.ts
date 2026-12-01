@@ -88,6 +88,7 @@ const streaming = async () => step(await mount({ settings: CONFIGURED, open: tru
 const STATES: { name: string, render: () => Promise<Mounted> }[] = [
   { name: 'launcher closed', render: () => mount() },
   { name: 'launcher open, unconfigured', render: () => mount({ open: true, ledger: ledgerView() }) },
+  { name: 'unconfigured, the installation sets the provider', render: () => mount({ open: true, ledger: ledgerView(), providerSettings: 'host' }) },
   { name: 'unconfigured local provider', render: () => mount({ open: true, settings: { ...CONFIGURED, model: '' }, ledger: ledgerView() }) },
   { name: 'host presentation', render: async () => step(await mount({ ...HOST_PRESENTATION, settings: CONFIGURED, open: true, ledger: ledgerView() }), 'ai/settings-toggle') },
   { name: 'probe busy', render: async () => step(await mount({ settings: PROBING, open: true, ledger: ledgerView(), aiFetch: hanging }), 'ai/probe') },

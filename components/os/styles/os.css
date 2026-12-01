@@ -668,6 +668,15 @@
 .tos-join-assistant { font-weight: 600; }
 .tos-join-note { padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); }
 .tos-sheet-actions, .tos-access-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; align-items: center; }
+/* the person's yes before the assistant changes something: the application, the operation, and what it uses */
+.tos-confirm { inline-size: min(480px, 100%); }
+.tos-confirm-what { display: flex; align-items: center; gap: 10px; }
+.tos-confirm-what .tos-glyph { inline-size: 24px; block-size: 24px; flex: none; }
+.tos-confirm-fields { margin: 0; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 4px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm, 10px); background: var(--surface); font-size: 13px; line-height: 1.45; }
+.tos-confirm-fields dt { color: var(--muted); }
+.tos-confirm-fields dd { margin: 0; overflow-wrap: anywhere; }
+.tos-confirm-value { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .tos-access-actions { justify-content: flex-start; font-size: 13px; }
 .tos-button { padding: 7px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--fg); font: inherit; font-weight: 600; cursor: pointer; }
 .tos-button:hover { border-color: var(--accent); }

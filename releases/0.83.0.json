@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "version": "0.83.0",
+  "baseVersion": "0.82.0",
+  "baseCommit": "f1f15554ef2f154e318af3fac32f07e8b7b6145c",
+  "preparationCommit": "f1f15554ef2f154e318af3fac32f07e8b7b6145c",
+  "initial": false,
+  "inputHash": "dfd4743411437bc675cb64dd9b4e4f882440766f9b6b6fb7520409b69cd59121",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "The person decides what the assistant changes. `createKernel({ assistantConfirm: 'commands' })` asks before the assistant runs a module's `command` operation: a sheet names the application, the operation's documented purpose and the input as fields its schema labels, the keyboard starts on \"Do not allow\", and several asks wait their turn. A \"no\", or no desktop to ask, refuses the call (`OS0126`, `OS0127`) with a sentence the model passes on instead of retrying. A shipped module's handlers hear who called (`ctx.caller`), so a module can mark the assistant's requests to its own server. `createKernel({ onCall })` hands the host every call as the ledger keeps it, never its input or result, for an audit of its own. New text keys: `confirm/title`, `confirm/what`, `confirm/lead`, `confirm/more`, `confirm/nothing`, `confirm/deny`, `confirm/allow`.",
+      "id": "assistant-confirm"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/assistant",
+          "type": "minor"
+        }
+      ],
+      "summary": "`mountAssistant({ providerSettings: 'host' })`: an installation that sets the provider, the model and the key on its own server offers the person no settings form and no settings button, and an assistant not set up yet says to ask whoever manages the installation. New text key `intro/setup-host`.",
+      "id": "assistant-host-settings"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.83.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.83.0"
+    }
+  ]
+}

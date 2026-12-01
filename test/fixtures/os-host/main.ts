@@ -20,6 +20,7 @@
  *                granted the dock contract
  *   ?state=server  the desktop's state kept by the test server (POST /state/<op>)
  *   ?till=1      a shipped screen "Till" whose window asks for the whole screen (`window.fullscreen`)
+ *   ?confirm=1   a shipped "Stock" serving `stock.adjust` (a command); the assistant's commands need the person's yes
  *   ?flaky=1     a shipped screen "Flaky" drawn by Jaren's app runtime whose view throws once its counter
  *                is clicked: a render that fails after boot (its window says so through `context.fail`)
  *   ?broken=1    a shipped screen "Broken" whose mount draws half its content, listens for
@@ -86,6 +87,7 @@ const withMenu = query.get('menu') === '1';
 const echoFlags = [withHeader && 'header', withFiles && 'files', withPause && 'pause', withCaps && 'caps', withMenu && 'menu'].filter(Boolean);
 const echoQuery = echoFlags.length ? `?${echoFlags.join('&')}` : '';
 const withDock = query.get('dock') === '1';
+const withConfirm = query.get('confirm') === '1';
 // ?state=server keeps the desktop's state on the test server (as an application keeps it in its database)
 const serverState = query.get('state') === 'server';
 const httpClient = { invoke: async (op: string, input: unknown) => {
@@ -97,12 +99,22 @@ const state = serverState ? contractStore(httpClient) : withDock ? webStorageSto
 // the kernel's job queue is the scripted one below once `?jobs=` sets it up (its decisions, Run again, call it)
 let fixtureJobs: JobQueue = unconfiguredJobQueue();
 const delegatingJobs = new Proxy({} as JobQueue, { get: (_t, op: string) => op === 'scopes' ? (fixtureJobs as any).scopes?.bind(fixtureJobs) : (input: unknown) => (fixtureJobs as any)[op](input) });
-const kernel = createKernel({ jobs: delegatingJobs, ...(withHeader || withDock || withFiles ? { assistantGrants: [...(withHeader ? ['tangle_os_header.*'] : []), ...(withDock ? ['tangle_os_dock.*'] : []), ...(withFiles ? ['tangle_os_files.*', 'tangle_os_files_browser.*', 'echo_files.*'] : [])] } : {}), ...(state ? { state } : {}) });
+const kernel = createKernel({ jobs: delegatingJobs, ...(withHeader || withDock || withFiles || withConfirm ? { assistantGrants: [...(withHeader ? ['tangle_os_header.*'] : []), ...(withDock ? ['tangle_os_dock.*'] : []), ...(withFiles ? ['tangle_os_files.*', 'tangle_os_files_browser.*', 'echo_files.*'] : []), ...(withConfirm ? ['stock.*'] : [])] } : {}), ...(withConfirm ? { assistantConfirm: 'commands' as const } : {}), ...(state ? { state } : {}) });
 const screens: string[] = [];
 const visibility: Record<string, boolean[]> = {};
 /** Per window, whether it was focused at mount and each change since (`context.onFocus`). */
 const focus: Record<string, boolean[]> = {};
 const shipped: Record<string, any> = {};
+/** `?confirm=1`: what the assistant's adjustments reached, once the person allowed them. */
+const adjusted: unknown[] = [];
+if (withConfirm) {
+  const STOCK = { $contract: '0.1', id: 'stock', operations: {
+    'stock.adjust': { kind: 'command', doc: 'Change the stock of a product. The count may not go below zero.', input: { type: 'object', required: ['sku', 'by'], properties: { sku: { type: 'string', title: 'Product' }, by: { type: 'integer', title: 'Change' } } }, output: { type: 'object' } },
+  } };
+  kernel.install({ $module: '0.1', id: 'stock', version: '1.0.0', title: { en: 'Stock' }, icon: { glyph: 'records', hue: 40 }, host: { kind: 'shipped', mount: 'stock' }, provides: [STOCK] } as any, 'shipped');
+  shipped.stock = (node: HTMLElement) => { node.innerHTML = '<p class="screen">Stock</p>'; };
+  kernel.provideLocal('stock', STOCK, { 'stock.adjust': (input: unknown) => { adjusted.push(input); return { done: true }; } });
+}
 const withSettings = query.get('settings') === '1';
 const contexts: Record<string, any> = {};
 for (let i = 1; i <= count; i++) {
@@ -417,7 +429,7 @@ if (withCaps) {
 }
 (window as any).harness = {
   decided, webCalls, jobCalls,
-  kernel, desktop, events, visibility, focus, contexts, screens,
+  kernel, desktop, events, visibility, focus, contexts, screens, adjusted,
   // the conformance suite against a fresh OPFS folder of its own
   conformOpfs: async () => {
     const top = await navigator.storage.getDirectory();

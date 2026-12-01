@@ -111,3 +111,19 @@ it('assistant replies render native page breaks while code and inline markers re
   assert.match(html, /<pre[\s\S]*pagebreak[\s\S]*<\/pre>/);
   assert.match(html, /Inline[\s\S]*text\./);
 });
+it('offers the person no settings form or button when the installation sets the provider', async t => {
+  const unset = host(t, { open: true, providerSettings: 'host' });
+  await settle();
+  assert.equal(find(unset.container, (n: any) => n.tagName === 'datalist'), undefined, 'no provider form');
+  assert.doesNotMatch(serialize(unset.container), /⚙/, 'no settings button');
+  assert.match(serialize(unset.container), /not set up on this installation yet/);
+  assert.doesNotMatch(serialize(unset.container), /key for OpenRouter/);
+  // an error that would open the form leaves it closed
+  unset.handle.dispatch('ai/settings-open', true);
+  assert.equal(find(unset.container, (n: any) => n.tagName === 'datalist'), undefined);
+  const ready = host(t, { settings, open: true, providerSettings: 'host' });
+  assert.ok(find(ready.container, (n: any) => n.tagName === 'textarea'), 'set up by the installation, the chat opens');
+  assert.doesNotMatch(serialize(ready.container), /⚙/);
+  const person = host(t, { settings, open: true });
+  assert.match(serialize(person.container), /⚙/, 'by default the person has the button');
+});

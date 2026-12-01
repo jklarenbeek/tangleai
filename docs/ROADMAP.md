@@ -81,10 +81,11 @@ Tangle, the shared product suite, then the products.
   the surface's shape and named profile selection all shipped; what they do is
   described in [ARCHITECTURE.md](ARCHITECTURE.md) §"The operator control plane"
   and §"Configuration identity". *Wanted:* the two ends still open.
-  (1) **macOS and Windows verification of the compiled desktop.** The WebView
-  lifecycle and the compiled document path are Linux x64 facts; the other
-  platforms are unverified, not known broken, and the documentation names them
-  as unverified rather than ticking them. (2) **A report tier that may spend.**
+  (1) **Windows verification of the compiled desktop.** macOS arm64 passes
+  `platforms.yml` (build, start from outside the checkout, the compiled document
+  path, the WebView lifecycle); Windows reaches the compile and is unverified,
+  not known broken, until a release's run passes. *Closes on:* `platforms.yml`
+  green on `windows-latest`. (2) **A report tier that may spend.**
   The runner registers keyless instruments only, and a run supplying a budget is
   refused before any child starts — the seam is declared with no spend path
   behind it. A tier that may call a paid provider needs its own authorization,

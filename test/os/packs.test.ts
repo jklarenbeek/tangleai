@@ -25,7 +25,7 @@ const holes = (text: string) => [...text.matchAll(/\{([a-z]+)\}/g)].map(m => m[1
 const NAMES = new Set(['OpenRouter', 'Tangle', 'Tangle OS']);
 /** Words a language writes as English does, by key. */
 // 'Dock' is the dock's own name in these languages, as in their 'Edit the dock'
-const SAME: Record<string, string[]> = { nl: ['mail/title', 'web/title', 'dockhide/title'], de: ['mail/title', 'web/title', 'dockhide/title'], fr: ['dock/label', 'settings/applications', 'web/title', 'jobs/schedule-active', 'dockhide/title'], es: ['web/title', 'dockhide/title'], pt: ['web/title'], tr: ['web/title'], ko: ['dockhide/title'], 'zh-TW': ['dockhide/title'] };
+const SAME: Record<string, string[]> = { nl: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], de: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], fr: ['dock/label', 'settings/applications', 'web/title', 'jobs/schedule-active', 'dockhide/title'], es: ['web/title', 'dockhide/title'], pt: ['web/title'], tr: ['web/title'], ko: ['dockhide/title'], 'zh-TW': ['dockhide/title'] };
 
 describe('the desktop chrome packs', () => {
   for (const [lang, pack] of Object.entries(PACKS)) {

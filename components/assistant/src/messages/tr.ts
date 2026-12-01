@@ -42,6 +42,7 @@ export const tr = {
   'provider/custom': 'OpenAI uyumlu',
   'intro/text': 'Ne yapmak istediğinizi açıklayın. Asistan, bu uygulamanın sunduğu araçları kullanabilir.',
   'intro/setup': 'Yukarıdan bir sağlayıcı seçin, bir model (OpenRouter için bir anahtar da) ekleyin ve kaydedin — sohbet hemen burada açılır. Seçtiğiniz sağlayıcıya yapılan çağrılar dışında tarayıcınızdan hiçbir şey çıkmaz.',
+  'intro/setup-host': 'Asistan bu kurulumda henüz ayarlanmadı. Yöneticiden sağlayıcıyı ve modeli seçmesini isteyin.',
   'composer/placeholder': 'Asistana sorun…',
   'composer/send': 'Gönder',
   'composer/cancel': 'İptal',

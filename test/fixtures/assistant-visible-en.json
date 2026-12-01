@@ -6353,6 +6353,68 @@
         "where": "button.btn.small.ai-send",
         "class": "owned"
       }
+    ],
+    "unconfigured, the installation sets the provider": [
+      {
+        "text": "Open assistant",
+        "where": "button.ai-launch@title",
+        "class": "default"
+      },
+      {
+        "text": "Open assistant",
+        "where": "button.ai-launch@aria-label",
+        "class": "default"
+      },
+      {
+        "text": "✦",
+        "where": "button.ai-launch",
+        "class": "glyph"
+      },
+      {
+        "text": " Assistant",
+        "where": "span.ai-launch-label",
+        "class": "default"
+      },
+      {
+        "text": "Assistant",
+        "where": "span.ai-title",
+        "class": "default"
+      },
+      {
+        "text": "Clear the conversation",
+        "where": "button.ai-icon@title",
+        "class": "default"
+      },
+      {
+        "text": "Clear conversation",
+        "where": "button.ai-icon@aria-label",
+        "class": "default"
+      },
+      {
+        "text": "⌫",
+        "where": "button.ai-icon",
+        "class": "glyph"
+      },
+      {
+        "text": "Close",
+        "where": "button.ai-icon@title",
+        "class": "default"
+      },
+      {
+        "text": "Close assistant",
+        "where": "button.ai-icon@aria-label",
+        "class": "default"
+      },
+      {
+        "text": "✕",
+        "where": "button.ai-icon",
+        "class": "glyph"
+      },
+      {
+        "text": "The assistant is not set up on this installation yet. Ask the person who manages it to choose its provider and model.",
+        "where": "p",
+        "class": "default"
+      }
     ]
   },
   "deltas": [

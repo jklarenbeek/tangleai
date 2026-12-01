@@ -5,7 +5,7 @@
   "entries": [
     {
       "entry": ".",
-      "bytes": 506400,
+      "bytes": 506539,
       "inputModules": 139,
       "mechanisms": [
         "@tangleai/agents",
@@ -15,7 +15,7 @@
     },
     {
       "entry": "./component",
-      "bytes": 911975,
+      "bytes": 912338,
       "inputModules": 220,
       "mechanisms": [
         "@tangleai/agents",
@@ -25,7 +25,7 @@
     },
     {
       "entry": "./view",
-      "bytes": 625253,
+      "bytes": 625421,
       "inputModules": 146,
       "mechanisms": []
     }
