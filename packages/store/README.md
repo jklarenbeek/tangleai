@@ -57,6 +57,41 @@ available synchronous connection; their source-bound plans do not replace a
 host's durable migration receipt. The current Tangle model needs no schema
 change for the foundation update. See [what the suite already has](../../docs/ARCHITECTURE.md#what-the-suite-already-has).
 
+## On a host's own database
+
+An application that keeps its own SQLite file does not need a second one for
+Tangle. It opens one Store whose model holds its own collections beside
+`TANGLE_DB_MODEL`'s, and passes that Store to `createMasStore`, `createRunLog`,
+the other adapters here and `createOpsRuntime` (with `OPS_EVENTS_COLLECTIONS`
+and `jobs` in the same open). Tangle's collection names are plain words (`runs`,
+`events`, `settings`, `documents`, `memories`, …), so refuse a name both sides
+declare instead of letting one overwrite the other:
+
+```ts
+import { openStore } from '@jarenjs/db';
+import { jobSchedules } from '@jarenjs/db/schedules';
+import { TANGLE_DB_MODEL } from '@tangleai/store/model';
+import { OPS_EVENTS_COLLECTIONS } from '@tangleai/ops';
+
+const collections = { ...hostModel.collections };
+for (const part of [TANGLE_DB_MODEL.collections, OPS_EVENTS_COLLECTIONS]) {
+  const shared = Object.keys(part).filter(name => Object.hasOwn(collections, name));
+  if (shared.length) throw new TypeError(`the host already declares ${shared.join(', ')}`);
+  Object.assign(collections, part);
+}
+const store = await openStore({ ...TANGLE_DB_MODEL, collections }, { driver, path, jobs: { schedules: jobSchedules() } });
+```
+
+Inside one host transaction, the host's own rows, a run's start and frames and a
+MAS run commit together or not at all: pass the transaction (`tx`) where the
+Store goes. The run log reads before it writes, so such a transaction begins with
+`store.transaction(fn, { mode: 'immediate' })`; a deferred one is refused with
+`JD0014` and keeps nothing.
+[`test/store/host-store.test.ts`](../../test/store/host-store.test.ts) holds
+this, with no second file opened. The run log's entry (`@tangleai/store/runs`) adds 9.1 KB minified (3.4 KB gzipped) of
+Tangle's own code to the Jaren packages such a host already has; the model's
+(`@tangleai/store/model`) 47 KB (8.8 KB gzipped), most of it the LightRAG schema.
+
 ## Reviewed host migrations
 
 Jaren 0.184.2 provides a complete migration lifecycle over an existing native

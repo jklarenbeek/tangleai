@@ -60,15 +60,6 @@ Tangle, the shared product suite, then the products.
 
 ### Storage behind the host
 
-- [ ] **The MAS store and the run log on a host's own database.** *Wanted:* the
-  MAS store and the run log running on a host-supplied `@jarenjs/db` Store and
-  inside a host transaction, over a published model fragment of Tangle's
-  collections, with the run log in an entry whose closure is small.
-  *Constraint:* the store split must not fork the store's own conformance.
-  *Stands on:* `createRunLog`'s `RunLogStore`, `TANGLE_DB_MODEL`. *Closes on:*
-  MAS and the run log running on a host-owned SQLite Store without opening
-  another.
-
 - [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
   the site elects one writer tab there. *Closes on:* a storage host with
   demonstrated coherent reads; timing delays are not evidence.
