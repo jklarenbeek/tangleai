@@ -16,7 +16,7 @@ const read = (file: string) => readFileSync(new URL(file, dir), 'utf8');
 // the authoring surfaces' own controls (Studio's saved-project bar, Move data) draw from the same catalogue
 const demos = ['../demos/host.ts', '../demos/transfer-controls.ts', '../demos/storage-transfer.ts', '../demos/game/views.ts', '../demos/game/runtime.ts'];
 const everything = [...readdirSync(dir).filter(file => file.endsWith('.ts') && file !== 'messages.ts' && file !== 'i18n.ts'), ...demos].map(read).join('\n');
-// the applications whose sentences live in the catalogue (the classic page's own headings and assistant in host.ts are not yet)
+// the applications whose sentences live in the catalogue (the classic page, an English test target, keeps its own headings and assistant in host.ts)
 const source = ['settings-app.ts', 'welcome-app.ts', 'calendar-app.ts', 'calendar-model.ts', 'loop-app.ts', 'assistant-app.ts', 'surfaces.ts', 'modules.ts', 'reader-app.ts',
   '../demos/transfer-controls.ts', '../demos/storage-transfer.ts',
   // the Adventure game's controls and messages; its script (`gameContent.ts`) is the story, and stays English
@@ -60,6 +60,22 @@ describe('the Pages desktop catalogue', () => {
       ...literals(String.raw`(?:\?|(?<!\b(?:class|href|path|dataPointer|prodId|provider|doc|Authorization)):)\s*` + quoted, sentence),
     ];
     assert.deepEqual(found, []);
+  });
+
+  it('keeps the classic page an English test target that no person is sent to', () => {
+    // its headings, measurement prose and own assistant (src/main.ts, demos/host.ts's assistantNode) stay English
+    const pages = new URL('../../apps/pages/', import.meta.url);
+    const classic = readFileSync(new URL('static/classic.html', pages), 'utf8');
+    assert.match(classic, /<meta name="robots" content="noindex">/);
+    assert.match(classic, /<title>[^<]*\(test target\)<\/title>/);
+    const files = (sub: string): string[] => readdirSync(new URL(sub, pages), { withFileTypes: true }).flatMap(entry =>
+      entry.isDirectory() ? files(`${sub}${entry.name}/`) : /\.(ts|html|css|json)$/.test(entry.name) ? [`${sub}${entry.name}`] : []);
+    const linking = [...files('static/'), ...files('src/')].filter(file => file !== 'static/classic.html'
+      && readFileSync(new URL(file, pages), 'utf8').includes('classic.html'));
+    assert.deepEqual(linking, [], 'no page of the site links to the classic page');
+    const call = read('surfaces.ts').match(/mountPageHost\(\{[\s\S]*?\n {2}\}\);/)?.[0] ?? '';
+    assert.ok(call.includes('windowed: true'), 'the desktop mounts the page host in its windows');
+    assert.ok(!call.includes('assistantNode'), 'the desktop never mounts the classic page\'s English assistant');
   });
 
   it('fills placeholders as text and lets a pack replace any sentence, closures included', () => {

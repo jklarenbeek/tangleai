@@ -83,7 +83,7 @@ Tangle, the shared product suite, then the products.
 
 ### The Pages site
 
-- [ ] **The Pages site's last English: the classic page and the Adventure's story.**
+- [ ] **The Pages site's last English: the Adventure's story.**
   Tangle is used globally and must allow English and every language
   `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,
   Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese. The
@@ -97,24 +97,23 @@ Tangle, the shared product suite, then the products.
   compiled desktop app (`apps/desktop/src/ui/messages`, following the WebView's
   language) do, each checked by a sentinel render and a render per language.
   Example and template content (Play's examples, Studio's project templates,
-  Flow's machines) stays English as Jaren's own examples do. Two places still
-  show English: the classic page (`static/classic.html` and `src/main.ts`, a
-  no-index test target: its headings, its measurement prose and its own
-  assistant), and the Adventure's story — the script in
+  Flow's machines) stays English as Jaren's own examples do, and so does the
+  classic page (`static/classic.html` and `src/main.ts`), an English test
+  target: `test/pages/pages-text.test.ts` holds it out of search, linked from
+  no page of the site, and its assistant out of the desktop. One place a person
+  meets still shows English: the Adventure's story — the script in
   `apps/pages/src/demos/game/gameContent.ts`: rooms, people, items, dialogue,
   the duel's insults and the narration around their names, a comedy whose
-  jokes would be rewritten rather than translated. *Wanted:* their visible
+  jokes would be rewritten rather than translated. *Wanted:* its visible
   text from catalogues with the same eleven packs, and layouts that mirror for
   right-to-left. *Constraint:* the formal register the other packs use; no
   English left beyond named owners; the story's names and narration translated
-  together, so no sentence carries a name in another language.
-  *Open:* whether the classic page, a test target no person is sent to, needs
-  packs at all or is named an English test fixture. *Stands on:*
+  together, so no sentence carries a name in another language. *Stands on:*
   `@jarenjs/core/message`, the Pages catalogue and its packs, and their
   sentinel checks (`test/pages/game-language.test.ts` already holds the
-  game's). *Closes on:* a sentinel render of the classic page and of the game
-  finding no literal outside a catalogue, and a render in each language finding
-  no English beyond named owners.
+  game's). *Closes on:* a sentinel render of the game finding no literal
+  outside a catalogue, and a render in each language finding no English
+  beyond named owners.
 
 ## Part two — The engine
 
