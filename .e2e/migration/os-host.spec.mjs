@@ -476,6 +476,69 @@ test('a module with no window open tells the person: a count on its tile, a toas
   await expect.poll(() => page.evaluate(() => window.harness.kernel.notices().map(n => n.module))).toEqual(['screen-1']);
 });
 
+test("the host's own notices stack over the desktop, under a maximized window's controls and clear of the dock, quiet or urgent", async ({ page }) => {
+  await host(page, 'modules=2&notices=1', { width: 1280, height: 800 });
+  // a maximized window: its title bar spans the top of the desktop
+  await page.evaluate(() => { const d = window.harness.desktop; d.maximize(d.open('screen-1')); });
+  await page.evaluate(() => {
+    const { notices, noticeLog } = window.harness;
+    window.quietNotice = notices.show({ title: 'Screen 2 did not start', body: 'Try again, or ask your administrator.',
+      actions: [{ label: 'Try again', run: () => noticeLog.push('retried') }, { label: 'Details', run: () => noticeLog.push('details'), keep: true }],
+      onClose: (reason) => noticeLog.push(`quiet:${reason}`) });
+    window.urgentNotice = notices.show({ tone: 'alert', title: 'Your session ends in 5 minutes', timeoutMs: 100, actions: [{ label: 'Stay signed in', run: () => noticeLog.push('stayed') }],
+      onClose: (reason) => noticeLog.push(`urgent:${reason}`) });
+  });
+  const column = page.locator('.tos-toasts');
+  const quiet = column.locator('.tos-host-notice[data-tone="status"]'), urgent = column.locator('.tos-host-notice[data-tone="alert"]');
+  await expect(quiet).toContainText('Screen 2 did not start');
+  // read when the reader is free (the column's polite region), the alert at once (an assertive region of its own)
+  await expect(column).toHaveAttribute('aria-live', 'polite');
+  await expect(page.locator('.tos-toasts [aria-live="assertive"] .tos-host-notice')).toHaveText(/Your session ends in 5 minutes/);
+  // the maximized window's close button and the dock stay uncovered
+  const bar = await page.locator('.tos-window[data-module="screen-1"] .tos-titlebar').boundingBox();
+  const dock = await page.locator('.tos-dock').boundingBox();
+  for (const notice of [quiet, urgent]) {
+    const box = await notice.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+    expect(box.y + box.height).toBeLessThanOrEqual(dock.y);
+  }
+  // an action the host keeps the notice for, then one that takes it; nothing took focus
+  await quiet.getByRole('button', { name: 'Details' }).click();
+  await expect(quiet).toHaveCount(1);
+  await quiet.getByRole('button', { name: 'Try again' }).click();
+  await expect(quiet).toHaveCount(0);
+  // the alert outlives its timeout, says what is left, and Escape dismisses it
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.urgentNotice.update({ title: 'Your session ends in 1 minute' }));
+  await expect(urgent).toHaveText(/Your session ends in 1 minute/);
+  await urgent.getByRole('button', { name: 'Stay signed in' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(urgent).toHaveCount(0);
+  // a quiet notice goes by itself after its time; one the person must answer has no Dismiss; the host clears the rest
+  // (the pointer off the column, where a hover would hold a notice)
+  await page.mouse.move(5, 400);
+  await page.evaluate(() => {
+    const { notices, noticeLog } = window.harness;
+    notices.show({ title: 'Saved', timeoutMs: 200, onClose: (reason) => noticeLog.push(`saved:${reason}`) });
+    notices.show({ title: 'Choose a store', dismissible: false, actions: [{ label: 'Choose', run: () => {} }], onClose: (reason) => noticeLog.push(`choose:${reason}`) });
+  });
+  await expect(column.locator('.tos-host-notice', { hasText: 'Choose a store' }).locator('.tos-notice-dismiss')).toHaveCount(0);
+  await expect(column.locator('.tos-host-notice', { hasText: 'Saved' })).toHaveCount(0);
+  await page.evaluate(() => window.harness.notices.clear());
+  await expect(column.locator('.tos-host-notice')).toHaveCount(0);
+  expect(await page.evaluate(() => window.harness.noticeLog)).toEqual(['details', 'retried', 'quiet:action', 'urgent:dismissed', 'saved:timeout', 'choose:host']);
+  // the desktop's own notices still share the column
+  await page.evaluate(() => window.harness.kernel.notify('screen-2', { title: 'Ann wrote' }));
+  await expect(column.locator('.tos-toast')).toContainText('Ann wrote');
+  // malformed notices are refused before anything is drawn
+  expect(await page.evaluate(() => [
+    () => window.harness.notices.show({ title: '' }),
+    () => window.harness.notices.show({ title: 'x', tone: 'loud' }),
+    () => window.harness.notices.show({ title: 'x', actions: [1, 2, 3].map(n => ({ label: `${n}`, run: () => {} })) }),
+    () => window.harness.notices.show({ title: 'x', dismissible: false }),
+  ].map(f => { try { f(); return 'drawn'; } catch (error) { return error instanceof TypeError ? 'refused' : String(error); } }))).toEqual(['refused', 'refused', 'refused', 'refused']);
+});
+
 test('a framed application that reloads connects again on fresh ports', async ({ page }) => {
   await host(page, 'modules=1&framed=1', { width: 1280, height: 800 });
   await page.evaluate(() => window.harness.desktop.open('echo-app'));

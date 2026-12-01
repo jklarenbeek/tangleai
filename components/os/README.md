@@ -117,6 +117,19 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   application's stylesheet with `.tos-window[data-module="shop"] …` and
   `.tos-settings-pane[data-module="shop"] …`. A host's own section is mounted
   into the node the host's `mount` is handed.
+- **The host's own notices.** `hostNotices(node)` from `@tangleai/os/notices`
+  (opt-in: a desktop that does not import it carries none of it) shows a
+  host's word over the whole desktop, such as an application that did not
+  start or a session that ends soon:
+  `notices.show({ tone: 'alert', title, body, actions: [{ label, run }], onClose })`.
+  A quiet notice (`status`, the default) is read when the screen reader is
+  free; an alert is read at once. Each has up to two actions and a Dismiss
+  (`dismissible: false` leaves only its actions), Escape dismisses the one
+  focused, and a quiet one may go after `timeoutMs`, never while the pointer
+  or focus is on it. They stack newest first with the desktop's own notices
+  in one column, under a maximized window's title bar and clear of the dock,
+  and take no focus. `show` returns `update({ title, body })` and `close()`;
+  `onClose` hears `dismissed`, `action`, `timeout` or `host`.
 - **Field edges.** Text fields, selects and text areas draw their edge in
   `--control-border`, set in every shipped theme at 3:1 or more against the
   surfaces a field sits on (WCAG 1.4.11). A host theme without it keeps

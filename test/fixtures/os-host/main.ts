@@ -22,6 +22,7 @@
  *   ?till=1      a shipped screen "Till" whose window asks for the whole screen (`window.fullscreen`)
  *   ?confirm=1   a shipped "Stock" serving `stock.adjust` (a command); the assistant's commands need the person's yes
  *   ?callers=1   the assistant is granted Echo's contract (Echo writes who called it into its page)
+ *   ?notices=1   the host's own notices over the desktop (`harness.notices`, `@tangleai/os/notices`)
  *   ?flaky=1     a shipped screen "Flaky" drawn by Jaren's app runtime whose view throws once its counter
  *                is clicked: a render that fails after boot (its window says so through `context.fail`)
  *   ?broken=1    a shipped screen "Broken" whose mount draws half its content, listens for
@@ -54,6 +55,7 @@ import { compileRecurrence, floatingValue, utcValue } from '@jarenjs/core/calend
 import { createIntlZoneProvider } from '@jarenjs/locales/intl-zones';
 import { conformLocation } from '../file-location-conformance.ts';
 import { mountDesktop, type DesktopEvent } from '../../../components/os/src/shell.ts';
+import { hostNotices } from '../../../components/os/src/notices.ts';
 import { ECHO } from './echo.ts';
 import { settingsModule } from '../../../components/os/src/settings.ts';
 import { osMessagesEn, type OsCatalogue } from '../../../components/os/src/messages.ts';
@@ -421,6 +423,9 @@ const desktop = mountDesktop(document.getElementById('desktop')!, {
   ...(messages ? { messages } : {}),
 });
 desktop.subscribe((event) => events.push(event));
+// `?notices=1`: the host's own notices over the desktop, and what each one's close said
+const noticeLog: string[] = [];
+const notices = query.get('notices') === '1' ? hostNotices(document.getElementById('desktop')!, messages ? { messages } : {}) : null;
 // the scheduled run paused overnight: the host files it at boot, before any window opens, and takes the answer itself
 if (withCaps) {
   kernel.registerDecider('screen-1', 'host', (decision) => { decided.push(decision); });
@@ -430,7 +435,7 @@ if (withCaps) {
   kernel.propose('screen-1', { id: 'po-cola', kind: 'purchase.order', title: 'Order 12 crates of cola', origin: 'ai' });
 }
 (window as any).harness = {
-  decided, webCalls, jobCalls,
+  decided, webCalls, jobCalls, notices, noticeLog,
   kernel, desktop, events, visibility, focus, contexts, screens, adjusted,
   // the conformance suite against a fresh OPFS folder of its own
   conformOpfs: async () => {

@@ -308,7 +308,7 @@
 
 /* ── notices: a module's word to the person, as a toast on arrival and in the mail panel until seen ── */
 .tos-toasts {
-  position: absolute; z-index: 2147482100; inset-block-start: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-end: 12px;
+  position: absolute; z-index: 2147482100; inset-block-start: calc(var(--os-titlebar-height, 42px) + 8px + env(safe-area-inset-top, 0px)); inset-inline-end: 12px;
   display: grid; gap: 8px; inline-size: min(360px, calc(100% - 24px)); pointer-events: none;
 }
 .tos-toast { pointer-events: auto; background: var(--os-window-bg); -webkit-backdrop-filter: var(--os-glass); backdrop-filter: var(--os-glass);
@@ -322,6 +322,11 @@
 .tos-notice-dismiss:hover { background: var(--accent-soft); color: var(--fg); }
 .tos-notice-open:focus-visible, .tos-notice-dismiss:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tos-notices { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+/* a host's own notices (`@tangleai/os/notices`): in the same column, an alert marked by its edge */
+.tos-host-notices { display: grid; gap: 8px; }
+.tos-host-notices:empty { margin-block-end: -8px; }
+.tos-host-notice[data-tone="alert"] { border-inline-start: 4px solid var(--fail); }
+.tos-host-notice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .tos.is-compact .tos-toasts { inset-inline: 8px; inline-size: auto; }
 @media (prefers-reduced-motion: no-preference) { .tos-toast { animation: tos-toast-in 180ms ease-out; } }
 @keyframes tos-toast-in { from { opacity: 0; translate: 0 -8px; } to { opacity: 1; translate: 0 0; } }
