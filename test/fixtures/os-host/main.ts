@@ -100,6 +100,8 @@ const delegatingJobs = new Proxy({} as JobQueue, { get: (_t, op: string) => op =
 const kernel = createKernel({ jobs: delegatingJobs, ...(withHeader || withDock || withFiles ? { assistantGrants: [...(withHeader ? ['tangle_os_header.*'] : []), ...(withDock ? ['tangle_os_dock.*'] : []), ...(withFiles ? ['tangle_os_files.*', 'tangle_os_files_browser.*', 'echo_files.*'] : [])] } : {}), ...(state ? { state } : {}) });
 const screens: string[] = [];
 const visibility: Record<string, boolean[]> = {};
+/** Per window, whether it was focused at mount and each change since (`context.onFocus`). */
+const focus: Record<string, boolean[]> = {};
 const shipped: Record<string, any> = {};
 const withSettings = query.get('settings') === '1';
 const contexts: Record<string, any> = {};
@@ -118,7 +120,9 @@ for (let i = 1; i <= count; i++) {
     visibility[context.window] = [context.visible];
     contexts[id] = context;
     const stop = context.onVisibility((visible: boolean) => visibility[context.window].push(visible));
-    return stop;
+    focus[context.window] = [context.focused];
+    const stopFocus = context.onFocus((focused: boolean) => focus[context.window].push(focused));
+    return () => { stop(); stopFocus(); };
   };
 }
 if (query.get('till') === '1') {
@@ -413,7 +417,7 @@ if (withCaps) {
 }
 (window as any).harness = {
   decided, webCalls, jobCalls,
-  kernel, desktop, events, visibility, contexts, screens,
+  kernel, desktop, events, visibility, focus, contexts, screens,
   // the conformance suite against a fresh OPFS folder of its own
   conformOpfs: async () => {
     const top = await navigator.storage.getDirectory();

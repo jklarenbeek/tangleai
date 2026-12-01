@@ -1,5 +1,16 @@
 # @tangleai/os
 
+## 0.82.0
+
+### Minor Changes
+
+- A host turns the dock off and on again with `kernel.setDockEnabled(enabled)` (read with `kernel.dockEnabled()`), say while its start-up is not done, so no tap on a tile goes unanswered. The dock is then inert and `aria-disabled`, a hidden dock is not called back, and the dock's hiding no longer sets `inert` over what the host wanted: in 0.80 and 0.81 every draw of the dock made it clickable again. It is the host's session state, not the person's, and is not kept.
+- A window's module hears whether its window is the desktop's focused one: `context.focused` and `context.onFocus(listener)` for a shipped module, `connection.focused` and `connectToOs({ onFocus })` for a framed page (the connect message carries `focused`, and changes arrive as `module.focus`). A chat marks what it shows read while its window is focused and the document is visible. A page built before this release serves no `module.focus` and is not told; that is not an error.
+
+### Patch Changes
+
+- The Pages desktop's work windows — Studio, Playground, Flow, Data and the Adventure — each say when their view fails after it opened, as Charts, the memory loop, the calculators and the assistant already did: the one page host they share now names the surface whose runtime failed (`onError(error, surface)`), and the surface attached to a window reports through that window's `context.fail`. A surface no window shows (an assistant tool's edit) is still logged.
+
 ## 0.81.0
 
 ### Minor Changes

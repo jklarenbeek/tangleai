@@ -129,6 +129,21 @@ describe('the desktop state in the kernel', () => {
     assert.equal(recovery.dockHiding(), 'app');
   });
 
+  it("turns the dock off for the host and on again, as session state that is never the person's or kept", async () => {
+    const store = memoryStore();
+    const kernel = createKernel({ state: store });
+    await kernel.ready();
+    const events: string[] = [];
+    kernel.subscribe(e => { if (e.kind === 'dock') events.push(String(kernel.dockEnabled())); });
+    assert.equal(kernel.dockEnabled(), true);
+    kernel.setDockEnabled(false);
+    kernel.setDockEnabled(false);
+    kernel.setDockEnabled(true);
+    assert.deepEqual(events, ['false', 'true'], 'one event per change');
+    await kernel.flushState();
+    assert.deepEqual(store.documents(), [], 'nothing is kept');
+  });
+
   it('a browser store keeps one entry per document', async () => {
     const entries = new Map<string, string>();
     const storage = { getItem: (k: string) => entries.get(k) ?? null, setItem: (k: string, v: string) => { entries.set(k, v); }, removeItem: (k: string) => { entries.delete(k); }, key: (i: number) => [...entries.keys()][i] ?? null, get length() { return entries.size; } };

@@ -95,15 +95,6 @@ Tangle, the shared product suite, then the products.
 
 ### The Pages site
 
-- [ ] **The Pages desktop's page-host windows say when they fail.** Studio,
-  Playground, Flow, Data and the Adventure are one page host, attached into a
-  window each, and the host's `onError` only logs: it cannot tell which window
-  failed. *Wanted:* each attached surface reports through its own window's
-  `context.fail`, as Charts, the memory loop, the calculators and the
-  assistant already do. *Stands on:* `mountPageHost`'s `onError`, the shell's
-  `context.fail`. *Closes on:* a browser test in which one surface's render
-  fails after boot and only its window says so.
-
 - [ ] **The Pages site's last English: the classic page and the Adventure's story.**
   Tangle is used globally and must allow English and every language
   `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,

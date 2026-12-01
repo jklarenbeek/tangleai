@@ -5,6 +5,8 @@
  * owns their state and persistence, as it always has; each window attaches a
  * surface and detaching keeps its work. Their assistant tools join the
  * desktop assistant, and a tool that used to change page opens a window.
+ * A surface whose view fails after it started says so in its own window
+ * (`context.fail`); one no window shows (an assistant tool's edit) is logged.
  */
 import { createTransport } from '@jarenjs/studio/data';
 import { resolveBootBudgets } from '@jarenjs/studio/data/host';
@@ -49,7 +51,10 @@ export function createSurfaces(win: any, options: { settings: () => any, open: (
   const parking = doc.createElement('div');
   parking.hidden = true; parking.className = 'tos-parking';
   doc.body.append(parking);
-  const onError = options.onError ?? ((error: unknown) => win.console.error('[tangle-os]', error));
+  const logged = options.onError ?? ((error: unknown) => win.console.error('[tangle-os]', error));
+  /** The window each attached surface reports through, by surface key. */
+  const failOf: Record<string, (error: unknown) => void> = {};
+  const onError = (error: unknown, surface?: string) => { const fail = surface ? failOf[surface] : undefined; if (fail) fail(error); else logged(error); };
 
   const host = mountPageHost({
     root: parking, windowed: true, settings: options.settings, language: activeLanguage(),
@@ -64,10 +69,13 @@ export function createSurfaces(win: any, options: { settings: () => any, open: (
     }),
   });
 
-  const surface = (module: string): ShippedMount => (node) => {
+  const surface = (module: string): ShippedMount => (node, context) => {
+    const key = KEY_OF[module];
     node.classList.add('tos-surface', `tos-surface-${module}`);
-    host.attach(KEY_OF[module], node);
-    return () => host.detach(KEY_OF[module]);
+    const fail = (error: unknown) => context.fail(error);
+    failOf[key] = fail;
+    host.attach(key, node);
+    return () => { if (failOf[key] === fail) delete failOf[key]; host.detach(key); };
   };
   const transfer: ShippedMount = (node) => {
     node.classList.add('tos-surface', 'tos-transfer');

@@ -48,6 +48,10 @@ export type ShippedContext = {
   readonly visible: boolean;
   /** Called when the window is hidden or shown again, so a module can pause what only matters on screen. */
   onVisibility(listener: (visible: boolean) => void): () => void;
+  /** Whether the window is the desktop's focused one: the one in front, where the person works now. */
+  readonly focused: boolean;
+  /** Called when the window takes the focus or another window does: a chat marks read while it is focused and visible. */
+  onFocus(listener: (focused: boolean) => void): () => void;
   /** The desktop's theme now: tokens and scheme. */
   readonly theme: { tokens: Record<string, string>, scheme?: 'light' | 'dark' };
   /** Open the desktop's Settings at this module's own section. */
@@ -138,7 +142,7 @@ type HeaderBar = {
   items: Map<string, HTMLElement>, overflow: string[], fitted: number, search?: any,
 };
 type PendingOpen = { file: OpenedFile, settle: (answer: { refused?: string }) => void };
-type Mounted = { contextMenu?: MenuDocument | null, menuHandlers?: Set<(id: string) => void>, el: HTMLElement, content: HTMLElement, title: HTMLElement, dispose: () => void, frame?: HTMLIFrameElement, moduleClient?: any, ports: MessagePort[], served?: { close?: () => void }, connected?: boolean, releaseDecider?: () => void, header: HeaderBar, releaseHeader?: () => void, screen?: string, screens: Set<(screen: string) => void>, opens: PendingOpen[], openHandler?: (file: OpenedFile) => unknown };
+type Mounted = { contextMenu?: MenuDocument | null, menuHandlers?: Set<(id: string) => void>, el: HTMLElement, content: HTMLElement, title: HTMLElement, dispose: () => void, frame?: HTMLIFrameElement, moduleClient?: any, ports: MessagePort[], served?: { close?: () => void }, connected?: boolean, releaseDecider?: () => void, header: HeaderBar, releaseHeader?: () => void, screen?: string, screens: Set<(screen: string) => void>, opens: PendingOpen[], openHandler?: (file: OpenedFile) => unknown, focused?: boolean };
 
 const svg = (path: string) => `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const ICON = { close: svg('M4 4l8 8M12 4l-8 8'), minimize: svg('M4 8h8'), maximize: svg('M4.5 4.5h7v7h-7z'), restore: svg('M6 4h6v6M4 6h6v6H4z') };
@@ -187,7 +191,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
 
   // ── events ────────────────────────────────────────────────────────────────
   const listeners = new Set<(event: DesktopEvent) => void>();
-  const visibility = new Map<string, { visible: boolean, listeners: Set<(visible: boolean) => void> }>();
+  const visibility = new Map<string, { visible: boolean, listeners: Set<(visible: boolean) => void>, focused: boolean, focusListeners: Set<(focused: boolean) => void> }>();
   const copy = (w: WindowState): WindowState => JSON.parse(JSON.stringify(w));
   function changes(prev: Desktop, next: Desktop): DesktopEvent[] {
     const out: DesktopEvent[] = [];
@@ -227,6 +231,21 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       if (visible === entry.visible) continue;
       entry.visible = visible;
       for (const listener of [...entry.listeners]) { try { listener(visible); } catch (error) { report(error); } }
+    }
+    // the focus moved: each window's module hears whether it is the one in front (a framed one over its port;
+    // a page built before 0.82 serves no `module.focus`, which is not an error)
+    for (const [id, entry] of visibility) {
+      const focused = desktop.focus === id;
+      if (focused === entry.focused) continue;
+      entry.focused = focused;
+      for (const listener of [...entry.focusListeners]) { try { listener(focused); } catch (error) { report(error); } }
+    }
+    for (const [id, m] of mounted) {
+      if (!m.frame || !m.connected || !m.moduleClient) continue;
+      const focused = desktop.focus === id;
+      if (focused === m.focused) continue;
+      m.focused = focused;
+      m.moduleClient.invoke('module.focus', { focused }).catch(() => {});
     }
     if (listeners.size) for (const event of changes(prev, desktop)) tell(event);
     // the person opened (or came back to) a module: its notice has been seen
@@ -355,12 +374,13 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       const message: ConnectMessage = {
         type: CONNECT, protocol: PROTOCOL, module: manifest.id,
         ports: ['os', 'module', ...provided.map(p => p.contract.id)],
-        theme: { tokens: theme.tokens, scheme: theme.scheme }, locale,
+        theme: { tokens: theme.tokens, scheme: theme.scheme }, locale, focused: desktop.focus === w.id,
         ...(entry.screen !== undefined ? { screen: entry.screen } : {}),
         ...(manifest.host.kind === 'document' ? { document: { app: manifest.host.app, ...(manifest.styles ? { styles: manifest.styles } : {}) } } : {}),
       };
       frame.contentWindow!.postMessage(message, targetOrigin, [os.port2, control.port2, ...provided.map(p => p.channel.port2)]);
       entry.connected = true;
+      entry.focused = desktop.focus === w.id;
       entry.el.classList.remove('is-loading');
       lifecycle('ready', w.id);
       deliverOpens(entry);
@@ -375,7 +395,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     if (host.kind === 'shipped') {
       const mount = options.shipped?.[host.mount];
       if (!mount) throw new Error(`no shipped component '${host.mount}'`);
-      const seen = { visible: isVisible(desktop, w), listeners: new Set<(visible: boolean) => void>() };
+      const seen = { visible: isVisible(desktop, w), listeners: new Set<(visible: boolean) => void>(), focused: desktop.focus === w.id, focusListeners: new Set<(focused: boolean) => void>() };
       visibility.set(w.id, seen);
       const dispose = mount(entry.content, {
         module: manifest, window: w.id, locale: locale.locale, dir: locale.dir,
@@ -386,6 +406,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
         withdraw: (id) => kernel.withdrawProposal(manifest.id, id),
         onDecision: (handler) => { entry.releaseDecider?.(); return (entry.releaseDecider = kernel.registerDecider(manifest.id, w.id, handler)); },
         onVisibility: (listener) => { seen.listeners.add(listener); return () => { seen.listeners.delete(listener); }; },
+        get focused() { return seen.focused; },
+        onFocus: (listener) => { seen.focusListeners.add(listener); return () => { seen.focusListeners.delete(listener); }; },
         call: (contract, op, input) => kernel.call(manifest.id, contract, op, input),
         sendMail: (envelope) => { kernel.sendMail(manifest.id, envelope); },
         setTitle: (title) => setDesktop(setTitle(desktop, w.id, title)),
@@ -683,7 +705,10 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     node.classList.toggle('is-dock-away', away);
     node.classList.toggle('is-dock-called', away && dockCalled);
     edge.hidden = !away || dockCalled;
-    dock.inert = away && !dockCalled;
+    // the host's own switch holds whatever the dock's hiding draws
+    const off = !kernel.dockEnabled();
+    dock.inert = off || (away && !dockCalled);
+    if (off) dock.setAttribute('aria-disabled', 'true'); else dock.removeAttribute('aria-disabled');
     // a panel of the dock does not stay behind on the screen once the dock went
     if (away && !dockCalled) { if (!folderPanel.hidden) closeFolder(); if (!mailPanel.hidden) toggleMail(); }
     for (const g of layer.querySelectorAll<HTMLElement>('.tos-titlebar > .tos-glyph')) {
@@ -695,7 +720,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   /** Call the hidden dock back; from the keyboard, its first tile takes the focus. */
   function callDock(keyboard: boolean) {
     win.clearTimeout(dwell);
-    if (!dockAway) return;
+    if (!dockAway || !kernel.dockEnabled()) return;   // a dock the host turned off is not called back
     dockCalled = true;
     applyDockAway();
     if (keyboard) dock.querySelector<HTMLElement>('.tos-dock-item')?.focus();

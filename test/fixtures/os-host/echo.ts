@@ -50,12 +50,15 @@ connectToOs({
     if (!file.data) return { refused: 'Echo reads only inline text' };
     document.body.dataset.opened = `${file.name}: ${new TextDecoder().decode(Uint8Array.from(atob(file.data), c => c.charCodeAt(0)))}`;
   },
+  // whether its window is the focused one: each change after the one it connected with
+  onFocus: (focused) => { document.body.dataset.focus = `${document.body.dataset.focus ?? ''}${focused ? 'F' : 'b'}`; },
   onDecision: ({ id, decision, response }) => {
     if (id === 'echo-2' && decision === 'accept') return { refused: 'the echo moved' };
     document.body.dataset.decided = `${id}:${decision}${response === undefined ? '' : `:${JSON.stringify(response)}`}`;
   },
 }).then(async (desktop) => {
   connection = desktop;
+  document.body.dataset.focused = String(desktop.focused);
   document.body.dataset.joined = 'yes';
   if (new URLSearchParams(location.search).has('header')) await showHeader();
   if (new URLSearchParams(location.search).has('menu')) {

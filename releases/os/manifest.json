@@ -1,13 +1,13 @@
 {
   "$osRelease": "0.1",
-  "version": "0.81.0",
+  "version": "0.82.0",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.81.0.tgz",
-    "size": 337851,
-    "sha256": "df904b8154e6e782b267d95f0c2416276df0b6b93c6eeaf2be3003401ceb96a0",
-    "integrity": "sha512-rIi50wvlm6M8pO6txp5tksX0A0j8x1uqJYOuxvk6g2BI1kpSR2R1Dc4ql+Lcx3js7IE2McNy3a1C+/VoLeGCbA==",
+    "file": "tangleai-os-0.82.0.tgz",
+    "size": 339769,
+    "sha256": "a95645d8e63a49bf503bf2564207b5030c3c235b5f61ff9e8ca9435bd7af9487",
+    "integrity": "sha512-EG/ikHoBXBtJYfQ2yHy+GhxbYzWUv1qHiGfJGvivHirTRi9PRabeWyxTKVjlrPWtFk8V6EdAmHCueHHXc1LUvQ==",
     "dependencies": {
       "@jarenjs/core": "0.255.0",
       "@jarenjs/json": "0.255.0",
@@ -50,8 +50,8 @@
   },
   "module": {
     "file": "tangle-os-module.js",
-    "size": 500898,
-    "sha256": "5ee7e00635d765741336bbc10647c6b195a2473804e4f879c9d45de27d60b6c8",
+    "size": 501243,
+    "sha256": "c6432f45a01bd7bdd55dbf759990fc256e7299f86083f779cb928a7b6ef32c00",
     "format": "esm",
     "target": "browser",
     "exports": [

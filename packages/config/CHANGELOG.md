@@ -1,5 +1,11 @@
 # @tangleai/config
 
+## 0.82.0
+
+### Patch Changes
+
+- @tangleai/context@0.82.0
+
 ## 0.81.0
 
 ### Patch Changes

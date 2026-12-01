@@ -202,6 +202,12 @@ export const MODULE_CONTRACT = {
       input: { type: 'object', additionalProperties: false, required: ['screen'], properties: { screen: { type: 'string', minLength: 1, maxLength: 200 } } },
       output: { type: 'object' },
     },
+    'module.focus': {
+      kind: 'command',
+      doc: 'The window became the desktop\'s focused one, or another window took the focus.',
+      input: { type: 'object', additionalProperties: false, required: ['focused'], properties: { focused: { type: 'boolean' } } },
+      output: { type: 'object' },
+    },
     'module.context': {
       kind: 'read',
       doc: 'A compact description of what the module shows now, for the assistant.',
@@ -237,6 +243,8 @@ export type ConnectMessage = {
   locale: { locale: string, dir: 'ltr' | 'rtl' };
   /** The screen of the launch entry the window was opened from, for a module with entries. */
   screen?: string;
+  /** Whether the window is the desktop's focused one as it connects (absent before 0.82: take it as focused). */
+  focused?: boolean;
   /** Only for a document module: what the module host boots. */
   document?: { app: Record<string, unknown>, styles?: string, provides?: unknown[] };
 };

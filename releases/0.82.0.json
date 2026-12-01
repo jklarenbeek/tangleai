@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "version": "0.82.0",
+  "baseVersion": "0.81.0",
+  "baseCommit": "d5ec1fff670235c25611bcb78eeb3cc42cae610b",
+  "preparationCommit": "d5ec1fff670235c25611bcb78eeb3cc42cae610b",
+  "initial": false,
+  "inputHash": "f542a92c83952579086f3cca93b02f8599685fa01f2f4e1f01eff1ea887035b1",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "A host turns the dock off and on again with `kernel.setDockEnabled(enabled)` (read with `kernel.dockEnabled()`), say while its start-up is not done, so no tap on a tile goes unanswered. The dock is then inert and `aria-disabled`, a hidden dock is not called back, and the dock's hiding no longer sets `inert` over what the host wanted: in 0.80 and 0.81 every draw of the dock made it clickable again. It is the host's session state, not the person's, and is not kept.",
+      "id": "dock-enabled"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "The Pages desktop's work windows — Studio, Playground, Flow, Data and the Adventure — each say when their view fails after it opened, as Charts, the memory loop, the calculators and the assistant already did: the one page host they share now names the surface whose runtime failed (`onError(error, surface)`), and the surface attached to a window reports through that window's `context.fail`. A surface no window shows (an assistant tool's edit) is still logged.",
+      "id": "pages-surface-failures"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "A window's module hears whether its window is the desktop's focused one: `context.focused` and `context.onFocus(listener)` for a shipped module, `connection.focused` and `connectToOs({ onFocus })` for a framed page (the connect message carries `focused`, and changes arrive as `module.focus`). A chat marks what it shows read while its window is focused and the document is visible. A page built before this release serves no `module.focus` and is not told; that is not an error.",
+      "id": "window-focus"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.82.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.82.0"
+    }
+  ]
+}

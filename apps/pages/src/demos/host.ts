@@ -28,6 +28,8 @@ export function mountPageHost(options: {
   landingNode?: HTMLElement;
   /** Windowed: each surface is attached into a window by the host instead of shown by route. */
   windowed?: boolean;
+  /** Where a surface's runtime reports an error after it started: `surface` names it (`project`, `play`, `flow`, `data`, `game`); absent for the host's own. */
+  onError?: (error: unknown, surface?: string) => void;
   /** The language the host speaks (`nl`, `zh-TW`): Studio, Flow and Data draw from Jaren's pack for it, and Play starts in it until the reader picks another. */
   language?: string;
   [key: string]: any;
@@ -49,6 +51,9 @@ export function mountPageHost(options: {
     panes[key] = { section, host };
   }
   const common = { schedule: options.schedule, onError: options.onError };
+  /** A surface's own: its runtime's errors name it (`onError(error, surface)`), so a windowed host says them in that surface's window. */
+  const report = options.onError;
+  const commonOf = (key: string) => ({ schedule: options.schedule, onError: report ? (error: unknown) => report(error, key) : undefined });
   const messages = jarenMessages(options.language), playLocale = jarenLanguage(options.language);
   const studio = messages ? { messages } : {};
   /** The model settings: the mounted assistant's, or the host's own. */
@@ -59,17 +64,17 @@ export function mountPageHost(options: {
     if (editors[key]) return editors[key];
     const host = panes[key].host;
     if (key === 'project') editors[key] = mountStudioEditor(host, {
-      ...common, ...studio, host: projectHost,
+      ...commonOf(key), ...studio, host: projectHost,
       project: snapshots.project ?? projectTemplate('starter'), projectData: dataRuntime(),
       templates: PROJECT_TEMPLATE_CARDS, projectTemplate, debounceMs: options.debounceMs, download: options.download,
     });
-    if (key === 'play') editors[key] = mountPlay(host, { ...common, ...options,
+    if (key === 'play') editors[key] = mountPlay(host, { ...options, ...commonOf(key),
       // the reader's own choice on the Messages pane outlives the host's language
       state: snapshots.play ?? (playLocale ? { locale: playLocale } : undefined), store: playStore });
     if (key === 'flow') {
       const saved = snapshots.flow;
       editors[key] = mountFlowEditor(host, {
-        ...common, ...studio, kind: saved?.kind ?? null, document: saved?.document ?? null,
+        ...commonOf(key), ...studio, kind: saved?.kind ?? null, document: saved?.document ?? null,
         input: saved?.input, templates: FLOW_TEMPLATES, template: flowTemplate,
         tasks: {
           lookup: async ({ input }: { input?: any; }, signal: any) => {
@@ -85,13 +90,13 @@ export function mountPageHost(options: {
     }
     if (key === 'data') {
       editors[key] = mountDataEditor(host, {
-        ...DATA_EXAMPLE, ...common, ...studio, operators: operatorRegistry,
+        ...DATA_EXAMPLE, ...commonOf(key), ...studio, operators: operatorRegistry,
         transport: options.transport, lifecycleTarget: options.lifecycleTarget ?? {},
       });
     }
     if (key === 'game') editors[key] = mountGame(host, {
       // the name field's messages start in the host's language; a saved voyage keeps the language its player chose
-      ...common, state: snapshots.game ?? (playLocale ? { ...createGameState(), locale: playLocale } : undefined),
+      ...commonOf(key), state: snapshots.game ?? (playLocale ? { ...createGameState(), locale: playLocale } : undefined),
       settings: () => settingsOf(), aiFetch: options.aiFetch, saveSlot: options.gameSave, download: options.download
     });
     return editors[key];

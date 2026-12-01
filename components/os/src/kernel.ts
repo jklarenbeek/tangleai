@@ -377,6 +377,8 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   let dockContract: any = null;
   let appsContract: any = null;
   let dockRevision = 0;
+  /** The host's own switch on the dock (a start-up that is not done yet): not the person's, not kept. */
+  let dockOn = true;
 
   // ── the desktop's state: a cache of documents, loaded once, saved through ──
   const cache = new Map<string, StateDocument>();
@@ -1299,6 +1301,20 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       if (!written.ok) return written;
       emit({ kind: 'dock' });
       return { ok: true, value: { mode } };
+    },
+
+    /** Whether the host lets the person use the dock now (`setDockEnabled`); true unless the host turned it off. */
+    dockEnabled(): boolean { return dockOn; },
+
+    /**
+     * The host turns the dock off and on again, say while its start-up is not done, so no tap on a tile goes
+     * unanswered: the shell keeps it inert and `aria-disabled` whatever else draws it, the dock's hiding included.
+     * Session state of the host, never the person's and never kept.
+     */
+    setDockEnabled(enabled: boolean): void {
+      if (dockOn === (enabled !== false)) return;
+      dockOn = enabled !== false;
+      emit({ kind: 'dock' });
     },
 
     /** The layout's revision: it moves with every change, so a suggestion made against an older dock is refused. */

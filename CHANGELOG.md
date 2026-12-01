@@ -1,5 +1,13 @@
 # Tangle releases
 
+## 0.82.0
+
+A host turns the dock off and on again with `kernel.setDockEnabled(enabled)` (read with `kernel.dockEnabled()`), say while its start-up is not done, so no tap on a tile goes unanswered. The dock is then inert and `aria-disabled`, a hidden dock is not called back, and the dock's hiding no longer sets `inert` over what the host wanted: in 0.80 and 0.81 every draw of the dock made it clickable again. It is the host's session state, not the person's, and is not kept.
+
+The Pages desktop's work windows — Studio, Playground, Flow, Data and the Adventure — each say when their view fails after it opened, as Charts, the memory loop, the calculators and the assistant already did: the one page host they share now names the surface whose runtime failed (`onError(error, surface)`), and the surface attached to a window reports through that window's `context.fail`. A surface no window shows (an assistant tool's edit) is still logged.
+
+A window's module hears whether its window is the desktop's focused one: `context.focused` and `context.onFocus(listener)` for a shipped module, `connection.focused` and `connectToOs({ onFocus })` for a framed page (the connect message carries `focused`, and changes arrive as `module.focus`). A chat marks what it shows read while its window is focused and the document is visible. A page built before this release serves no `module.focus` and is not told; that is not an error.
+
 ## 0.81.0
 
 Applications tell the person. A module puts a count or a dot on its own dock tile and gives the person a notice, even while its window is closed or the dock is hidden. The kernel keeps both, so the host sets them for a closed module: `kernel.setBadge(module, n | 'dot' | null)` and `kernel.notify(module, { title, body } | null)`. An open window sets them through its context, or a framed page through its connection (the `dock.badge` and `notice.give` operations). One notice stands per module, and the next replaces it. It shows as a toast in a polite live region, on a phone too. The mail panel lists it under Notices, with Open and Dismiss, until the person opens the module. The tile's name says what is new for a screen reader, and every text is in all twelve languages.

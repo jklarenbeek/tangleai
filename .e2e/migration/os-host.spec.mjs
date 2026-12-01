@@ -287,6 +287,26 @@ test('a provider whose port is refused is reported; its application and the desk
   await desktopWorks(page);
 });
 
+test('each window hears when it takes the focus and when another does, a shipped and a framed one alike', async ({ page }) => {
+  await host(page, 'modules=1&framed=1', { width: 1280, height: 800 });
+  const screen = await page.evaluate(() => window.harness.desktop.open('screen-1'));
+  const echo = await page.evaluate(() => window.harness.desktop.open('echo-app'));
+  const frame = page.frameLocator(`.tos-window[data-window="${echo}"] iframe`).locator('body');
+  await expect(frame).toHaveAttribute('data-joined', 'yes');
+  await expect(frame).toHaveAttribute('data-focused', 'true');
+  // the screen opened focused and lost the focus to Echo
+  await expect.poll(() => page.evaluate((id) => window.harness.focus[id], screen)).toEqual([true, false]);
+  await page.evaluate((id) => window.harness.desktop.focus(id), screen);
+  await expect.poll(() => page.evaluate((id) => window.harness.focus[id], screen)).toEqual([true, false, true]);
+  await expect(frame).toHaveAttribute('data-focus', 'b');
+  await page.evaluate((id) => window.harness.desktop.focus(id), echo);
+  await expect(frame).toHaveAttribute('data-focus', 'bF');
+  // minimizing the window in front gives the focus away: told once
+  await page.evaluate((id) => window.harness.desktop.minimize(id), echo);
+  await expect(frame).toHaveAttribute('data-focus', 'bFb');
+  expect(await page.evaluate((id) => window.harness.contexts['screen-1'].focused === (window.harness.desktop.state().focus === id), screen)).toBe(true);
+});
+
 test('a window that asks for the whole screen hides the dock until the person calls it back', async ({ page }) => {
   await host(page, 'modules=2&till=1&settings=1', { width: 1280, height: 800 });
   const desk = page.locator('.tos'), dock = page.locator('.tos-dock'), handle = page.locator('.tos-dock-handle');
@@ -339,6 +359,29 @@ test('a window that asks for the whole screen hides the dock until the person ca
   await page.evaluate(() => window.harness.kernel.setDockHiding('maximized'));
   await page.evaluate((id) => window.harness.desktop.focus(id), screen);
   await expect(desk).toHaveClass(/is-dock-away/);
+});
+
+test("a host turns the dock off while it starts, and nothing the dock draws turns it on again", async ({ page }) => {
+  await host(page, 'modules=2&till=1', { width: 1280, height: 800 });
+  const dock = page.locator('.tos-dock'), desk = page.locator('.tos');
+  await page.evaluate(() => window.harness.kernel.setDockEnabled(false));
+  await expect(dock).toHaveAttribute('inert', '');
+  await expect(dock).toHaveAttribute('aria-disabled', 'true');
+  // a full-screen window opens and closes: the dock goes away and comes back, still off
+  const till = await page.evaluate(() => window.harness.desktop.open('till'));
+  await expect(desk).toHaveClass(/is-dock-away/);
+  await page.locator('.tos-dock-handle').click();
+  await expect(desk).not.toHaveClass(/is-dock-called/);
+  await page.evaluate((id) => window.harness.desktop.close(id), till);
+  await expect(desk).not.toHaveClass(/is-dock-away/);
+  await expect(dock).toHaveAttribute('inert', '');
+  await expect(dock).toHaveAttribute('aria-disabled', 'true');
+  // turned on, a tile opens its window
+  await page.evaluate(() => window.harness.kernel.setDockEnabled(true));
+  await expect(dock).not.toHaveAttribute('inert', '');
+  await expect(dock).not.toHaveAttribute('aria-disabled', 'true');
+  await page.locator('.tos-dock-item[data-module="screen-1"]').click();
+  await expect(page.locator('.tos-window[data-module="screen-1"]')).toBeVisible();
 });
 
 test('a module with no window open tells the person: a count on its tile, a toast, and a notice kept until seen', async ({ page }) => {

@@ -46,6 +46,13 @@ export type ConnectOptions = {
    */
   onScreen?: (screen: string) => void;
   /**
+   * The window became the desktop's focused one (`true`), or another window
+   * took the focus (`false`): a chat marks what it shows read while it is
+   * focused and the document is visible. The state it connected with is
+   * `connection.focused`.
+   */
+  onFocus?: (focused: boolean) => void;
+  /**
    * The person opened a file with this page (from the desktop's Files): its
    * name, type, and bytes (base64) or an https address. Open it, or return
    * `{ refused: reason }`. Without a handler every file is refused.
@@ -83,6 +90,8 @@ export type OsConnection = {
   connect: ConnectMessage;
   /** The screen of the launch entry this window was opened from, if any. */
   screen?: string;
+  /** Whether the window is the desktop's focused one now (changes arrive at `onFocus`). */
+  readonly focused: boolean;
   call(contract: string, op: string, input?: unknown): Promise<any>;
   sendMail(envelope: { to?: string, subject: string, body?: string, data?: unknown }): Promise<any>;
   setTitle(title: string): Promise<any>;
@@ -148,7 +157,9 @@ export function connectToOs(options: ConnectOptions): Promise<OsConnection> {
       const { os, module } = systemContracts();
 
       const disposers: (() => void)[] = [];
+      let focused = data.focused !== false;
       const moduleServer = servePort(module, {
+        'module.focus': ({ focused: now }: any) => { focused = now === true; options.onFocus?.(focused); return {}; },
         'module.theme': (theme: any) => { applyTheme(root, theme); options.onTheme?.(theme); return {}; },
         'module.locale': (locale: any) => { applyLocale(root, locale); options.onLocale?.(locale); return {}; },
         'module.context': () => (options.context?.() ?? {}) as object,
@@ -217,6 +228,7 @@ export function connectToOs(options: ConnectOptions): Promise<OsConnection> {
         module: data.module,
         connect: data,
         ...(typeof data.screen === 'string' ? { screen: data.screen } : {}),
+        get focused() { return focused; },
         call: (contract, op, input = {}) => client.invoke('os.call', { contract, op, input }),
         sendMail: (envelope) => client.invoke('mail.send', envelope),
         setTitle: (title) => client.invoke('window.title', { title }),

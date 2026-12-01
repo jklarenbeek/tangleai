@@ -101,6 +101,11 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
 - **Visibility.** A shipped module's context carries `visible` and
   `onVisibility(listener)`: a window is visible when it is not minimized and,
   on a compact desktop, focused; a module pauses its polling while hidden.
+- **Focus.** `focused` and `onFocus(listener)` say whether the window is the
+  desktop's focused one, the one the person works in: a chat marks what it
+  shows read while it is focused and the document is visible. A framed page
+  reads `connection.focused` and `onFocus` in `connectToOs`; a page built
+  before 0.82 is not told, and is not an error.
 - **Glyphs.** A manifest's `icon.glyph` names a mask the shell draws in the
   module's hue, in the dock, the title bar and the menus. The shell ships
   `app`, `mail`, `sun`, `moon`, `info`, `check`, `records`, `spark` and `gear`;
@@ -525,6 +530,12 @@ window's icon at the start of its title bar, which is a button while the dock is
 away (Enter puts the focus on the first tile). Called back, the dock lies over
 the window; it goes again when something opens or comes to the front, after a
 tap back into the window, on Escape, or after four seconds unused.
+
+A host turns the dock off while a tap on a tile would go unanswered (its start-up
+is not done) with `kernel.setDockEnabled(false)`, and on again with `true`: the
+dock is then inert and `aria-disabled`, a hidden dock is not called back, and
+nothing the dock's hiding draws turns it on. It is the host's session state, not
+the person's, and is not kept.
 
 The person decides in Settings → Dock when it hides: behind an application that
 asks (`app`, the default), behind every maximized window in front (`maximized`),
