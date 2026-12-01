@@ -19,7 +19,7 @@ export const AURORA = {
  * `--os-ground-*`, `--os-thread-*` and `--os-knot`.
  */
 const LIGHT: Record<string, string> = {
-  '--bg': '#eef1f6', '--fg': '#161a2b', '--muted': '#596078', '--surface': '#ffffff', '--border': 'rgba(22, 26, 43, 0.12)',
+  '--bg': '#eef1f6', '--fg': '#161a2b', '--muted': '#596078', '--surface': '#ffffff', '--border': 'rgba(22, 26, 43, 0.12)', '--control-border': '#7a8199',
   '--accent': '#0a6d67', '--accent-fg': '#ffffff', '--accent-soft': 'rgba(10, 109, 103, 0.12)', '--accent-hover': '#085a55',
   '--ok': '#186d3c', '--ok-soft': 'rgba(24, 109, 60, 0.12)', '--fail': '#ae2c43', '--fail-fg': '#ffffff', '--fail-soft': 'rgba(174, 44, 67, 0.12)', '--warn': '#86520c', '--warn-soft': 'rgba(134, 82, 12, 0.14)',
   '--code-bg': '#f2f4f8', '--code-fg': '#161a2b',
@@ -37,7 +37,7 @@ const LIGHT: Record<string, string> = {
 };
 const DARK: Record<string, string> = {
   ...LIGHT,
-  '--bg': '#0d1020', '--fg': '#e6e9f5', '--muted': '#98a0bc', '--surface': '#151a2e', '--border': 'rgba(230, 233, 245, 0.1)',
+  '--bg': '#0d1020', '--fg': '#e6e9f5', '--muted': '#98a0bc', '--surface': '#151a2e', '--border': 'rgba(230, 233, 245, 0.1)', '--control-border': '#6b7391',
   '--accent': '#3cc8bd', '--accent-fg': '#05201d', '--accent-soft': 'rgba(60, 200, 189, 0.16)', '--accent-hover': '#5ad6cc',
   '--ok': '#4cc38a', '--ok-soft': 'rgba(76, 195, 138, 0.14)', '--fail': '#ff6b81', '--fail-fg': '#2a0710', '--fail-soft': 'rgba(255, 107, 129, 0.14)', '--warn': '#f0b04f', '--warn-soft': 'rgba(240, 176, 79, 0.14)',
   '--code-bg': '#1a2036', '--code-fg': '#e6e9f5',

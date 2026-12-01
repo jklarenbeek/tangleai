@@ -145,6 +145,8 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     renderNav();
     if (!entry) { const empty = el('p', { class: 'tos-muted' }); empty.textContent = t('settings/empty'); pane.append(empty); return; }
     pane.dataset.showing = entry.id;
+    // the pane says which module's section it shows, so a host scopes that module's stylesheet as in its windows
+    if (entry.manifest) pane.dataset.module = entry.manifest.id; else delete pane.dataset.module;
     if (entry.kind === 'host') dispose = entry.section!.mount(pane, context);
     else if (entry.kind === 'access') dispose = mountAccess(pane, { kernel, doc, locale, t, self: context.module.id });
     else if (entry.kind === 'dock') dispose = dockSection();

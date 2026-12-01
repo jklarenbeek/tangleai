@@ -59,6 +59,11 @@ describe('theme kits', () => {
         check(text, `${soft} over ${name}`, parse(tokens[text]), over(parse(tokens[soft]), ground));
       check('--accent-fg', '--accent', parse(tokens['--accent-fg']), parse(tokens['--accent']));
       check('--fail-fg', '--fail', parse(tokens['--fail-fg']), parse(tokens['--fail']));
+      // a field's edge (WCAG 1.4.11): 3:1 against the surface it sits on, a field's own fill and a window's glass
+      for (const [name, ground] of [...grounds, ['--os-window-bg over --surface', over(parse(tokens['--os-window-bg']), surface)] as [string, number[]]]) {
+        const ratio = contrast(parse(tokens['--control-border']), ground);
+        if (ratio < 3) failures.push(`${kit.id} ${scheme}: --control-border on ${name} ${ratio.toFixed(2)}:1`);
+      }
     }
     assert.deepEqual(failures, []);
   });

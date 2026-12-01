@@ -578,7 +578,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     });
   }
 
-  /** Open a module (at one of its screens, for a launch entry). */
+  /** Open a module (at one of its screens): a running singleton comes to the front and hears the screen. */
   function open(moduleId: string, screen?: string): string | null {
     const manifest = kernel.effective(moduleId);
     if (!manifest) { report(new Error(`no module '${moduleId}'`)); return null; }
@@ -586,7 +586,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const title = localized(manifest.title, locale.locale);
     const next = openWindow(desktop, { module: moduleId, title, ...manifest.window });
     const created = next.windows.find(w => !before.has(w.id));
-    if (!created) { setDesktop(next); return desktop.focus; }
+    if (!created) { setDesktop(next); if (screen !== undefined && desktop.focus) showScreen(desktop.focus, screen); return desktop.focus; }
     const entry = createWindowElement(created, manifest);
     if (screen !== undefined) entry.screen = screen;
     mounted.set(created.id, entry);

@@ -512,8 +512,12 @@ test("every application's settings are found in one place: from Settings, the wi
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(settings.locator('.tos-settings-pane h2.screen-settings')).toHaveText('Screen 1 settings');
   await expect(settings.locator('[data-section="module:screen-1"]')).toHaveAttribute('aria-current', 'page');
+  // the pane says whose section it shows, as a window's root does, so a host can scope a module's stylesheet
+  await expect(settings.locator('.tos-settings-pane')).toHaveAttribute('data-module', 'screen-1');
   // and the application opens its own section itself, with no grant
   await settings.locator('[data-section="general"]').click();
+  // a host's own section is the host's: its node is the one the host's mount is handed
+  await expect(settings.locator('.tos-settings-pane')).not.toHaveAttribute('data-module', /./);
   await page.evaluate(() => window.harness.contexts['screen-1'].openSettings());
   await expect(settings.locator('[data-section="module:screen-1"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.tos-window[data-module="settings"]')).toHaveCount(1, 'one Settings window, not one per application');
@@ -677,6 +681,11 @@ test("one page's screens arrive as launch entries in the folders its manifest na
   // another entry of a running suite shows its screen in the same window
   await page.locator('.tos-dock [data-icon="suite/home"]').click();
   await expect(page.locator('.tos-window[data-module="suite"] .tos-content')).toHaveText('Suite: home');
+  // the host opens the running singleton at an address: it comes to the front and hears it
+  await page.evaluate(() => window.harness.desktop.minimize(window.harness.desktop.state().windows.find(w => w.module === 'suite').id));
+  await page.evaluate(() => window.harness.desktop.open('suite', 'rota'));
+  await expect(page.locator('.tos-window[data-module="suite"] .tos-content')).toHaveText('Suite: rota');
+  await expect(page.locator('.tos-window[data-module="suite"]')).toBeVisible();
   expect(await page.evaluate(() => window.harness.desktop.state().windows.filter(w => w.module === 'suite').length)).toBe(1);
   await expect(page.locator('.tos-dock [data-folder="people"]')).toHaveClass(/is-running/);
 });

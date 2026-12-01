@@ -24,7 +24,7 @@ hr { border: 0; border-block-start: 1px solid var(--border, #ddd); margin-block:
 input, select, textarea, button { font: inherit; color: inherit; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea {
   padding: 8px 11px;
-  border: 1px solid var(--border, #ccc);
+  border: 1px solid var(--control-border, var(--border, #ccc));
   border-radius: var(--radius-sm, 8px);
   background: var(--bg, #f4f5f8);
   transition: border-color 120ms ease, box-shadow 120ms ease;

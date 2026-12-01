@@ -106,6 +106,21 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   shows read while it is focused and the document is visible. A framed page
   reads `connection.focused` and `onFocus` in `connectToOs`; a page built
   before 0.82 is not told, and is not an error.
+- **Opening at an address.** `desktop.open(module, screen)` opens a window
+  that reads `screen` in its context and hears later ones at
+  `onScreen(listener)` (a framed page at `module.screen`). A singleton already
+  open comes to the front and hears the new screen, as from a launch entry,
+  where before 0.84.2 it only came to the front. The desktop keeps no window
+  across a reload; a host that reopens windows passes each one's screen again.
+- **Scoping styles.** A window's root carries `data-module="<id>"`, and so
+  does the Settings pane while it shows a module's section, so a host scopes an
+  application's stylesheet with `.tos-window[data-module="shop"] …` and
+  `.tos-settings-pane[data-module="shop"] …`. A host's own section is mounted
+  into the node the host's `mount` is handed.
+- **Field edges.** Text fields, selects and text areas draw their edge in
+  `--control-border`, set in every shipped theme at 3:1 or more against the
+  surfaces a field sits on (WCAG 1.4.11). A host theme without it keeps
+  `--border`; a host overrides that one variable to set its own.
 - **Glyphs.** A manifest's `icon.glyph` names a mask the shell draws in the
   module's hue, in the dock, the title bar and the menus. The shell ships
   `app`, `mail`, `sun`, `moon`, `info`, `check`, `records`, `spark` and `gear`;
