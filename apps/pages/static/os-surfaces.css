@@ -12,6 +12,8 @@
 .tos-content.tos-surface .demo-editor { flex: 1; min-block-size: 0; min-inline-size: 0; }
 .tos-content.tos-surface :is(.demo-project, .demo-play) > * { block-size: 100%; }
 .tos-content.tos-surface-adventure > section, .tos-content.tos-surface-data > section { overflow: auto; }
+/* an engine's page is longer than its window: the page scrolls, not the window */
+.tos-content.tos-surface > .tos-engines { flex: 1; min-block-size: 0; overflow: auto; }
 .tos .demo-project-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0; }
 .tos .demo-project-toolbar :is(input, select, button), .tos .tangle-game .btn {
   font: inherit; font-size: 13px; min-block-size: 32px; padding: 4px 12px;
@@ -138,7 +140,8 @@
 
 /* ── Calendar ─────────────────────────────────────────────────────────── */
 .tos-content.tos-surface-calendar { display: flex; overflow: hidden; background: var(--surface); }
-.cal { flex: 1; min-inline-size: 0; display: grid; grid-template-rows: auto 1fr; }
+/* one row: the month's controls are in the window's header bar, so the body fills the window */
+.cal { flex: 1; min-inline-size: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
 .cal .c-teal { --chip: hsl(176 62% 38%); } .cal .c-blue { --chip: hsl(214 70% 52%); } .cal .c-violet { --chip: hsl(262 56% 58%); }
 .cal .c-rose { --chip: hsl(342 68% 54%); } .cal .c-amber { --chip: hsl(34 86% 48%); } .cal .c-slate { --chip: hsl(220 14% 50%); }
 .cal-title { flex: 1; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
@@ -214,13 +217,22 @@
 .cal-hint:empty { display: none; }
 .cal-form-actions { margin-block-start: 4px; }
 
-@media (max-width: 760px) {
-  .cal-body { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
-  .cal-side { border-inline-start: 0; border-block-start: 1px solid var(--border); max-block-size: 45%; }
-  .cal-chip-time { display: none; }
-}
 .cal { container-type: inline-size; }
-@container (max-width: 720px) { .cal-body { grid-template-columns: 1fr; } .cal-side { border-inline-start: 0; border-block-start: 1px solid var(--border); } }
+/* a narrow window, a phone's above all: the month in rows of a fixed height, each event a dot in its colour and
+   the background runs a mark, and the selected day's list below filling the rest of the window and scrolling */
+@container (max-width: 720px) {
+  .cal .cal-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .cal .cal-grid { grid-template-rows: auto repeat(6, 48px); }
+  .cal .cal-weekday { padding-inline: 2px; text-align: center; }
+  .cal .cal-day { flex-flow: row wrap; justify-content: center; align-content: flex-start; gap: 4px 3px; padding: 4px 2px; }
+  .cal .cal-num { flex: 0 0 100%; min-inline-size: 0; block-size: 24px; padding: 0; }
+  .cal .cal-day.is-today .cal-num { flex-basis: 24px; inline-size: 24px; border-radius: 12px; margin-inline: calc(50% - 12px); }
+  .cal .cal-chip, .cal .cal-chip.is-allday { flex: none; inline-size: 7px; block-size: 7px; padding: 0; border-radius: 50%; font-size: 0; background: var(--chip); box-shadow: none; }
+  .cal .cal-more, .cal .cal-runs { flex: none; padding: 0; border: 0; font-size: 0; line-height: 7px; color: var(--muted); }
+  .cal .cal-more::before { content: "+"; font-size: 10px; }
+  .cal .cal-runs::before { content: "↻"; font-size: 10px; }
+  .cal .cal-side { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+}
 
 /* ── Calculator and Converter: Jaren's calculator filling its window ──── */
 .tos-calc { block-size: 100%; overflow: auto; box-sizing: border-box; padding: 12px; }

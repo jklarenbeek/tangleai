@@ -3,7 +3,8 @@
  * the month and the day, a repeating one fills the weeks, one day of it can be
  * skipped, a monthly series says which months it skips, "find a time" offers
  * free hours, the assistant books through the
- * `calendar` contract, and the calendar downloads as iCalendar.
+ * `calendar` contract, and the calendar downloads as iCalendar. On a phone the
+ * month is a grid of dots and the selected day fills the rest of the window.
  */
 import { test, expect } from './playwright.mjs';
 import { readFile } from 'node:fs/promises';
@@ -15,6 +16,30 @@ async function calendar(page) {
   await page.evaluate(() => window.tangleOs.desktop.open('calendar'));
   return page.locator('.tos-window[data-module="calendar"]');
 }
+
+test('on a phone the month is a grid of dots, the header names it short, and the day fills the rest of the window', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { localStorage.setItem('tangle-os-welcomed', '1'); });
+  await page.goto('/');
+  await page.waitForFunction(() => window.tangleOs);
+  await page.evaluate(() => window.tangleOs.desktop.open('calendar'));
+  const cal = page.locator('.tos-window[data-module="calendar"]');
+  const chip = cal.locator('.cal-chip').first();
+  await expect(chip).toBeVisible();
+  expect(await chip.evaluate(el => { const r = el.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(el).fontSize]; })).toEqual([7, 7, '0px']);
+  // every day's number and marks fit its cell
+  expect(await cal.locator('.cal-day').evaluateAll(days => days.filter(d => d.scrollHeight > d.clientHeight + 1).length)).toBe(0);
+  const short = await page.evaluate(() => new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric' }).format(new Date()));
+  await expect(cal.locator('.tos-titlebar')).toContainText(short);
+  const [side, content] = await Promise.all([cal.locator('.cal-side').boundingBox(), cal.locator('.tos-content').boundingBox()]);
+  expect(Math.abs((side.y + side.height) - (content.y + content.height)), 'the day reaches the bottom of the window').toBeLessThanOrEqual(2);
+  // wide again: the window keeps the place it had on the phone until it is maximized, then it names the month in full
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForFunction(() => window.tangleOs.desktop.state().compact !== true);
+  await page.evaluate(() => { const w = window.tangleOs.desktop.state().windows.find(x => x.module === 'calendar'); if (!w.maximized) window.tangleOs.desktop.maximize(w.id); });
+  const long = await page.evaluate(() => new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(new Date()));
+  await expect(cal.locator('.tos-titlebar')).toContainText(long);
+});
 
 test('an event made in the editor repeats, skips a day, and is booked and read through the contract', async ({ page }) => {
   const cal = await calendar(page);

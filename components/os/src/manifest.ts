@@ -29,7 +29,11 @@ export type ModuleManifest = {
   provides?: ContractDocument[];
   requires?: { contract: string, operations?: string[] }[];
   styles?: string;
-  window?: { width?: number, height?: number, minWidth?: number, minHeight?: number, singleton?: boolean, resizable?: boolean };
+  /**
+   * The window's size and behaviour. `fullscreen`: maximized and in front, the window takes the whole
+   * screen and the dock hides until the person calls it (a cash register, a kiosk screen).
+   */
+  window?: { width?: number, height?: number, minWidth?: number, minHeight?: number, singleton?: boolean, resizable?: boolean, fullscreen?: boolean };
   settings?: ModuleSettings;
   /** The kinds of proposal it files in the desktop's inbox. */
   proposals?: { kind: string, title?: LocalizedText }[];

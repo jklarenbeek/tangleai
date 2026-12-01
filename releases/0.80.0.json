@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "version": "0.80.0",
+  "baseVersion": "0.79.3",
+  "baseCommit": "a98e805b374ae7425a9962f4827931fb4fda59e1",
+  "preparationCommit": "a98e805b374ae7425a9962f4827931fb4fda59e1",
+  "initial": false,
+  "inputHash": "fea1f498bc050cb3bd46a65301a6bded15e89695ae5b924e7ed7c7ffbb669102",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "The dock can hide. A module asks for the whole screen with `window.fullscreen: true` in its manifest. While its window is maximized and in front, the dock slides away and the window reaches the bottom of the screen, which suits a cash register or a kiosk screen. A window that does not ask keeps the dock as before. The person calls a hidden dock back with a swipe up from the bottom edge, where a handle shows, with the pointer resting on that edge, or with the window's icon at the start of its title bar. That icon is a button while the dock is away, so the keyboard reaches the dock too. Called back, the dock lies over the window until something opens, the person taps back into the window or presses Escape, or four seconds pass unused. A new Settings section, Dock, lets the person choose when the dock hides: behind an application that asks (the default), behind every maximized window, always or never. The choice is kept in their desktop state (`kernel.dockHiding()`, `kernel.setDockHiding()`), and every text is in all twelve languages.",
+      "id": "dock-hiding"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "On a phone the windows read and scroll as they should. In the desktop itself, a dock with more tiles than fit scrolls them under an opaque tray, so no tile shows through the mail and theme tiles. On the Pages desktop, Charts scrolls in its window at any width, down to its own chart; it used to be clipped at the window's bottom with no way to reach the rest. In a narrow Calendar window each day of the month shows its number, a dot in each event's colour and a mark for background runs, where the cells used to cut their text off. The selected day's list fills the rest of the window and scrolls; it used to stop at less than half the window's height. At any width the Calendar fills its window again: since its controls moved to the header bar, the month ended where its content did. The header bar names the month short (Dec 2026), so it is no longer cut.",
+      "id": "mobile-calendar-scroll"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.80.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.80.0"
+    }
+  ]
+}

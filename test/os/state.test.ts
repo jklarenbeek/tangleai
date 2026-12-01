@@ -108,6 +108,27 @@ describe('the desktop state in the kernel', () => {
     assert.deepEqual([fresh.settings('notes'), fresh.state('preferences'), fresh.state('appearance', 'application')], [{ greeting: 'Hoi' }, { scheme: 'dark' }, { density: 'compact' }]);
   });
 
+  it("keeps when the person's dock hides as a document of theirs, which only the kernel writes", async () => {
+    const store = memoryStore();
+    const kernel = createKernel({ state: store });
+    await kernel.ready();
+    assert.equal(kernel.dockHiding(), 'app', 'a person who has not chosen: behind an application that asks');
+    assert.equal(kernel.setDockHiding('always').ok, true);
+    assert.equal(kernel.dockHiding(), 'always');
+    await kernel.flushState();
+    assert.deepEqual(store.documents().map(d => [d.scope, d.key, d.value]), [['person', 'dock-hiding', 'always']]);
+    const refused = kernel.setDockHiding('sometimes');
+    assert.equal(refused.ok, false);
+    assert.equal(!refused.ok && refused.error.code, 'OS0119');
+    const host = kernel.setState('dock-hiding', 'never');
+    assert.equal(!host.ok && host.error.code, 'OS0120', "the host's own documents never take the desktop's key");
+    // another device's desktop reads it; a recovery boot ignores it
+    const again = createKernel({ state: store }); await again.ready();
+    assert.equal(again.dockHiding(), 'always');
+    const recovery = createKernel({ state: store, recovery: true }); await recovery.ready();
+    assert.equal(recovery.dockHiding(), 'app');
+  });
+
   it('a browser store keeps one entry per document', async () => {
     const entries = new Map<string, string>();
     const storage = { getItem: (k: string) => entries.get(k) ?? null, setItem: (k: string, v: string) => { entries.set(k, v); }, removeItem: (k: string) => { entries.delete(k); }, key: (i: number) => [...entries.keys()][i] ?? null, get length() { return entries.size; } };

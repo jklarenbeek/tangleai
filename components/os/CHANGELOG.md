@@ -1,5 +1,15 @@
 # @tangleai/os
 
+## 0.80.0
+
+### Minor Changes
+
+- The dock can hide. A module asks for the whole screen with `window.fullscreen: true` in its manifest. While its window is maximized and in front, the dock slides away and the window reaches the bottom of the screen, which suits a cash register or a kiosk screen. A window that does not ask keeps the dock as before. The person calls a hidden dock back with a swipe up from the bottom edge, where a handle shows, with the pointer resting on that edge, or with the window's icon at the start of its title bar. That icon is a button while the dock is away, so the keyboard reaches the dock too. Called back, the dock lies over the window until something opens, the person taps back into the window or presses Escape, or four seconds pass unused. A new Settings section, Dock, lets the person choose when the dock hides: behind an application that asks (the default), behind every maximized window, always or never. The choice is kept in their desktop state (`kernel.dockHiding()`, `kernel.setDockHiding()`), and every text is in all twelve languages.
+
+### Patch Changes
+
+- On a phone the windows read and scroll as they should. In the desktop itself, a dock with more tiles than fit scrolls them under an opaque tray, so no tile shows through the mail and theme tiles. On the Pages desktop, Charts scrolls in its window at any width, down to its own chart; it used to be clipped at the window's bottom with no way to reach the rest. In a narrow Calendar window each day of the month shows its number, a dot in each event's colour and a mark for background runs, where the cells used to cut their text off. The selected day's list fills the rest of the window and scrolls; it used to stop at less than half the window's height. At any width the Calendar fills its window again: since its controls moved to the header bar, the month ended where its content did. The header bar names the month short (Dec 2026), so it is no longer cut.
+
 ## 0.79.3
 
 No changes in this release.

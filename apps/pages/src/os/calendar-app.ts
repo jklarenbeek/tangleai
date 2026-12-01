@@ -126,6 +126,9 @@ export function calendarMount(options: CalendarOptions = {}): ShippedMount {
 
     const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, options);
     const monthTitle = (ym: string) => fmt({ month: 'long', year: 'numeric' }).format(parseDate(`${ym}-01`));
+    // a narrow window (a phone) names the month short in its header bar, where the long name would be cut
+    const narrow = () => root.clientWidth > 0 && root.clientWidth <= 560;
+    const monthShort = (ym: string) => fmt({ month: 'short', year: 'numeric' }).format(parseDate(`${ym}-01`));
     const dayTitle = (d: string) => fmt({ weekday: 'long', day: 'numeric', month: 'long' }).format(parseDate(d));
     const weekdayShort = WEEKDAYS.map((_, i) => fmt({ weekday: 'short' }).format(new Date(2026, 0, 5 + i)));
     const time = (hhmm: string) => fmt({ hour: 'numeric', minute: '2-digit' }).format(new Date(2026, 0, 1, Number(hhmm.slice(0, 2)), Number(hhmm.slice(3))));
@@ -277,7 +280,7 @@ export function calendarMount(options: CalendarOptions = {}): ShippedMount {
           { kind: 'button' as const, id: 'next', label: t('calendar/next-month'), glyph: 'forward' as const },
           { kind: 'button' as const, id: 'today', label: t('calendar/today'), disabled: month === today.slice(0, 7) && selected === today },
         ],
-        subtitle: monthTitle(month),
+        subtitle: narrow() ? monthShort(month) : monthTitle(month),
         end: [
           { kind: 'button' as const, id: 'new', label: t('calendar/new-event'), primary: true },
           { kind: 'menu' as const, id: 'menu', label: t('calendar/menu'), glyph: 'menu' as const, entries: [
@@ -363,7 +366,10 @@ export function calendarMount(options: CalendarOptions = {}): ShippedMount {
     void loadBackground();
     // the schedules change rarely: read them again every minute while the Calendar is open
     const reread = win.setInterval(() => { void loadBackground(); }, 60_000);
-    return () => { live = false; win.clearInterval(reread); win.removeEventListener(CHANGED, onHours); root.remove(); };
+    // the header's month name follows the window's width
+    const resized = typeof (win as any).ResizeObserver === 'function' ? new (win as any).ResizeObserver(() => { if (live) showHeader(); }) : null;
+    resized?.observe(root);
+    return () => { live = false; resized?.disconnect(); win.clearInterval(reread); win.removeEventListener(CHANGED, onHours); root.remove(); };
   };
 }
 

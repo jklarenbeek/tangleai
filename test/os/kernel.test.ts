@@ -41,6 +41,18 @@ describe('module manifests', () => {
       assert.ok(!verdict.ok && verdict.issues.some(i => i.code === code && i.path === path), `${code} at ${path}: ${JSON.stringify(verdict)}`);
     }
   });
+  it('takes a window that asks for the whole screen, and still refuses a window key it does not know', () => {
+    const kernel = createKernel();
+    const till = manifest('till', { window: { singleton: true, fullscreen: true } });
+    assert.equal(validateManifest(till).ok, true);
+    assert.equal(kernel.install(till, 'suite').ok, true);
+    assert.equal(kernel.effective('till')!.window!.fullscreen, true);
+    const odd = validateManifest(manifest('a', { window: { fullscreen: 'yes' } }));
+    assert.equal(odd.ok, false);
+    const unknown = validateManifest(manifest('a', { window: { kiosk: true } }));
+    assert.equal(unknown.ok, false);
+  });
+
   it('freezes what it accepts', () => {
     const verdict = validateManifest(manifest('a'));
     assert.ok(verdict.ok && Object.isFrozen(verdict.manifest));

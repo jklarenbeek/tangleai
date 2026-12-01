@@ -437,6 +437,28 @@ then if the dock changed meanwhile; a caller has one suggestion pending at a
 time. The ids `shell`, `person` and `desktop` belong to the desktop: no module
 takes them (`OS0012`).
 
+**Hiding the dock.** A screen that needs the whole screen (a cash register, a
+kiosk) asks for it in its manifest:
+
+```json
+"window": { "singleton": true, "fullscreen": true }
+```
+
+While that window is maximized and in front, the dock slides away and the window
+reaches the screen's bottom. A window that does not ask keeps the dock, exactly
+as before. The person calls a hidden dock back with a swipe up from the bottom
+edge (a handle shows where), with the pointer resting on that edge, or with the
+window's icon at the start of its title bar, which is a button while the dock is
+away (Enter puts the focus on the first tile). Called back, the dock lies over
+the window; it goes again when something opens or comes to the front, after a
+tap back into the window, on Escape, or after four seconds unused.
+
+The person decides in Settings → Dock when it hides: behind an application that
+asks (`app`, the default), behind every maximized window in front (`maximized`),
+`always` or `never`. The choice is their document `dock-hiding` in the desktop
+state (`kernel.dockHiding()`, `kernel.setDockHiding(mode)`; `OS0119` for any
+other value), so it lasts as long as the store the host passes keeps it.
+
 ## Desktop state: in the browser, or in the application's database
 
 Everything the desktop keeps for a person (their dock, the settings of each

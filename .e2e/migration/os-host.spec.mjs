@@ -121,6 +121,9 @@ test('a large brand image keeps the mark within its bounds and the tiles in view
     expect(seen.scrolls, 'the phone dock scrolls').toBe(true);
     expect(seen.inside, `the mail tile is in view with the dock scrolled to its ${end}`).toBe(true);
   }
+  // the tiles scroll under the tray, and none shows through it
+  const tray = await page.locator('.tos-dock-tray').evaluate(el => getComputedStyle(el).backgroundColor);
+  expect(tray, 'the tray of a scrolling dock is opaque').toMatch(/^rgb\(/);
 });
 
 test('the host decides the tray: no mail tile, a brand mark first that takes no keyboard stop', async ({ page }) => {
@@ -202,6 +205,92 @@ test('a framed application that never answers is reported, holds nothing open, a
   expect(await page.evaluate(() => window.harness.events.filter(e => e.module === 'silent' && e.type === 'failed').length)).toBe(2);
 });
 
+test('a screen that throws while it mounts fails in its own window and leaves the desktop working', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(String(error)));
+  await host(page, 'modules=2&broken=1', { width: 1280, height: 800 });
+  const windows = page.locator('.tos-window');
+  await page.locator('.tos-dock-item[data-module="broken"]').click();
+  const broken = page.locator('.tos-window[data-module="broken"]');
+  await expect(broken).toContainText('Broken could not start: the labels service is down');
+  await expect(broken.locator('.half'), 'the half-drawn content is replaced by the failure').toHaveCount(0);
+  await expect(broken).not.toHaveClass(/is-loading/);
+  const failed = () => page.evaluate(() => window.harness.events.filter(e => e.module === 'broken' && e.type === 'failed').length);
+  expect(await failed()).toBe(1);
+  // the rest of the desktop goes on: another screen opens beside it, by pointer and by keyboard
+  await page.locator('.tos-dock-item[data-module="screen-1"]').click();
+  await expect(page.locator('.tos-window[data-module="screen-1"] .screen')).toHaveText('Screen 1');
+  await page.locator('.tos-dock-item[data-module="screen-2"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.tos-window[data-module="screen-2"] .screen')).toHaveText('Screen 2');
+  await expect(windows).toHaveCount(3);
+  // the failed window comes to the front and closes like any other, and opening it again fails again in a window of its own
+  await page.evaluate(() => window.harness.desktop.focus(window.harness.desktop.state().windows.find(w => w.module === 'broken').id));
+  await broken.locator('[data-action="close"]').click();
+  await expect(broken).toHaveCount(0);
+  await expect(windows).toHaveCount(2);
+  await page.locator('.tos-dock-item[data-module="broken"]').click();
+  await expect(page.locator('.tos-window[data-module="broken"]')).toContainText('Broken could not start');
+  expect(await failed()).toBe(2);
+  await expect(page.locator('.tos-window[data-module="screen-1"] .screen')).toHaveText('Screen 1');
+  // the fixture page itself is not framed (OS0402); the screen's own failure is never left uncaught
+  expect(errors.filter(e => e.includes('labels service')), 'the failure is reported, never left uncaught').toEqual([]);
+});
+
+test('a window that asks for the whole screen hides the dock until the person calls it back', async ({ page }) => {
+  await host(page, 'modules=2&till=1&settings=1', { width: 1280, height: 800 });
+  const desk = page.locator('.tos'), dock = page.locator('.tos-dock'), handle = page.locator('.tos-dock-handle');
+  // a maximized window that does not ask keeps the dock, as before
+  const screen = await page.evaluate(() => { const id = window.harness.desktop.open('screen-1'); window.harness.desktop.maximize(id); return id; });
+  await expect(desk).not.toHaveClass(/is-dock-away/);
+  await expect(handle).toBeHidden();
+  // the till, maximized in front: the dock goes, the window reaches the bottom of the screen
+  const till = await page.evaluate(() => { const id = window.harness.desktop.open('till'); window.harness.desktop.maximize(id); return id; });
+  const win = page.locator(`.tos-window[data-window="${till}"]`);
+  await expect(desk).toHaveClass(/is-dock-away/);
+  await expect(dock).toHaveAttribute('inert', '');
+  await expect.poll(() => win.evaluate(el => Math.round(el.getBoundingClientRect().bottom))).toBe(800);
+  // what the desktop reports for the till's window is its full height
+  expect(await page.evaluate((id) => window.harness.events.filter(e => e.window === id).at(-1).state.rect.h, till)).toBe(800);
+  // a small window over it (an assistant) leaves the screen as it is
+  const small = await page.evaluate(() => window.harness.desktop.open('screen-2'));
+  await expect(page.locator(`.tos-window[data-window="${small}"]`)).toBeVisible();
+  await expect(desk).toHaveClass(/is-dock-away/);
+  await page.evaluate((id) => window.harness.desktop.close(id), small);
+  // the handle calls it; a tap back into the window sends it away
+  await handle.click();
+  await expect(desk).toHaveClass(/is-dock-called/);
+  await expect(dock).not.toHaveAttribute('inert', '');
+  await win.locator('.pay').click();
+  await expect(desk).not.toHaveClass(/is-dock-called/);
+  // the pointer resting on the bottom edge calls it too
+  await page.mouse.move(640, 797);
+  await expect(desk).toHaveClass(/is-dock-called/);
+  await win.locator('.pay').click();
+  await expect(desk).not.toHaveClass(/is-dock-called/);
+  // the window's icon is a button while the dock is away: Enter calls it with the focus on its first tile, Escape sends it back
+  const glyph = win.locator('.tos-titlebar > .tos-glyph');
+  await expect(glyph).toHaveAttribute('role', 'button');
+  await glyph.focus();
+  await page.keyboard.press('Enter');
+  await expect(desk).toHaveClass(/is-dock-called/);
+  await expect(page.locator('.tos-dock-item').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(desk).not.toHaveClass(/is-dock-called/);
+  await expect(glyph).toBeFocused();
+  // the person's choice in Settings: never, then behind every maximized window
+  await page.evaluate(() => window.harness.desktop.open('settings'));
+  const settings = page.locator('.tos-window[data-module="settings"]');
+  await settings.locator('[data-section="dock"]').click();
+  await settings.getByLabel('Never').check();
+  expect(await page.evaluate(() => window.harness.kernel.dockHiding())).toBe('never');
+  await page.evaluate((id) => window.harness.desktop.focus(id), till);
+  await expect(desk).not.toHaveClass(/is-dock-away/);
+  await page.evaluate(() => window.harness.kernel.setDockHiding('maximized'));
+  await page.evaluate((id) => window.harness.desktop.focus(id), screen);
+  await expect(desk).toHaveClass(/is-dock-away/);
+});
+
 test('a framed application that reloads connects again on fresh ports', async ({ page }) => {
   await host(page, 'modules=1&framed=1', { width: 1280, height: 800 });
   await page.evaluate(() => window.harness.desktop.open('echo-app'));
@@ -227,7 +316,7 @@ test("every application's settings are found in one place: from Settings, the wi
   const settings = settingsWindow(page);
   const nav = settings.locator('.tos-settings-nav');
   // the host's sections, the desktop's own Applications and access, then each application's
-  await expect(nav.locator('button')).toHaveText(['General', 'Applications and access', 'Screen 1', 'Echo', 'Notes']);
+  await expect(nav.locator('button')).toHaveText(['General', 'Dock', 'Applications and access', 'Screen 1', 'Echo', 'Notes']);
   await expect(nav.locator('.tos-settings-group')).toHaveText('Applications');
   await settings.getByRole('searchbox', { name: 'Search settings' }).fill('labels');
   await expect(nav.locator('button')).toHaveText(['Screen 1']);

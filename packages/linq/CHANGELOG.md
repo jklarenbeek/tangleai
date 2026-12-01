@@ -1,5 +1,9 @@
 # @tangleai/linq
 
+## 0.80.0
+
+No changes in this release.
+
 ## 0.79.3
 
 No changes in this release.

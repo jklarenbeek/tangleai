@@ -43,6 +43,12 @@ export type MailEnvelope = { id: string, at: number, from: string, to: string, s
 export type Decider = (decision: { id: string, kind: string, decision: 'accept' | 'reject' | 'answer', revision?: string, payload?: unknown, response?: unknown, roles?: string[] }) => Promise<{ refused?: string } | void> | { refused?: string } | void;
 export type Outcome = { ok: true, value: unknown } | { ok: false, error: { code: string, message: string } };
 /**
+ * When the dock hides, the person's choice: `app` behind a window whose module asks for the whole screen
+ * (`window.fullscreen`, the default), `maximized` behind every maximized window in front, `always`, or `never`.
+ */
+export type DockHiding = 'app' | 'maximized' | 'always' | 'never';
+export const DOCK_HIDING: readonly DockHiding[] = ['app', 'maximized', 'always', 'never'];
+/**
  * `header`: a window's header bar changed (`window`), or one of its items was
  * used (`item`, and `by`: `shell` for the person, else the caller).
  */
@@ -1253,7 +1259,7 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
 
     /** Keep a document of the host's own; refused (`OS0121`) while the state is loading or could not be loaded. */
     setState(key: string, value: unknown, scope: StateScope = 'person'): Outcome {
-      if (!/^[A-Za-z0-9._:/-]{1,200}$/.test(key) || key === 'dock' || key === APPS_KEY || key.startsWith('settings/')) return refusal('OS0120', `'${key}' is not a key the host may set`);
+      if (!/^[A-Za-z0-9._:/-]{1,200}$/.test(key) || key === 'dock' || key === 'dock-hiding' || key === APPS_KEY || key.startsWith('settings/')) return refusal('OS0120', `'${key}' is not a key the host may set`);
       const written = writeState(scope, key, value);
       if (written.ok) stateEvent(key);
       return written;
@@ -1272,6 +1278,21 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     async flushState(): Promise<void> {
       for (const id of [...queue.keys()]) flushKey(id);
       while (inflight.size) await new Promise(resolve => setTimeout(resolve, 10));
+    },
+
+    /** When the person's dock hides (`app` when they have not chosen; a recovery boot ignores their choice). */
+    dockHiding(): DockHiding {
+      const chosen = recovery ? null : readState('person', 'dock-hiding');
+      return DOCK_HIDING.includes(chosen as DockHiding) ? chosen as DockHiding : 'app';
+    },
+
+    /** Keep when the person's dock hides (`OS0119` for a value that is not one of the four). */
+    setDockHiding(mode: unknown): Outcome {
+      if (!DOCK_HIDING.includes(mode as DockHiding)) return refusal('OS0119', `'${String(mode)}' is not a way the dock hides: ${DOCK_HIDING.join(', ')}`);
+      const written = writeState('person', 'dock-hiding', mode);
+      if (!written.ok) return written;
+      emit({ kind: 'dock' });
+      return { ok: true, value: { mode } };
     },
 
     /** The layout's revision: it moves with every change, so a suggestion made against an older dock is refused. */

@@ -175,6 +175,10 @@
         },
         "resizable": {
           "type": "boolean"
+        },
+        "fullscreen": {
+          "type": "boolean",
+          "description": "Maximized and in front, the window takes the whole screen and the dock hides until the person calls it back: a swipe up from the bottom edge, the pointer resting on that edge, or the window's icon. The person's own choice in Settings can override it."
         }
       }
     },

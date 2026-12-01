@@ -19,6 +19,9 @@
  *                folders, the dock kept in sessionStorage, the assistant
  *                granted the dock contract
  *   ?state=server  the desktop's state kept by the test server (POST /state/<op>)
+ *   ?till=1      a shipped screen "Till" whose window asks for the whole screen (`window.fullscreen`)
+ *   ?broken=1    a shipped screen "Broken" whose mount draws half its content, listens for
+ *                visibility and then throws, as a screen whose service is down does
  *   ?files=1     the desktop's Files with "This browser" (a folder of OPFS), and
  *                (with ?framed=1) Echo's read-only file location
  *   ?pause=1     (with ?framed=1) Echo also files a paused run that asks for an answer
@@ -113,6 +116,18 @@ for (let i = 1; i <= count; i++) {
     contexts[id] = context;
     const stop = context.onVisibility((visible: boolean) => visibility[context.window].push(visible));
     return stop;
+  };
+}
+if (query.get('till') === '1') {
+  kernel.install({ $module: '0.1', id: 'till', version: '1.0.0', title: { en: 'Till' }, icon: { glyph: 'tag', hue: 150 }, host: { kind: 'shipped', mount: 'till' }, window: { singleton: true, fullscreen: true } }, 'shipped');
+  shipped.till = (node: HTMLElement) => { node.innerHTML = '<p class="screen">Till</p><button type="button" class="pay">Pay</button>'; };
+}
+if (query.get('broken') === '1') {
+  kernel.install({ $module: '0.1', id: 'broken', version: '1.0.0', title: { en: 'Broken' }, icon: { glyph: 'records', hue: 0 }, host: { kind: 'shipped', mount: 'broken' } }, 'shipped');
+  shipped.broken = (node: HTMLElement, context: any) => {
+    node.innerHTML = '<p class="half">Loading the labels</p>';
+    context.onVisibility(() => {});
+    throw new Error('the labels service is down');
   };
 }
 if (query.get('framed') === '1') {

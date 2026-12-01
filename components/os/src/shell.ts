@@ -138,7 +138,7 @@ const headerGlyph = (name: string | undefined) => name && Object.hasOwn(HEADER_G
   ? `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="${HEADER_GLYPHS[name as keyof typeof HEADER_GLYPHS]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   : '';
 /** What a press in the title bar leaves to the element under it instead of dragging or maximizing the window. */
-const INTERACTIVE = 'button, input, select, textarea, a[href], [role="tab"]';
+const INTERACTIVE = 'button, input, select, textarea, a[href], [role="tab"], [role="button"]';
 
 export { originHostProblem } from './shell-origin.ts';
 
@@ -165,7 +165,14 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const syncDockScroll = () => dock.classList.toggle('is-scrolling', dock.scrollWidth > dock.clientWidth + 1);
   win.addEventListener('resize', syncDockScroll);
   const mailPanel = doc.createElement('section'); mailPanel.className = 'tos-mail'; mailPanel.hidden = true; mailPanel.setAttribute('aria-label', t('mail/title'));
-  node.replaceChildren(wallpaper, layer, shield, mailPanel, dock);
+  // a hidden dock leaves an edge at the screen's bottom: a swipe up from it, a tap on its handle, or the pointer resting on it calls the dock
+  const edge = doc.createElement('div'); edge.className = 'tos-dock-edge'; edge.hidden = true;
+  const handle = doc.createElement('button'); handle.type = 'button'; handle.className = 'tos-dock-handle';
+  handle.setAttribute('aria-label', t('dock/reveal')); handle.title = t('dock/reveal');
+  edge.append(handle);
+  node.replaceChildren(wallpaper, layer, shield, mailPanel, edge, dock);
+  /** The window layer's size: it stops above the dock, or reaches the bottom while the dock is away. */
+  const layerArea = () => ({ w: layer.clientWidth || node.clientWidth, h: layer.clientHeight || node.clientHeight });
 
   // ── events ────────────────────────────────────────────────────────────────
   const listeners = new Set<(event: DesktopEvent) => void>();
@@ -198,6 +205,10 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function setDesktop(next: Desktop) {
     const prev = desktop;
     desktop = next;
+    // a called dock has done its work once another window is in front or one opened or closed
+    if (next.focus !== prev.focus || next.windows.length !== prev.windows.length) dockCalled = false;
+    // the dock leaving or coming back moves the window layer's bottom: lay the windows out in it before drawing
+    if (applyDockAway()) desktop = resized(desktop, layerArea());
     render();
     for (const [id, entry] of visibility) {
       const w = desktop.windows.find(x => x.id === id);
@@ -206,7 +217,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       entry.visible = visible;
       for (const listener of [...entry.listeners]) { try { listener(visible); } catch (error) { report(error); } }
     }
-    if (listeners.size) for (const event of changes(prev, next)) tell(event);
+    if (listeners.size) for (const event of changes(prev, desktop)) tell(event);
   }
   function tell(event: DesktopEvent) { for (const listener of [...listeners]) { try { listener(event); } catch (error) { report(error); } } }
   /** A module's lifecycle in its window, reported beside the window changes. */
@@ -405,7 +416,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     }
     entry.frame = frame;
     // focus moving into this frame (from the page or from another frame) raises its window
-    frame.addEventListener('focus', () => { if (desktop.focus !== w.id) setDesktop(focusWindow(desktop, w.id)); });
+    // a tap into a frame never reaches the window layer: it sends a called dock away here
+    frame.addEventListener('focus', () => { dismissDock(); if (desktop.focus !== w.id) setDesktop(focusWindow(desktop, w.id)); });
     const stop = connectFrame(w, manifest, frame, entry);
     entry.content.append(frame);
     return () => { stop(); kernel.withdraw(manifest.id, w.id); entry.releaseDecider?.(); try { entry.served?.close?.(); } catch { /* closing */ } for (const port of entry.ports) port.close(); frame.remove(); };
@@ -432,6 +444,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     controls.append(button('minimize', t('window/minimize'), ICON.minimize), button('maximize', t('window/maximize'), ICON.maximize), button('close', t('window/close'), ICON.close));
     const glyph = doc.createElement('span'); glyph.className = 'tos-glyph'; glyph.dataset.glyph = manifest.icon?.glyph ?? 'app';
     if (manifest.icon?.hue !== undefined) glyph.style.setProperty('--hue', String(manifest.icon.hue));
+    // while the dock is hidden, the window's icon calls it (a button then, see applyDockAway)
+    glyph.addEventListener('click', () => { if (dockAway) callDock(false); });
+    glyph.addEventListener('keydown', (event) => { if (dockAway && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); callDock(true); } });
     // the header bar's rows sit around the title; empty rows take no room
     const row = (name: string) => { const r = doc.createElement('div'); r.className = `tos-hb-row tos-hb-${name}`; return r; };
     const start = row('start'), center = row('center'), end = row('end');
@@ -607,6 +622,83 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     }
     renderDock();
   }
+
+  // ── the hidden dock ───────────────────────────────────────────────────────
+  // The dock hides behind a window that asks for the whole screen (`window.fullscreen`), or as the person
+  // chose in Settings (`kernel.dockHiding()`). Called back, it lies over the window until it is used, the
+  // person taps back into the window, presses Escape, or leaves it alone for a few seconds.
+  let dockAway = false, dockCalled = false, dockTimer: any = 0, dwell: any = 0;
+  /**
+   * Whether the dock is away: decided by the topmost maximized window, not by the focus, so a small window
+   * over a full-screen one (an assistant) leaves the screen as it is.
+   */
+  function wantsDockAway(): boolean {
+    const mode = kernel.dockHiding();
+    if (mode === 'never' || mode === 'always') return mode === 'always';
+    const top = desktop.windows.filter(w => w.maximized && isVisible(desktop, w)).sort((a, b) => b.z - a.z)[0];
+    if (!top) return false;
+    return mode === 'maximized' || kernel.effective(top.module)?.window?.fullscreen === true;
+  }
+  /** Draw the dock away or back (classes, edge, the windows' icons); true when it went away or came back. */
+  function applyDockAway(): boolean {
+    const away = wantsDockAway();
+    if (!away) { dockCalled = false; win.clearTimeout(dockTimer); }
+    const changed = away !== dockAway;
+    dockAway = away;
+    node.classList.toggle('is-dock-away', away);
+    node.classList.toggle('is-dock-called', away && dockCalled);
+    edge.hidden = !away || dockCalled;
+    dock.inert = away && !dockCalled;
+    // a panel of the dock does not stay behind on the screen once the dock went
+    if (away && !dockCalled) { if (!folderPanel.hidden) closeFolder(); if (!mailPanel.hidden) toggleMail(); }
+    for (const g of layer.querySelectorAll<HTMLElement>('.tos-titlebar > .tos-glyph')) {
+      if (away) { g.setAttribute('role', 'button'); g.tabIndex = 0; g.setAttribute('aria-label', t('dock/reveal')); g.title = t('dock/reveal'); }
+      else { g.removeAttribute('role'); g.removeAttribute('tabindex'); g.removeAttribute('aria-label'); g.removeAttribute('title'); }
+    }
+    return changed;
+  }
+  /** Call the hidden dock back; from the keyboard, its first tile takes the focus. */
+  function callDock(keyboard: boolean) {
+    win.clearTimeout(dwell);
+    if (!dockAway) return;
+    dockCalled = true;
+    applyDockAway();
+    if (keyboard) dock.querySelector<HTMLElement>('.tos-dock-item')?.focus();
+    restartDockTimer();
+  }
+  function dismissDock() {
+    win.clearTimeout(dwell);
+    if (!dockCalled) return;
+    const hadFocus = dock.contains(doc.activeElement);
+    dockCalled = false;
+    win.clearTimeout(dockTimer);
+    applyDockAway();
+    if (hadFocus) mounted.get(desktop.focus ?? '')?.el.querySelector<HTMLElement>('.tos-titlebar > .tos-glyph')?.focus();
+  }
+  /** A called dock goes away after a few seconds unused: not while the pointer or the focus is on it, or a menu or panel of it is open. */
+  function restartDockTimer() {
+    win.clearTimeout(dockTimer);
+    dockTimer = win.setTimeout(() => {
+      const busy = dock.matches(':hover') || dock.contains(doc.activeElement) || !folderPanel.hidden || !mailPanel.hidden || menu !== null;
+      if (busy) restartDockTimer(); else dismissDock();
+    }, 4000);
+  }
+  let swipe: { id: number, y: number } | null = null;
+  // a swipe may start on the handle itself: the edge follows every pointer that goes down on it
+  edge.addEventListener('pointerdown', (event) => {
+    swipe = { id: event.pointerId, y: event.clientY };
+    try { edge.setPointerCapture(event.pointerId); } catch { /* a synthetic pointer */ }
+  });
+  edge.addEventListener('pointermove', (event) => { if (swipe?.id === event.pointerId && swipe.y - event.clientY > 16) { swipe = null; callDock(false); } });
+  edge.addEventListener('pointerup', (event) => { if (swipe?.id === event.pointerId) { swipe = null; callDock(false); } });
+  edge.addEventListener('pointercancel', () => { swipe = null; });
+  edge.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') dwell = win.setTimeout(() => callDock(false), 300); });
+  edge.addEventListener('pointerleave', () => win.clearTimeout(dwell));
+  handle.addEventListener('click', (event) => callDock(event.detail === 0));
+  dock.addEventListener('pointerleave', () => { if (dockCalled) restartDockTimer(); });
+  dock.addEventListener('keydown', (event) => { if (dockCalled && event.key === 'Escape') dismissDock(); });
+  // a tap back into the windows sends a called dock away
+  layer.addEventListener('pointerdown', () => dismissDock(), true);
 
   // ── dock and mail ─────────────────────────────────────────────────────────
   let dockSignature = '';
@@ -1607,7 +1699,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       renderHeader(event.window);
       if (event.item && event.by !== 'shell') showUse(event.window, event.item);
     }
-    if (event.kind === 'modules' || event.kind === 'dock' || event.kind === 'state') renderDock();
+    // the person's choice or a module's manifest changed: setDesktop decides the dock again
+    if (event.kind === 'modules' || event.kind === 'dock' || event.kind === 'state') { renderDock(); setDesktop(desktop); }
     // a module that left the desktop (removed, undone, dropped by another device) takes its windows along
     if (event.kind === 'modules' && event.module && !kernel.effective(event.module)) {
       for (const w of desktop.windows.filter(x => x.module === event.module)) close(w.id);
@@ -1640,7 +1733,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   }, 0);
   win.addEventListener('blur', onBlur);
   // windows live in the window layer, which stops above the dock: lay them out in its area
-  const area = () => ({ w: layer.clientWidth || node.clientWidth, h: layer.clientHeight || node.clientHeight });
+  const area = layerArea;
   const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => setDesktop(resized(desktop, area()))) : null;
   observer?.observe(node);
 
@@ -1683,9 +1776,10 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       unsubscribe(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide);
       closeMenu(); node.removeEventListener('contextmenu', onContextMenu); doc.removeEventListener('pointerdown', onOutside, true);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
+      win.clearTimeout(dockTimer); win.clearTimeout(dwell);
       for (const id of [...mounted.keys()]) close(id);
       listeners.clear(); visibility.clear();
-      node.replaceChildren(); node.classList.remove('tos', 'is-compact');
+      node.replaceChildren(); node.classList.remove('tos', 'is-compact', 'is-dock-away', 'is-dock-called');
     },
   };
 }

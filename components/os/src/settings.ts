@@ -22,7 +22,7 @@ import { openPortClientLazily, loadPorts, portsLoaded } from './ports.ts';
 import { localized, type LocalizedText, type ModuleManifest } from './manifest.ts';
 import { CONNECT, HELLO, PROTOCOL, systemContracts, type ConnectMessage } from './contracts.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
-import type { Kernel } from './kernel.ts';
+import { DOCK_HIDING, type Kernel } from './kernel.ts';
 import { mountAccess } from './access.ts';
 import type { ShippedContext, ShippedMount } from './shell.ts';
 
@@ -65,7 +65,7 @@ export type SettingsOptions = {
   id?: string;
 };
 
-type Entry = { id: string, title: string, keywords: string[], kind: 'host' | 'access' | 'mount' | 'page' | 'form', manifest?: ModuleManifest, section?: SettingsSection };
+type Entry = { id: string, title: string, keywords: string[], kind: 'host' | 'access' | 'dock' | 'mount' | 'page' | 'form', manifest?: ModuleManifest, section?: SettingsSection };
 
 /** The Settings module: its manifest for the kernel and its mount for the shell. */
 export function settingsModule(options: SettingsOptions): { manifest: ModuleManifest, mount: ShippedMount } {
@@ -103,6 +103,7 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
   const entries = (): Entry[] => [
     ...(options.sections ?? []).map(section => ({ id: section.id, title: localized(section.title, locale), keywords: section.keywords ?? [], kind: 'host' as const, section })),
     // the desktop's own: what every application may use, and the ones the person added
+    { id: 'dock', title: t('dockhide/title'), keywords: [t('dockhide/legend'), t('dock/reveal')], kind: 'dock' as const },
     { id: 'access', title: t('access/title'), keywords: [t('access/remove'), t('join/assistant')], kind: 'access' as const },
     ...kernel.modules().filter(m => m.settings && m.id !== context.module.id).map(m => ({
       id: `module:${m.id}`, title: localized(m.settings!.title ?? m.title, locale), keywords: m.settings!.keywords ?? [], kind: m.settings!.kind, manifest: m,
@@ -126,7 +127,8 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
       b.addEventListener('click', () => show(e.id));
       return b;
     };
-    const host = shown.filter(e => e.kind === 'host' || e.kind === 'access'), apps = shown.filter(e => e.kind !== 'host' && e.kind !== 'access');
+    const own = (e: Entry) => e.kind === 'host' || e.kind === 'access' || e.kind === 'dock';
+    const host = shown.filter(own), apps = shown.filter(e => !own(e));
     const groups: Node[] = [...host.map(button)];
     if (apps.length) { const heading = el('h3', { class: 'tos-settings-group' }); heading.textContent = t('settings/applications'); groups.push(heading, ...apps.map(button)); }
     if (!shown.length) { const none = el('p', { class: 'tos-muted' }); none.textContent = t('settings/no-match'); groups.push(none); }
@@ -145,9 +147,35 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     pane.dataset.showing = entry.id;
     if (entry.kind === 'host') dispose = entry.section!.mount(pane, context);
     else if (entry.kind === 'access') dispose = mountAccess(pane, { kernel, doc, locale, t, self: context.module.id });
+    else if (entry.kind === 'dock') dispose = dockSection();
     else if (entry.kind === 'mount') dispose = mountSection(entry.manifest!);
     else if (entry.kind === 'page') dispose = pageSection(entry.manifest!);
     else dispose = formSection(entry.manifest!);
+  }
+
+  /** When the person's dock hides: four choices, kept in their desktop state. */
+  function dockSection() {
+    const root = el('section', { class: 'tos-access tos-dock-hiding' });
+    const title = el('h2', { class: 'tos-access-title' }); title.textContent = t('dockhide/title');
+    const set = el('fieldset', {}); const legend = el('legend', {}); legend.textContent = t('dockhide/legend'); set.append(legend);
+    const status = el('p', { class: 'tos-muted', role: 'status' });
+    const labels = { app: t('dockhide/app'), maximized: t('dockhide/maximized'), always: t('dockhide/always'), never: t('dockhide/never') };
+    const inputs = DOCK_HIDING.map(mode => {
+      const label = el('label', {}), input = el('input', { type: 'radio', name: 'tos-dock-hiding', value: mode }) as HTMLInputElement;
+      input.addEventListener('change', () => {
+        const outcome = kernel.setDockHiding(mode);
+        status.textContent = outcome.ok ? t('settings/saved') : t('settings/refused', { detail: outcome.error.message });
+      });
+      label.append(input, ` ${labels[mode]}`);
+      set.append(label);
+      return input;
+    });
+    const hint = el('p', { class: 'tos-muted' }); hint.textContent = t('dockhide/hint');
+    const sync = () => { const mode = kernel.dockHiding(); for (const input of inputs) input.checked = input.value === mode; };
+    sync();
+    root.append(title, set, hint, status);
+    pane.append(root);
+    return kernel.subscribe(event => { if (event.kind === 'dock' || event.kind === 'state') sync(); });
   }
 
   /** A shipped module's own settings screen, with a context of that module's own. */

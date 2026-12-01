@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/ops",
-  "version": "0.79.3",
+  "version": "0.80.0",
   "description": "Tangle AI operations — a Jaren store's job queue and schedules served to the desktop through the job_queue contract.",
   "license": "MIT",
   "type": "module",
@@ -22,7 +22,7 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@tangleai/os": "0.79.3",
+    "@tangleai/os": "0.80.0",
     "@jarenjs/core": "0.254.0",
     "@jarenjs/contract": "0.254.0",
     "@jarenjs/db": "0.254.0",

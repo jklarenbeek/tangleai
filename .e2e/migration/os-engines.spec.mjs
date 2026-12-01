@@ -1,7 +1,8 @@
 /**
  * Charts and Collections on the desktop, in a real browser. Charts draws a
  * run of the memory loop as it arrives and redraws on another run; its own
- * chart is a JSON document that redraws only when it is a valid definition.
+ * chart is a JSON document that redraws only when it is a valid definition,
+ * and the page scrolls in its window down to it, wide and on a phone.
  * Collections scrolls ten thousand rows held in memory, then the same grid
  * over a SQLite database opened in the page.
  */
@@ -32,6 +33,23 @@ test('Charts draws the points a run measures, and draws them again on another ru
   // the second run's milliseconds are its own: the stacked bars are redrawn from them
   await expect.poll(() => win.locator('[data-chart="stages"] svg').innerHTML()).not.toBe(before);
 });
+
+for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+  test(`at ${viewport.width}×${viewport.height} the Charts page scrolls in its window down to the own chart`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await desktop(page);
+    await page.evaluate(() => window.tangleOs.desktop.open('charts'));
+    const win = page.locator('.tos-window[data-module="charts"]');
+    const scroller = win.locator('.tos-content > .tos-engines');
+    await expect(win.locator('.engines-status')).toHaveAttribute('data-points', /^[1-9]\d*$/, { timeout: 20_000 });
+    expect(await scroller.evaluate(el => el.scrollHeight > el.clientHeight), 'the page is longer than its window').toBe(true);
+    const box = await scroller.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 4000);
+    await expect.poll(() => scroller.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await expect(win.locator('.engines-editor textarea')).toBeInViewport();
+  });
+}
 
 test('the own chart redraws only for a valid definition, and keeps the last one otherwise', async ({ page }) => {
   await desktop(page);
