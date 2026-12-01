@@ -1,5 +1,11 @@
 # @tangleai/os
 
+## 0.84.1
+
+### Patch Changes
+
+- 0.84.0 was committed but never tagged: its language check of the Pages desktop changed after the release was prepared. 0.84.1 carries the same packages with no change in behaviour, and the check now serves a fixed model list instead of reaching the internet.
+
 ## 0.84.0
 
 ### Minor Changes

@@ -1,5 +1,25 @@
 # @tangleai/store
 
+## 0.84.1
+
+### Patch Changes
+
+- @tangleai/config@0.84.1
+  - @tangleai/core@0.84.1
+  - @tangleai/documents@0.84.1
+  - @tangleai/evolve@0.84.1
+  - @tangleai/experiential@0.84.1
+  - @tangleai/forecast@0.84.1
+  - @tangleai/grounding@0.84.1
+  - @tangleai/hera@0.84.1
+  - @tangleai/lightrag@0.84.1
+  - @tangleai/mas@0.84.1
+  - @tangleai/memory@0.84.1
+  - @tangleai/outcomes@0.84.1
+  - @tangleai/research@0.84.1
+  - @tangleai/trace2skill@0.84.1
+  - @tangleai/trading@0.84.1
+
 ## 0.84.0
 
 ### Patch Changes

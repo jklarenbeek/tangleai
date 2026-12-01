@@ -1,13 +1,13 @@
 {
   "$osRelease": "0.1",
-  "version": "0.84.0",
+  "version": "0.84.1",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.84.0.tgz",
-    "size": 348128,
-    "sha256": "09f80a4864581a0b4cb65e33447a199250406c8562688b0b10723ee7743f9a81",
-    "integrity": "sha512-WaQcwxSkwd3vgkaih1Gixd58uhlV3o4nng8qyfqVHpj12bzyLRjMAydDHSlGesP0HILb/kBz4MguX7ycKPI4xA==",
+    "file": "tangleai-os-0.84.1.tgz",
+    "size": 348222,
+    "sha256": "eaa7c956220cf281db19200afc1cc41f726517a9e61ad98e81b3f01384a47a31",
+    "integrity": "sha512-jokPNEeK5KVrJ7br7Tc80hZma2S8N9HPwCv3rF1yL4RUFaYDt9gMU/HzoWwGMkK/ECcYSIJV2m33UHup9Cyzuw==",
     "dependencies": {
       "@jarenjs/core": "0.255.0",
       "@jarenjs/json": "0.255.0",

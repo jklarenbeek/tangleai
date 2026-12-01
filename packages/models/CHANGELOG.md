@@ -1,5 +1,9 @@
 # @tangleai/models
 
+## 0.84.1
+
+No changes in this release.
+
 ## 0.84.0
 
 No changes in this release.

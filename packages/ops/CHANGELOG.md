@@ -1,5 +1,12 @@
 # @tangleai/ops
 
+## 0.84.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tangleai/os@0.84.1
+
 ## 0.84.0
 
 ### Patch Changes

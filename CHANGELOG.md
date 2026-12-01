@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.84.1
+
+0.84.0 was committed but never tagged: its language check of the Pages desktop changed after the release was prepared. 0.84.1 carries the same packages with no change in behaviour, and the check now serves a fixed model list instead of reaching the internet.
+
 ## 0.84.0
 
 A framed application's handlers hear who called, as a shipped module's do: `ctx.caller` is `assistant`, a module id, or `host` for the desktop's own calls. The desktop hands the page one port per caller (a `tangle-os.port` message, taken only from the desktop that connected and only for a contract the page serves), so the page cannot be told a caller by a request. A caller whose port cannot be opened is refused (`OS0103`) rather than heard as the desktop's own call. A file location read through the desktop's Files contract hears the caller that asked, not always `assistant`. A page built before 0.84, or a desktop before 0.84, keeps one port per contract and its handlers hear no caller.
