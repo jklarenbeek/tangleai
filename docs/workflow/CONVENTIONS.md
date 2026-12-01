@@ -58,7 +58,7 @@ Every other workflow file points here instead of restating these.
 | Pages build | `bun apps/pages/build.ts` (+ `.e2e/pages.e2e.mjs`) | when apps/pages or the pipeline document changed |
 | Migrated Pages browsers | `npm run pages:test:browser` against the built site; same Playwright toolchain as desktop, selected by `PLAYWRIGHT_PACKAGE` | when assistant, game or editor hosts change |
 | Instruments | `npm run documents:benchmark`, `npm run benchmark:locomo:census`, `npm run benchmark:locomo:recall`, `npm run benchmark:locomo:qa`, `npm run benchmark:locomo:policy` (keyless; `--live` spends a key and is never a gate) | when a measured claim, a chunker, or a benchmark's corpus changed |
-| Binary | `npm run desktop:compile`, then run `dist/tangle` from a foreign cwd | when the server, static layer or embed script changed |
+| Binary | `npm run desktop:compile`, then `node scripts/release/binary.ts` (runs `dist/tangle` from a foreign cwd). The compile embeds `benchmark/results/research.json` only if it reproduces on this Tangle version and Jaren, so run `npm run benchmark:research` and `npm run benchmark:research:handoff` (~4 min, keyless) after the version bump first | every release, and when the server, static layer or embed script changed |
 
 The change gate over-approximates: a test file runs when the change touches
 its static import closure, a path its code names, or an input declared for it
