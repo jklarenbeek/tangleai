@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync, copyFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:net';
 import { resolve } from 'node:path';
@@ -44,6 +44,8 @@ try {
     assert.ok(response.ok, `Compiled ${path}: HTTP ${response.status}`);
     assert.ok((await response.arrayBuffer()).byteLength > 0);
   }
+  // a fresh checkout (a CI runner on another platform) has no dist/release yet
+  mkdirSync(resolve(ROOT, 'dist/release'), { recursive: true });
   copyFileSync(executable, resolve(ROOT, `dist/release/tangle-${process.platform}-${process.arch}${process.platform === 'win32' ? '.exe' : ''}`));
   console.log('Compiled desktop version, API and embedded assets verified from a foreign directory.');
 } finally {

@@ -9,7 +9,7 @@
  */
 
 import { readResearchReport } from '../apps/desktop/src/research-report.ts';
-import { researchContext, validateResearchReport } from '../benchmark/lib/research.ts';
+import { buildReport, researchContext, validateResearchReport } from '../benchmark/lib/research.ts';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +26,29 @@ for (const name of entries.sort()) {
 
 const bytes = await readFile(join(here, '..', 'benchmark/results/research.json'), 'utf8');
 const researchDocument = JSON.parse(bytes), context = await researchContext(join(here, '..'));
-if (!await validateResearchReport(researchDocument, context)) throw new Error('The research report did not independently reproduce for this binary.');
+if (!await validateResearchReport(researchDocument, context)) {
+  // say what differs, so a platform where it does not reproduce names the part (a source's bytes, Jaren, a row)
+  const json = (value: unknown) => JSON.stringify(value);
+  const recorded = new Map<string, string>(researchDocument.source.files.map((f: any) => [f.path, json(f)]));
+  const current = new Map<string, string>(context.source.files.map((f: any) => [f.path, json(f)]));
+  const sources = [...new Set([...recorded.keys(), ...current.keys()])].filter(path => recorded.get(path) !== current.get(path));
+  const jaren = (suite: any) => json(suite.packages.filter((p: any) => p.name.startsWith('@jarenjs/')));
+  const parts: string[] = [];
+  if (sources.length) parts.push(`sources that differ (${sources.length}): ${sources.slice(0, 8).join(', ')}; first: recorded ${recorded.get(sources[0]) ?? 'none'}, here ${current.get(sources[0]) ?? 'none'}`);
+  if (jaren(researchDocument.suite) !== jaren(context.suite)) parts.push(`Jaren: recorded ${jaren(researchDocument.suite).slice(0, 200)}, here ${jaren(context.suite).slice(0, 200)}`);
+  if (!parts.length) {
+    const rebuilt: any = await buildReport({ context: { ...context, source: researchDocument.source, suite: researchDocument.suite },
+      rows: researchDocument.rows.filter((row: any) => row.state !== 'not-run').map((row: any) => row.id) });
+    const keys = Object.keys(researchDocument).filter(key => json(rebuilt[key]) !== json(researchDocument[key]));
+    parts.push(`rebuilt report differs in: ${keys.join(', ') || 'nothing (the report id or source digest)'}`);
+    for (const key of keys.filter(k => k !== 'reportId').slice(0, 2)) {
+      const a = json(researchDocument[key]), b = json(rebuilt[key]);
+      let at = 0; while (at < a.length && a[at] === b[at]) at++;
+      parts.push(`${key} at ${at}: recorded …${a.slice(Math.max(0, at - 80), at + 120)}… here …${b.slice(Math.max(0, at - 80), at + 120)}…`);
+    }
+  }
+  throw new Error(`The research report did not independently reproduce for this binary. ${parts.join(' | ')}`);
+}
 const research = { bytes, sourceFiles: context.source.files, expectedReportId: researchDocument.reportId };
 const verified = await readResearchReport(async () => research);
 if (!verified.ok) throw new Error(JSON.stringify(verified));
