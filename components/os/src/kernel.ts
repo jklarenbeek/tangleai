@@ -377,13 +377,13 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   const webWindow = options.webBudget?.windowMs ?? 60_000;
   /** Per caller and operation, when each call in the window began. */
   const webSpent = new Map<string, number[]>();
-  /** One location operation for the assistant's reading, refusals answered as values. */
-  async function fileCall(location: string, op: string, input: unknown): Promise<unknown> {
+  /** One location operation for the assistant's reading (or another caller granted Files), refusals answered as values; the location hears who asked. */
+  async function fileCall(caller: string, location: string, op: string, input: unknown): Promise<unknown> {
     const known = kernel.fileLocations().find(l => l.contract === location);
     if (!known || !known.assistant) return { [REFUSED]: { code: 'OS0122', message: `'${location}' is not a file location the assistant may read` } };
     const provider = providers.get(location)?.at(-1);
     if (!provider) return { [REFUSED]: { code: 'OS0102', message: `no module serves '${location}' now` } };
-    try { return fileAnswer(await (provider.clientFor?.('assistant') ?? provider.client).invoke(op, input)); }
+    try { return fileAnswer(await (provider.clientFor?.(caller) ?? provider.client).invoke(op, input)); }
     catch (error: any) { return { [REFUSED]: { code: error?.code ?? 'OS0103', message: String(error?.message ?? error) } }; }
   }
   let dockContract: any = null;
@@ -866,19 +866,19 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
         filesContract ??= compileContract(FILES_CONTRACT as any);
         const client = openLocalClient(filesContract, {
           'files.locations': () => ({ locations: kernel.fileLocations().filter(l => l.assistant && l.served).map(l => ({ location: l.contract, module: l.module, title: l.title })) }),
-          'files.list': (input: any) => fileCall(input.location, 'files.list', { folder: input.folder ?? null, ...(input.cursor ? { cursor: input.cursor } : {}) }),
+          'files.list': (input: any) => fileCall(caller, input.location, 'files.list', { folder: input.folder ?? null, ...(input.cursor ? { cursor: input.cursor } : {}) }),
           'files.search': async ({ location, query }: any) => {
             const where = location ? [location] : kernel.fileLocations().filter(l => l.assistant && l.served).map(l => l.contract);
             const found: (FileEntry & { location: string })[] = [];
             for (const at of where) {
-              const answer: any = await fileCall(at, 'files.search', { query, limit: 50 });
+              const answer: any = await fileCall(caller, at, 'files.search', { query, limit: 50 });
               if (answer[REFUSED]) return answer;
               found.push(...answer.entries.map((e: FileEntry) => ({ ...e, location: at })));
             }
             return { entries: found.slice(0, 100) };
           },
           'files.read': async ({ location, id }: any) => {
-            const answer: any = await fileCall(location, 'files.read', { id });
+            const answer: any = await fileCall(caller, location, 'files.read', { id });
             if (answer[REFUSED]) return answer;
             const entry = answer.entry as FileEntry;
             if (!textual(entry.type) || !answer.data) return { entry, note: `a ${entry.type ?? 'binary'} file of ${entry.size ?? '?'} bytes; only text files are read` };
@@ -1705,13 +1705,33 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       }, { channel: port }) as ServedContract;
     },
 
-    /** Open a client on a port where a module serves one of its contracts, and make it callable. */
-    connectProvider(module: string, contractDoc: unknown, port: any, timeoutMs = 10_000, owner = module): ContractClient {
+    /**
+     * Open a client on a port where a module serves one of its contracts, and make it callable. With `portFor`, each
+     * caller's calls go over a port of their own, opened the first time it calls (the shell hands it to the page), so
+     * the page's handlers hear who called; `port` carries the host's own calls. A caller whose port cannot be opened is
+     * refused (`OS0103`) rather than sent over `port`, where the page would hear the desktop's own call.
+     */
+    connectProvider(module: string, contractDoc: unknown, port: any, timeoutMs = 10_000, owner = module, portFor?: (caller: string) => any): ContractClient {
       mayServe(module, (contractDoc as any)?.id);
       const contract = compileContract(contractDoc as any);
       const client = openPortClientLazily(contract, { channel: port, timeoutMs });
       port.start?.();
-      kernel.provide(module, contractDoc, client, owner);
+      const byCaller = new Map<string, ContractClient>();
+      const clientFor = portFor ? (caller: string): ContractClient => {
+        if (caller === 'host') return client;
+        let own = byCaller.get(caller);
+        if (!own) {
+          const unreachable: ContractClient = { invoke: async () => ({ ok: false, error: { code: 'OS0103', message: `${module} could not be reached for '${caller}'` } }) };
+          let channel: any;
+          try { channel = portFor(caller); } catch { return unreachable; }
+          if (!channel) return unreachable;
+          own = openPortClientLazily(contract, { channel, timeoutMs });
+          channel.start?.();
+          byCaller.set(caller, own);
+        }
+        return own;
+      } : undefined;
+      kernel.provide(module, contractDoc, client, owner, clientFor);
       return client;
     },
 

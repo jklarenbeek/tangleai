@@ -18,8 +18,8 @@ export { STATE_CONTRACT, memoryStore, webStorageStore, contractStore } from './s
 export { APPS_KEY, scopesOf, originOf, isLocalOrigin, consentNeeded } from './consent.ts';
 export type { Consent, InstalledApp } from './consent.ts';
 export type { DesktopStore, StateDocument, StateScope } from './state.ts';
-export { OS_CONTRACT, MODULE_CONTRACT, PROPOSAL_SCHEMA, DECISION_SCHEMA, systemContracts, CONNECT, HELLO, KEY, FOCUS, PROTOCOL } from './contracts.ts';
-export type { ConnectMessage } from './contracts.ts';
+export { OS_CONTRACT, MODULE_CONTRACT, PROPOSAL_SCHEMA, DECISION_SCHEMA, systemContracts, CONNECT, HELLO, KEY, FOCUS, PORT, PROTOCOL } from './contracts.ts';
+export type { ConnectMessage, PortMessage } from './contracts.ts';
 export { DOCK_SCHEMA, emptyDock, dockIcons, folderTitles, normalizeDock, arrangeDock, moveInDock, hideInDock, showInDock, groupInDock, renameDockFolder, dockChanges } from './dock.ts';
 export type { DockLayout, DockFolder, DockIcon, DockView } from './dock.ts';
 export { HEADER_SCHEMA, HEADER_CONTRACT, HEADER_GLYPHS, headerItems, headerFor, activateHeader, duplicateHeaderId, fitHeader } from './header.ts';

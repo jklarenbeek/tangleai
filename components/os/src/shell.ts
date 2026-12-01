@@ -13,7 +13,7 @@ export type { SuiteDocument, JoinResult } from './install-sheet.ts';
 import { isLocalOrigin } from './consent.ts';
 import { originHostProblem } from './shell-origin.ts';
 import { localized, type ModuleManifest } from './manifest.ts';
-import { CONNECT, FOCUS, HELLO, KEY, PROTOCOL, systemContracts, type ConnectMessage } from './contracts.ts';
+import { CONNECT, FOCUS, HELLO, KEY, PORT, PROTOCOL, systemContracts, type ConnectMessage, type PortMessage } from './contracts.ts';
 import { DEFAULT_THEMES, checkTheme, type ThemeDocument } from './theme.ts';
 import { patternBackground } from './wallpaper.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
@@ -289,7 +289,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function connectFrame(w: WindowState, manifest: ModuleManifest, frame: HTMLIFrameElement, entry: Mounted) {
     const targetOrigin = manifest.host.kind === 'origin' ? new URL(manifest.host.url).origin : '*';
     const expected = manifest.host.kind === 'origin' ? targetOrigin : 'null';
-    let deadline: any, notice: HTMLElement | null = null;
+    let deadline: any, notice: HTMLElement | null = null, callers = false;
     /** Close what an earlier connection of this window held. */
     const release = () => {
       kernel.withdraw(manifest.id, w.id);
@@ -330,6 +330,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       if (event.source !== frame.contentWindow || (event.data as any)?.type !== HELLO) return;
       if (event.origin !== expected) { report(new Error(`${manifest.id}: a frame of origin ${event.origin} answered for ${expected}`)); return; }
       win.clearTimeout(deadline);
+      // a page from 0.84 on takes one port per caller, so its handlers hear who called
+      callers = (event.data as any).callers === true;
       // the transport arrives with the first framed window; a failed fetch is this window's failure, and Retry fetches again
       if (!portsLoaded()) {
         loadPorts().then(() => { if (frame.isConnected) connect(); }, (error) => { report(error); if (frame.isConnected) unanswered(); });
@@ -358,8 +360,18 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       os.port1.start();
       const moduleClient = openPortClientLazily(systemContracts().module, { channel: control.port1, timeoutMs: 10_000 });
       control.port1.start();
+      const portFor = (contract: string) => (caller: string) => {
+        const target = frame.contentWindow;
+        if (!target || !entry.connected) return null;
+        const channel = new MessageChannel();
+        entry.ports.push(channel.port1);
+        const message: PortMessage = { type: PORT, protocol: PROTOCOL, contract, caller };
+        try { target.postMessage(message, targetOrigin, [channel.port2]); }
+        catch (error) { report(error); channel.port1.close(); return null; }
+        return channel.port1;
+      };
       for (const { contract, channel } of provided) {
-        try { kernel.connectProvider(manifest.id, contract, channel.port1, 10_000, w.id); }
+        try { kernel.connectProvider(manifest.id, contract, channel.port1, 10_000, w.id, callers ? portFor((contract as any).id) : undefined); }
         catch (error) { report(error); }
       }
       entry.moduleClient = moduleClient;
@@ -380,6 +392,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
         type: CONNECT, protocol: PROTOCOL, module: manifest.id,
         ports: ['os', 'module', ...provided.map(p => p.contract.id)],
         theme: { tokens: theme.tokens, scheme: theme.scheme }, locale, focused: desktop.focus === w.id,
+        ...(callers ? { callers: true } : {}),
         ...(entry.screen !== undefined ? { screen: entry.screen } : {}),
         ...(manifest.host.kind === 'document' ? { document: { app: manifest.host.app, ...(manifest.styles ? { styles: manifest.styles } : {}) } } : {}),
       };

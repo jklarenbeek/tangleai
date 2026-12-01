@@ -1,5 +1,13 @@
 # @tangleai/assistant
 
+## 0.84.0
+
+### Patch Changes
+
+- @tangleai/agents@0.84.0
+  - @tangleai/context@0.84.0
+  - @tangleai/models@0.84.0
+
 ## 0.83.0
 
 ### Minor Changes

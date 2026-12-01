@@ -1,5 +1,11 @@
 # @tangleai/os
 
+## 0.84.0
+
+### Minor Changes
+
+- A framed application's handlers hear who called, as a shipped module's do: `ctx.caller` is `assistant`, a module id, or `host` for the desktop's own calls. The desktop hands the page one port per caller (a `tangle-os.port` message, taken only from the desktop that connected and only for a contract the page serves), so the page cannot be told a caller by a request. A caller whose port cannot be opened is refused (`OS0103`) rather than heard as the desktop's own call. A file location read through the desktop's Files contract hears the caller that asked, not always `assistant`. A page built before 0.84, or a desktop before 0.84, keeps one port per contract and its handlers hear no caller.
+
 ## 0.83.0
 
 ### Minor Changes

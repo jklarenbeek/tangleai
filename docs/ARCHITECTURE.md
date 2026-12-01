@@ -265,10 +265,10 @@ Verified on Linux x64 (full gate, desktop end to end in Chromium and WebKit,
 the compiled binary and WebView). On macOS arm64 the compiled desktop builds,
 starts from outside its checkout and serves its version, API and embedded
 assets, and the compiled document path and WebView lifecycle pass
-(`platforms.yml`, GitHub's `macos-latest`, 2026-12-01). Windows is unverified,
-not known broken: its run builds as far as the compile, where the research
-report the binary embeds recorded a source path with backslashes; 0.83.0
-records it with `/`, and Windows is checked again on that release. Run
+(`platforms.yml`, GitHub's `macos-latest`, 2026-12-01). On Windows x64 the
+same four checks pass (`windows-latest`, 0.83.0, 2026-12-01); the research
+report the binary embeds records its source paths with `/` on every system, so
+it reproduces wherever it is built. Run
 `gh workflow run platforms.yml -f commit=<sha>` for a release.
 
 ## Browser hosts

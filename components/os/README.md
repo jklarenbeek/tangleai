@@ -806,9 +806,11 @@ fits as it is. The package itself depends on Jaren alone.
   the keyboard on "Do not allow" (one sheet at a time). A "no", or no desktop to
   ask, refuses the call (`OS0126`, `OS0127`) with a sentence the model passes on
   rather than retries; reads, and calls of other modules or the shell, are not
-  asked. A shipped module's handler hears who called (`ctx.caller`:
-  `assistant`, a module id, `shell`), so it can mark the assistant's requests to
-  its own server; a mark, never a boundary. `createKernel({ onCall })` hands the
+  asked. A module's handler hears who called (`ctx.caller`: `assistant`, a
+  module id, `shell`), so it can mark the assistant's requests to its own
+  server; a mark, never a boundary. A framed page hears it too: the desktop
+  hands it one port per caller, and the calls the desktop makes for itself
+  come as `host` (a page or desktop before 0.84 hears no caller). `createKernel({ onCall })` hands the
   host every call as the ledger keeps it (`seq`, `at`, `caller`, `contract`,
   `op`, `ok`, `code`, `ms`; never input or result), for an audit of its own.
 - **Joined applications.** An application a person joins (from a suite

@@ -8,10 +8,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { connectToOs, OsConnectError } from '@tangleai/os/module';
 import {
-  CONNECT, HELLO, PROTOCOL, createKernel, systemContracts, checkTheme, DEFAULT_THEMES,
+  CONNECT, HELLO, PORT, PROTOCOL, createKernel, systemContracts, checkTheme, DEFAULT_THEMES,
   emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, minimizeWindow, setViewport, resizeDesktop, isVisible, stacked,
 } from '@tangleai/os';
 import { openPortClient } from '@jarenjs/contract/port';
+import { compileContract } from '@jarenjs/contract';
 
 const RECORDS = { $contract: '0.1', id: 'records', operations: { 'records.search': { kind: 'read', input: { type: 'object', properties: { query: { type: 'string' } } }, output: { type: 'array' } } } };
 
@@ -47,7 +48,7 @@ describe('joining a desktop from a framed page', () => {
       serve: [{ contract: RECORDS, handlers: { 'records.search': ({ query }: any) => [{ name: `found ${query}` }] } }],
       context: () => ({ showing: 'search' }),
     });
-    assert.deepEqual(page.posted, [{ type: HELLO, protocol: PROTOCOL }]);
+    assert.deepEqual(page.posted, [{ type: HELLO, protocol: PROTOCOL, callers: true }]);
 
     const os = new MessageChannel(), control = new MessageChannel(), records = new MessageChannel();
     try {
@@ -80,6 +81,78 @@ describe('joining a desktop from a framed page', () => {
       // a render that failed after boot: the page says so, and the desktop's window hears the reason
       await connection.fail(new Error('the view broke'));
       assert.deepEqual(failures, ['the view broke']);
+      connection.close();
+    } finally { for (const c of [os, control, records]) { c.port1.close(); c.port2.close(); } }
+  });
+
+  it("hears who called over the port the desktop hands each caller, and takes ports only from the desktop that connected", async () => {
+    const page = framedPage();
+    const kernel = createKernel({ assistantGrants: 'all' });
+    kernel.install({ $module: '0.1', id: 'records-app', version: '1.0.0', title: { en: 'Records' }, host: { kind: 'origin', url: 'https://records.example/app' }, provides: [RECORDS] }, 'suite');
+    kernel.install({ $module: '0.1', id: 'linked', version: '1.0.0', title: { en: 'Linked' }, host: { kind: 'origin', url: 'https://linked.example/app' }, requires: [{ contract: 'records' }] }, 'suite');
+    const heard: unknown[] = [];
+    const joined = connectToOs({
+      origins: ['https://desk.example'], host: page.host,
+      serve: [{ contract: RECORDS, handlers: { 'records.search': (_input: any, ctx: any) => { heard.push(ctx?.caller); return [ctx?.caller ?? null]; } } }],
+    });
+    const os = new MessageChannel(), control = new MessageChannel(), records = new MessageChannel();
+    const stray = new MessageChannel(), unknown = new MessageChannel();
+    const handed: MessageChannel[] = [];
+    // what the shell does: a new channel per caller, posted to the page by its parent from the desktop's origin
+    const portFor = (caller: string) => {
+      const channel = new MessageChannel(); handed.push(channel);
+      page.deliver({ source: page.host.parent, origin: 'https://desk.example', data: { type: PORT, protocol: PROTOCOL, contract: 'records', caller }, ports: [channel.port2] });
+      return channel.port1;
+    };
+    try {
+      kernel.serveModule('records-app', os.port1); os.port1.start();
+      const shared = kernel.connectProvider('records-app', RECORDS, records.port1, 5000, 'records-app', portFor);
+      page.deliver({ source: page.host.parent, origin: 'https://desk.example', data: { ...connectMessage('records-app', ['os', 'module', 'records']), callers: true }, ports: [os.port2, control.port2, records.port2] });
+      const connection = await joined;
+      assert.deepEqual(await kernel.call('assistant', 'records', 'records.search', {}), { ok: true, value: ['assistant'] });
+      assert.deepEqual(await kernel.call('linked', 'records', 'records.search', {}), { ok: true, value: ['linked'] });
+      assert.deepEqual(await kernel.call('assistant', 'records', 'records.search', {}), { ok: true, value: ['assistant'] });
+      assert.equal(handed.length, 2, 'one port per caller, opened on its first call');
+      assert.deepEqual((await shared.invoke('records.search', {}) as any).value, ['host'], "the provided port carries the desktop's own calls");
+      // a port from another window or origin, or for a contract the page does not serve, is never served
+      page.deliver({ source: {}, origin: 'https://desk.example', data: { type: PORT, protocol: PROTOCOL, contract: 'records', caller: 'shell' }, ports: [stray.port2] });
+      page.deliver({ source: page.host.parent, origin: 'https://evil.example', data: { type: PORT, protocol: PROTOCOL, contract: 'records', caller: 'shell' }, ports: [stray.port2] });
+      page.deliver({ source: page.host.parent, origin: 'https://desk.example', data: { type: PORT, protocol: PROTOCOL, contract: 'nothing', caller: 'shell' }, ports: [unknown.port2] });
+      const strayClient: any = openPortClient(compileContract(RECORDS as any), { channel: stray.port1, timeoutMs: 300 }); stray.port1.start();
+      assert.equal((await strayClient.invoke('records.search', {})).error?.code, 'JC2072', 'nothing answers on a refused port: the call times out');
+      assert.deepEqual(heard, ['assistant', 'linked', 'assistant', 'host']);
+      strayClient.close?.();
+      connection.close();
+    } finally { for (const c of [os, control, records, stray, unknown, ...handed]) { c.port1.close(); c.port2.close(); } }
+  });
+
+  it("refuses a caller whose port cannot be opened, rather than send its call as the desktop's own", async () => {
+    const kernel = createKernel({ assistantGrants: 'all' });
+    kernel.install({ $module: '0.1', id: 'records-app', version: '1.0.0', title: { en: 'Records' }, host: { kind: 'origin', url: 'https://records.example/app' }, provides: [RECORDS] }, 'suite');
+    const records = new MessageChannel();
+    try {
+      kernel.connectProvider('records-app', RECORDS, records.port1, 300, 'records-app', () => null);
+      const outcome: any = await kernel.call('assistant', 'records', 'records.search', {});
+      assert.equal(outcome.ok, false);
+      assert.equal(outcome.error.code, 'OS0103');
+    } finally { records.port1.close(); records.port2.close(); }
+  });
+
+  it("serves an older desktop's calls without a caller, as before", async () => {
+    const page = framedPage();
+    const kernel = createKernel({ assistantGrants: 'all' });
+    kernel.install({ $module: '0.1', id: 'records-app', version: '1.0.0', title: { en: 'Records' }, host: { kind: 'origin', url: 'https://records.example/app' }, provides: [RECORDS] }, 'suite');
+    const joined = connectToOs({
+      origins: ['https://desk.example'], host: page.host,
+      serve: [{ contract: RECORDS, handlers: { 'records.search': (_input: any, ctx: any) => [ctx?.caller ?? null] } }],
+    });
+    const os = new MessageChannel(), control = new MessageChannel(), records = new MessageChannel();
+    try {
+      kernel.serveModule('records-app', os.port1); os.port1.start();
+      kernel.connectProvider('records-app', RECORDS, records.port1, 5000);
+      page.deliver({ source: page.host.parent, origin: 'https://desk.example', data: connectMessage('records-app', ['os', 'module', 'records']), ports: [os.port2, control.port2, records.port2] });
+      const connection = await joined;
+      assert.deepEqual(await kernel.call('assistant', 'records', 'records.search', {}), { ok: true, value: [null] });
       connection.close();
     } finally { for (const c of [os, control, records]) { c.port1.close(); c.port2.close(); } }
   });

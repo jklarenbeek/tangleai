@@ -9,11 +9,21 @@
 import type { MenuDocument, MenuPoint } from './menu.ts';
 import { compileContract } from '@jarenjs/contract';
 import { servePort, openPortClient } from '@jarenjs/contract/port';
-import { CONNECT, FOCUS, HELLO, PROTOCOL, systemContracts, type ConnectMessage } from './contracts.ts';
+import { CONNECT, FOCUS, HELLO, PORT, PROTOCOL, systemContracts, type ConnectMessage, type PortMessage } from './contracts.ts';
 import type { Header, HeaderActivation } from './header.ts';
 import { applyTheme, applyLocale } from './apply.ts';
 
-export type ModuleHandlers = Record<string, (input: any) => unknown>;
+/**
+ * A served contract's handlers. The context carries `caller`: who asked (`assistant`, a module id, or `host` for the
+ * desktop's own calls), told by the desktop over the port it handed out, never by the request; absent on a desktop
+ * before 0.84. A mark, never a boundary: the person's session and rights are the boundary.
+ */
+export type ModuleHandlers = Record<string, (input: any, ctx?: any) => unknown>;
+/** Bind handlers to one caller: each hears it as `ctx.caller`. */
+function withCaller(handlers: ModuleHandlers, caller: string | undefined): ModuleHandlers {
+  if (caller === undefined) return handlers;
+  return Object.fromEntries(Object.entries(handlers).map(([op, handler]) => [op, (input: any, ctx: any) => handler(input, Object.freeze({ ...ctx, caller }))]));
+}
 /** A file the person opened with a module. */
 export type OpenedFile = { name: string, type: string, data?: string, url?: string, source?: { location: string, id: string } };
 export type ConnectOptions = {
@@ -183,15 +193,35 @@ export function connectToOs(options: ConnectOptions): Promise<OsConnection> {
       }, { channel: named.get('module') });
       disposers.push(() => (moduleServer as any)?.close?.());
       named.get('module')?.start?.();
+      // on a desktop that hands each caller its own port, the provided ports carry the desktop's own calls
+      const servedById = new Map<string, { contract: any, handlers: ModuleHandlers }>();
       for (const served of options.serve ?? []) {
         const contract = compileContract(served.contract as any);
         const id = (contract as any).doc?.id ?? (served.contract as any).id;
+        servedById.set(id, { contract, handlers: served.handlers });
         const port = named.get(id);
         if (!port) continue;
-        const server = servePort(contract, served.handlers as any, { channel: port });
+        const server = servePort(contract, withCaller(served.handlers, data.callers === true ? 'host' : undefined) as any, { channel: port });
         port.start?.();
         disposers.push(() => (server as any)?.close?.());
       }
+      // one caller's port: only from the desktop that connected, for a contract this page serves
+      const connectedFrom = event.origin;
+      const onPort = (portEvent: any) => {
+        const message = portEvent?.data as PortMessage;
+        if (message?.type !== PORT || message.protocol !== PROTOCOL) return;
+        if (portEvent.source !== host.parent || portEvent.origin !== connectedFrom) return;
+        const port = portEvent.ports?.[0];
+        const served = servedById.get(message.contract);
+        if (!port) return;
+        if (!served || typeof message.caller !== 'string' || !message.caller) { port.close?.(); return; }
+        const server = servePort(served.contract, withCaller(served.handlers, message.caller) as any, { channel: port });
+        port.start?.();
+        ports.push(port);
+        disposers.push(() => (server as any)?.close?.());
+      };
+      host.addEventListener('message', onPort);
+      disposers.push(() => host.removeEventListener('message', onPort));
       const osPort = named.get('os');
       const client = openPortClient(os, { channel: osPort, timeoutMs: options.timeoutMs ?? 30_000 });
       osPort?.start?.();
@@ -268,6 +298,6 @@ export function connectToOs(options: ConnectOptions): Promise<OsConnection> {
     if (options.connectTimeoutMs !== undefined)
       timer = setTimeout(() => { settle(); reject(new OsConnectError('OS0401', `no desktop answered within ${options.connectTimeoutMs} ms`)); }, options.connectTimeoutMs);
     // announce this page; the shell answers with the ports
-    host.parent?.postMessage?.({ type: HELLO, protocol: PROTOCOL }, '*');
+    host.parent?.postMessage?.({ type: HELLO, protocol: PROTOCOL, callers: true }, '*');
   });
 }

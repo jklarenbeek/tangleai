@@ -80,15 +80,11 @@ Tangle, the shared product suite, then the products.
   as an operation whose report is kept by identity, the breaking-change gate on
   the surface's shape and named profile selection all shipped; what they do is
   described in [ARCHITECTURE.md](ARCHITECTURE.md) §"The operator control plane"
-  and §"Configuration identity". *Wanted:* the two ends still open.
-  (1) **Windows verification of the compiled desktop.** macOS arm64 passes
-  `platforms.yml` (build, start from outside the checkout, the compiled document
-  path, the WebView lifecycle); Windows reaches the compile and is unverified,
-  not known broken, until a release's run passes. *Closes on:* `platforms.yml`
-  green on `windows-latest`. (2) **A report tier that may spend.**
-  The runner registers keyless instruments only, and a run supplying a budget is
-  refused before any child starts — the seam is declared with no spend path
-  behind it. A tier that may call a paid provider needs its own authorization,
+  and §"Configuration identity"; the compiled desktop passes `platforms.yml` on
+  macOS arm64 and Windows x64. *Wanted:* the one end still open, **a report
+  tier that may spend.** The runner registers keyless instruments only, and a
+  run supplying a budget is refused before any child starts — the seam is
+  declared with no spend path behind it. A tier that may call a paid provider needs its own authorization,
   its own ceiling and its own evidence before it exists.
   *Constraint — the content rule:* every surface shows only what a run actually
   did; no benchmark claim reaches a surface before the matrix above has put a

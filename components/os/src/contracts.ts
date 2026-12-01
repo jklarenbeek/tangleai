@@ -232,6 +232,12 @@ export const HELLO = 'tangle-os.hello';
 export const FOCUS = 'tangle-os.focus';
 /** A desktop shortcut pressed inside a frame. */
 export const KEY = 'tangle-os.key';
+/**
+ * The shell hands a framed page one more port for a contract it serves: the calls of one caller (a module id or
+ * `assistant`) come over it, so the page's handlers hear who called. Sent only to a page whose hello said `callers`.
+ */
+export const PORT = 'tangle-os.port';
+export type PortMessage = { type: typeof PORT, protocol: typeof PROTOCOL, contract: string, caller: string };
 export const PROTOCOL = 1;
 export type ConnectMessage = {
   type: typeof CONNECT;
@@ -245,6 +251,8 @@ export type ConnectMessage = {
   screen?: string;
   /** Whether the window is the desktop's focused one as it connects (absent before 0.82: take it as focused). */
   focused?: boolean;
+  /** Each caller's calls come over a port of their own (`PORT` messages); the provided ports carry the host's own calls. Absent before 0.84. */
+  callers?: boolean;
   /** Only for a document module: what the module host boots. */
   document?: { app: Record<string, unknown>, styles?: string, provides?: unknown[] };
 };

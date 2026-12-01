@@ -324,6 +324,18 @@ test("the person reads and answers what the assistant asks to change, and a no i
   await desktopWorks(page);
 });
 
+test('a framed application hears who called it over the port the desktop hands each caller', async ({ page }) => {
+  await host(page, 'modules=1&framed=1&callers=1', { width: 1280, height: 800 });
+  const echo = await page.evaluate(() => window.harness.desktop.open('echo-app'));
+  const body = page.frameLocator(`.tos-window[data-window="${echo}"] iframe`).locator('body');
+  await expect(body).toHaveAttribute('data-joined', 'yes');
+  const say = (caller) => page.evaluate(async (c) => (await window.harness.kernel.call(c, 'echo', 'echo.say', { text: 'hi' })).ok, caller);
+  expect(await say('assistant')).toBe(true);
+  expect(await say('shell')).toBe(true);
+  expect(await say('assistant')).toBe(true);
+  await expect(body).toHaveAttribute('data-callers', 'assistant,shell,assistant');
+});
+
 test('each window hears when it takes the focus and when another does, a shipped and a framed one alike', async ({ page }) => {
   await host(page, 'modules=1&framed=1', { width: 1280, height: 800 });
   const screen = await page.evaluate(() => window.harness.desktop.open('screen-1'));

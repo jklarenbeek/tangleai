@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.84.0
+
+A framed application's handlers hear who called, as a shipped module's do: `ctx.caller` is `assistant`, a module id, or `host` for the desktop's own calls. The desktop hands the page one port per caller (a `tangle-os.port` message, taken only from the desktop that connected and only for a contract the page serves), so the page cannot be told a caller by a request. A caller whose port cannot be opened is refused (`OS0103`) rather than heard as the desktop's own call. A file location read through the desktop's Files contract hears the caller that asked, not always `assistant`. A page built before 0.84, or a desktop before 0.84, keeps one port per contract and its handlers hear no caller.
+
 ## 0.83.0
 
 The person decides what the assistant changes. `createKernel({ assistantConfirm: 'commands' })` asks before the assistant runs a module's `command` operation: a sheet names the application, the operation's documented purpose and the input as fields its schema labels, the keyboard starts on "Do not allow", and several asks wait their turn. A "no", or no desktop to ask, refuses the call (`OS0126`, `OS0127`) with a sentence the model passes on instead of retrying. A shipped module's handlers hear who called (`ctx.caller`), so a module can mark the assistant's requests to its own server. `createKernel({ onCall })` hands the host every call as the ledger keeps it, never its input or result, for an audit of its own. New text keys: `confirm/title`, `confirm/what`, `confirm/lead`, `confirm/more`, `confirm/nothing`, `confirm/deny`, `confirm/allow`.

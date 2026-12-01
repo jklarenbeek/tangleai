@@ -28,7 +28,19 @@ async function section(page, id) {
   await page.locator(`.tos-settings-nav [data-section="${id}"]`).click();
 }
 
+/** The one model the providers' lists offer here: the desktop's sentences are checked, not today's catalogue. */
+const MODEL = { id: 'example/model', name: 'Example: Model' };
+/** Nothing leaves the test server: a provider's model list is this fixed one, every other outside request is refused. */
+async function offline(page) {
+  await page.route((url) => url.hostname !== '127.0.0.1' && url.hostname !== 'localhost', (route) => {
+    if (new URL(route.request().url()).pathname.endsWith('/models'))
+      return route.fulfill({ json: { data: [{ ...MODEL, context_length: 8000, pricing: { prompt: '0', completion: '0' }, supported_parameters: ['tools'] }] } });
+    return route.abort();
+  });
+}
+
 async function desktop(page, query) {
+  await offline(page);
   await page.addInitScript(() => localStorage.setItem('tangle-os-welcomed', '1'));
   await page.goto(`/?${query}`);
   await page.waitForFunction(() => window.tangleOs?.kernel);
@@ -66,6 +78,7 @@ test('every sentence of the Pages desktop comes from a catalogue: a sentinel pac
       // a section's title is a localized text whose English half stays English under the sentinel
       ...Object.entries(pagesMessagesEn).filter(([k, v]) => typeof v === 'string' && k.endsWith('/title')).map(([, v]) => v),
       ...await intlNames(page, 'en'),
+      MODEL.name, MODEL.id,
     ]);
     const stray = found.filter(t => !t.includes('⟦') && !owned.has(t) && !/\d/.test(t) && !/^(Tangle( OS)?|Jaren|OpenRouter|Venice|Ollama|LM Studio|Anthropic|[•·×—–\-+/:,.()✓✕★☆…]+)$/.test(t));
     expect.soft(stray, `section ${id}`).toEqual([]);
@@ -96,6 +109,7 @@ for (const lang of ['ar', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'tr', 
 
 test('one choice reaches the assistant and Jaren\'s applications too, and the picker outranks a link\'s language', async ({ page }) => {
   const assistant = Object.values(await import('../../components/assistant/src/messages/de.ts'))[0];
+  await offline(page);
   await page.addInitScript(() => localStorage.setItem('tangle-os-welcomed', '1'));
   await page.goto('/?lang=de');
   await page.waitForFunction(() => window.tangleOs?.kernel);

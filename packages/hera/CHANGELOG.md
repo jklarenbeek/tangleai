@@ -1,5 +1,19 @@
 # @tangleai/hera
 
+## 0.84.0
+
+### Patch Changes
+
+- @tangleai/agents@0.84.0
+  - @tangleai/config@0.84.0
+  - @tangleai/context@0.84.0
+  - @tangleai/documents@0.84.0
+  - @tangleai/gmpl@0.84.0
+  - @tangleai/mas@0.84.0
+  - @tangleai/memory@0.84.0
+  - @tangleai/models@0.84.0
+  - @tangleai/outcomes@0.84.0
+
 ## 0.83.0
 
 ### Patch Changes

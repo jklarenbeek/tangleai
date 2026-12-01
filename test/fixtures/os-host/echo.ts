@@ -33,9 +33,11 @@ async function showHeader() {
   });
 }
 sessionStorage.setItem('loads', String(loaded));
+/** Who called `echo.say`, in order, where the test reads it (`-` for a desktop that does not say). */
+const heard = (caller: unknown) => { const list = document.body.dataset.callers ? document.body.dataset.callers.split(',') : []; document.body.dataset.callers = [...list, typeof caller === 'string' ? caller : '-'].join(','); };
 // two proposals for the person: one it carries out, one whose revision moved
 connectToOs({
-  origins: 'parent', presentation: 'none', serve: [{ contract: ECHO, handlers: { 'echo.say': ({ text }: any) => ({ text, loaded }) } }, ...(withFiles ? [{ contract: fileLocationContract('echo_files'), handlers: serveFileLocation(ECHO_FILES) as any }] : [])],
+  origins: 'parent', presentation: 'none', serve: [{ contract: ECHO, handlers: { 'echo.say': ({ text }: any, ctx: any) => { heard(ctx?.caller); return { text, loaded }; } } }, ...(withFiles ? [{ contract: fileLocationContract('echo_files'), handlers: serveFileLocation(ECHO_FILES) as any }] : [])],
   // every use of the header bar is written down where the test reads it; the page owns the state and sets it again
   onHeader: (activation) => {
     const used = JSON.parse(document.body.dataset.used ?? '[]');

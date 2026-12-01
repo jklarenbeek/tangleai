@@ -21,6 +21,7 @@
  *   ?state=server  the desktop's state kept by the test server (POST /state/<op>)
  *   ?till=1      a shipped screen "Till" whose window asks for the whole screen (`window.fullscreen`)
  *   ?confirm=1   a shipped "Stock" serving `stock.adjust` (a command); the assistant's commands need the person's yes
+ *   ?callers=1   the assistant is granted Echo's contract (Echo writes who called it into its page)
  *   ?flaky=1     a shipped screen "Flaky" drawn by Jaren's app runtime whose view throws once its counter
  *                is clicked: a render that fails after boot (its window says so through `context.fail`)
  *   ?broken=1    a shipped screen "Broken" whose mount draws half its content, listens for
@@ -88,6 +89,7 @@ const echoFlags = [withHeader && 'header', withFiles && 'files', withPause && 'p
 const echoQuery = echoFlags.length ? `?${echoFlags.join('&')}` : '';
 const withDock = query.get('dock') === '1';
 const withConfirm = query.get('confirm') === '1';
+const withCallers = query.get('callers') === '1';
 // ?state=server keeps the desktop's state on the test server (as an application keeps it in its database)
 const serverState = query.get('state') === 'server';
 const httpClient = { invoke: async (op: string, input: unknown) => {
@@ -99,7 +101,7 @@ const state = serverState ? contractStore(httpClient) : withDock ? webStorageSto
 // the kernel's job queue is the scripted one below once `?jobs=` sets it up (its decisions, Run again, call it)
 let fixtureJobs: JobQueue = unconfiguredJobQueue();
 const delegatingJobs = new Proxy({} as JobQueue, { get: (_t, op: string) => op === 'scopes' ? (fixtureJobs as any).scopes?.bind(fixtureJobs) : (input: unknown) => (fixtureJobs as any)[op](input) });
-const kernel = createKernel({ jobs: delegatingJobs, ...(withHeader || withDock || withFiles || withConfirm ? { assistantGrants: [...(withHeader ? ['tangle_os_header.*'] : []), ...(withDock ? ['tangle_os_dock.*'] : []), ...(withFiles ? ['tangle_os_files.*', 'tangle_os_files_browser.*', 'echo_files.*'] : []), ...(withConfirm ? ['stock.*'] : [])] } : {}), ...(withConfirm ? { assistantConfirm: 'commands' as const } : {}), ...(state ? { state } : {}) });
+const kernel = createKernel({ jobs: delegatingJobs, ...(withHeader || withDock || withFiles || withConfirm || withCallers ? { assistantGrants: [...(withHeader ? ['tangle_os_header.*'] : []), ...(withDock ? ['tangle_os_dock.*'] : []), ...(withFiles ? ['tangle_os_files.*', 'tangle_os_files_browser.*', 'echo_files.*'] : []), ...(withConfirm ? ['stock.*'] : []), ...(withCallers ? ['echo.*'] : [])] } : {}), ...(withConfirm ? { assistantConfirm: 'commands' as const } : {}), ...(state ? { state } : {}) });
 const screens: string[] = [];
 const visibility: Record<string, boolean[]> = {};
 /** Per window, whether it was focused at mount and each change since (`context.onFocus`). */

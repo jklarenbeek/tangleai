@@ -38,7 +38,7 @@ async function join(connectToOs, label) {
   kernel.install({ $module: '0.1', id: 'records-app', version: '1.0.0', title: { en: 'Records' }, host: { kind: 'origin', url: 'https://records.example/app' }, provides: [RECORDS] }, 'suite');
   const page = framedPage();
   const joined = connectToOs({ origins: ['https://desk.example'], host: page.host, serve: [{ contract: RECORDS, handlers: { 'records.search': ({ query }) => [{ name: `${label} ${query}` }] } }] });
-  assert.deepEqual(page.posted, [{ type: HELLO, protocol: PROTOCOL }], `${label}: the page announces the protocol`);
+  assert.deepEqual(page.posted, [{ type: HELLO, protocol: PROTOCOL, callers: true }], `${label}: the page announces the protocol`);
   const os = new MessageChannel(), control = new MessageChannel(), records = new MessageChannel();
   try {
     kernel.serveModule('records-app', os.port1); os.port1.start();

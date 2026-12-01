@@ -1,5 +1,11 @@
 # @tangleai/core
 
+## 0.84.0
+
+### Patch Changes
+
+- @tangleai/context@0.84.0
+
 ## 0.83.0
 
 ### Patch Changes
