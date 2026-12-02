@@ -1,13 +1,13 @@
 {
   "$osRelease": "0.1",
-  "version": "0.84.1",
+  "version": "0.85.0",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.84.1.tgz",
-    "size": 348222,
-    "sha256": "eaa7c956220cf281db19200afc1cc41f726517a9e61ad98e81b3f01384a47a31",
-    "integrity": "sha512-jokPNEeK5KVrJ7br7Tc80hZma2S8N9HPwCv3rF1yL4RUFaYDt9gMU/HzoWwGMkK/ECcYSIJV2m33UHup9Cyzuw==",
+    "file": "tangleai-os-0.85.0.tgz",
+    "size": 352257,
+    "sha256": "8783b7afe3f5226e9f273c18987824ef7109c52107532002372c9e8ce3da00c7",
+    "integrity": "sha512-GO5PIFNTnNS2p1gbyrF7OmrkWuBbBQUtr0BAoUvp5A48LOBNkX3sAAB8TjGeDvCTWJnw09bylftBdpfkS8vg+w==",
     "dependencies": {
       "@jarenjs/core": "0.255.0",
       "@jarenjs/json": "0.255.0",
@@ -31,6 +31,7 @@
       "./testing",
       "./authoring",
       "./formula",
+      "./notices",
       "./messages",
       "./messages/ar",
       "./messages/de",

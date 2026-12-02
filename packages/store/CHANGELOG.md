@@ -1,5 +1,26 @@
 # @tangleai/store
 
+## 0.85.0
+
+### Patch Changes
+
+- 1e6b5c7: Show how an application runs the MAS store, the run log and the background runtime on its own SQLite file: its collections beside Tangle's, a name both declare refused, and one host transaction that commits the host's rows and Tangle's together or not at all (begun with `mode: 'immediate'`).
+- @tangleai/config@0.85.0
+  - @tangleai/core@0.85.0
+  - @tangleai/documents@0.85.0
+  - @tangleai/evolve@0.85.0
+  - @tangleai/experiential@0.85.0
+  - @tangleai/forecast@0.85.0
+  - @tangleai/grounding@0.85.0
+  - @tangleai/hera@0.85.0
+  - @tangleai/lightrag@0.85.0
+  - @tangleai/mas@0.85.0
+  - @tangleai/memory@0.85.0
+  - @tangleai/outcomes@0.85.0
+  - @tangleai/research@0.85.0
+  - @tangleai/trace2skill@0.85.0
+  - @tangleai/trading@0.85.0
+
 ## 0.84.1
 
 ### Patch Changes

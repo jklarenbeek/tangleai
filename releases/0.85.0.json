@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "version": "0.85.0",
+  "baseVersion": "0.84.1",
+  "baseCommit": "ded8a778e04f1aad437973410d119b082447584b",
+  "preparationCommit": "4073cdb210ce35e4af4b30a4104bc541f5f9a73e",
+  "initial": false,
+  "inputHash": "ba0a7dac2053e3f575c31a3edf450cbeb2efba75147c9671051db953d7266fae",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/store",
+          "type": "patch"
+        }
+      ],
+      "summary": "Show how an application runs the MAS store, the run log and the background runtime on its own SQLite file: its collections beside Tangle's, a name both declare refused, and one host transaction that commits the host's rows and Tangle's together or not at all (begun with `mode: 'immediate'`).",
+      "id": "host-own-database"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "A host opens a running singleton at an address and it hears the screen (`desktop.open(module, screen)`), the Settings pane says which module's section it shows (`data-module`, as a window's root does) so a host scopes an application's stylesheet there too, and text fields, selects and text areas draw their edge in a new `--control-border` token, set at 3:1 or more in every shipped theme and scheme.\n\nA host shows its own notices over the desktop with `hostNotices(node)` from the new opt-in entry `@tangleai/os/notices`: quiet or urgent, with up to two actions and a Dismiss, stacked with the desktop's own notices in one column, which now sits in the lower corner above the dock's strip, so no notice covers a window's title bar or the dock.",
+      "id": "host-wants"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.85.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.85.0"
+    }
+  ]
+}
