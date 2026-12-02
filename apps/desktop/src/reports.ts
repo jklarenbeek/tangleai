@@ -31,8 +31,10 @@ import { createFrameSink, type FrameSink } from './frames.ts';
 import { isAdmissionRefusal, issue, type DesktopIssue } from './issues.ts';
 import {
   createReportScratch,
+  spendRefusal,
   type InstrumentRegistration,
   type InstrumentRunner,
+  type InstrumentSpend,
 } from './instruments.ts';
 
 /** The bounded admission every report run — however it was asked for — goes through. */
@@ -83,6 +85,20 @@ export interface ReportDetail extends ReportSummary {
   document: Record<string, unknown>;
 }
 
+/**
+ * What a budgeted run spent, as its own document says: the budget it was
+ * given and the host's ceiling, the model and the requests the instrument
+ * reports. A run that left no document (failed, killed, cancelled) spent an
+ * unknown amount up to its budget: `calls` and `model` are then null, never 0.
+ */
+export interface ReportSpend {
+  budget: number;
+  ceiling: number;
+  pinnedModel: string;
+  model: string | null;
+  calls: number | null;
+}
+
 /** What a report run answers: addresses, an exit code and counted refusals. */
 export interface ReportReceipt {
   runId: string;
@@ -90,7 +106,12 @@ export interface ReportReceipt {
   stored: 'new' | 'unchanged' | 'none';
   exitCode: number | null;
   issues: DesktopIssue[];
+  /** Present on a budgeted run only. */
+  spend?: ReportSpend;
 }
+
+/** An instrument as the surface lists it: a spending one says its pinned model, this host's ceiling and whether it can spend now. */
+export type ListedInstrument = InstrumentRegistration & { spend?: { model: string, ceiling: number | null, ready: boolean, reason: string | null } };
 
 export type ReportRunOutcome =
   | { ok: true, receipt: ReportReceipt }
@@ -98,7 +119,7 @@ export type ReportRunOutcome =
 
 export interface ReportService {
   /** What THIS host registered, and why it registered nothing when it did not. */
-  instruments(): { instruments: InstrumentRegistration[], issues: DesktopIssue[] };
+  instruments(): { instruments: ListedInstrument[], issues: DesktopIssue[] };
   run(input: { id: string, budget?: unknown }): Promise<ReportRunOutcome>;
   list(input?: { instrument?: string, limit?: number }): Promise<{ rows: ReportSummary[] }>;
   get(reportId: string): Promise<ReportDetail | null>;
@@ -119,10 +140,17 @@ export interface ReportSeams {
   /** Monotonic milliseconds, for the admission deadline and the progress window. */
   ticks?: () => number;
   deadlineMs?: number;
+  /**
+   * The spend this host authorizes: the most requests one budgeted run may
+   * make. Absent, no run may spend, whatever the instruments could do.
+   */
+  spend?: { ceiling: number };
+  /** The environment a run's key check reads (this process's by default). */
+  env?: NodeJS.ProcessEnv;
 }
 
 const NO_RUNNER = 'this build registers no instrument: the measurement workspace is not part of the binary';
-const BUDGET_REFUSED = 'no registered instrument accepts spend; a report is keyless and is never a gate';
+const NO_SPEND = 'this host authorizes no spend: a report runs keyless unless the host sets a ceiling';
 const REPORT_BUSY_DETAIL = 'a report is already running and the queue behind it is full';
 
 const utf8Bytes = (text: string): number => new TextEncoder().encode(text).length;
@@ -222,7 +250,7 @@ export function createReportService(seams: ReportSeams): ReportService {
    * — the store would refuse such a key, and a refused write must not
    * reach a caller as a fault.
    */
-  async function documentOf(files: readonly string[]): Promise<{ document: Record<string, unknown>, bytes: number } | { reason: string }> {
+  async function documentOf(files: readonly string[], identified: boolean): Promise<{ document: Record<string, unknown>, bytes: number } | { reason: string }> {
     let unreadable = 0;
     for (const path of files) {
       if (!path.endsWith('.json')) continue;
@@ -235,13 +263,32 @@ export function createReportService(seams: ReportSeams): ReportService {
         if (typeof parsed.reportId === 'string' && DIGEST.test(parsed.reportId)) {
           return { document: parsed, bytes: utf8Bytes(text) };
         }
+        // a spending instrument's document carries no identity of its own: it is filed under the same recipe
+        // (the canonical digest without the identity member), so a read verifies it as it verifies every other
+        if (!identified && parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.reportId === undefined) {
+          return { document: { ...parsed, reportId: await recomputeReportId(parsed) }, bytes: utf8Bytes(text) };
+        }
       } catch { unreadable += 1; }
     }
     return { reason: `the instrument produced no document carrying its own identity (${files.length} files, ${unreadable} unreadable)` };
   }
 
   /** One admitted report run, from its row to its terminal frame. */
-  async function pass(instrument: InstrumentRunner, registration: InstrumentRegistration): Promise<ReportReceipt> {
+  /** What a budgeted run spent, from its document when it left one. */
+  function spendOf(registration: InstrumentRegistration, spend: InstrumentSpend, ceiling: number, document: Record<string, unknown> | null): ReportSpend | undefined {
+    if (registration.keyless) return undefined;
+    const at = (pointer: string): unknown => pointer.split('/').slice(1).reduce<unknown>((value, key) =>
+      value !== null && typeof value === 'object' ? (value as Record<string, unknown>)[key.replace(/~1/g, '/').replace(/~0/g, '~')] : undefined, document);
+    const calls = document === null ? undefined : at(registration.live.spentAt);
+    const model = document === null ? undefined : at(registration.live.modelAt);
+    return {
+      budget: spend.maxCalls, ceiling, pinnedModel: registration.live.model,
+      model: typeof model === 'string' ? model : null,
+      calls: Number.isSafeInteger(calls) && (calls as number) >= 0 ? calls as number : null,
+    };
+  }
+
+  async function pass(instrument: InstrumentRunner, registration: InstrumentRegistration, spend?: InstrumentSpend): Promise<ReportReceipt> {
     const run = await runLog.startRun('report');
     const controller = new AbortController();
     inflight.set(run.id, controller);
@@ -254,7 +301,10 @@ export function createReportService(seams: ReportSeams): ReportService {
         signal: controller.signal,
         deadlineMs,
         onLine: (line, stream) => progress.push(line, stream),
+        ...(spend !== undefined ? { spend } : {}),
       });
+      const ceiling = seams.spend?.ceiling ?? 0;
+      const spent = (document: Record<string, unknown> | null) => spend === undefined ? {} : { spend: spendOf(registration, spend, ceiling, document) };
       const counted = progress.close();
       const base = {
         instrument: registration.id,
@@ -269,18 +319,18 @@ export function createReportService(seams: ReportSeams): ReportService {
         const cancelled = controller.signal.aborted;
         const drained = await frames.drain();
         await runLog.finishRun(run.id, cancelled ? 'cancelled' : 'error', {
-          ...base, killed: outcome.killed, reason: outcome.reason, files: 0, frameRefusals: drained.refused,
+          ...base, killed: outcome.killed, reason: outcome.reason, files: 0, frameRefusals: drained.refused, ...spent(null),
         });
-        return { runId: run.id, reportId: null, stored: 'none', exitCode: outcome.exitCode, issues: refusalIssues(drained.refused) };
+        return { runId: run.id, reportId: null, stored: 'none', exitCode: outcome.exitCode, issues: refusalIssues(drained.refused), ...spent(null) };
       }
 
-      const produced = await documentOf(outcome.files);
+      const produced = await documentOf(outcome.files, registration.keyless);
       if (!('document' in produced)) {
         const drained = await frames.drain();
         await runLog.finishRun(run.id, 'error', {
-          ...base, killed: false, reason: produced.reason, files: outcome.files.length, frameRefusals: drained.refused,
+          ...base, killed: false, reason: produced.reason, files: outcome.files.length, frameRefusals: drained.refused, ...spent(null),
         });
-        return { runId: run.id, reportId: null, stored: 'none', exitCode: 0, issues: refusalIssues(drained.refused) };
+        return { runId: run.id, reportId: null, stored: 'none', exitCode: 0, issues: refusalIssues(drained.refused), ...spent(null) };
       }
 
       const reportId = String(produced.document.reportId);
@@ -313,9 +363,9 @@ export function createReportService(seams: ReportSeams): ReportService {
       });
       const drained = await frames.drain();
       await runLog.finishRun(run.id, 'ok', {
-        ...base, killed: false, reportId, stored, files: outcome.files.length, bytes: produced.bytes, frameRefusals: drained.refused,
+        ...base, killed: false, reportId, stored, files: outcome.files.length, bytes: produced.bytes, frameRefusals: drained.refused, ...spent(produced.document),
       });
-      return { runId: run.id, reportId, stored, exitCode: 0, issues: refusalIssues(drained.refused) };
+      return { runId: run.id, reportId, stored, exitCode: 0, issues: refusalIssues(drained.refused), ...spent(produced.document) };
     } catch (error) {
       // a worker that died still has to end its run: a row left running
       // is a run nobody can watch, resume or cancel
@@ -340,16 +390,18 @@ export function createReportService(seams: ReportSeams): ReportService {
   return {
     instruments() {
       if (runner === undefined) return { instruments: [], issues: [issue('TDSK1008', '/host', NO_RUNNER)] };
-      return { instruments: runner.list(), issues: [] };
+      const env = seams.env ?? process.env;
+      return {
+        instruments: runner.list().map((registration): ListedInstrument => {
+          if (registration.keyless) return registration;
+          const reason = seams.spend === undefined ? NO_SPEND : spendRefusal(registration, env);
+          return { ...registration, spend: { model: registration.live.model, ceiling: seams.spend?.ceiling ?? null, ready: reason === null, reason } };
+        }),
+        issues: [],
+      };
     },
 
     async run(input) {
-      // the spend seam is DECLARED so a refusal is a declared answer
-      // rather than an unrecognized member; no registered instrument
-      // accepts it, and no path to a provider exists behind it
-      if (input.budget !== undefined && input.budget !== null) {
-        return { ok: false, refused: 'refused', issues: [issue('TDSK1009', '/budget', BUDGET_REFUSED)] };
-      }
       if (runner === undefined) {
         return { ok: false, refused: 'not-found', issues: [issue('TDSK1008', '/host', NO_RUNNER)] };
       }
@@ -357,8 +409,25 @@ export function createReportService(seams: ReportSeams): ReportService {
       if (registration === undefined) {
         return { ok: false, refused: 'not-found', issues: [issue('TDSK1008', '/id', `no instrument '${input.id}' is registered on this host`)] };
       }
+      // a budget is the only way a run spends, and every one is checked before a child starts: this host must
+      // authorize spend, the instrument must declare how it spends and have its key, and the budget must be a
+      // whole number of requests within this host's ceiling
+      let spend: InstrumentSpend | undefined;
+      if (input.budget !== undefined && input.budget !== null) {
+        const budget = input.budget as { maxCalls?: unknown, maxTokens?: unknown };
+        const refuse = (path: string, detail: string): ReportRunOutcome => ({ ok: false, refused: 'refused', issues: [issue('TDSK1009', path, detail)] });
+        if (seams.spend === undefined) return refuse('/budget', NO_SPEND);
+        const refusal = spendRefusal(registration, seams.env ?? process.env);
+        if (refusal !== null) return refuse('/budget', refusal);
+        if (budget.maxTokens !== undefined) return refuse('/budget/maxTokens', 'a budget counts requests, not tokens: name maxCalls');
+        const ceiling = seams.spend.ceiling;
+        if (!Number.isSafeInteger(budget.maxCalls) || (budget.maxCalls as number) < 1 || (budget.maxCalls as number) > ceiling) {
+          return refuse('/budget/maxCalls', `a budget names between 1 and ${ceiling} requests, this host's ceiling`);
+        }
+        spend = { maxCalls: budget.maxCalls as number };
+      }
       try {
-        const receipt = await scheduler.run(() => pass(runner, registration), { scope: REPORT_SCOPE, deadline: ticks() + deadlineMs });
+        const receipt = await scheduler.run(() => pass(runner, registration, spend), { scope: REPORT_SCOPE, deadline: ticks() + deadlineMs });
         return { ok: true, receipt };
       } catch (error) {
         // a fault is not a refusal anybody declared

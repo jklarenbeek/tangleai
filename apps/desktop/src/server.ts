@@ -87,6 +87,8 @@ export interface DesktopOptions {
    * desktop never imports an instrument.
    */
   instruments?: InstrumentRunner;
+  /** The most requests one budgeted report run may make; absent, no report spends. `env` is where its key check looks (this process's). */
+  spend?: { ceiling: number, env?: NodeJS.ProcessEnv };
 }
 
 export interface Desktop {
@@ -175,6 +177,7 @@ export async function createDesktop(options: DesktopOptions = {}): Promise<Deskt
   const reports = createReportService({
     db, runLog, inflight, scheduler: reportScheduler, now, ticks: runtime.now,
     ...(options.instruments === undefined ? {} : { runner: options.instruments }),
+    ...(options.spend === undefined ? {} : { spend: { ceiling: options.spend.ceiling }, ...(options.spend.env ? { env: options.spend.env } : {}) }),
   });
 
   const grounding = await createDesktopGrounding({ db, corpus: documentStore, settings, identities, now, clock: runtime.now, fetch: options.fetch, grounding: options.grounding });
@@ -244,6 +247,22 @@ const MIME: Record<string, string> = {
 export interface StaticFile {
   body: string | Uint8Array;
   type: string;
+}
+
+/**
+ * Why a request to the desktop's operations is not this desktop's own, or
+ * null when it is. The server listens on loopback only, but a page of any
+ * website can still reach it: by DNS rebinding (its own name resolving to
+ * 127.0.0.1, so the Host is that name) or by sending from its own origin.
+ * Either could start a chat or a report that spends on the person's key, so
+ * an operation answers only a request whose Host is this desktop's loopback
+ * address and whose Origin, when the browser sends one, is this desktop.
+ */
+export function foreignRequest(headers: { host?: string, origin?: string }, port: number): string | null {
+  const own = [`127.0.0.1:${port}`, `localhost:${port}`, `[::1]:${port}`];
+  if (!own.includes(String(headers.host ?? '').toLowerCase())) return 'the request is not addressed to this desktop';
+  if (headers.origin !== undefined && !own.some(address => headers.origin!.toLowerCase() === `http://${address}`)) return 'the request comes from another site';
+  return null;
 }
 
 /** `path` is the URL pathname; answers undefined when nothing matches. */

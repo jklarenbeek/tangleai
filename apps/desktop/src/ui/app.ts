@@ -273,7 +273,9 @@ export function createTangleUi(options: TangleUiOptions): any {
      * run window's frame subscription, so this opens no second stream.
      */
     runReport: (props: any, dispatch: Dispatch): void => {
-      void client.invoke('reports.run', { id: props.id }).then((outcome: any) => {
+      // a budget only when the person confirmed one, as a whole number of requests
+      const budget = props.calls === undefined ? undefined : { maxCalls: Number(props.calls) };
+      void client.invoke('reports.run', budget === undefined ? { id: props.id } : { id: props.id, budget }).then((outcome: any) => {
         if (outcome.ok) { dispatch('reports/done', outcome.value); return; }
         const issues = outcome?.error?.details?.issues ?? [];
         dispatch('reports/fail', issues.length > 0

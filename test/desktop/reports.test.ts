@@ -648,3 +648,126 @@ describe('progress is bounded, and says by how much', () => {
     assert.equal(frames.slice(0, -1).every((frame) => frame.suppressed === 0), true);
   });
 });
+
+const SPENDING: InstrumentRegistration = {
+  id: 'echo-live',
+  title: 'Echo live',
+  entry: 'benchmark/echo-live.ts',
+  outFlag: '--out',
+  schemaId: 'https://tangleai.dev/schemas/echo-live',
+  keyless: false,
+  acceptsBudget: true,
+  live: {
+    args: ['--live'], ceilingVar: 'TANGLE_AI_MAX_CALLS', modelVar: 'TANGLE_AI_MODEL', model: 'example/pinned-model',
+    credentials: ['OPENROUTER_AI_KEY'], keys: ['OPENROUTER_AI_KEY'], spentAt: '/summary/calls', modelAt: '/generated/model',
+  },
+};
+
+/** A spending instrument that writes a document WITHOUT an identity of its own, as the live instruments do. */
+function spendingRunner(script: { fail?: boolean } = {}) {
+  const seen: Array<{ spend: unknown }> = [];
+  const runner: InstrumentRunner = {
+    list: () => [{ ...REGISTRATION }, { ...SPENDING }],
+    async run(id, options) {
+      seen.push({ spend: options.spend });
+      if (script.fail === true) return { ok: false, exitCode: 2, reason: 'the instrument exited 2', killed: false, redacted: 0 };
+      const document = { generated: { model: 'example/answered-model' }, summary: { calls: 2 }, rows: [{ id: 'a' }] };
+      const path = join(options.outDir, `${id}.json`);
+      await writeFile(path, `${JSON.stringify(document)}\n`);
+      return { ok: true, files: [path], exitCode: 0, redacted: 0 };
+    },
+  };
+  return { runner, seen };
+}
+
+const openSpending = (runner: InstrumentRunner, env: Record<string, string> = { OPENROUTER_AI_KEY: 'test-only-not-a-key' }): Promise<Desktop> =>
+  createDesktop({
+    driver: nodeDriver(),
+    fetch: (() => { throw new Error('a report never calls a provider from the desktop itself'); }) as never,
+    instruments: runner,
+    spend: { ceiling: 5, env },
+  });
+
+describe('a budgeted report run', () => {
+  it('lists what a spending instrument would spend on, and whether it can here', async () => {
+    const ready = await openSpending(spendingRunner().runner);
+    const keyless = await openSpending(spendingRunner().runner, {});
+    try {
+      const listed = (await get(ready, '/api/reports/instruments')).value.instruments;
+      assert.deepEqual(listed.find((entry: any) => entry.id === 'echo-live').spend, { model: 'example/pinned-model', ceiling: 5, ready: true, reason: null });
+      assert.equal(listed.find((entry: any) => entry.id === 'echo-conformance').spend, undefined, 'a keyless instrument offers no spend');
+      const unready = (await get(keyless, '/api/reports/instruments')).value.instruments.find((entry: any) => entry.id === 'echo-live').spend;
+      assert.equal(unready.ready, false);
+      assert.match(unready.reason, /no provider key is set for 'echo-live'/);
+    } finally {
+      await ready.close();
+      await keyless.close();
+    }
+  });
+
+  it('refuses every budget it cannot honour before a run exists', async () => {
+    const { runner, seen } = spendingRunner();
+    const desktop = await openSpending(runner);
+    const keyless = await openSpending(runner, {});
+    try {
+      const before = (await get(desktop, '/api/runs')).value.length;
+      const cases: Array<[Desktop, unknown, string, RegExp]> = [
+        [desktop, { id: 'echo-conformance', budget: { maxCalls: 1 } }, '/budget', /keyless and accepts no spend/],
+        [keyless, { id: 'echo-live', budget: { maxCalls: 1 } }, '/budget', /no provider key/],
+        [desktop, { id: 'echo-live', budget: { maxCalls: 6 } }, '/budget/maxCalls', /between 1 and 5 requests/],
+        [desktop, { id: 'echo-live', budget: { maxCalls: 0 } }, '/budget/maxCalls', /between 1 and 5 requests/],
+        [desktop, { id: 'echo-live', budget: {} }, '/budget/maxCalls', /between 1 and 5 requests/],
+        [desktop, { id: 'echo-live', budget: { maxTokens: 10 } }, '/budget/maxTokens', /counts requests, not tokens/],
+      ];
+      for (const [host, input, path, detail] of cases) {
+        const refused = await post(host, '/api/reports/run', input);
+        assert.equal(refused.status, 409, JSON.stringify(input));
+        assert.equal(refused.value.details.issues[0].code, 'TDSK1009');
+        assert.equal(refused.value.details.issues[0].path, path);
+        assert.match(refused.value.details.issues[0].detail, detail);
+      }
+      assert.equal(seen.length, 0, 'no instrument was started');
+      assert.equal((await get(desktop, '/api/runs')).value.length, before, 'no run row was opened');
+    } finally {
+      await desktop.close();
+      await keyless.close();
+    }
+  });
+
+  it('hands the budget to the instrument, files its document under the same identity recipe, and says what it spent', async () => {
+    const { runner, seen } = spendingRunner();
+    const desktop = await openSpending(runner);
+    try {
+      const ran = await post(desktop, '/api/reports/run', { id: 'echo-live', budget: { maxCalls: 3 } });
+      assert.equal(ran.status, 200, JSON.stringify(ran.value));
+      assert.deepEqual(seen.at(-1)?.spend, { maxCalls: 3 });
+      assert.deepEqual(ran.value.spend, { budget: 3, ceiling: 5, pinnedModel: 'example/pinned-model', model: 'example/answered-model', calls: 2 });
+      const detail = (await get(desktop, `/api/reports/detail?reportId=${ran.value.reportId}`)).value;
+      assert.equal(detail.verified, true, 'the host applied the recipe a read verifies');
+      assert.equal(ran.value.reportId, await recomputeReportId(detail.document));
+      const run = (await get(desktop, `/api/runs/detail?id=${ran.value.runId}`)).value.run;
+      assert.deepEqual(run.summary.spend, ran.value.spend, 'the run keeps what it spent');
+
+      // without a budget the same instrument runs keyless, and spends nothing
+      const plain = await post(desktop, '/api/reports/run', { id: 'echo-live' });
+      assert.equal(plain.status, 200);
+      assert.equal(seen.at(-1)?.spend, undefined);
+      assert.equal(plain.value.spend, undefined);
+    } finally {
+      await desktop.close();
+    }
+  });
+
+  it('calls what a run that left no document spent unknown, never zero', async () => {
+    const { runner } = spendingRunner({ fail: true });
+    const desktop = await openSpending(runner);
+    try {
+      const ran = await post(desktop, '/api/reports/run', { id: 'echo-live', budget: { maxCalls: 4 } });
+      assert.equal(ran.status, 200);
+      assert.equal(ran.value.stored, 'none');
+      assert.deepEqual(ran.value.spend, { budget: 4, ceiling: 5, pinnedModel: 'example/pinned-model', model: null, calls: null });
+    } finally {
+      await desktop.close();
+    }
+  });
+});

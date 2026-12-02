@@ -38,20 +38,58 @@ import { truncate } from '@jarenjs/core/chunk';
 import { sleep } from '@jarenjs/core/retry';
 import { callerError } from '@tangleai/core/errors';
 
-/** One instrument this host is willing to run. */
-export interface InstrumentRegistration {
+interface InstrumentBase {
   id: string;
   title: string;
   /** Repo-relative entry file, run by this process's own runtime. */
   entry: string;
-  /** `--out` names a FILE; `--out-dir` names a DIRECTORY. They are not interchangeable. */
-  outFlag: '--out' | '--out-dir';
+  /** `--out` and `--filepath` name a FILE; `--out-dir` names a DIRECTORY. They are not interchangeable. */
+  outFlag: '--out' | '--out-dir' | '--filepath';
   /** The `$id` of the schema the produced document claims. */
   schemaId: string;
-  /** Only a keyless instrument is registrable; the type admits nothing else. */
+  /** Arguments the entry always takes; `{scratch}` is the run's own directory outside the workspace. */
+  args?: readonly string[];
+}
+
+/** An instrument that runs without a key and spends nothing. */
+export interface KeylessInstrument extends InstrumentBase {
   keyless: true;
-  /** No registered instrument accepts spend; the type admits nothing else. */
   acceptsBudget: false;
+}
+
+/**
+ * An instrument that may call a paid provider, but only in a run that names
+ * a budget: then, and only then, its child gets the provider's variables
+ * this registration lists, the model it pins and the run's request ceiling.
+ * A run without a budget runs it keyless, like any other instrument.
+ */
+export interface SpendingInstrument extends InstrumentBase {
+  keyless: false;
+  acceptsBudget: true;
+  live: {
+    /** What the entry takes to spend (`--live`). */
+    args: readonly string[];
+    /** The variable the instrument reads its request ceiling from; the run's budget is written there. */
+    ceilingVar: string;
+    /** The variable it reads its model from, and the model this host pins in it. */
+    modelVar: string;
+    model: string;
+    /** Provider variables handed over from this process's environment (names only; values are never listed). */
+    credentials: readonly string[];
+    /** Of those, the ones that carry a key: a run is refused up front when none is set. */
+    keys: readonly string[];
+    /** JSON Pointers into the document: the requests the run says it made, and the model it says it used. */
+    spentAt: string;
+    modelAt: string;
+  };
+}
+
+/** One instrument this host is willing to run. */
+export type InstrumentRegistration = KeylessInstrument | SpendingInstrument;
+
+/** A budgeted run: the most requests it may make, at most the host's ceiling. */
+export interface InstrumentSpend {
+  maxCalls: number;
 }
 
 export interface InstrumentRunOptions {
@@ -62,6 +100,8 @@ export interface InstrumentRunOptions {
   /** How long the child may run before it is terminated, in milliseconds. */
   deadlineMs: number;
   onLine: (line: string, stream: 'out' | 'err') => void;
+  /** Present only for a budgeted run of a spending instrument. */
+  spend?: InstrumentSpend;
 }
 
 export type InstrumentRunOutcome =
@@ -107,6 +147,30 @@ export function keylessEnv(source: NodeJS.ProcessEnv = process.env): Record<stri
   return env;
 }
 
+/**
+ * The environment of a budgeted run: the keyless one, plus the provider
+ * variables the registration lists (from `source`), its pinned model and
+ * the run's own request ceiling, which the instrument enforces as a hard
+ * stop.
+ */
+export function spendingEnv(registration: SpendingInstrument, spend: InstrumentSpend, source: NodeJS.ProcessEnv = process.env): Record<string, string> {
+  const env = keylessEnv(source);
+  for (const name of registration.live.credentials) {
+    const value = source[name];
+    if (value !== undefined && value !== '') env[name] = value;
+  }
+  env[registration.live.modelVar] = registration.live.model;
+  env[registration.live.ceilingVar] = String(spend.maxCalls);
+  return env;
+}
+
+/** Why a budgeted run of this instrument cannot start on this host, or null when it can. */
+export function spendRefusal(registration: InstrumentRegistration, source: NodeJS.ProcessEnv = process.env): string | null {
+  if (registration.keyless) return `'${registration.id}' is keyless and accepts no spend`;
+  if (!registration.live.keys.some(name => (source[name] ?? '') !== '')) return `no provider key is set for '${registration.id}' (${registration.live.keys.join(' or ')})`;
+  return null;
+}
+
 /** A per-run directory outside the repository, and the promise that removes it. */
 export interface ReportScratch {
   dir: string;
@@ -139,6 +203,8 @@ export interface ChildProcessRunnerOptions {
   spawn?: SpawnLike;
   /** How long after SIGTERM the child is killed outright. */
   sigkillDelayMs?: number;
+  /** The environment children start from (this process's by default); injected so tests never hand over a real key. */
+  env?: NodeJS.ProcessEnv;
 }
 
 /**
@@ -167,6 +233,7 @@ export function createChildProcessRunner(options: ChildProcessRunnerOptions): In
   const root = resolve(options.root);
   const spawn = options.spawn ?? nodeSpawn;
   const sigkillDelayMs = options.sigkillDelayMs ?? 5_000;
+  const source = options.env ?? process.env;
   const byId = new Map<string, InstrumentRegistration>();
 
   for (const registration of options.registrations) {
@@ -196,10 +263,19 @@ export function createChildProcessRunner(options: ChildProcessRunnerOptions): In
       if (runOptions.signal.aborted) {
         return { ok: false, exitCode: null, reason: 'cancelled before the instrument started', killed: true, redacted: 0 };
       }
+      const spend = runOptions.spend;
+      if (spend !== undefined) {
+        // a budget reaches a provider only through a registration that declares how it spends
+        const refusal = spendRefusal(registration, source);
+        if (refusal !== null) return { ok: false, exitCode: null, reason: refusal, killed: false, redacted: 0 };
+        if (!Number.isSafeInteger(spend.maxCalls) || spend.maxCalls < 1) {
+          return { ok: false, exitCode: null, reason: 'a budget names at least one request', killed: false, redacted: 0 };
+        }
+      }
 
       // `--out` is a file and `--out-dir` is a directory; handing one
       // the other's shape is how an instrument fails at its last write
-      const target = registration.outFlag === '--out' ? join(outDir, `${registration.id}.json`) : outDir;
+      const target = registration.outFlag === '--out-dir' ? outDir : join(outDir, `${registration.id}.json`);
       let redacted = 0;
       const forward = (stream: 'out' | 'err') => (line: string): void => {
         if (line === '') return;
@@ -207,9 +283,12 @@ export function createChildProcessRunner(options: ChildProcessRunnerOptions): In
         runOptions.onLine(truncate(line, MAX_LINE_CHARS - CUT.length, CUT), stream);
       };
 
-      const child = spawn(process.execPath, [resolve(root, registration.entry), registration.outFlag, target], {
+      // a spending instrument's working files (a wire or embedding cache) go to the run's directory too
+      const fixed = (registration.args ?? []).map(arg => arg.replaceAll('{scratch}', join(outDir, 'work')));
+      const live = spend !== undefined && !registration.keyless ? registration.live.args : [];
+      const child = spawn(process.execPath, [resolve(root, registration.entry), ...live, ...fixed, registration.outFlag, target], {
         cwd: root,
-        env: keylessEnv(),
+        env: spend !== undefined && !registration.keyless ? spendingEnv(registration, spend, source) : keylessEnv(source),
         stdio: ['ignore', 'pipe', 'pipe'],
       });
 
@@ -258,8 +337,10 @@ export function createChildProcessRunner(options: ChildProcessRunnerOptions): In
       }
 
       const produced: string[] = [];
+      const work = join(outDir, 'work');
       for (const name of await readdir(outDir, { recursive: true, withFileTypes: true })) {
-        if (name.isFile()) produced.push(join(name.parentPath, name.name));
+        // the run's working files are not what it produced
+        if (name.isFile() && !inside(work, name.parentPath)) produced.push(join(name.parentPath, name.name));
       }
       produced.sort();
       return { ok: true, files: produced, exitCode: 0, redacted };

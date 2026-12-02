@@ -122,6 +122,6 @@ it('the research surface adds seven addressed operations without narrowing the r
   assert.equal((DESKTOP_CONTRACT.operations as any)['research.runs.live'].policy.stream.resume, 'replay');
   // Normalize only the suite version so the recorded operation shape survives release preparation.
   const pinned = compileContract({ ...DESKTOP_CONTRACT, version: '0.38.0' });
-  assert.equal(await pinned.revision(), 'd399d4b2adcd00276efdc0a4f987a466c4162c55f6ef7ecab997a5d1f4918911');
+  assert.equal(await pinned.revision(), '847c886cbf20613793d7a00b5dd461f2d43b574b8165f8dba2efc451f84a3519');
   console.log(JSON.stringify({ before: await compileContract(before).revision(), after: await contract.revision() }));
 });

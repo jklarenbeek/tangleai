@@ -768,11 +768,12 @@ export const DESKTOP_CONTRACT = {
     },
     /**
      * Run one registered instrument and keep what it produced under the
-     * identity the instrument itself computed. `budget` is declared so a
-     * request for spend is a DECLARED refusal rather than an unknown
-     * member: no registered instrument accepts it, and no path to a
-     * provider exists behind it. The exit code is a counted value; there
-     * is no verdict here, and a report is never a gate.
+     * identity the instrument itself computed. A `budget` (`maxCalls`)
+     * spends: only on a host that sets a ceiling, only through an
+     * instrument that declares how it spends and has its key, and only up
+     * to that ceiling; anything else is a declared refusal before a run
+     * exists. The exit code is a counted value; there is no verdict here,
+     * and a report is never a gate.
      */
     'reports.run': {
       kind: 'command',
@@ -799,6 +800,18 @@ export const DESKTOP_CONTRACT = {
           stored: { enum: ['new', 'unchanged', 'none'] },
           exitCode: { type: ['integer', 'null'] },
           issues: { type: 'array', items: CONFIG_ISSUE },
+          // a budgeted run only: what its document says it spent (null when it left none)
+          spend: {
+            type: 'object',
+            required: ['budget', 'ceiling', 'pinnedModel', 'model', 'calls'],
+            properties: {
+              budget: { type: 'integer', minimum: 1 },
+              ceiling: { type: 'integer', minimum: 1 },
+              pinnedModel: { type: 'string' },
+              model: { type: ['string', 'null'] },
+              calls: { type: ['integer', 'null'], minimum: 0 },
+            },
+          },
         },
       },
       errors: {

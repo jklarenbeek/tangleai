@@ -66,8 +66,13 @@ function states(): any[] {
       graph: { q: 'zq-graph-q', mode: 'hybrid-no-original', busy: false, error: 'zq-graph-error', status: { status: 'ok', graph: { entities: 1, relations: 2, claims: 3 } },
         result: { status: 'ok', mode: 'hybrid-no-original', graphRevision: 'zq-rev', spend: { calls: 1, tokens: 2 }, prune: 3, skipped: { 'zq-skip': 1 }, sections: { entities: 'zq-entities', relations: '', chunks: '' }, citations: [citation] } } },
     reports: { ...base.reports, error: 'zq-report-error', issues: [issue], runId: 'zq-report-run',
-      instruments: [{ id: 'zq-inst', title: 'zq-inst-title', entry: 'zq-entry', schemaId: 'zq-schema' }],
-      receipt: { stored: 'zq-stored', exitCode: 0, reportId: id(7) },
+      instruments: [{ id: 'zq-inst', title: 'zq-inst-title', entry: 'zq-entry', schemaId: 'zq-schema' },
+        // a spending instrument being confirmed, one ready to be asked, and one that cannot spend here
+        { id: 'zq-spend', title: 'zq-spend-title', entry: 'zq-entry', schemaId: 'zq-schema', spend: { model: 'zq-model', ceiling: 9, ready: true, reason: null } },
+        { id: 'zq-spend-2', title: 'zq-spend-title-2', entry: 'zq-entry', schemaId: 'zq-schema', spend: { model: 'zq-model', ceiling: 9, ready: true, reason: null } },
+        { id: 'zq-spend-3', title: 'zq-spend-title-3', entry: 'zq-entry', schemaId: 'zq-schema', spend: { model: 'zq-model', ceiling: 9, ready: false, reason: 'zq-spend-reason' } }],
+      spend: { id: 'zq-spend', calls: '7' },
+      receipt: { stored: 'zq-stored', exitCode: 0, reportId: id(7), spend: { budget: 7, ceiling: 9, pinnedModel: 'zq-model', model: 'zq-model', calls: 3 } },
       rows: [{ reportId: id(7), instrument: 'zq-inst', schemaId: 'zq-schema', bytes: 10, at: 'zq-at' }, { reportId: id(8), instrument: 'zq-inst', schemaId: 'zq-schema', bytes: 11, at: 'zq-at' }],
       detail: { reportId: id(7), instrument: 'zq-inst', schemaId: 'zq-schema', runId: 'zq-report-run', verified: false, recomputed: id(9), document: { zq: 1 } } },
     settings: { ...base.settings, saved: true,
@@ -111,7 +116,8 @@ function states(): any[] {
   other.memory = { ...base.memory };
   other.skills = { ...base.skills, head: { versionId: id(11), revision: 1 } };
   other.documents = { ...base.documents, browser: null, graph: { ...base.documents.graph, result: { status: 'ok', mode: 'low', graphRevision: 'zq-rev', spend: { calls: 1, tokens: 2 }, prune: 0, skipped: {}, sections: { entities: '', relations: '', chunks: '' }, citations: [] } } };
-  other.reports = { ...base.reports, rows: [{ reportId: id(12), instrument: 'zq-inst', schemaId: 'zq-schema', bytes: 1, at: 'zq-at' }], detail: { reportId: id(12), instrument: 'zq-inst', schemaId: 'zq-schema', runId: 'zq-run', verified: true, document: {} } };
+  // (and a budgeted run that left no document: what it spent is unknown)
+  other.reports = { ...base.reports, receipt: { stored: 'none', exitCode: 1, reportId: null, spend: { budget: 7, ceiling: 9, pinnedModel: 'zq-model', model: null, calls: null } }, rows: [{ reportId: id(12), instrument: 'zq-inst', schemaId: 'zq-schema', bytes: 1, at: 'zq-at' }], detail: { reportId: id(12), instrument: 'zq-inst', schemaId: 'zq-schema', runId: 'zq-run', verified: true, document: {} } };
   other.settings = { ...full.settings, saved: false, draft: { ...full.settings.draft, profile: null }, probe: { ok: true, models: [1, 2] }, embedProbe: { ok: false, status: 503 },
     inspect: { ...full.settings.inspect, resolution: { state: 'ready', issues: [] }, identity: { ...identity, roles: {}, embedding: null, components: { policy: null } }, slots: { chatKey: false, embedKey: false, browserToken: false } }, preview: null };
   other.grounding = { ...full.grounding, reply: { ...full.grounding.reply, disposition: 'running', failure: null, question: null, answer: null, ruleIds: [], gaps: [] } };

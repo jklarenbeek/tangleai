@@ -18,11 +18,11 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { createDesktop, staticFile, DESKTOP_VERSION } from './server.ts';
+import { createDesktop, foreignRequest, staticFile, DESKTOP_VERSION } from './server.ts';
 import { desktopWebRoute, WEB_READER_PATH } from './web-reader.ts';
 import { desktopJobRoute, JOB_QUEUE_PATH } from './job-queue.ts';
 import { superviseOps } from '@tangleai/ops/supervisor';
-import { createChildProcessRunner, type InstrumentRegistration, type InstrumentRunner } from './instruments.ts';
+import { createChildProcessRunner, type InstrumentRegistration, type InstrumentRunner, type SpendingInstrument } from './instruments.ts';
 
 /**
  * The instruments a host running from the repository may run. Each was
@@ -65,6 +65,54 @@ const INSTRUMENTS: readonly InstrumentRegistration[] = [
   },
 ];
 
+/** The model a spending run pins unless the host names another, and the most requests one run may make. */
+const SPEND_MODEL = 'anthropic/claude-haiku-5.5';
+const SPEND_CEILING = 200;
+/** What the instruments that read `benchmark/lib/ai-env.ts` are handed in a budgeted run. */
+const TANGLE_PROVIDER = ['OPENROUTER_AI_KEY', 'TANGLE_AI_PROVIDER', 'TANGLE_AI_BASE_URL'];
+
+/**
+ * The instruments that may spend, each only in a run that names a budget
+ * (a run without one runs it keyless). Each plans or meters its requests
+ * against the ceiling variable the run sets, writes its document outside
+ * the workspace, and says in it the requests it made and the model it used.
+ * `TANGLE_DESKTOP_SPEND` names the ones this host offers (`none` for none;
+ * all of them by default), `TANGLE_DESKTOP_SPEND_CEILING` lowers the
+ * ceiling (never above 200), `TANGLE_DESKTOP_SPEND_MODEL` pins another
+ * chat model. Recall quality also needs a labelled dataset
+ * (`TANGLE_DESKTOP_RECALL_DATASET`), an embedding model
+ * (`TANGLE_DESKTOP_RECALL_MODEL`, or `EMBEDDING_MODEL`) and its width
+ * (`TANGLE_DESKTOP_RECALL_DIMS`): without all three it is not offered.
+ */
+function spendingInstruments(env: NodeJS.ProcessEnv): { offered: SpendingInstrument[], ceiling: number, notes: string[] } {
+  const notes: string[] = [];
+  const model = env.TANGLE_DESKTOP_SPEND_MODEL?.trim() || SPEND_MODEL;
+  const asked = Number(env.TANGLE_DESKTOP_SPEND_CEILING ?? SPEND_CEILING);
+  const ceiling = Number.isSafeInteger(asked) && asked >= 1 && asked <= SPEND_CEILING ? asked : SPEND_CEILING;
+  if (ceiling !== asked) notes.push(`TANGLE_DESKTOP_SPEND_CEILING must be 1 to ${SPEND_CEILING}; the ceiling stays ${SPEND_CEILING}`);
+  const chat = (id: string, title: string, entry: string, spentAt: string): SpendingInstrument => ({
+    id, title, entry, outFlag: '--out', schemaId: `https://tangleai.dev/schemas/${id}-live`, keyless: false, acceptsBudget: true,
+    live: { args: ['--live'], ceilingVar: 'TANGLE_AI_MAX_CALLS', modelVar: 'TANGLE_AI_MODEL', model, credentials: TANGLE_PROVIDER, keys: ['OPENROUTER_AI_KEY'], spentAt, modelAt: '/generated/model' },
+  });
+  const all: SpendingInstrument[] = [
+    chat('strict-profile', 'Strict profile', 'benchmark/strict-profile.ts', '/calls'),
+    chat('web-reading', 'Web reading', 'benchmark/web-reading.ts', '/summary/calls'),
+  ];
+  const dataset = env.TANGLE_DESKTOP_RECALL_DATASET?.trim(), embed = env.TANGLE_DESKTOP_RECALL_MODEL?.trim() || env.EMBEDDING_MODEL?.trim(), dims = env.TANGLE_DESKTOP_RECALL_DIMS?.trim();
+  if (dataset && embed && dims && /^[1-9][0-9]*$/.test(dims)) {
+    all.push({
+      id: 'recall-quality', title: 'Recall quality', entry: 'benchmark/recall-quality.ts', outFlag: '--filepath',
+      schemaId: 'https://tangleai.dev/schemas/recall-quality-live', keyless: false, acceptsBudget: true,
+      args: ['--dataset', resolve(dataset), '--dims', dims, '--cache', '{scratch}'],
+      live: { args: ['--live'], ceilingVar: 'JAREN_AI_MAX_CALLS', modelVar: 'EMBEDDING_MODEL', model: embed, credentials: ['OPENROUTER_AI_KEY', 'OR_KEY', 'JAREN_AI_PROVIDER', 'JAREN_AI_BASE_URL'], keys: ['OPENROUTER_AI_KEY', 'OR_KEY'], spentAt: '/live/usage/0/requests', modelAt: '/live/identity/model' },
+    });
+  } else notes.push('recall quality is not offered: it needs TANGLE_DESKTOP_RECALL_DATASET, an embedding model and TANGLE_DESKTOP_RECALL_DIMS');
+  const listed = (env.TANGLE_DESKTOP_SPEND ?? all.map(i => i.id).join(',')).split(',').map(s => s.trim()).filter(Boolean);
+  const offered = listed.includes('none') ? [] : all.filter(i => listed.includes(i.id));
+  for (const id of listed) if (id !== 'none' && !all.some(i => i.id === id)) notes.push(`TANGLE_DESKTOP_SPEND names '${id}', which this host cannot offer`);
+  return { offered, ceiling, notes };
+}
+
 /**
  * Register the instruments only when the measurement workspace is
  * actually beside this source. A compiled binary runs from a foreign
@@ -83,8 +131,14 @@ async function findInstruments(): Promise<InstrumentRunner | undefined> {
   } catch {
     return undefined;
   }
-  return createChildProcessRunner({ root, registrations: INSTRUMENTS });
+  const spending = spendingInstruments(process.env);
+  for (const note of spending.notes) console.error(`  spend:  ${note}`);
+  spendCeiling = spending.offered.length > 0 ? spending.ceiling : undefined;
+  return createChildProcessRunner({ root, registrations: [...INSTRUMENTS, ...spending.offered] });
 }
+
+/** The ceiling of a budgeted report run on this host, once a spending instrument is offered. */
+let spendCeiling: number | undefined;
 
 interface Args {
   port: number;
@@ -140,6 +194,7 @@ const desktop = await createDesktop({
   // at start, then coalesced passes for whatever the filesystem reports
   watch: { enabled: true },
   ...(instruments === undefined ? {} : { instruments }),
+  ...(spendCeiling === undefined ? {} : { spend: { ceiling: spendCeiling } }),
 });
 
 // the web reader a desktop page (this one, or the Pages desktop on this machine) reads websites through
@@ -166,6 +221,13 @@ const jobRoute = desktopJobRoute(desktop.db, { runtimes: Object.fromEntries(supe
 
 const server = createServer((req, res) => {
   const path = (req.url ?? '/').split('?')[0];
+  // the operations answer requests addressed to this desktop only (never a rebound name), and only its own page,
+  // except the web reader and the job queue, which admit the pages they name by their own origin rule
+  const shared = path === WEB_READER_PATH || path.startsWith(`${WEB_READER_PATH}/`) || path === JOB_QUEUE_PATH || path.startsWith(`${JOB_QUEUE_PATH}/`);
+  if (shared || path.startsWith('/api/')) {
+    const foreign = foreignRequest({ host: req.headers.host, ...(shared ? {} : { origin: req.headers.origin }) }, args.port);
+    if (foreign !== null) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }); res.end(foreign); return; }
+  }
   if (path === WEB_READER_PATH || path.startsWith(`${WEB_READER_PATH}/`)) { webRoute(req, res); return; }
   if (path === JOB_QUEUE_PATH || path.startsWith(`${JOB_QUEUE_PATH}/`)) { jobRoute(req, res); return; }
   if (path.startsWith('/api/') || path.startsWith('/.well-known/')) {

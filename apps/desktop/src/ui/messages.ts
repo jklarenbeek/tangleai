@@ -174,6 +174,15 @@ export const desktopMessagesEn = {
   'reports/run-of': 'run {run}', // Reports detail: the run that produced it
   'reports/verified': 'identity verified against the stored bytes', // Reports detail: the stored bytes match the id
   'reports/mismatch': 'identity DOES NOT match the stored bytes — they hash to {hash}', // Reports detail: the stored bytes do not match
+  'reports/spend-model': 'may spend: {model}, at most {ceiling} requests a run', // Reports: a spending instrument's pinned model and this host's ceiling
+  'reports/spend-not-ready': 'cannot spend on this host: {reason}', // Reports: why a spending instrument cannot spend now ({reason} as the host states it)
+  'reports/spend': 'run with spend…', // Reports: button that asks to run an instrument that calls a paid provider
+  'reports/spend-calls': 'requests at most', // Reports: label of the field holding the most paid requests a run may make
+  'reports/spend-confirm': 'This run may make up to {calls} paid requests to {model}, on the provider key this desktop was started with.', // Reports: what the person confirms before a spending run
+  'reports/spend-go': 'spend and run', // Reports: button that confirms and starts a spending run
+  'reports/spend-cancel': 'cancel', // Reports: button that drops a spending run before it starts
+  'reports/spent': 'spent {calls} of {budget} requests on {model}', // Reports: what a budgeted run says it spent
+  'reports/spent-unknown': 'spent an unknown number of requests, at most {budget}, on {model}', // Reports: a budgeted run that left no document says nothing of what it spent
   'reports/lines-dropped': '{count} further lines were not kept', // Reports: progress lines the run left out
 
   // ── settings ────────────────────────────────────────────────────────────

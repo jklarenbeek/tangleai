@@ -667,6 +667,40 @@ function reportRow(row: any, selected: boolean, comparable: boolean): any {
   ];
 }
 
+/**
+ * What a spending instrument offers: its pinned model and this host's
+ * ceiling, then two steps — the person asks, sees what may be spent, may
+ * lower the count, and confirms. A run is never budgeted without that.
+ */
+function spendControls(entry: any, reports: any): any {
+  const spend = entry.spend;
+  const asking = reports.spend?.id === entry.id;
+  return ['div', { class: 'instrument-spend' },
+    ['p', { class: 'hint' }, t('reports/spend-model', { model: String(spend.model), ceiling: String(spend.ceiling ?? 0) })],
+    !spend.ready
+      ? ['p', { class: 'hint' }, t('reports/spend-not-ready', { reason: String(spend.reason) })]
+      : !asking
+        ? ['button', { class: 'secondary', disabled: reports.busy ? true : null,
+            on: { click: on('reports/spend-ask', { id: entry.id, calls: String(spend.ceiling) }) } }, t('reports/spend')]
+        : ['div', { class: 'spend-confirm', role: 'group', 'aria-label': t('reports/spend') },
+            ['label', {}, t('reports/spend-calls'), ' ',
+              ['input', { type: 'number', min: '1', max: String(spend.ceiling), step: '1', value: String(reports.spend.calls),
+                on: { input: on('reports/spend-calls', undefined, ['value']) } }]],
+            ['p', {}, t('reports/spend-confirm', { calls: String(reports.spend.calls), model: String(spend.model) })],
+            ['button', { class: 'send', disabled: reports.busy ? true : null,
+              on: { click: on('reports/spend-run', { id: entry.id, calls: String(reports.spend.calls) }) } }, t('reports/spend-go')],
+            ['button', { class: 'secondary', on: { click: on('reports/spend-cancel') } }, t('reports/spend-cancel')]],
+  ];
+}
+
+/** What a budgeted run says it spent; unknown when it left no document. */
+function spentText(spend: any): string {
+  const model = String(spend.model ?? spend.pinnedModel);
+  return spend.calls === null
+    ? t('reports/spent-unknown', { budget: String(spend.budget), model })
+    : t('reports/spent', { calls: String(spend.calls), budget: String(spend.budget), model });
+}
+
 function reportsPage(state: any): any {
   const reports = state.reports;
   const chosen = reports.detail;
@@ -694,12 +728,14 @@ function reportsPage(state: any): any {
               class: 'send', disabled: reports.busy ? true : null,
               on: { click: on('reports/run', entry.id) },
             }, reports.busy ? t('reports/running') : t('reports/run')],
+            entry.spend ? spendControls(entry, reports) : null,
           ])],
     reports.receipt
       ? ['p', { class: 'hint receipt' },
           t('reports/receipt', { run: String(reports.runId), stored: String(reports.receipt.stored), exit: String(reports.receipt.exitCode) })
           + (reports.receipt.reportId === null ? '' : ` \u00b7 ${String(reports.receipt.reportId).slice(0, 12)}`)]
       : null,
+    reports.receipt?.spend ? ['p', { class: 'hint receipt spent' }, spentText(reports.receipt.spend)] : null,
     reportProgress(state),
     ['div', { class: 'stored-reports' },
       ['h3', {}, t('reports/stored')],

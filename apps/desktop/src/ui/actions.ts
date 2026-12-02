@@ -89,6 +89,8 @@ export const INITIAL_STATE = {
     busy: false,
     error: null as string | null,
     receipt: null as any,
+    /** A spending run the person is about to confirm: the instrument and the most requests it may make. */
+    spend: null as { id: string, calls: string } | null,
   },
   memory: {
     q: '',
@@ -451,6 +453,19 @@ export const ACTIONS: Record<string, any> = {
       { op: 'replace', path: '/reports/receipt', value: null },
     ],
     effects: [{ run: 'runReport', with: { id: '$payload' } }],
+  },
+  /** Spending is two steps: the person sees the model and the request count, may lower it, and confirms. */
+  'reports/spend-ask': { patch: [{ op: 'replace', path: '/reports/spend', value: '$payload' }] },
+  'reports/spend-calls': { patch: [{ op: 'replace', path: '/reports/spend/calls', value: '$event.value' }] },
+  'reports/spend-cancel': { patch: [{ op: 'replace', path: '/reports/spend', value: null }] },
+  'reports/spend-run': {
+    patch: [
+      { op: 'replace', path: '/reports/busy', value: true },
+      { op: 'replace', path: '/reports/error', value: null },
+      { op: 'replace', path: '/reports/receipt', value: null },
+      { op: 'replace', path: '/reports/spend', value: null },
+    ],
+    effects: [{ run: 'runReport', with: { id: '$payload.id', calls: '$payload.calls' } }],
   },
   'reports/done': {
     patch: [

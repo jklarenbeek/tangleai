@@ -23,7 +23,10 @@ import {
   keylessEnv,
   looksLikeCredential,
   MAX_LINE_CHARS,
+  spendingEnv,
+  spendRefusal,
   type InstrumentRegistration,
+  type SpendingInstrument,
 } from '../../apps/desktop/src/instruments.ts';
 
 const ROOT = resolve('.');
@@ -204,5 +207,63 @@ describe('the instrument runner', () => {
     assert.throws(() => runner([{ ...echo('escapee'), entry: '../outside.ts' }]), /outside the workspace/);
     assert.throws(() => runner([{ ...echo('escapee'), entry: '/etc/passwd' }]), /outside the workspace/);
     assert.throws(() => runner([echo('twice'), echo('twice')]), /registered twice/);
+  });
+});
+
+const SPEND: SpendingInstrument = {
+  id: 'spend-echo', title: 'spend echo', entry: 'test/fixtures/instrument-spend.mjs', outFlag: '--out',
+  schemaId: 'https://tangleai.dev/schemas/spend-echo', keyless: false, acceptsBudget: true,
+  args: ['--cache', '{scratch}'],
+  live: {
+    args: ['--live'], ceilingVar: 'TANGLE_AI_MAX_CALLS', modelVar: 'TANGLE_AI_MODEL', model: 'example/pinned',
+    credentials: ['OPENROUTER_AI_KEY', 'TANGLE_AI_PROVIDER'], keys: ['OPENROUTER_AI_KEY'], spentAt: '/summary/calls', modelAt: '/generated/model',
+  },
+};
+/** What the runner's children start from: a key the spending child may have, and members none may. */
+const SOURCE = { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', OPENROUTER_AI_KEY: 'sk-test0000000000000000000000', TANGLE_AI_PROVIDER: 'openrouter', TANGLE_AI_MODEL: 'example/unpinned', OTHER_SECRET: 'x', GITHUB_TOKEN: 'y' };
+
+describe('a spending instrument', () => {
+  it('is handed its listed provider members, its pinned model and the run\'s ceiling, and nothing else credential-shaped', () => {
+    const env = spendingEnv(SPEND, { maxCalls: 3 }, SOURCE);
+    assert.equal(env.OPENROUTER_AI_KEY, SOURCE.OPENROUTER_AI_KEY);
+    assert.equal(env.TANGLE_AI_PROVIDER, 'openrouter');
+    assert.equal(env.TANGLE_AI_MODEL, 'example/pinned', 'the host pins the model, whatever the environment said');
+    assert.equal(env.TANGLE_AI_MAX_CALLS, '3');
+    assert.equal(env.OTHER_SECRET, undefined);
+    assert.equal(env.GITHUB_TOKEN, undefined);
+    assert.equal(spendRefusal(SPEND, SOURCE), null);
+    assert.match(String(spendRefusal(SPEND, { PATH: '/usr/bin' })), /no provider key is set/);
+    assert.match(String(spendRefusal(echo('echo-ok'), SOURCE)), /keyless and accepts no spend/);
+  });
+
+  it('spends only in a budgeted run: live arguments first, its key line screened, its working files not taken for output', async () => {
+    const instrument = createChildProcessRunner({ root: ROOT, registrations: [SPEND, echo('echo-ok')], env: SOURCE });
+    const scratch = await createReportScratch();
+    try {
+      const lines: string[] = [];
+      const outcome = await instrument.run('spend-echo', { outDir: scratch.dir, signal: new AbortController().signal, deadlineMs: 30_000, onLine: (line) => lines.push(line), spend: { maxCalls: 3 } });
+      assert.equal(outcome.ok, true, JSON.stringify(outcome));
+      const files = outcome.ok ? outcome.files : [];
+      assert.deepEqual(files.map(file => basename(file)), ['spend-echo.json'], 'the cache under the run\'s work directory is not output');
+      const document = JSON.parse(await readFile(files[0], 'utf8'));
+      assert.deepEqual(document.argv.slice(0, 2), ['--live', '--cache']);
+      assert.equal(document.argv[2], join(scratch.dir, 'work'));
+      assert.deepEqual(document.env, { names: ['OPENROUTER_AI_KEY', 'TANGLE_AI_MAX_CALLS', 'TANGLE_AI_MODEL', 'TANGLE_AI_PROVIDER'], hasKey: true, model: 'example/pinned', ceiling: '3' });
+      assert.equal(outcome.redacted, 1, 'the line carrying the key was refused');
+      assert.equal(lines.some(line => line.includes('sk-test')), false);
+
+      // the same instrument without a budget runs keyless
+      const plain = await instrument.run('spend-echo', { outDir: scratch.dir, signal: new AbortController().signal, deadlineMs: 30_000, onLine: () => {} });
+      const keyless = JSON.parse(await readFile(plain.ok ? plain.files[0] : '', 'utf8'));
+      assert.equal(keyless.live, false);
+      assert.deepEqual(keyless.env.names, []);
+
+      // and a keyless instrument refuses a budget before it starts
+      const refused = await instrument.run('echo-ok', { outDir: scratch.dir, signal: new AbortController().signal, deadlineMs: 30_000, onLine: () => {}, spend: { maxCalls: 1 } });
+      assert.equal(refused.ok, false);
+      assert.match(refused.ok ? '' : refused.reason, /keyless and accepts no spend/);
+    } finally {
+      await scratch.dispose();
+    }
   });
 });

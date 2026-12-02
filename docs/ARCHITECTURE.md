@@ -258,8 +258,21 @@ subscriber loses and repeats nothing.
   item, and the evidence it named is pinned so moved evidence is refused.
 - Instruments are host-injected child processes, never imports. Their output
   is screened for credential shapes and stored under its own canonical
-  identity; a document whose bytes moved reads as unverified. Only keyless
-  instruments register; a run that supplies a budget is refused.
+  identity; a document whose bytes moved reads as unverified. A run spends
+  only when it names a budget (`maxCalls`), and only on a host that sets a
+  ceiling (200 requests at most; `TANGLE_DESKTOP_SPEND_CEILING` lowers it),
+  through an instrument registered to spend (`TANGLE_DESKTOP_SPEND`: strict
+  profile, web reading and, with a dataset, recall quality), with a provider
+  key in the desktop's environment; anything else is refused before a run
+  exists. Only that run's child is handed the provider's variables, the model
+  the host pins (`anthropic/claude-haiku-5.5` unless
+  `TANGLE_DESKTOP_SPEND_MODEL` names another) and the budget as its request
+  ceiling, which the instrument enforces; the receipt and the run keep the
+  budget, the model and the requests the instrument's own document reports,
+  unknown when it left none. The surface asks for the person's confirmation,
+  naming the model and the count, before a budgeted run. The desktop's
+  operations answer only requests addressed to its loopback address and,
+  outside the web reader and the job queue, only its own page.
 
 Verified on Linux x64 (full gate, desktop end to end in Chromium and WebKit,
 the compiled binary and WebView). On macOS arm64 the compiled desktop builds,
