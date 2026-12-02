@@ -13,7 +13,7 @@
  * desktop asks about (a product); a host that serves one store ignores it or
  * refuses another.
  */
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { openHttpClient } from '@jarenjs/contract/client';
 
 /** The states a job passes through (Jaren JOBS-FORMAT §2, §10). */

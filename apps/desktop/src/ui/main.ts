@@ -10,7 +10,7 @@
  * every operation would fail separately.
  */
 
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { openHttpClient } from '@jarenjs/contract/client';
 
 import { DESKTOP_CONTRACT } from '../contract.ts';

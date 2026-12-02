@@ -7,7 +7,7 @@
  * server, its keys and its sign-in; the desktop sees only its contracts.
  */
 import type { MenuDocument, MenuPoint } from './menu.ts';
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { servePort, openPortClient } from '@jarenjs/contract/port';
 import { CONNECT, FOCUS, HELLO, PORT, PROTOCOL, systemContracts, type ConnectMessage, type PortMessage } from './contracts.ts';
 import type { Header, HeaderActivation } from './header.ts';

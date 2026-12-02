@@ -5,7 +5,7 @@
  * that cannot be reached, or answers outside the contract, is `OS0182` too,
  * marked `unanswered: true`.
  */
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { openHttpClient } from '@jarenjs/contract/client';
 import { WEB_CODES, WEB_READER_CONTRACT, type WebReader } from './web.ts';
 

@@ -19,9 +19,9 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.256.0",
-    "@jarenjs/json": "0.256.0",
-    "@jarenjs/validate": "0.256.0",
+    "@jarenjs/core": "0.257.0",
+    "@jarenjs/json": "0.257.0",
+    "@jarenjs/validate": "0.257.0",
     "@tangleai/outcomes": "0.86.0",
     "@tangleai/agents": "0.86.0",
     "@tangleai/models": "0.86.0",
@@ -29,7 +29,7 @@
     "@tangleai/search": "0.86.0",
     "@tangleai/documents": "0.86.0",
     "@tangleai/mas": "0.86.0",
-    "@jarenjs/contract": "0.256.0"
+    "@jarenjs/contract": "0.257.0"
   },
   "private": false,
   "types": "./src/index.ts",

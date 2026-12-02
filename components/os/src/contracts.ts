@@ -7,7 +7,7 @@
  * framed module back to the shell, for what the shell pushes to it (theme,
  * language) and what it reports (its compact context row).
  */
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { HEADER_SCHEMA } from './header.ts';
 
 const text = { type: 'string', maxLength: 20000 };

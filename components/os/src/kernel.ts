@@ -6,7 +6,7 @@
  */
 import { applyJSONPatch, createJSONPatch } from '@jarenjs/json/patch';
 import { cloneJson } from '@jarenjs/core/object';
-import { compileContract } from '@jarenjs/contract';
+import { compileContract } from '@jarenjs/contract/core';
 import { servePortLazily, openPortClientLazily } from './ports.ts';
 import { openLocalClient } from '@jarenjs/contract/local';
 import { validateManifest, type ModuleManifest, type ManifestIssue } from './manifest.ts';
