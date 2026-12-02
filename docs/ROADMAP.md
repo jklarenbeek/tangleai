@@ -81,23 +81,6 @@ Tangle, the shared product suite, then the products.
   the site elects one writer tab there. *Closes on:* a storage host with
   demonstrated coherent reads; timing delays are not evidence.
 
-### The compiled desktop app
-
-- [ ] **The desktop's open ends.** Streamed chat, run-addressed resumable
-  subscriptions, the watched folder, evidenced outcome feedback, the instrument
-  as an operation whose report is kept by identity, the breaking-change gate on
-  the surface's shape and named profile selection all shipped; what they do is
-  described in [ARCHITECTURE.md](ARCHITECTURE.md) §"The operator control plane"
-  and §"Configuration identity"; the compiled desktop passes `platforms.yml` on
-  macOS arm64 and Windows x64. *Wanted:* the one end still open, **a report
-  tier that may spend.** The runner registers keyless instruments only, and a
-  run supplying a budget is refused before any child starts — the seam is
-  declared with no spend path behind it. A tier that may call a paid provider needs its own authorization,
-  its own ceiling and its own evidence before it exists.
-  *Constraint — the content rule:* every surface shows only what a run actually
-  did; no benchmark claim reaches a surface before the matrix above has put a
-  number behind it. *Closes on:* n/a — surface work, held to the content rule.
-
 ## Part two — The engine
 
 The open entries here need their own corpus and quality measurements, not new

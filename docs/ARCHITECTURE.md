@@ -273,6 +273,13 @@ subscriber loses and repeats nothing.
   naming the model and the count, before a budgeted run. The desktop's
   operations answer only requests addressed to its loopback address and,
   outside the web reader and the job queue, only its own page.
+  Measured 2026-12-02: a budgeted strict-profile run through the desktop's own
+  API (budget 12, ceiling 200) made the instrument's 8 planned requests to
+  `anthropic/claude-haiku-5.5`, stored its report under a verified identity
+  and reproduced the published table; a request with another site's Origin
+  or a rebound Host was answered 403.
+- Every surface shows only what a run actually did: no benchmark claim reaches
+  a surface before a measured report puts a number behind it.
 
 Verified on Linux x64 (full gate, desktop end to end in Chromium and WebKit,
 the compiled binary and WebView). On macOS arm64 the compiled desktop builds,
