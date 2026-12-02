@@ -1,5 +1,13 @@
 # Tangle releases
 
+## 0.86.0
+
+A report may spend on a paid provider, within a ceiling. A run that names a budget (`maxCalls`, at most the host's ceiling of 200 requests, lowered by `TANGLE_DESKTOP_SPEND_CEILING`) runs a spending instrument (strict profile, web reading, and recall quality where a dataset is set; `TANGLE_DESKTOP_SPEND` chooses) with the provider's variables from the desktop's environment, the model the host pins (`anthropic/claude-haiku-5.5` by default) and the budget as the instrument's own request ceiling. Every other budget is refused before a run exists: a keyless instrument, no key, no ceiling, a count outside it or a token budget. The receipt and the run keep the budget, the model and the requests the instrument reports, unknown when it left no document. On the Reports page the person confirms a spending run, seeing the model and the count, in all twelve languages. The desktop's operations now answer only requests addressed to its loopback address and, outside the web reader and the job queue, only its own page, so no other website can start a chat or a report on the person's key.
+
+Build on Jaren 0.256.0, which adds store namespaces (one SQLite file for several applications) and a validator without the query vocabulary. The desktop's kernel, manifest and menu validators use it (`@jarenjs/validate/core`); the desktop's first load stays where it was until Jaren's contract compiler takes it too.
+
+Tangle's stores open in namespaces of a host's own SQLite file: `openTangleDb({ path, namespace, owner })` for the MAS store, the run log and the other stores of `TANGLE_DB_MODEL`, and the background runtime's worker in a namespace of its own (`runOpsWorker({ storePath, namespace, owner })`, its model now exported as `OPS_STORE_MODEL`), both under the host's ownership of the file. `tangleNamespaceStart()` and `namespaceStart(model, id)` give a fresh namespace its zero-step first document. No transaction spans the host's rows and Tangle's.
+
 ## 0.85.0
 
 Show how an application runs the MAS store, the run log and the background runtime on its own SQLite file: its collections beside Tangle's, a name both declare refused, and one host transaction that commits the host's rows and Tangle's together or not at all (begun with `mode: 'immediate'`).

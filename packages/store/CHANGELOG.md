@@ -1,5 +1,30 @@
 # @tangleai/store
 
+## 0.86.0
+
+### Minor Changes
+
+- 267d703: Tangle's stores open in namespaces of a host's own SQLite file: `openTangleDb({ path, namespace, owner })` for the MAS store, the run log and the other stores of `TANGLE_DB_MODEL`, and the background runtime's worker in a namespace of its own (`runOpsWorker({ storePath, namespace, owner })`, its model now exported as `OPS_STORE_MODEL`), both under the host's ownership of the file. `tangleNamespaceStart()` and `namespaceStart(model, id)` give a fresh namespace its zero-step first document. No transaction spans the host's rows and Tangle's.
+
+### Patch Changes
+
+- Updated dependencies [62e9517]
+  - @tangleai/core@0.86.0
+  - @tangleai/documents@0.86.0
+  - @tangleai/evolve@0.86.0
+  - @tangleai/grounding@0.86.0
+  - @tangleai/lightrag@0.86.0
+  - @tangleai/memory@0.86.0
+  - @tangleai/outcomes@0.86.0
+  - @tangleai/experiential@0.86.0
+  - @tangleai/forecast@0.86.0
+  - @tangleai/hera@0.86.0
+  - @tangleai/research@0.86.0
+  - @tangleai/trace2skill@0.86.0
+  - @tangleai/config@0.86.0
+  - @tangleai/mas@0.86.0
+  - @tangleai/trading@0.86.0
+
 ## 0.85.0
 
 ### Patch Changes

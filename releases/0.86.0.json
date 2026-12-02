@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "version": "0.86.0",
+  "baseVersion": "0.85.0",
+  "baseCommit": "a30f25c00d5599f0ac491456933e8e084300c691",
+  "preparationCommit": "f852edc4b30d1477fa2e12896decc04a7dd727be",
+  "initial": false,
+  "inputHash": "21c34f9cc7b189fa328aa258effcb5dac25816c02da1f108cf3713c65b87cf7e",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/core",
+          "type": "minor"
+        }
+      ],
+      "summary": "A report may spend on a paid provider, within a ceiling. A run that names a budget (`maxCalls`, at most the host's ceiling of 200 requests, lowered by `TANGLE_DESKTOP_SPEND_CEILING`) runs a spending instrument (strict profile, web reading, and recall quality where a dataset is set; `TANGLE_DESKTOP_SPEND` chooses) with the provider's variables from the desktop's environment, the model the host pins (`anthropic/claude-haiku-5.5` by default) and the budget as the instrument's own request ceiling. Every other budget is refused before a run exists: a keyless instrument, no key, no ceiling, a count outside it or a token budget. The receipt and the run keep the budget, the model and the requests the instrument reports, unknown when it left no document. On the Reports page the person confirms a spending run, seeing the model and the count, in all twelve languages. The desktop's operations now answer only requests addressed to its loopback address and, outside the web reader and the job queue, only its own page, so no other website can start a chat or a report on the person's key.",
+      "id": "desktop-spend-tier"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "Build on Jaren 0.256.0, which adds store namespaces (one SQLite file for several applications) and a validator without the query vocabulary. The desktop's kernel, manifest and menu validators use it (`@jarenjs/validate/core`); the desktop's first load stays where it was until Jaren's contract compiler takes it too.",
+      "id": "jaren-0256"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/store",
+          "type": "minor"
+        },
+        {
+          "name": "@tangleai/ops",
+          "type": "minor"
+        }
+      ],
+      "summary": "Tangle's stores open in namespaces of a host's own SQLite file: `openTangleDb({ path, namespace, owner })` for the MAS store, the run log and the other stores of `TANGLE_DB_MODEL`, and the background runtime's worker in a namespace of its own (`runOpsWorker({ storePath, namespace, owner })`, its model now exported as `OPS_STORE_MODEL`), both under the host's ownership of the file. `tangleNamespaceStart()` and `namespaceStart(model, id)` give a fresh namespace its zero-step first document. No transaction spans the host's rows and Tangle's.",
+      "id": "store-namespaces"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.86.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.86.0"
+    }
+  ]
+}
