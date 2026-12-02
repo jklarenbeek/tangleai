@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.88.0
+
+Build on Jaren 0.258.0, whose HTTP contract client checks with the validator that compiled the contract. With the desktop's contracts compiled by `@jarenjs/contract/core`, the query engine leaves the desktop's first load: a host's desktop (the OS, its shell and jobs, split at its lazy imports) now loads 635,285 bytes minified, 200,213 gzip, against 829,274 and 258,195 with the full contract compiler. The engine still arrives, lazily, with the documents that use it (app authoring).
+
 ## 0.87.0
 
 Build on Jaren 0.257.0 and compile the desktop's contracts with `@jarenjs/contract/core`, the contract compiler on the core validator, so a contract that spells `$query` is refused when it is compiled. The desktop's first load stays where it was (940,774 bytes minified, 299,054 gzip, against 940,812 and 299,228 on 0.256.0) until Jaren's HTTP contract client takes the core validator too: it still brings the query engine in.
