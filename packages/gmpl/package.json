@@ -17,10 +17,10 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.257.0",
-    "@jarenjs/json": "0.257.0",
-    "@jarenjs/josl": "0.257.0",
-    "@jarenjs/validate": "0.257.0",
+    "@jarenjs/core": "0.258.0",
+    "@jarenjs/json": "0.258.0",
+    "@jarenjs/josl": "0.258.0",
+    "@jarenjs/validate": "0.258.0",
     "@tangleai/mas": "0.87.0"
   },
   "private": false,
