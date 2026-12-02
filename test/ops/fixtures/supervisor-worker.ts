@@ -3,12 +3,12 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { appendFileSync } from 'node:fs';
 import { runOpsWorker } from '@tangleai/ops/supervisor';
 
-const { storePath, side, heartbeatMs, jumpAfterMs } = workerData as any;
+const { storePath, side, heartbeatMs, jumpAfterMs, namespace, owner } = workerData as any;
 let offset = 0;
 if (jumpAfterMs) setTimeout(() => { offset += 3_600_000; }, jumpAfterMs);
 const midnight = (() => { const d = new Date(); d.setUTCHours(0, 0, 0, 0); return d.toISOString().replace(/\.\d{3}Z$/, 'Z'); })();
 await runOpsWorker({
-  storePath, heartbeatMs, id: 'sup@test',
+  storePath, heartbeatMs, id: 'sup@test', ...(namespace ? { namespace } : {}), ...(owner ? { owner } : {}),
   registry: { $registry: '0.1', name: 'sup', jobs: [
     { kind: 'push.send', title: { en: 'Send' }, handler: { code: 'send' }, safety: 'single-send', limits: { leaseMs: 1000 }, schedule: { utc: midnight, rrule: 'FREQ=SECONDLY' } },
     { kind: 'crash', title: { en: 'Crash' }, handler: { code: 'crash' }, safety: 'single-send', limits: { leaseMs: 1000 } },

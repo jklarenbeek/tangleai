@@ -2,6 +2,7 @@
 
 export { TANGLE_DB_MODEL, createTangleDbModel } from './model.ts';
 export { openTangleDb, pickDriver } from './db.ts';
+export { namespaceStart, tangleNamespaceStart } from './namespace.ts';
 export type { TangleDb, DbCollection, OpenTangleDbOptions } from './db.ts';
 export { createDbMemoryStore, asRows } from './memory-store.ts';
 export { createOutcomeStore } from './outcome-store.ts';

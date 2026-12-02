@@ -10,7 +10,7 @@ import { compileContract } from '@jarenjs/contract';
 import { servePortLazily, openPortClientLazily } from './ports.ts';
 import { openLocalClient } from '@jarenjs/contract/local';
 import { validateManifest, type ModuleManifest, type ManifestIssue } from './manifest.ts';
-import { JarenValidator } from '@jarenjs/validate';
+import { JarenValidator } from '@jarenjs/validate/core';
 import { systemContracts, PROPOSAL_SCHEMA } from './contracts.ts';
 import { HEADER_CONTRACT, HEADER_SCHEMA, activateHeader, duplicateHeaderId, headerFor, type Header, type HeaderHandler } from './header.ts';
 import { DOCK_SCHEMA, arrangeDock, dockChanges, dockIcons, folderTitles, normalizeDock, type DockLayout } from './dock.ts';

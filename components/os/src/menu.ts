@@ -7,7 +7,7 @@
  * answers the chosen id. An item is text and a glyph from the desktop's own set,
  * never markup, so a sandboxed application gets a native menu without access.
  */
-import { JarenValidator } from '@jarenjs/validate';
+import { JarenValidator } from '@jarenjs/validate/core';
 
 const ITEM_ID = { type: 'string', pattern: '^[A-Za-z0-9._:-]{1,64}$' } as const;
 const ITEM_FIELDS = {

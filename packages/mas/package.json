@@ -20,12 +20,12 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.255.0",
-    "@jarenjs/flow": "0.255.0",
-    "@jarenjs/json": "0.255.0",
-    "@jarenjs/linq": "0.255.0",
-    "@jarenjs/validate": "0.255.0",
-    "@jarenjs/mermaid": "0.255.0",
+    "@jarenjs/core": "0.256.0",
+    "@jarenjs/flow": "0.256.0",
+    "@jarenjs/json": "0.256.0",
+    "@jarenjs/linq": "0.256.0",
+    "@jarenjs/validate": "0.256.0",
+    "@jarenjs/mermaid": "0.256.0",
     "@tangleai/models": "0.85.0",
     "@tangleai/context": "0.85.0",
     "@tangleai/agents": "0.85.0"

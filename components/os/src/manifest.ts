@@ -5,7 +5,7 @@
  * its window. Validation is closed: an undeclared member is refused, so a key
  * or a script has nowhere to hide in a manifest.
  */
-import { JarenValidator } from '@jarenjs/validate';
+import { JarenValidator } from '@jarenjs/validate/core';
 import { cloneJson, deepFreeze } from '@jarenjs/core/object';
 import moduleSchema from '../schemas/module.schema.json' with { type: 'json' };
 

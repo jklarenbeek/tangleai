@@ -92,6 +92,38 @@ this, with no second file opened. The run log's entry (`@tangleai/store/runs`) a
 Tangle's own code to the Jaren packages such a host already has; the model's
 (`@tangleai/store/model`) 47 KB (8.8 KB gzipped), most of it the LightRAG schema.
 
+## In namespaces of a host's database file
+
+A host that keeps one SQLite file for several applications gives Tangle
+namespaces of its own there (Jaren store namespaces): every object of a
+namespace is `<namespace>__<name>` in the file, Tangle keeps its collection
+names, each namespace has its own migration chain, and no transaction spans
+the host's rows and Tangle's. A namespace is one model with one chain, so
+Tangle takes two: one for `TANGLE_DB_MODEL` (the MAS store, the run log and the
+other stores here) and one for the background runtime's events and jobs
+(`OPS_STORE_MODEL` from `@tangleai/ops`), which its worker thread opens itself.
+Both open under the host's ownership of the file, `owner: { held: true, id }`
+with an id unique to the process:
+
+```ts
+import { migrate } from '@jarenjs/db';
+import { openTangleDb, tangleNamespaceStart } from '@tangleai/store';
+import { runOpsWorker } from '@tangleai/ops/supervisor';   // in the runtime's worker thread
+
+const owner = { held: true, id: `suite-${process.pid}` };
+const tangle = tangleNamespaceStart();                    // today's model and its zero-step first document
+const db = await openTangleDb({ path, namespace: 'tangle', owner });
+await migrate({ driver, path, namespace: 'tangle' }, [tangle.migration], { baseline: tangle.model, model: tangle.model });
+// the worker: runOpsWorker({ storePath: path, namespace: 'tangle_ops', owner, registry, handlers })
+```
+
+A fresh namespace starts at today's model: the store opens on it, which creates
+its tables, and its chain begins with the zero-step document from the model to
+itself (`namespaceStart(model, id)` plans one for any model, the runtime's
+included). [`test/store/host-namespaces.test.ts`](../../test/store/host-namespaces.test.ts)
+holds a host's namespace beside Tangle's two in one file, the runtime in its own
+worker thread, each reopening at its own migration with no second file opened.
+
 ## Reviewed host migrations
 
 Jaren 0.184.2 provides a complete migration lifecycle over an existing native

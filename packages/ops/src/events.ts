@@ -34,6 +34,13 @@ export const OPS_EVENTS_COLLECTIONS = {
   },
 } as const;
 
+/**
+ * The runtime's own store model when it keeps a store of its own (the worker's,
+ * or its own namespace of a host's file): the events and nothing else; the job
+ * queue and the schedules are the store's, opened with `jobs`.
+ */
+export const OPS_STORE_MODEL = { $model: '0.1', collections: { ...OPS_EVENTS_COLLECTIONS } } as const;
+
 /** The id of one step of one attempt: replaying a write cannot double it. */
 export const eventId = (jobId: string, attempt: number, event: OpsEventName) => `${jobId}#${attempt}:${event}`;
 

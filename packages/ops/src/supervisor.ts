@@ -23,7 +23,7 @@ import { jobSchedules } from '@jarenjs/db/schedules';
 import { createRuntime } from '@jarenjs/core/runtime';
 import { createIntlZoneProvider } from '@jarenjs/locales/intl-zones';
 import { JOB_CODES, type JobQueue } from '@tangleai/os/jobs';
-import { OPS_EVENTS_COLLECTIONS } from './events.ts';
+import { OPS_STORE_MODEL } from './events.ts';
 import { createOpsRuntime, type OpsContract, type OpsHandler, type OpsRuntime } from './runtime.ts';
 import { jobQueueHandlers, jobQueueProvider } from './provider.ts';
 import { compiledJobQueueContract, jobQueuePortClient, portJobQueue } from './port-queue.ts';
@@ -153,8 +153,12 @@ export function superviseOps(options: SuperviseOptions): OpsSupervisor {
 }
 
 export type OpsWorkerOptions = {
-  /** The runtime's own store file (SQLite). */
+  /** The runtime's own store file (SQLite), or the host's file the runtime has a namespace in. */
   storePath: string,
+  /** The runtime's namespace in a host's file (Jaren store namespaces): its tables are `<namespace>__…`. */
+  namespace?: string,
+  /** The host's ownership of that file, which this worker thread opens under (`{ held: true, id }`, unique per process). */
+  owner?: { held: true, id: string },
   registry: JobRegistry,
   handlers?: Record<string, OpsHandler>,
   contracts?: Record<string, OpsContract>,
@@ -172,8 +176,9 @@ export type OpsWorkerOptions = {
 export async function runOpsWorker(options: OpsWorkerOptions): Promise<OpsRuntime> {
   const port = (workerData as any)?.port;
   if (!port || !parentPort) throw new TypeError('runOpsWorker runs in a worker started by superviseOps');
-  const store: any = await openStore({ $model: '0.1', collections: { ...OPS_EVENTS_COLLECTIONS } } as any, {
+  const store: any = await openStore(OPS_STORE_MODEL as any, {
     driver: nodeDriver(), path: options.storePath,
+    ...(options.namespace !== undefined ? { namespace: options.namespace } : {}), ...(options.owner !== undefined ? { owner: options.owner } : {}),
     runtime: createRuntime({ zoneProvider: createIntlZoneProvider({ revision: 'host ICU' }), ...(options.now ? { now: options.now } : {}) }),
     jobs: { schedules: jobSchedules() },
   } as any);

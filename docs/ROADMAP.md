@@ -60,23 +60,6 @@ Tangle, the shared product suite, then the products.
 
 ### Storage behind the host
 
-- [ ] **Tangle's stores in their own namespaces of a host's database file.**
-  *Wanted:* a host that keeps one SQLite file for several applications gives
-  Tangle a namespace there: the MAS store, the run log and the other stores
-  of `TANGLE_DB_MODEL` in one, the background runtime's events and jobs (its
-  own model) in a second, each with its own migration chain, opened under the
-  host's ownership of the file, the runtime's worker thread included.
-  *Constraint:* no transaction spans a host's rows and Tangle's (namespaces
-  are separate by design); Tangle's collection names stay as they are, the
-  namespace is the host's to name; a store opened before keeps opening.
-  *Stands on:* `openTangleDb`'s `OpenStoreOptions`, the runtime's
-  `runOpsWorker`, Jaren's `@jarenjs/db` store namespaces (in progress).
-  One store whose model holds a host's collections beside Tangle's already
-  works (the store README, "On a host's own database"). *Closes on:* the MAS
-  store, the run log and the background runtime running in two namespaces of
-  a host's SQLite file beside a host's own namespace, each reopening at its
-  own migration, with no second file opened.
-
 - [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
   the site elects one writer tab there. *Closes on:* a storage host with
   demonstrated coherent reads; timing delays are not evidence.

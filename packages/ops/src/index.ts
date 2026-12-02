@@ -10,5 +10,5 @@ export { checkRegistry, seriesOf, maxAttemptsOf, FIRE_KIND, fireKindOf, isFireKi
 export type { JobRegistry, RegistryJob, RegistrySchedule, JobSafety, RegistryProblem } from './registry.ts';
 export { createOpsRuntime } from './runtime.ts';
 export type { OpsRuntime, OpsRuntimeOptions, OpsContract, OpsHandler } from './runtime.ts';
-export { OPS_EVENTS, OPS_EVENTS_COLLECTIONS, opsEvents, eventId } from './events.ts';
+export { OPS_EVENTS, OPS_EVENTS_COLLECTIONS, OPS_STORE_MODEL, opsEvents, eventId } from './events.ts';
 export type { OpsEvent, OpsEventName } from './events.ts';
