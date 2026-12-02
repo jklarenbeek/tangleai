@@ -1,5 +1,11 @@
 # @tangleai/gmpl
 
+## 0.87.0
+
+### Patch Changes
+
+- @tangleai/mas@0.87.0
+
 ## 0.86.0
 
 ### Patch Changes

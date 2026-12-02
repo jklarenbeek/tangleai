@@ -1,5 +1,12 @@
 # @tangleai/ops
 
+## 0.87.0
+
+### Patch Changes
+
+- Updated dependencies [e0cbc85]
+  - @tangleai/os@0.87.0
+
 ## 0.86.0
 
 ### Minor Changes

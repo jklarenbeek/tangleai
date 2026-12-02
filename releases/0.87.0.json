@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.87.0",
+  "baseVersion": "0.86.0",
+  "baseCommit": "801e7926cbee9762c4ff8c5d1c2f077f10c49cc0",
+  "preparationCommit": "e0cbc8502113c0e7438fa4eefcf01980ac97f24c",
+  "initial": false,
+  "inputHash": "e5783704829d5ea83dc500f4a21642e32fc1b90aa9122f56813d264535def490",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "Build on Jaren 0.257.0 and compile the desktop's contracts with `@jarenjs/contract/core`, the contract compiler on the core validator, so a contract that spells `$query` is refused when it is compiled. The desktop's first load stays where it was (940,774 bytes minified, 299,054 gzip, against 940,812 and 299,228 on 0.256.0) until Jaren's HTTP contract client takes the core validator too: it still brings the query engine in.",
+      "id": "jaren-0257"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.87.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.87.0"
+    }
+  ]
+}
