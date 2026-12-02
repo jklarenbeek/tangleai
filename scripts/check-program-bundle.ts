@@ -27,8 +27,13 @@ export function measureProgramBundle(directory: string) {
   return { schemaVersion:1, bun:execFileSync('bun',['--version'],{encoding:'utf8'}).trim(), bytes, retainedModules:inputs.length, excludedEngineBytes:0 };
 }
 const MECHANISM = /(?:@tangleai|packages)\/(models|agents|context)\//;
-/** The view entry's first measurement (525,428 B) had about 14 % headroom; Jaren's own growth used it up by Jaren 0.247.0 (601,440 B), so the ceiling is re-based there with about 4 %, rounded up to a whole thousand. */
-const VIEW_CEILING = 626000;
+/**
+ * The view entry's first measurement (525,428 B) had about 14 % headroom; Jaren's own growth used it up by Jaren 0.247.0
+ * (601,440 B), and again by Jaren 0.256.0 (626,581 B, no Tangle source of the view changed), so the ceiling is re-based
+ * each time with about 4 %, rounded up to a whole thousand. Most of the view is Jaren's app runtime, its query engine
+ * among it (through `@jarenjs/app`'s actions), Markdown and Mermaid.
+ */
+const VIEW_CEILING = 652000;
 /** Every parsed input counts for the assistant rows, so a mechanism module the bundler dropped is still reported. */
 export function measureAssistantBundles(directory: string) {
   const entries = ['.', './component', './view'].map(entry => {
