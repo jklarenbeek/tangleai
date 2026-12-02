@@ -1,5 +1,5 @@
 ---
-"@tangleai/desktop": minor
+"@tangleai/core": minor
 ---
 
 A report may spend on a paid provider, within a ceiling. A run that names a budget (`maxCalls`, at most the host's ceiling of 200 requests, lowered by `TANGLE_DESKTOP_SPEND_CEILING`) runs a spending instrument (strict profile, web reading, and recall quality where a dataset is set; `TANGLE_DESKTOP_SPEND` chooses) with the provider's variables from the desktop's environment, the model the host pins (`anthropic/claude-haiku-5.5` by default) and the budget as the instrument's own request ceiling. Every other budget is refused before a run exists: a keyless instrument, no key, no ceiling, a count outside it or a token budget. The receipt and the run keep the budget, the model and the requests the instrument reports, unknown when it left no document. On the Reports page the person confirms a spending run, seeing the model and the count, in all twelve languages. The desktop's operations now answer only requests addressed to its loopback address and, outside the web reader and the job queue, only its own page, so no other website can start a chat or a report on the person's key.
