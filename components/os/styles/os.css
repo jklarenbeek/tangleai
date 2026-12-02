@@ -306,9 +306,10 @@
 
 .tos-badge.is-dot { min-inline-size: 10px; block-size: 10px; padding: 0; border-radius: 5px; inset-block-start: 4px; inset-inline-end: 4px; }
 
-/* ── notices: a module's word to the person, as a toast on arrival and in the mail panel until seen ── */
+/* ── notices: a module's word to the person, as a toast on arrival and in the mail panel until seen; the column sits
+   above the dock's strip, so it covers no window's title bar (a maximized one's included) and not the dock ── */
 .tos-toasts {
-  position: absolute; z-index: 2147482100; inset-block-start: calc(var(--os-titlebar-height, 42px) + 8px + env(safe-area-inset-top, 0px)); inset-inline-end: 12px;
+  position: absolute; z-index: 2147482100; inset-block-end: calc(76px + 8px + env(safe-area-inset-bottom, 0px)); inset-inline-end: 12px;
   display: grid; gap: 8px; inline-size: min(360px, calc(100% - 24px)); pointer-events: none;
 }
 .tos-toast { pointer-events: auto; background: var(--os-window-bg); -webkit-backdrop-filter: var(--os-glass); backdrop-filter: var(--os-glass);

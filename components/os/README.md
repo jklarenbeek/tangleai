@@ -127,7 +127,7 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   (`dismissible: false` leaves only its actions), Escape dismisses the one
   focused, and a quiet one may go after `timeoutMs`, never while the pointer
   or focus is on it. They stack newest first with the desktop's own notices
-  in one column, under a maximized window's title bar and clear of the dock,
+  in one column above the dock's strip, clear of every title bar and the dock,
   and take no focus. `show` returns `update({ title, body })` and `close()`;
   `onClose` hears `dismissed`, `action`, `timeout` or `host`.
 - **Field edges.** Text fields, selects and text areas draw their edge in
@@ -209,7 +209,8 @@ notice is plain text, a title of up to 120 characters and a body of up to 500
 - **The tile.** The count, or a dot while a notice stands, sits on the
   module's tile and its folder, and is in the tile's name for a screen reader
   ("Open Chat, 3 new").
-- **The toast.** A notice shows on arrival at the desktop's top corner, in a
+- **The toast.** A notice shows on arrival in the desktop's lower corner, above
+  the dock's strip (so it covers no window's title bar and not the dock), in a
   polite live region, over the windows whether the dock is there or not, and
   across the screen's width on a phone. It goes after a few seconds (not while
   the pointer or focus is on it); the notice itself stands.
