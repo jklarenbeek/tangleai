@@ -11,6 +11,8 @@
 :where(.tangle-game) .game-name input, :where(.tangle-game) .game-name select { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); }
 :where(.tangle-game) .game-start { font-size: 1.05rem; padding: var(--space-3) var(--space-6); }
 :where(.tangle-game) .game-hint { color: var(--muted); font-size: 0.9rem; margin-top: var(--space-5); }
+:where(.tangle-game) .game-story-language { margin-top: var(--space-2); }
+:where(.tangle-game) .game-story-language:empty { display: none; }
 
 :where(.tangle-game) .game-goalbar { background: var(--accent-soft); border-radius: var(--radius-sm); padding: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 :where(.tangle-game) .game-won { color: var(--accent); font-weight: 700; }

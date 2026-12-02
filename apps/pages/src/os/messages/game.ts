@@ -13,6 +13,7 @@ export const gameEn = {
   'game/validation-language': 'Validation language', // title card: tooltip of the buttons choosing the language of the name field's messages
   'game/set-sail': 'Set sail ⛵', // title card: button that starts the game
   'game/hint': 'Plays fully offline. Configure a provider in the assistant settings and the whole crew answers you live, in character.', // title card: the note under the start button
+  'game/story-english': 'The story is told in English.', // title card: under the hint when the desktop is not in English (the story stays English; its controls do not)
   'game/end-conversation': 'End conversation', // dialogue: tooltip of the close button
   'game/ask-placeholder': 'Ask them anything…', // dialogue: placeholder of the free question field
   'game/ask': 'Ask 🤖', // dialogue: button that sends the free question
@@ -66,6 +67,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Taal van de controle',
     'game/set-sail': 'Uitvaren ⛵',
     'game/hint': 'Werkt volledig offline. Stel in de instellingen van de assistent een provider in, en de hele bemanning antwoordt u live, in hun rol.',
+    'game/story-english': 'Het verhaal wordt in het Engels verteld.',
     'game/end-conversation': 'Gesprek beëindigen',
     'game/ask-placeholder': 'Vraag hun wat u maar wilt…',
     'game/ask': 'Vragen 🤖',
@@ -115,6 +117,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Sprache der Prüfung',
     'game/set-sail': 'In See stechen ⛵',
     'game/hint': 'Läuft vollständig offline. Richten Sie in den Einstellungen des Assistenten einen Anbieter ein, und die ganze Crew antwortet Ihnen live, in ihrer Rolle.',
+    'game/story-english': 'Die Geschichte wird auf Englisch erzählt.',
     'game/end-conversation': 'Gespräch beenden',
     'game/ask-placeholder': 'Fragen Sie, was Sie möchten…',
     'game/ask': 'Fragen 🤖',
@@ -164,6 +167,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Langue de validation',
     'game/set-sail': 'Larguer les amarres ⛵',
     'game/hint': 'Fonctionne entièrement hors ligne. Configurez un fournisseur dans les paramètres de l’assistant, et tout l’équipage vous répond en direct, dans son rôle.',
+    'game/story-english': 'L’histoire est racontée en anglais.',
     'game/end-conversation': 'Terminer la conversation',
     'game/ask-placeholder': 'Posez-leur n’importe quelle question…',
     'game/ask': 'Demander 🤖',
@@ -213,6 +217,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Idioma de validación',
     'game/set-sail': 'Zarpar ⛵',
     'game/hint': 'Funciona totalmente sin conexión. Configure un proveedor en la configuración del asistente y toda la tripulación le responderá en directo, en su papel.',
+    'game/story-english': 'La historia se cuenta en inglés.',
     'game/end-conversation': 'Terminar la conversación',
     'game/ask-placeholder': 'Pregúnteles lo que quiera…',
     'game/ask': 'Preguntar 🤖',
@@ -262,6 +267,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Idioma da validação',
     'game/set-sail': 'Zarpar ⛵',
     'game/hint': 'Funciona totalmente offline. Configure um provedor nas definições do assistente e toda a tripulação lhe responde em direto, no seu papel.',
+    'game/story-english': 'A história é contada em inglês.',
     'game/end-conversation': 'Terminar a conversa',
     'game/ask-placeholder': 'Pergunte-lhes o que quiser…',
     'game/ask': 'Perguntar 🤖',
@@ -311,6 +317,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Язык проверки',
     'game/set-sail': 'Поднять паруса ⛵',
     'game/hint': 'Работает полностью офлайн. Настройте провайдера в настройках ассистента, и вся команда будет отвечать вам вживую, не выходя из роли.',
+    'game/story-english': 'История рассказывается на английском языке.',
     'game/end-conversation': 'Завершить разговор',
     'game/ask-placeholder': 'Спросите о чём угодно…',
     'game/ask': 'Спросить 🤖',
@@ -360,6 +367,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'Doğrulama dili',
     'game/set-sail': 'Yelken açın ⛵',
     'game/hint': 'Tamamen çevrimdışı oynanır. Asistan ayarlarında bir sağlayıcı yapılandırırsanız tüm tayfa size canlı olarak, rolünden çıkmadan yanıt verir.',
+    'game/story-english': 'Hikâye İngilizce anlatılır.',
     'game/end-conversation': 'Konuşmayı bitir',
     'game/ask-placeholder': 'Onlara istediğinizi sorun…',
     'game/ask': 'Sor 🤖',
@@ -409,6 +417,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': 'لغة رسائل التحقق',
     'game/set-sail': 'أبحِر ⛵',
     'game/hint': 'تعمل اللعبة دون اتصال تمامًا. عند ضبط مزوّد في إعدادات المساعد، يجيبك الطاقم كله مباشرةً، كلٌّ في دوره.',
+    'game/story-english': 'تُروى القصة باللغة الإنجليزية.',
     'game/end-conversation': 'إنهاء المحادثة',
     'game/ask-placeholder': 'يمكنك أن تسألهم عن أي شيء…',
     'game/ask': 'سؤال 🤖',
@@ -458,6 +467,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': '検証メッセージの言語',
     'game/set-sail': '出航する ⛵',
     'game/hint': '完全にオフラインで遊べます。アシスタントの設定でプロバイダーを構成すると、乗組員全員が役になりきってその場で答えます。',
+    'game/story-english': '物語は英語で語られます。',
     'game/end-conversation': '会話を終える',
     'game/ask-placeholder': '何でも質問してください…',
     'game/ask': '質問 🤖',
@@ -507,6 +517,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': '검증 메시지 언어',
     'game/set-sail': '출항 ⛵',
     'game/hint': '완전히 오프라인으로 플레이됩니다. 어시스턴트 설정에서 공급자를 구성하면 선원 모두가 역할을 지키며 실시간으로 답합니다.',
+    'game/story-english': '이야기는 영어로 진행됩니다.',
     'game/end-conversation': '대화 끝내기',
     'game/ask-placeholder': '무엇이든 물어보십시오…',
     'game/ask': '질문 🤖',
@@ -556,6 +567,7 @@ export const gamePacks: Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 
     'game/validation-language': '驗證訊息的語言',
     'game/set-sail': '啟航 ⛵',
     'game/hint': '完全離線即可遊玩。在助理設定中設定提供者後，全體船員都會以角色身分即時回答您。',
+    'game/story-english': '故事以英文講述。',
     'game/end-conversation': '結束對話',
     'game/ask-placeholder': '儘管問他們任何事…',
     'game/ask': '提問 🤖',

@@ -84,6 +84,12 @@ describe('the Adventure game in the desktop\'s language', () => {
     app.dispose();
   });
 
+  it('says nothing about the story\'s language in English', () => {
+    const app = mount();
+    assert.match(renderToString(app.getVnode()), /<p class="game-hint game-story-language"><\/p>/);
+    app.dispose();
+  });
+
   it('leaves no English sentence of its catalogue in German, and the name field validates in German', () => {
     setPagesMessages(PAGES_PACKS.de); setPagesLanguage('de');
     let saved: string | null = null;
@@ -91,6 +97,8 @@ describe('the Adventure game in the desktop\'s language', () => {
     const html = renderToString(app.getVnode());
     assert.match(html, /Benennen Sie Ihren Piraten/);
     assert.match(html, /Piratenname/);
+    // the story stays English, and the title card says so in the desktop's language
+    assert.match(html, /<p class="game-hint game-story-language">Die Geschichte wird auf Englisch erzählt\.<\/p>/);
     assert.match(html, /class="jaren-form-error"[^>]*>[^<]*\b3\b/, 'the name field says what it needs');
     assert.doesNotMatch(html, /Must be at least/, 'Jaren\'s own pack speaks German for the field');
     app.dispatch('game/start');

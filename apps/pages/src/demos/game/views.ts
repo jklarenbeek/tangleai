@@ -27,6 +27,7 @@ const titleScreen =
         { $apply: ['$.nameForm', 'game'] }],
       ['button', { class: 'btn primary game-start', type: 'button', on: { click: 'game/start' } }, '$.labels.setSail'],
       ['p', { class: 'game-hint' }, '$.labels.hint'],
+      ['p', { class: 'game-hint game-story-language' }, '$.labels.storyEnglish'],
     ],
   ];
 

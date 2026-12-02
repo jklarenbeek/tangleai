@@ -290,6 +290,17 @@ and an invalid or stale candidate never overwrites human work. Stock browsers
 expose neither context root today, so native integration is unavailable and is
 recorded separately from the injected compatibility matrix.
 
+Every person-facing surface speaks English and the eleven languages
+`@jarenjs/locales` ships, in a formal register, Arabic mirrored: the
+assistant, the OS chrome, the Pages desktop and the windows inside it, the
+Adventure's controls and messages, and the compiled desktop app, each held by
+a sentinel render and a render per language. Three things stay English by
+decision: example and template content (as Jaren's own examples do), the
+classic page (an English test target no page links to,
+`test/pages/pages-text.test.ts`), and the Adventure's story, a comedy whose
+title card says in the desktop's language that it is told in English
+(`test/pages/game-language.test.ts`).
+
 ## The Jaren foundation and the consumer gate
 
 Jaren is consumed from the source submodule `vendor/jarenjs` as candidate

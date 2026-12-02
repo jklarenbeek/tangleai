@@ -60,6 +60,23 @@ Tangle, the shared product suite, then the products.
 
 ### Storage behind the host
 
+- [ ] **Tangle's stores in their own namespaces of a host's database file.**
+  *Wanted:* a host that keeps one SQLite file for several applications gives
+  Tangle a namespace there: the MAS store, the run log and the other stores
+  of `TANGLE_DB_MODEL` in one, the background runtime's events and jobs (its
+  own model) in a second, each with its own migration chain, opened under the
+  host's ownership of the file, the runtime's worker thread included.
+  *Constraint:* no transaction spans a host's rows and Tangle's (namespaces
+  are separate by design); Tangle's collection names stay as they are, the
+  namespace is the host's to name; a store opened before keeps opening.
+  *Stands on:* `openTangleDb`'s `OpenStoreOptions`, the runtime's
+  `runOpsWorker`, Jaren's `@jarenjs/db` store namespaces (in progress).
+  One store whose model holds a host's collections beside Tangle's already
+  works (the store README, "On a host's own database"). *Closes on:* the MAS
+  store, the run log and the background runtime running in two namespaces of
+  a host's SQLite file beside a host's own namespace, each reopening at its
+  own migration, with no second file opened.
+
 - [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
   the site elects one writer tab there. *Closes on:* a storage host with
   demonstrated coherent reads; timing delays are not evidence.
@@ -80,40 +97,6 @@ Tangle, the shared product suite, then the products.
   *Constraint — the content rule:* every surface shows only what a run actually
   did; no benchmark claim reaches a surface before the matrix above has put a
   number behind it. *Closes on:* n/a — surface work, held to the content rule.
-
-### The Pages site
-
-- [ ] **The Pages site's last English: the Adventure's story.**
-  Tangle is used globally and must allow English and every language
-  `@jarenjs/locales` ships: Dutch, German, French, Spanish, Portuguese,
-  Arabic, Japanese, Korean, Russian, Turkish and Traditional Chinese. The
-  assistant, the OS chrome (`@tangleai/os/messages/*`), the Pages desktop
-  (`apps/pages/src/os`, one choice in Settings → Appearance, Arabic mirrored),
-  the authoring windows inside it (Studio, Flow and Data from Jaren's own packs,
-  Play starting in the desktop's language, Studio's saved-project bar and Move
-  data from the Pages catalogue), the Adventure game's controls and messages
-  (its verbs, panels, duel, name field, saving, forms export and live-tier
-  notices; the name field validating in the desktop's language) and the
-  compiled desktop app (`apps/desktop/src/ui/messages`, following the WebView's
-  language) do, each checked by a sentinel render and a render per language.
-  Example and template content (Play's examples, Studio's project templates,
-  Flow's machines) stays English as Jaren's own examples do, and so does the
-  classic page (`static/classic.html` and `src/main.ts`), an English test
-  target: `test/pages/pages-text.test.ts` holds it out of search, linked from
-  no page of the site, and its assistant out of the desktop. One place a person
-  meets still shows English: the Adventure's story — the script in
-  `apps/pages/src/demos/game/gameContent.ts`: rooms, people, items, dialogue,
-  the duel's insults and the narration around their names, a comedy whose
-  jokes would be rewritten rather than translated. *Wanted:* its visible
-  text from catalogues with the same eleven packs, and layouts that mirror for
-  right-to-left. *Constraint:* the formal register the other packs use; no
-  English left beyond named owners; the story's names and narration translated
-  together, so no sentence carries a name in another language. *Stands on:*
-  `@jarenjs/core/message`, the Pages catalogue and its packs, and their
-  sentinel checks (`test/pages/game-language.test.ts` already holds the
-  game's). *Closes on:* a sentinel render of the game finding no literal
-  outside a catalogue, and a render in each language finding no English
-  beyond named owners.
 
 ## Part two — The engine
 

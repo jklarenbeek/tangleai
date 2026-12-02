@@ -173,6 +173,8 @@ export function gamePageViewModel(game: any) {
     // the controls' words, in the desktop's language when they are drawn
     labels: {
       namePirate: t('game/name-pirate'), validationLanguage: t('game/validation-language'), setSail: t('game/set-sail'), hint: t('game/hint'),
+      // the story is English in every language: said in the desktop's own, and not in English itself
+      storyEnglish: pagesLanguage() === 'en' ? '' : t('game/story-english'),
       endConversation: t('game/end-conversation'), askPlaceholder: t('game/ask-placeholder'), ask: t('game/ask'),
       stepBack: t('game/step-back'), poise: t('game/poise'), landed: t('game/landed'), learn: t('game/learn'), retortKnown: t('game/retort-known'),
       truce: t('game/truce'), exits: t('game/exits'), items: t('game/items'), scenery: t('game/scenery'), people: t('game/people'),
