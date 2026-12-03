@@ -2,12 +2,12 @@
   "benchmark": "research-handoff",
   "query": "queries/research/core-baseline.json",
   "queryRevision": "4c96b66306c930c70d44500fd32aa6b7e3398a833e6ebea6a9f3350bfc9738bf",
-  "reportId": "1fc178e61ec88543c23e04c19cc092961800cbfd127252bb87981f9fddd10c17",
+  "reportId": "5ee63584f67536824dfabd53a7b287654966e3e0ff97f3281225158c79871ce0",
   "handoff": {
     "decision": "conformant",
     "fixture": {
       "id": "research-computational-v1",
-      "revision": "029be11c8c8c098989de587f52c823bb322b1178b799f65edaf2491b2751286c",
+      "revision": "0bbfe1e0259aa3fea4a9260fd2d40393a21be8547c212306ece2f6b7e54ee9c3",
       "topics": [
         "kmeans-seeding",
         "lexical-ranking",
@@ -109,7 +109,7 @@
       "Synthesis",
       "WorkspaceManifest"
     ],
-    "reportId": "1fc178e61ec88543c23e04c19cc092961800cbfd127252bb87981f9fddd10c17",
+    "reportId": "5ee63584f67536824dfabd53a7b287654966e3e0ff97f3281225158c79871ce0",
     "rows": [
       {
         "cost": {
@@ -241,5 +241,5 @@
       }
     ]
   },
-  "artifactId": "dd5bfedda8b4b1b59b8af6a786fbeb8cae2cee54fda48ad4b84fa85605630b7a"
+  "artifactId": "b9d692d470dc8ddca66ba479b57b3d9501e776162f79733504c5021867239013"
 }
