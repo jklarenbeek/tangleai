@@ -45,13 +45,14 @@ export const fr: PagesCatalogue = {
   'about/build': 'Build',
 
   'todo/title': 'À faire',
-  'todo/open-of': ' à faire sur ',
+  'todo/open-count': 'À faire : ',
+  'todo/total-count': ' · Total : ',
   'todo/new-item': 'Nouvelle tâche',
   'todo/add': 'Ajouter',
   'todo/sent': 'Résumé envoyé',
   'todo/mail': 'M’envoyer un résumé par courrier',
   'todo/remove': 'Retirer',
-  'todo/tasks-open': ' tâches à faire',
+  'todo/subject': 'Tâches à faire : ',
   'todo/seed-manual': 'Lire le manuel',
   'todo/seed-calculator': 'Essayer la calculatrice',
 

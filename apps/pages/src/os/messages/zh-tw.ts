@@ -35,13 +35,14 @@ export const zhTW: PagesCatalogue = {
 
   'todo/title': '待辦事項',
   // Renders "3 項未完成，共 5": the total can only end the line.
-  'todo/open-of': ' 項未完成，共 ',
+  'todo/open-count': '未完成：',
+  'todo/total-count': '，總計：',
   'todo/new-item': '新項目',
   'todo/add': '新增',
   'todo/sent': '摘要已傳送',
   'todo/mail': '將摘要寄給我',
   'todo/remove': '移除',
-  'todo/tasks-open': ' 項工作未完成',
+  'todo/subject': '未完成的工作：',
   'todo/seed-manual': '閱讀使用手冊',
   'todo/seed-calculator': '試用計算機',
 

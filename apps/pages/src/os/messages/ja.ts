@@ -35,13 +35,14 @@ export const ja: PagesCatalogue = {
 
   'todo/title': 'やること',
   // Renders "3 件が未完了 / 全 5": the total can only end the line.
-  'todo/open-of': ' 件が未完了 / 全 ',
+  'todo/open-count': '未完了：',
+  'todo/total-count': '・合計：',
   'todo/new-item': '新しい項目',
   'todo/add': '追加',
   'todo/sent': '概要を送信しました',
   'todo/mail': '概要をメールで送信',
   'todo/remove': '削除',
-  'todo/tasks-open': ' 件のタスクが未完了',
+  'todo/subject': '未完了のタスク：',
   'todo/seed-manual': 'マニュアルを読む',
   'todo/seed-calculator': '電卓を試す',
 

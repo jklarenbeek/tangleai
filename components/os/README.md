@@ -40,12 +40,14 @@ sign-in, and the desktop sees only its contracts.
   from a server without CORS headers) and serves it from a page whose root
   carries `data-tangle-os-module="auto"`.
 - `@tangleai/os/messages/<lang>`: the chrome's sentences (the shell,
-  Settings, Files, the install sheet, Applications and access) in `ar`, `de`,
-  `es`, `fr`, `ja`, `ko`, `nl`, `pt`, `ru`, `tr` and `zh-tw`, in the formal
-  register of the assistant's packs. Pass one as `messages` to
-  `mountDesktop`, `settingsModule` and `filesModule` (with `locale` too, so
-  Settings and Files carry their names in it); Arabic with `dir: 'rtl'`
-  mirrors the desktop.
+  Settings, Files, the install sheet, Applications and access) in every
+  language `@jarenjs/locales` ships: `ar`, `bn`, `de`, `es`, `et`, `fr`, `hi`,
+  `hu`, `ja`, `ko`, `nl`, `pt`, `ru`, `ta`, `tr`, `ur` and `zh-tw`, in the
+  formal register of the assistant's packs (Estonian, Hungarian, Hindi,
+  Bengali, Tamil and Urdu not yet reviewed by a native speaker). Pass one as
+  `messages` to `mountDesktop`, `settingsModule` and `filesModule` (with
+  `locale` too, so Settings and Files carry their names in it); Arabic or Urdu
+  with `dir: 'rtl'` mirrors the desktop.
 
   ```ts
   import { de } from '@tangleai/os/messages/de';

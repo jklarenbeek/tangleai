@@ -16,7 +16,7 @@ import { createChartComponent } from '@jarenjs/charts/component';
 import chartSchema from '@jarenjs/charts/schemas/chart-definition.schema.json' with { type: 'json' };
 import { mountProviderCollection } from '@jarenjs/collection/component';
 import { compileMessageCatalog } from '@jarenjs/core/message';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 import { OUR_SCHEMA_OPTIONS } from '@jarenjs/studio/component';
 import { JarenValidator } from '@jarenjs/validate';
 import { createMemoryUnitStore, recallByEmbedding } from '@tangleai/memory';
@@ -25,7 +25,7 @@ import type { ShippedMount } from '@tangleai/os/shell';
 import { OBSERVATIONS } from '../loop-data.ts';
 import { t } from './i18n.ts';
 
-const PACKS: Record<string, Record<string, unknown>> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+const PACKS: Record<string, Record<string, unknown>> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };
 const compiled = new Map<string, Readonly<Record<string, unknown>>>();
 /** Jaren's catalogue for a language, compiled once; English is the components' own. */
 function jarenMessages(locale: string) {

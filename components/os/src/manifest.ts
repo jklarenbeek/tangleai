@@ -11,7 +11,7 @@ import moduleSchema from '../schemas/module.schema.json' with { type: 'json' };
 
 export { moduleSchema as MODULE_MANIFEST_SCHEMA };
 
-export type LocalizedText = { en: string } & Partial<Record<'ar' | 'de' | 'es' | 'fr' | 'ja' | 'ko' | 'nl' | 'pt' | 'ru' | 'tr' | 'zh-TW', string>>;
+export type LocalizedText = { en: string } & Partial<Record<'ar' | 'bn' | 'de' | 'es' | 'et' | 'fr' | 'hi' | 'hu' | 'ja' | 'ko' | 'nl' | 'pt' | 'ru' | 'ta' | 'tr' | 'ur' | 'zh-TW', string>>;
 export type ModuleHost =
   | { kind: 'shipped', mount: string }
   | { kind: 'document', app: Record<string, unknown> }

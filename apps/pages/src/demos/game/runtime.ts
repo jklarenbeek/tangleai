@@ -53,7 +53,7 @@ export const NAME_FORM_ACTIONS = {
 };
 // the forms catalogs the playground compiles once for the whole site ('en' is the built-in default);
 // the game's own button order first, then any language a later pack adds, so a pack never lacks a button
-const ORDER = ['en', 'nl', 'de', 'fr', 'es', 'pt', 'ar', 'ja', 'ko', 'ru', 'tr', 'zh-tw'];
+const ORDER = ['en', 'nl', 'de', 'et', 'hu', 'fr', 'es', 'pt', 'ru', 'tr', 'hi', 'bn', 'ta', 'ar', 'ur', 'ja', 'ko', 'zh-tw'];
 export const GAME_LOCALES = [...ORDER.filter((id) => LOCALES.includes(id)), ...LOCALES.filter((id) => !ORDER.includes(id))].map((id) => ({ id, label: id.toUpperCase() }));
 
 const scene = sceneApp();   // { slice: { current }, actions: { 'scene/go-*' } }

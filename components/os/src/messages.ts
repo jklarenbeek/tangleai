@@ -1,5 +1,5 @@
 /**
- * Every sentence the desktop's chrome shows, keyed for all twelve languages.
+ * Every sentence the desktop's chrome shows, keyed for English and every language `@jarenjs/locales` ships.
  * English is built in; a language pack is a catalogue with the same keys.
  * Keys never carry English word order a translation would have to keep.
  */

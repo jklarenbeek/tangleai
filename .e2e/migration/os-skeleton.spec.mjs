@@ -69,7 +69,7 @@ test('three host kinds join one desktop and talk only through contracts', async 
   await todo.getByRole('button', { name: 'Mail me a summary' }).click();
   await expect(todo.getByRole('button', { name: 'Summary sent' })).toBeVisible();
   await page.waitForFunction(() => window.tangleOs.kernel.mail().length === 2);
-  expect(await page.evaluate(() => window.tangleOs.kernel.mail().map(m => [m.from, m.subject]))).toEqual([['catalogue', '1 out of stock'], ['todo', '1 tasks open']]);
+  expect(await page.evaluate(() => window.tangleOs.kernel.mail().map(m => [m.from, m.subject]))).toEqual([['catalogue', '1 out of stock'], ['todo', 'Open tasks: 1']]);
   await expect(page.locator('.tos-dock-mail .tos-badge')).toHaveText('2');
   await page.locator('.tos-dock-mail').click();
   await expect(page.locator('.tos-mail li')).toHaveCount(2);

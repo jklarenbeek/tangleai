@@ -2,11 +2,11 @@
  * The language the desktop app speaks: the first of the person's languages
  * (the WebView's `navigator.languages`, or a `?lang=` the address names) that
  * a pack exists for, matched exactly and then by its base language; English
- * otherwise. Arabic is written right to left.
+ * otherwise. Arabic and Urdu are written right to left.
  */
-export const DESKTOP_LANGUAGES = ['en', 'ar', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'tr', 'zh-TW'] as const;
+export const DESKTOP_LANGUAGES = ['en', 'ar', 'bn', 'de', 'es', 'et', 'fr', 'hi', 'hu', 'ja', 'ko', 'nl', 'pt', 'ru', 'ta', 'tr', 'ur', 'zh-TW'] as const;
 export type DesktopLanguage = typeof DESKTOP_LANGUAGES[number];
-const RTL = new Set<string>(['ar']);
+const RTL = new Set<string>(['ar', 'ur']);
 
 /** The first wanted language a pack exists for; Chinese without a script or region reads Traditional only when it says so. */
 export function pickLanguage(wanted: readonly string[]): DesktopLanguage {

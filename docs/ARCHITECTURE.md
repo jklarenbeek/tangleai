@@ -310,8 +310,8 @@ and an invalid or stale candidate never overwrites human work. Stock browsers
 expose neither context root today, so native integration is unavailable and is
 recorded separately from the injected compatibility matrix.
 
-Every person-facing surface speaks English and the eleven languages
-`@jarenjs/locales` ships, in a formal register, Arabic mirrored: the
+Every person-facing surface speaks English and every language
+`@jarenjs/locales` ships, in a formal register, Arabic and Urdu mirrored: the
 assistant, the OS chrome, the Pages desktop and the windows inside it, the
 Adventure's controls and messages, and the compiled desktop app, each held by
 a sentinel render and a render per language. Three things stay English by
@@ -320,6 +320,15 @@ classic page (an English test target no page links to,
 `test/pages/pages-text.test.ts`), and the Adventure's story, a comedy whose
 title card says in the desktop's language that it is told in English
 (`test/pages/game-language.test.ts`).
+
+The list of languages is Jaren's, never Tangle's own:
+`test/os/jaren-languages.test.ts` reads it from the exports of
+`@jarenjs/locales`, so a Jaren release that adds a language fails the gate
+until every folder of packs, every package that publishes them, and every
+source file, test and browser spec that lists the languages carries it. The
+packs Jaren added in 0.259.0 (Estonian, Hungarian, Hindi, Bengali, Tamil and
+Urdu) are machine translations not yet read by a native speaker; Dutch is the
+only language a native speaker has reviewed.
 
 ## The Jaren foundation and the consumer gate
 

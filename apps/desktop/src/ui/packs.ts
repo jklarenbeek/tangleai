@@ -11,6 +11,12 @@ import { nl } from './messages/nl.ts';
 import { pt } from './messages/pt.ts';
 import { ru } from './messages/ru.ts';
 import { tr } from './messages/tr.ts';
+import { bn } from './messages/bn.ts';
+import { et } from './messages/et.ts';
+import { hi } from './messages/hi.ts';
+import { hu } from './messages/hu.ts';
+import { ta } from './messages/ta.ts';
+import { ur } from './messages/ur.ts';
 import { zhTW } from './messages/zh-tw.ts';
 
-export const DESKTOP_PACKS: Record<Exclude<DesktopLanguage, 'en'>, DesktopCatalogue> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+export const DESKTOP_PACKS: Record<Exclude<DesktopLanguage, 'en'>, DesktopCatalogue> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };

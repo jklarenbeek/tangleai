@@ -51,13 +51,14 @@ export const pagesMessagesEn = {
 
   // ── To do (a document application) ──
   'todo/title': 'To do', // To-do window: the heading
-  'todo/open-of': ' open of ', // To-do window: the words between two counts, "3 open of 5" (keep the spaces at both ends)
+  'todo/open-count': 'Open: ', // To-do window: the label before the number of open items, "Open: 3", its separator included
+  'todo/total-count': ' · Total: ', // To-do window: the label before the number of all items, after the open count, "Open: 3 · Total: 5", its separators included
   'todo/new-item': 'New item', // To-do window: placeholder and label of the field for a new item
   'todo/add': 'Add', // To-do window: button that adds the typed item
   'todo/sent': 'Summary sent', // To-do window: the mail button after the summary was sent
   'todo/mail': 'Mail me a summary', // To-do window: button that mails a summary to the desktop's Mail
   'todo/remove': 'Remove', // To-do window: button beside an item that removes it
-  'todo/tasks-open': ' tasks open', // To-do window: subject of the summary mail, after the count, "2 tasks open" (keep the leading space)
+  'todo/subject': 'Open tasks: ', // To-do window: subject of the summary mail, the label before the number of open items, "Open tasks: 2", its separator included
   'todo/seed-manual': 'Read the manual', // To-do window: the first example item a new list starts with
   'todo/seed-calculator': 'Try the calculator', // To-do window: the second example item a new list starts with
 

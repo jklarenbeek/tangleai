@@ -7,9 +7,9 @@
  * adds nothing to the site.
  */
 import { compileMessageCatalog } from '@jarenjs/core/message';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 
-const PACKS: Record<string, Record<string, unknown>> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-tw': zhTW };
+const PACKS: Record<string, Record<string, unknown>> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-tw': zhTW };
 
 /** A desktop language (`nl`, `zh-TW`) as Jaren's code for it (`nl`, `zh-tw`); null for English or a language Jaren has no pack for. */
 export function jarenLanguage(lang: string | null | undefined): string | null {

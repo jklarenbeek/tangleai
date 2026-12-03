@@ -23,10 +23,10 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.258.0",
-    "@jarenjs/json": "0.258.0",
-    "@jarenjs/validate": "0.258.0",
-    "@jarenjs/contract": "0.258.0",
+    "@jarenjs/core": "0.259.0",
+    "@jarenjs/json": "0.259.0",
+    "@jarenjs/validate": "0.259.0",
+    "@jarenjs/contract": "0.259.0",
     "@tangleai/mas": "0.88.0",
     "@tangleai/context": "0.88.0",
     "@tangleai/gmpl": "0.88.0",
@@ -36,10 +36,10 @@
     "@tangleai/agents": "0.88.0",
     "@tangleai/models": "0.88.0",
     "@tangleai/evolve": "0.88.0",
-    "@jarenjs/md": "0.258.0",
+    "@jarenjs/md": "0.259.0",
     "@tangleai/trace2skill": "0.88.0",
     "@tangleai/outcomes": "0.88.0",
-    "@jarenjs/josl": "0.258.0"
+    "@jarenjs/josl": "0.259.0"
   },
   "private": false,
   "types": "./src/index.ts",

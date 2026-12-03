@@ -119,15 +119,16 @@ runs it end to end.
 Every sentence the panel and the view show comes from one catalogue. Pass
 `messages` to `mountAssistant`, `mountAssistantView`, either widget or
 `createAssistantController`. `@tangleai/assistant/messages` exports the English
-catalogue `assistantMessagesEn` and `createAssistantMessages`; `/messages/nl`,
-`/messages/de`, `/messages/fr`, `/messages/es`, `/messages/pt`, `/messages/ar`,
-`/messages/ja`, `/messages/ko`, `/messages/ru`, `/messages/tr` and
-`/messages/zh-tw` export formal Dutch, German, French, Spanish, Brazilian
-Portuguese, Modern Standard Arabic, Japanese, Korean, Russian, Turkish and
-Traditional Chinese (Taiwan) packs with exactly the English keys: the eleven
-languages `@jarenjs/locales` ships, under the same names (`zhTW` from
-`/messages/zh-tw`), so a host passes the assistant pack and the Jaren pack of
-one language side by side. A
+catalogue `assistantMessagesEn` and `createAssistantMessages`; `/messages/<lang>`
+exports a formal pack with exactly the English keys for every language
+`@jarenjs/locales` ships, under the same names (`zhTW` from `/messages/zh-tw`):
+Dutch, German, Estonian, Hungarian, French, Spanish, Brazilian Portuguese,
+Russian, Turkish, Hindi, Bengali, Tamil, Modern Standard Arabic, Urdu,
+Japanese, Korean and Traditional Chinese (Taiwan). A host passes the assistant
+pack and the Jaren pack of one language side by side. Arabic and Urdu are
+written right to left. The packs after Turkish in Jaren's own list (Estonian,
+Hungarian, Hindi, Bengali, Tamil, Urdu) are not yet reviewed by a native
+speaker. A
 host catalogue merges over English: a key it leaves out renders English, and an
 unknown key throws when the catalogue is built. Presentation options take
 precedence over the catalogue. Changing language means mounting with another

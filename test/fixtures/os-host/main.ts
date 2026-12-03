@@ -13,7 +13,7 @@
  *   ?header=1    (with ?framed=1) Echo puts a header bar in its title bar, and
  *                the assistant is granted the header contract
  *   ?dir=rtl     the desktop in Arabic, right to left
- *   ?lang=xx     the desktop's chrome in one of the eleven packs (ar mirrors);
+ *   ?lang=xx     the desktop's chrome in one of Jaren's languages (ar and ur mirror);
  *                ?lang=sentinel renders every key as ⟦key⟧, to find text outside the catalogue
  *   ?dock=1      a suite of one page whose screens are launch entries in two
  *                folders, the dock kept in sessionStorage, the assistant
@@ -69,12 +69,18 @@ import { nl } from '../../../components/os/src/messages/nl.ts';
 import { pt } from '../../../components/os/src/messages/pt.ts';
 import { ru } from '../../../components/os/src/messages/ru.ts';
 import { tr } from '../../../components/os/src/messages/tr.ts';
+import { bn } from '../../../components/os/src/messages/bn.ts';
+import { et } from '../../../components/os/src/messages/et.ts';
+import { hi } from '../../../components/os/src/messages/hi.ts';
+import { hu } from '../../../components/os/src/messages/hu.ts';
+import { ta } from '../../../components/os/src/messages/ta.ts';
+import { ur } from '../../../components/os/src/messages/ur.ts';
 import { zhTW } from '../../../components/os/src/messages/zh-tw.ts';
 import { combinedJobQueue } from '../../../components/os/src/jobs.ts';
 import { createApp } from '@jarenjs/app';
 
 const query = new URLSearchParams(location.search);
-const PACKS: Record<string, OsCatalogue> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+const PACKS: Record<string, OsCatalogue> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };
 const lang = query.get('lang');
 // the sentinel pack: every key renders as itself, so any other text in the chrome came from somewhere else
 const messages: Partial<OsCatalogue> | undefined = lang === 'sentinel'
@@ -419,7 +425,7 @@ const desktop = mountDesktop(document.getElementById('desktop')!, {
   ...(query.has('compact') ? { compact: { below: Number(query.get('compact')) } } : {}),
   tray: { mail: query.get('mail') !== '0', ...(brand ? { brand } : {}) },
   ...(query.has('deadline') ? { connectTimeoutMs: Number(query.get('deadline')) } : {}),
-  ...(query.get('dir') === 'rtl' || lang === 'ar' ? { locale: 'ar', dir: 'rtl' as const } : lang && lang !== 'sentinel' ? { locale: lang } : {}),
+  ...(query.get('dir') === 'rtl' || lang === 'ar' || lang === 'ur' ? { locale: lang === 'ur' ? 'ur' : 'ar', dir: 'rtl' as const } : lang && lang !== 'sentinel' ? { locale: lang } : {}),
   ...(messages ? { messages } : {}),
 });
 desktop.subscribe((event) => events.push(event));

@@ -39,14 +39,15 @@ export const ar: PagesCatalogue = {
 
   'todo/title': 'المهام',
   // "3 مفتوحة من أصل 5": no noun beside the count, so no agreement with it
-  'todo/open-of': ' مفتوحة من أصل ',
+  'todo/open-count': 'المفتوحة: ',
+  'todo/total-count': ' · الإجمالي: ',
   'todo/new-item': 'عنصر جديد',
   'todo/add': 'إضافة',
   'todo/sent': 'تم إرسال الملخص',
   'todo/mail': 'إرسال ملخص إليّ بالبريد',
   'todo/remove': 'إزالة',
   // "2 من المهام مفتوحة" (2 of the tasks are open): reads correctly after any count
-  'todo/tasks-open': ' من المهام مفتوحة',
+  'todo/subject': 'المهام المفتوحة: ',
   'todo/seed-manual': 'قراءة الدليل',
   'todo/seed-calculator': 'تجربة الآلة الحاسبة',
 

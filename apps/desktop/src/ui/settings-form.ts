@@ -14,7 +14,7 @@
 import { buildFormModel, buildFormViewModel } from '@jarenjs/forms';
 import { createFormRenderer } from '@jarenjs/app';
 import { compileMessageCatalog } from '@jarenjs/core/message';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 import { SETTINGS_SCHEMA } from '../contract.ts';
 import { desktopLanguage, t } from './i18n.ts';
 import type { DesktopMessageKey } from './messages.ts';
@@ -74,7 +74,7 @@ function translate(id: string, fallback: string | undefined): string | undefined
 }
 
 /** Jaren's pack for each desktop language: the validation messages and the form's own words. */
-const JAREN_PACKS: Record<string, Record<string, unknown>> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+const JAREN_PACKS: Record<string, Record<string, unknown>> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };
 
 /** One language's form: its model, its compiled Jaren catalogue and its renderer (which keeps unchanged subtrees' references). */
 interface LanguageForm { model: any, catalog: any, render: (tree: any, context?: any) => any }

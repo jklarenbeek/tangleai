@@ -38,13 +38,14 @@ export const de: PagesCatalogue = {
   'about/build': 'Build',
 
   'todo/title': 'Aufgaben',
-  'todo/open-of': ' offen von ',
+  'todo/open-count': 'Offen: ',
+  'todo/total-count': ' · Gesamt: ',
   'todo/new-item': 'Neue Aufgabe',
   'todo/add': 'Hinzufügen',
   'todo/sent': 'Zusammenfassung gesendet',
   'todo/mail': 'Mir eine Zusammenfassung mailen',
   'todo/remove': 'Entfernen',
-  'todo/tasks-open': ' Aufgaben offen',
+  'todo/subject': 'Offene Aufgaben: ',
   'todo/seed-manual': 'Die Anleitung lesen',
   'todo/seed-calculator': 'Den Rechner ausprobieren',
 

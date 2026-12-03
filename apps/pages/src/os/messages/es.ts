@@ -39,14 +39,15 @@ export const es: PagesCatalogue = {
 
   'todo/title': 'Tareas',
   // "3 por hacer de 5": reads right for one item as for many
-  'todo/open-of': ' por hacer de ',
+  'todo/open-count': 'Por hacer: ',
+  'todo/total-count': ' · Total: ',
   'todo/new-item': 'Nueva tarea',
   'todo/add': 'Agregar',
   'todo/sent': 'Resumen enviado',
   'todo/mail': 'Enviarme un resumen por Correo',
   'todo/remove': 'Quitar',
   // "2 tareas por hacer"
-  'todo/tasks-open': ' tareas por hacer',
+  'todo/subject': 'Tareas por hacer: ',
   'todo/seed-manual': 'Leer el manual',
   'todo/seed-calculator': 'Probar la calculadora',
 

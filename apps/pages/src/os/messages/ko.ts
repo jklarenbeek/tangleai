@@ -35,13 +35,14 @@ export const ko: PagesCatalogue = {
 
   'todo/title': '할 일',
   // Renders "3개 미완료 / 전체 5": the counter attaches to the first count, the total ends the line.
-  'todo/open-of': '개 미완료 / 전체 ',
+  'todo/open-count': '미완료: ',
+  'todo/total-count': ' · 전체: ',
   'todo/new-item': '새 항목',
   'todo/add': '추가',
   'todo/sent': '요약을 보냈습니다',
   'todo/mail': '요약을 메일로 받기',
   'todo/remove': '제거',
-  'todo/tasks-open': '개의 할 일 미완료',
+  'todo/subject': '미완료 할 일: ',
   'todo/seed-manual': '설명서 읽기',
   'todo/seed-calculator': '계산기 사용해 보기',
 

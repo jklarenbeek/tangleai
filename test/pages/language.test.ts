@@ -19,7 +19,8 @@ describe('the desktop language', () => {
     assert.equal(supported('pt-BR'), 'pt');
     assert.equal(dirOf('ar'), 'rtl');
     assert.equal(dirOf('ja'), 'ltr');
-    assert.equal(LANGUAGES.length, 12);
+    assert.equal(dirOf('ur'), 'rtl');
+    assert.equal(LANGUAGES.length, 18, 'English and the seventeen languages Jaren ships');
   });
 
   it('gives every catalogue of a language, and the sentinel for every key', () => {

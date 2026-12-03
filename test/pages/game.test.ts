@@ -217,7 +217,7 @@ describe('website — the adventure game', function () {
   });
 
   it('the locale switch offers English and every pack @jarenjs/locales ships', function () {
-    assert.deepStrictEqual(GAME_LOCALES.map((l) => l.id), ['en', 'nl', 'de', 'fr', 'es', 'pt', 'ar', 'ja', 'ko', 'ru', 'tr', 'zh-tw']);
+    assert.deepStrictEqual(GAME_LOCALES.map((l) => l.id), ['en', 'nl', 'de', 'et', 'hu', 'fr', 'es', 'pt', 'ru', 'tr', 'hi', 'bn', 'ta', 'ar', 'ur', 'ja', 'ko', 'zh-tw']);
     const app = mountGame();
     app.dispatch('game/locale', 'zh-tw');
     assert.strictEqual(app.getState().game.locale, 'zh-tw');

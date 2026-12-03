@@ -18,7 +18,7 @@ import { mermaidPlugin } from '@jarenjs/mermaid/plugin';
 import { createChartComponent } from '@jarenjs/charts/component';
 import { createDomRenderer } from '@jarenjs/view';
 import { compileMessageCatalog } from '@jarenjs/core/message';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 import type { ShippedMount } from '@tangleai/os/shell';
 import { t } from './i18n.ts';
 import { HEADLINES, READER_GROUPS, REPOSITORY, addressView, type ChartWord, type ReaderEntry, type ReaderGroup, type ReaderIndex } from './reader-model.ts';
@@ -27,7 +27,7 @@ const md = createMdComponent({ plugins: [highlightPlugin(), mermaidPlugin({ them
 const charts = createChartComponent({ theme: 'host' });
 
 /** The names Jaren's Markdown writes itself (a heading's permalink, the footnotes), in the desktop's language. */
-const PACKS: Record<string, Record<string, unknown>> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+const PACKS: Record<string, Record<string, unknown>> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };
 const labelCache = new Map<string, Record<string, unknown>>();
 function mdLabels(locale: string): Record<string, unknown> {
   const pack = PACKS[locale] ?? PACKS[locale.split('-')[0]];

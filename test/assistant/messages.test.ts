@@ -12,6 +12,12 @@ import { ja } from '@tangleai/assistant/messages/ja';
 import { ko } from '@tangleai/assistant/messages/ko';
 import { ru } from '@tangleai/assistant/messages/ru';
 import { tr } from '@tangleai/assistant/messages/tr';
+import { bn } from '@tangleai/assistant/messages/bn';
+import { et } from '@tangleai/assistant/messages/et';
+import { hi } from '@tangleai/assistant/messages/hi';
+import { hu } from '@tangleai/assistant/messages/hu';
+import { ta } from '@tangleai/assistant/messages/ta';
+import { ur } from '@tangleai/assistant/messages/ur';
 import { zhTW } from '@tangleai/assistant/messages/zh-tw';
 import * as jarenPacks from '@jarenjs/locales';
 import { mdMessagesEn } from '@jarenjs/md';
@@ -67,7 +73,7 @@ it('counted messages read singular at one and as before at every other count', (
 /** Every parameter some message reads, so no message renders empty in both languages. @param count */
 const parameters = (count: number) => ({ count, detail: '‹detail›', tool: '‹tool›', step: count, stage: '‹stage›', text: '‹text›', number: count, occurrence: count + 1 });
 
-const PACKS = { nl, de, fr, es, pt, ar, ja, ko, ru, tr, zhTW };
+const PACKS = { nl, de, et, hu, fr, es, pt, ar, ur, ja, ko, ru, tr, hi, bn, ta, zhTW };
 
 for (const [lang, pack] of Object.entries(PACKS) as [keyof typeof PACKS, object][]) {
   it(`the ${lang} pack has exactly the English keys and differs from English except its pinned cognates`, () => {
@@ -115,6 +121,21 @@ it('every pack addresses the person formally', () => {
   assert.doesNotMatch(text(ko), /너|해라|한다\.|했다\./);
   assert.match(text(zhTW), /您/);
   assert.doesNotMatch(text(zhTW), /你/);
+  // Estonian's formal plural, Hungarian's Ön; the Indic and Urdu packs by their pronouns (Urdu's تو is also "then", so it is not listed)
+  assert.doesNotMatch(text(et), words('sina|sind|sinu|sinul|sulle|sinuga', 'iu'));
+  assert.match(text(et), words('teie|teid|teile|teil|teilt|teiega|te', 'iu'));
+  assert.doesNotMatch(text(hu), words('te|téged|neked|tiéd|veled|nálad', 'iu'));
+  assert.match(text(hu), words('Ön|Önt|Önnek|Öné|Önnel|Önök|Önöknek'));
+  // whole words, a vowel sign or virama being part of one (Urdu's تمام holds تم)
+  const whole = (list: string) => new RegExp(`(?<![\\p{L}\\p{M}])(?:${list})(?![\\p{L}\\p{M}])`, 'u');
+  assert.doesNotMatch(text(hi), whole('तुम|तुम्हारा|तुम्हें|तू|तेरा|तेरी|तेरे'));
+  assert.match(text(hi), /आप/);
+  assert.doesNotMatch(text(bn), whole('তুমি|তোমার|তোমাকে|তুই|তোর'));
+  assert.match(text(bn), /আপনি|আপনার|আপনাকে/);
+  assert.doesNotMatch(text(ta), whole('நீ|உன்|உனக்கு|உன்னை|உன்னுடைய'));
+  assert.match(text(ta), /நீங்கள்|உங்கள்/);
+  assert.doesNotMatch(text(ur), whole('تم|تمہارا|تمہاری|تمہیں|تیرا|تیری'));
+  assert.match(text(ur), /آپ/);
 });
 
 it('Russian counts agree with the one, few and many forms', () => {
@@ -129,8 +150,9 @@ it('Russian counts agree with the one, few and many forms', () => {
 
 it('each Markdown label reads as Jaren writes it in the same language', () => {
   const MD_KEYS = Object.keys(mdMessagesEn) as AssistantMessageKey[];
-  const JAREN: Record<string, object> = { en: {}, nl: jarenPacks.nl, de: jarenPacks.de, fr: jarenPacks.fr, es: jarenPacks.es, pt: jarenPacks.pt, ar: jarenPacks.ar,
-    ja: jarenPacks.ja, ko: jarenPacks.ko, ru: jarenPacks.ru, tr: jarenPacks.tr, zhTW: jarenPacks.zhTW };
+  const JAREN: Record<string, object> = { en: {}, nl: jarenPacks.nl, de: jarenPacks.de, et: jarenPacks.et, hu: jarenPacks.hu, fr: jarenPacks.fr, es: jarenPacks.es,
+    pt: jarenPacks.pt, ar: jarenPacks.ar, ur: jarenPacks.ur, ja: jarenPacks.ja, ko: jarenPacks.ko, ru: jarenPacks.ru, tr: jarenPacks.tr, hi: jarenPacks.hi,
+    bn: jarenPacks.bn, ta: jarenPacks.ta, zhTW: jarenPacks.zhTW };
   assert.deepEqual(Object.keys(JAREN).filter(lang => lang !== 'en'), Object.keys(PACKS), 'every Jaren pack has an assistant pack');
   for (const [lang, jaren] of Object.entries(JAREN)) {
     const ours = createAssistantMessages(lang === 'en' ? undefined : PACKS[lang as keyof typeof PACKS]);

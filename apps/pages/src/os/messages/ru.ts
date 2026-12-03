@@ -42,14 +42,15 @@ export const ru: PagesCatalogue = {
 
   'todo/title': 'Задачи',
   // "3 открыто из 5": the neuter form reads correctly after any number
-  'todo/open-of': ' открыто из ',
+  'todo/open-count': 'Открыто: ',
+  'todo/total-count': ' · Всего: ',
   'todo/new-item': 'Новая задача',
   'todo/add': 'Добавить',
   'todo/sent': 'Сводка отправлена',
   'todo/mail': 'Отправить мне сводку',
   'todo/remove': 'Удалить',
   // "2 — открытые задачи": a dash avoids agreeing a noun with the bare count
-  'todo/tasks-open': ' — открытые задачи',
+  'todo/subject': 'Открытые задачи: ',
   'todo/seed-manual': 'Прочитать руководство',
   'todo/seed-calculator': 'Попробовать калькулятор',
 

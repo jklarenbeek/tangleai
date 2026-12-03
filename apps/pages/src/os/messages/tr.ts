@@ -36,14 +36,15 @@ export const tr: PagesCatalogue = {
 
   'todo/title': 'Yapılacaklar',
   // "3 açık, toplam 5": Turkish cannot put "of 5" between the counts
-  'todo/open-of': ' açık, toplam ',
+  'todo/open-count': 'Açık: ',
+  'todo/total-count': ' · Toplam: ',
   'todo/new-item': 'Yeni öğe',
   'todo/add': 'Ekle',
   'todo/sent': 'Özet gönderildi',
   'todo/mail': 'Postaya bir özet gönder',
   'todo/remove': 'Kaldır',
   // "2 açık görev": the noun stays singular after a number
-  'todo/tasks-open': ' açık görev',
+  'todo/subject': 'Açık görevler: ',
   'todo/seed-manual': 'Kılavuzu oku',
   'todo/seed-calculator': 'Hesap makinesini dene',
 

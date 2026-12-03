@@ -1,5 +1,5 @@
 /**
- * The desktop's chrome in the eleven languages `@jarenjs/locales` ships: each
+ * The desktop's chrome in every language `@jarenjs/locales` ships: each
  * pack has every key of the English catalogue and no other, keeps each
  * sentence's placeholders, and leaves no sentence in English beyond product
  * names.
@@ -17,15 +17,21 @@ import { nl } from '@tangleai/os/messages/nl';
 import { pt } from '@tangleai/os/messages/pt';
 import { ru } from '@tangleai/os/messages/ru';
 import { tr } from '@tangleai/os/messages/tr';
+import { bn } from '@tangleai/os/messages/bn';
+import { et } from '@tangleai/os/messages/et';
+import { hi } from '@tangleai/os/messages/hi';
+import { hu } from '@tangleai/os/messages/hu';
+import { ta } from '@tangleai/os/messages/ta';
+import { ur } from '@tangleai/os/messages/ur';
 import { zhTW } from '@tangleai/os/messages/zh-tw';
 
-const PACKS = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW } as Record<string, Record<string, string>>;
+const PACKS = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW } as Record<string, Record<string, string>>;
 const holes = (text: string) => [...text.matchAll(/\{([a-z]+)\}/g)].map(m => m[1]).sort();
 /** Sentences that are names in every language. */
 const NAMES = new Set(['OpenRouter', 'Tangle', 'Tangle OS']);
 /** Words a language writes as English does, by key. */
 // 'Dock' is the dock's own name in these languages, as in their 'Edit the dock'
-const SAME: Record<string, string[]> = { nl: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], de: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], fr: ['dock/label', 'settings/applications', 'web/title', 'jobs/schedule-active', 'dockhide/title'], es: ['web/title', 'dockhide/title'], pt: ['web/title'], tr: ['web/title'], ko: ['dockhide/title'], 'zh-TW': ['dockhide/title'] };
+const SAME: Record<string, string[]> = { nl: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], de: ['mail/title', 'web/title', 'dockhide/title', 'confirm/what'], fr: ['dock/label', 'settings/applications', 'web/title', 'jobs/schedule-active', 'dockhide/title'], es: ['web/title', 'dockhide/title'], pt: ['web/title'], tr: ['web/title'], ko: ['dockhide/title'], 'zh-TW': ['dockhide/title'], hu: ['web/title'] };
 
 describe('the desktop chrome packs', () => {
   for (const [lang, pack] of Object.entries(PACKS)) {

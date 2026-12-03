@@ -13,6 +13,12 @@ import { ja } from '@tangleai/assistant/messages/ja';
 import { ko } from '@tangleai/assistant/messages/ko';
 import { ru } from '@tangleai/assistant/messages/ru';
 import { tr } from '@tangleai/assistant/messages/tr';
+import { bn } from '@tangleai/assistant/messages/bn';
+import { et } from '@tangleai/assistant/messages/et';
+import { hi } from '@tangleai/assistant/messages/hi';
+import { hu } from '@tangleai/assistant/messages/hu';
+import { ta } from '@tangleai/assistant/messages/ta';
+import { ur } from '@tangleai/assistant/messages/ur';
 import { zhTW } from '@tangleai/assistant/messages/zh-tw';
 import { createAssistantRules, createAssistantViewRules } from '../../components/assistant/src/views.ts';
 import { stringLiterals } from '../import-specifiers.ts';
@@ -98,10 +104,11 @@ it('text another package writes is shown inside a message and named with its own
   assert.deepEqual([...new Set(details.filter(text => text !== ''))].sort(), Object.keys(FOREIGN).sort());
 });
 
-const PACKS = { nl, de, fr, es, pt, ar, ja, ko, ru, tr, zhTW };
+const PACKS = { nl, de, et, hu, fr, es, pt, ar, ur, ja, ko, ru, tr, hi, bn, ta, zhTW };
 const LANGUAGES = {
   nl: 'Dutch', de: 'German', fr: 'French', es: 'Spanish', pt: 'Portuguese', ar: 'Arabic',
   ja: 'Japanese', ko: 'Korean', ru: 'Russian', tr: 'Turkish', zhTW: 'Traditional Chinese',
+  et: 'Estonian', hu: 'Hungarian', hi: 'Hindi', bn: 'Bengali', ta: 'Tamil', ur: 'Urdu',
 };
 let englishRender: ReturnType<typeof both> | undefined;
 

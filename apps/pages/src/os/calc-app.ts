@@ -11,10 +11,10 @@
  */
 import { createCalcComponent } from '@jarenjs/calc/component';
 import { compileMessageCatalog } from '@jarenjs/core/message';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 import type { ShippedMount } from '@tangleai/os/shell';
 
-const PACKS: Record<string, Record<string, unknown>> = { ar, de, es, fr, ja, ko, nl, pt, ru, tr, 'zh-TW': zhTW };
+const PACKS: Record<string, Record<string, unknown>> = { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, 'zh-TW': zhTW };
 const compiled = new Map<string, Readonly<Record<string, unknown>>>();
 /** Jaren's catalogue for a language, compiled once; English is the component's own. */
 function messagesFor(locale: string) {

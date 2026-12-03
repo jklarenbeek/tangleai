@@ -38,13 +38,14 @@ export const nl: PagesCatalogue = {
   'about/build': 'Build',
 
   'todo/title': 'Taken',
-  'todo/open-of': ' open van ',
+  'todo/open-count': 'Open: ',
+  'todo/total-count': ' · Totaal: ',
   'todo/new-item': 'Nieuwe taak',
   'todo/add': 'Toevoegen',
   'todo/sent': 'Overzicht verzonden',
   'todo/mail': 'Mail mij een overzicht',
   'todo/remove': 'Verwijderen',
-  'todo/tasks-open': ' taken open',
+  'todo/subject': 'Open taken: ',
   'todo/seed-manual': 'De handleiding lezen',
   'todo/seed-calculator': 'De rekenmachine uitproberen',
 

@@ -1022,14 +1022,14 @@ test('the chrome writes no text outside its catalogue: a sentinel pack finds eve
   expect(menu.filter(t => !t.includes('⟦') && !owned.has(t) && !/^[\d\s.,:/()+−-]*$/.test(t))).toEqual([]);
 });
 
-for (const lang of ['ar', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'tr', 'zh-TW']) {
-  test(`the chrome in ${lang}: every sentence from its pack, no English left${lang === 'ar' ? ', mirrored' : ''}`, async ({ page }) => {
+for (const lang of ['ar', 'bn', 'de', 'es', 'et', 'fr', 'hi', 'hu', 'ja', 'ko', 'nl', 'pt', 'ru', 'ta', 'tr', 'ur', 'zh-TW']) {
+  test(`the chrome in ${lang}: every sentence from its pack, no English left${lang === 'ar' || lang === 'ur' ? ', mirrored' : ''}`, async ({ page }) => {
     const file = lang === 'zh-TW' ? 'zh-tw' : lang;
     const pack = Object.values(await import(`../../components/os/src/messages/${file}.ts`))[0];
     const { osMessagesEn } = await import('../../components/os/src/messages.ts');
     await host(page, `modules=2&framed=1&settings=1&files=1&lang=${lang}`, { width: 1280, height: 800 });
     await everySurface(page);
-    await expect(page.locator('#desktop')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('#desktop')).toHaveAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
     await expect(page.locator('.tos-access-title')).toHaveText(pack['access/title']);
     await expect(page.locator('.tos-dock')).toHaveAttribute('aria-label', pack['dock/label']);
     const texts = new Set(await chromeTexts(page));

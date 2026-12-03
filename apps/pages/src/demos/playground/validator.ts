@@ -9,7 +9,7 @@
 import { createPlayCatalogs, createPlayValidator, localizePlayErrors, PLAY_LOCALES } from '@jarenjs/play/host';
 import { stringFormats, numberFormats, dateTimeFormats, jsonFormats } from '@jarenjs/formats';
 import { buildFormModel, buildFormViewModel, formChromeLabels } from '@jarenjs/forms';
-import { ar, de, es, fr, ja, ko, nl, pt, ru, tr, zhTW } from '@jarenjs/locales';
+import { ar, bn, de, es, et, fr, hi, hu, ja, ko, nl, pt, ru, ta, tr, ur, zhTW } from '@jarenjs/locales';
 
 export { detectDraftName, referencedSchemas } from '@jarenjs/play/host';
 
@@ -17,7 +17,7 @@ export { detectDraftName, referencedSchemas } from '@jarenjs/play/host';
  * Every language pack, loaded up front: the site is one bundle, so the
  * Messages switch answers at once rather than waiting on a chunk.
  */
-const PACKS = { nl, fr, es, pt, de, ja, ko, 'zh-tw': zhTW, ru, tr, ar };
+const PACKS = { nl, fr, es, pt, de, ja, ko, 'zh-tw': zhTW, ru, tr, ar, et, hu, hi, bn, ta, ur };
 
 /** The compiled catalogs of every language the switcher offers. */
 export const playCatalogs = createPlayCatalogs();

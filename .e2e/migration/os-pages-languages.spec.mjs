@@ -85,16 +85,16 @@ test('every sentence of the Pages desktop comes from a catalogue: a sentinel pac
   }
 });
 
-for (const lang of ['ar', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'tr', 'zh-TW']) {
-  test(`the Pages desktop in ${lang}: its own windows, the shell and Settings in that language${lang === 'ar' ? ', mirrored' : ''}`, async ({ page }) => {
+for (const lang of ['ar', 'bn', 'de', 'es', 'et', 'fr', 'hi', 'hu', 'ja', 'ko', 'nl', 'pt', 'ru', 'ta', 'tr', 'ur', 'zh-TW']) {
+  test(`the Pages desktop in ${lang}: its own windows, the shell and Settings in that language${lang === 'ar' || lang === 'ur' ? ', mirrored' : ''}`, async ({ page }) => {
     const file = lang === 'zh-TW' ? 'zh-tw' : lang;
     // the pack as the desktop merges it: the language's file with each application's sentences
     const pack = (await import('../../apps/pages/src/os/packs.ts')).PAGES_PACKS[lang];
     const chrome = Object.values(await import(`../../components/os/src/messages/${file}.ts`))[0];
     await desktop(page, `lang=${lang}`);
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-    await expect(page.locator('#desktop')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
+    await expect(page.locator('#desktop')).toHaveAttribute('dir', lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr');
     await expect(page.locator('.tos-dock')).toHaveAttribute('aria-label', chrome['dock/label']);
     // a word the pack itself writes as English does (a term such as Recall, a name) is the language's own
     const own = new Set(Object.values(pack).filter(v => typeof v === 'string').map(v => v.trim()));

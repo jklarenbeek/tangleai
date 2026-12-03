@@ -45,7 +45,7 @@ export function setPagesLanguage(lang: string) { language = lang || 'en'; }
 export const englishOf = <K extends PagesMessageKey>(key: K): string => english[key]({});
 
 /** The languages a manifest's text may carry (its schema refuses any other). */
-const MANIFEST_LANGUAGES = new Set(['ar', 'de', 'es', 'fr', 'ja', 'ko', 'nl', 'pt', 'ru', 'tr', 'zh-TW']);
+const MANIFEST_LANGUAGES = new Set(['ar', 'bn', 'de', 'es', 'et', 'fr', 'hi', 'hu', 'ja', 'ko', 'nl', 'pt', 'ru', 'ta', 'tr', 'ur', 'zh-TW']);
 const manifestLanguage = (lang: string) => MANIFEST_LANGUAGES.has(lang) ? lang : MANIFEST_LANGUAGES.has(lang.split('-')[0]) ? lang.split('-')[0] : null;
 
 /**
