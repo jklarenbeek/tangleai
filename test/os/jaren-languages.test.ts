@@ -28,7 +28,7 @@ const LANGUAGES = Object.keys(jarenExports).map(key => key.slice(2)).filter(key 
 const tracked = execFileSync('git', ['ls-files', '--', ...SURFACES], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
 /** A code as a list writes it: `'nl'`, `nl:`, `nl.ts`, and `zhTW` / `'zh-TW'` for `zh-tw`. */
 const mentions = (code: string) => code === 'zh-tw' ? /zh-?tw/i : new RegExp(`(?<![\\w-])${code}(?![\\w-])`);
-const LISTS = /zhTW|'zh-TW'|"zh-TW"|'zh-tw'/;
+const LISTS = /zh-?tw/i;
 /** A file that names Traditional Chinese and at least eight of the languages lists them; one that names a few is a test of one case. */
 const listsLanguages = (text: string) => LISTS.test(text) && LANGUAGES.filter(code => mentions(code).test(text)).length >= 8;
 
