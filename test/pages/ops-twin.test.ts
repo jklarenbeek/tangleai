@@ -16,6 +16,7 @@ import { twinWanted, pagesJobQueue, failedTwinQueue } from '../../apps/pages/src
 import { desktopTasks, upcoming } from '../../apps/pages/src/os/ops-tasks.ts';
 import { localRegistry, TWIN } from '../../apps/pages/src/os/ops-twin.ts';
 import { emptyCalendar } from '../../apps/pages/src/os/calendar-model.ts';
+import { LANGUAGES } from '../../apps/pages/src/os/language.ts';
 
 const storage = () => { const map = new Map<string, string>(); return { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, String(v)); }, removeItem: (k: string) => { map.delete(k); }, map } as any; };
 const code = async (p: Promise<unknown>) => { try { await p; return 'ok'; } catch (e: any) { return e.code; } };
@@ -49,7 +50,9 @@ describe('when the browser twin runs', () => {
     const doc = JSON.parse(readFileSync(new URL('../../apps/pages/src/os/ops-registry.json', import.meta.url), 'utf8'));
     assert.equal(checkRegistry(doc).ok, true);
     assert.deepEqual(doc.jobs.map((j: any) => j.kind), ['calendar.reminders', 'desktop.tidy']);
-    for (const job of doc.jobs) assert.equal(Object.keys(job.title).length, 12, `${job.kind} has a title in every language`);
+    const codes = LANGUAGES.map(language => language.code).sort();
+    for (const job of doc.jobs) for (const field of ['title', 'description'])
+      assert.deepEqual(Object.keys(job[field]).sort(), codes, `${job.kind} has a ${field} in every language the desktop speaks`);
     assert.equal(localRegistry(doc, 'Europe/Amsterdam').zone, 'Europe/Amsterdam');
     assert.notEqual(TWIN.lock as string, TWIN.channel as string);
   });

@@ -54,7 +54,8 @@ describe("Jaren's languages in every surface", () => {
   });
 
   it('every source file that lists the languages lists them all', () => {
-    const lists = tracked.filter(path => /\.(ts|mts|js|mjs)$/.test(path) && basename(path) !== 'zh-tw.ts' && path !== SELF)
+    // JSON counts: a closed schema of language keys or a job registry's titles hold a list as surely as code does
+    const lists = tracked.filter(path => /\.(ts|mts|js|mjs|json)$/.test(path) && basename(path) !== 'zh-tw.ts' && path !== SELF)
       .map(path => ({ path, text: readFileSync(join(ROOT, path), 'utf8') })).filter(({ text }) => listsLanguages(text));
     assert.ok(lists.length >= 10, `${lists.length} lists`);
     const missing = lists.flatMap(({ path, text }) => LANGUAGES.filter(code => !mentions(code).test(text)).map(code => `${path}: ${code}`));
