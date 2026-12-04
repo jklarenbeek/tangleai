@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/context",
-  "version": "0.89.0",
+  "version": "0.90.0",
   "description": "Evidence-backed ledgers, bounded environments, recall, retention and storage contracts.",
   "license": "MIT",
   "type": "module",
@@ -28,7 +28,7 @@
   "dependencies": {
     "@jarenjs/core": "0.260.0",
     "@jarenjs/validate": "0.260.0",
-    "@tangleai/models": "0.89.0"
+    "@tangleai/models": "0.90.0"
   },
   "private": false,
   "files": [

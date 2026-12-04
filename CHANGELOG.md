@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.90.0
+
+Build on Jaren 0.260.0, whose `toMermaid` prints a flowchart node id Mermaid cannot read (one holding a blank, `;`, `@`, a bracket or an arrow, or opening with a keyword such as `end`) by an alias, with the id as its label, and whose `dag-to-flowchart` stylesheet reads it back by that name. A MAS workflow, pipeline or Hera trajectory whose task ids are of that kind now draws as a flowchart instead of printing Mermaid source that does not parse; ids Mermaid reads (`t:create` among them) print exactly as before, so no shipped diagram changes. The desktop's first load: 635,572 bytes minified, 200,263 gzip.
+
 ## 0.89.0
 
 Build on Jaren 0.259.0 and speak its six new languages: Estonian, Hungarian, Hindi, Bengali, Tamil and Urdu, in the formal register (teie, Ön, आप, আপনি, நீங்கள், آپ), so every surface now speaks English and the seventeen languages `@jarenjs/locales` ships. `@tangleai/os/messages/<lang>` and `@tangleai/assistant/messages/<lang>` export `et`, `hu`, `hi`, `bn`, `ta` and `ur`; the Pages desktop, its applications and the compiled desktop app speak them too, with the picker in Jaren's order. Urdu is written right to left, as Arabic is: a host passes `dir: 'rtl'` with it. Numbers in sentences use ASCII digits; Hindi, Bengali, Tamil and Urdu group them the Indian way (12,34,567). The six languages are machine translations not yet read by a native speaker. No text key of `@tangleai/os` or `@tangleai/assistant` is added, changed or removed. The Pages desktop's to-do window no longer glues words around a count, which no language but English could agree with a number: it says "Open: 3 · Total: 5" and mails "Open tasks: 2", in all eighteen languages.

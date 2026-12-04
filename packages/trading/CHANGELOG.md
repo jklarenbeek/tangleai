@@ -1,5 +1,13 @@
 # @tangleai/trading
 
+## 0.90.0
+
+### Patch Changes
+
+- Updated dependencies [6451684]
+  - @tangleai/mas@0.90.0
+  - @tangleai/gmpl@0.90.0
+
 ## 0.89.0
 
 ### Patch Changes

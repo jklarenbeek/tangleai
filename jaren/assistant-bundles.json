@@ -15,8 +15,8 @@
     },
     {
       "entry": "./component",
-      "bytes": 914481,
-      "inputModules": 222,
+      "bytes": 916039,
+      "inputModules": 223,
       "mechanisms": [
         "@tangleai/agents",
         "@tangleai/context",
@@ -25,8 +25,8 @@
     },
     {
       "entry": "./view",
-      "bytes": 627042,
-      "inputModules": 146,
+      "bytes": 628600,
+      "inputModules": 147,
       "mechanisms": []
     }
   ]

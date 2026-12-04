@@ -1,5 +1,26 @@
 # @tangleai/store
 
+## 0.90.0
+
+### Patch Changes
+
+- Updated dependencies [6451684]
+  - @tangleai/mas@0.90.0
+  - @tangleai/hera@0.90.0
+  - @tangleai/evolve@0.90.0
+  - @tangleai/forecast@0.90.0
+  - @tangleai/grounding@0.90.0
+  - @tangleai/research@0.90.0
+  - @tangleai/trace2skill@0.90.0
+  - @tangleai/trading@0.90.0
+  - @tangleai/config@0.90.0
+  - @tangleai/core@0.90.0
+  - @tangleai/documents@0.90.0
+  - @tangleai/experiential@0.90.0
+  - @tangleai/lightrag@0.90.0
+  - @tangleai/memory@0.90.0
+  - @tangleai/outcomes@0.90.0
+
 ## 0.89.0
 
 ### Patch Changes
