@@ -435,7 +435,7 @@ test("a host turns the dock off while it starts, and nothing the dock draws turn
 
 test('a module with no window open tells the person: a count on its tile, a toast, and a notice kept until seen', async ({ page }) => {
   await host(page, 'modules=3&till=1', { width: 1280, height: 800 });
-  await page.evaluate(() => { window.harness.kernel.setBadge('screen-2', 3); window.harness.kernel.notify('screen-2', { title: 'Ann wrote', body: 'Is the order ready?' }); });
+  await page.evaluate(() => { window.harness.kernel.setBadge('screen-2', 3); window.harness.kernel.notify('screen-2', { title: 'Ann wrote', body: 'Is the order ready?', screen: 'thread/ann' }); });
   const tile = page.locator('.tos-dock-item[data-module="screen-2"]');
   await expect(tile.locator('.tos-badge')).toHaveText('3');
   await expect(tile).toHaveAttribute('aria-label', 'Open Screen 2, 3 new');
@@ -450,6 +450,8 @@ test('a module with no window open tells the person: a count on its tile, a toas
   // Open from the toast: the module's window opens and the notice is seen; its own count stays its own
   await toasts.locator('.tos-notice-open').click();
   await expect(page.locator('.tos-window[data-module="screen-2"]')).toBeVisible();
+  // the notice named a screen: the window opens at it
+  expect(await page.evaluate(() => window.harness.contexts['screen-2'].screen)).toBe('thread/ann');
   await expect.poll(() => page.evaluate(() => window.harness.kernel.notices().length)).toBe(0);
   await expect(toasts.locator('.tos-toast')).toHaveCount(0);
   await expect(tile.locator('.tos-badge')).toHaveText('3');

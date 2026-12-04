@@ -109,8 +109,8 @@ export type OsConnection = {
   fail(error: unknown): Promise<any>;
   /** Put a count (a whole number from 1) or a dot on this module's dock tile; null takes it away. */
   setBadge(badge: number | 'dot' | null): Promise<any>;
-  /** Give the person a notice from this module, replacing the last; null takes it away. */
-  notify(notice: { title: string, body?: string } | null): Promise<any>;
+  /** Give the person a notice from this module, replacing the last; null takes it away. Open takes the person to `screen`, when given. */
+  notify(notice: { title: string, body?: string, screen?: string } | null): Promise<any>;
   /**
    * Put buttons, toggles, menus, tabs and a search field in this window's
    * title bar, drawn by the desktop (`null` takes them away). Set it again

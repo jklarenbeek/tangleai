@@ -177,7 +177,8 @@ describe('the contract bus', () => {
 
   it('lists every granted operation as an assistant tool, routed through the ledger', async () => {
     assert.equal(createKernel().allowed('assistant', 'records', 'records.search'), false, 'the assistant is granted nothing by default');
-    const kernel = createKernel({ assistantGrants: 'all', tools: toolbox });
+    // a host whose assistant writes applications: the authoring operations are tools too
+    const kernel = createKernel({ assistantGrants: 'all', tools: toolbox, authoring: () => import('@tangleai/os/authoring') });
     kernel.install(manifest('records-app', { provides: [RECORDS] }), 'suite');
     const channel = provider(kernel);
     try {
@@ -450,7 +451,10 @@ describe('badges and notices', () => {
     assert.equal(kernel.notify('chat', { title: 'Ann wrote', body: 'Is the order ready?' }).ok, true);
     assert.equal(kernel.notify('chat', { title: 'Ann wrote again' }).ok, true);
     assert.deepEqual(kernel.notices().map(n => [n.module, n.title, n.body]), [['chat', 'Ann wrote again', undefined]], 'the next notice replaces the last');
-    for (const wrong of [{}, { title: '' }, { title: 'x'.repeat(121) }, { title: 'ok', body: 7 }]) { const o = kernel.notify('chat', wrong); assert.equal(!o.ok && o.error.code, 'OS0125'); }
+    for (const wrong of [{}, { title: '' }, { title: 'x'.repeat(121) }, { title: 'ok', body: 7 }, { title: 'ok', screen: '' }, { title: 'ok', screen: 3 }, { title: 'ok', screen: 'x'.repeat(201) }]) { const o = kernel.notify('chat', wrong); assert.equal(!o.ok && o.error.code, 'OS0125'); }
+    // a notice may name the screen its Open button takes the person to
+    assert.equal(kernel.notify('chat', { title: 'Ann wrote', screen: 'thread/ann' }).ok, true);
+    assert.deepEqual(kernel.notices().map(n => [n.title, n.screen]), [['Ann wrote', 'thread/ann']]);
     assert.equal(kernel.dismissNotice('chat').ok, true);
     assert.deepEqual(kernel.notices(), []);
     assert.ok(events.length >= 5 && events.every(m => m === 'chat'));
@@ -464,9 +468,9 @@ describe('badges and notices', () => {
       kernel.serveModule('chat', os.port1); os.port1.start();
       const client: any = openPortClient(systemContracts().os, { channel: os.port2, timeoutMs: 5000 }); os.port2.start();
       await client.invoke('dock.badge', { badge: 2 });
-      await client.invoke('notice.give', { notice: { title: 'Bob wrote' } });
+      await client.invoke('notice.give', { notice: { title: 'Bob wrote', screen: 'thread/bob' } });
       assert.equal(kernel.badge('chat'), 2);
-      assert.deepEqual(kernel.notices().map(n => n.title), ['Bob wrote']);
+      assert.deepEqual(kernel.notices().map(n => [n.title, n.screen]), [['Bob wrote', 'thread/bob']]);
       const refused = await client.invoke('dock.badge', { badge: 'many' });
       assert.equal(refused.ok, false, 'the contract refuses what is not a badge');
     } finally { os.port1.close(); os.port2.close(); }

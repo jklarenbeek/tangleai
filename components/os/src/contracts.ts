@@ -92,8 +92,8 @@ export const OS_CONTRACT = {
     },
     'notice.give': {
       kind: 'command',
-      doc: 'Give the person a notice from this module (it replaces the last one); null takes it away. The desktop keeps it until the person opens the module or dismisses it.',
-      input: { type: 'object', additionalProperties: false, required: ['notice'], properties: { notice: { anyOf: [{ type: 'null' }, { type: 'object', additionalProperties: false, required: ['title'], properties: { title: { type: 'string', minLength: 1, maxLength: 120 }, body: { type: 'string', maxLength: 500 } } }] } } },
+      doc: 'Give the person a notice from this module (it replaces the last one); null takes it away. The desktop keeps it until the person opens the module (at screen, when given) or dismisses it.',
+      input: { type: 'object', additionalProperties: false, required: ['notice'], properties: { notice: { anyOf: [{ type: 'null' }, { type: 'object', additionalProperties: false, required: ['title'], properties: { title: { type: 'string', minLength: 1, maxLength: 120 }, body: { type: 'string', maxLength: 500 }, screen: { type: 'string', minLength: 1, maxLength: 200 } } }] } } },
       output: { type: 'object' },
     },
     'window.failed': {

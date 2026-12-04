@@ -41,7 +41,7 @@ export type ShippedContext = {
   /** Put a count (a whole number from 1) or a dot on the module's dock tile; null takes it away (`OS0125` otherwise). */
   setBadge(badge: number | 'dot' | null): void;
   /** Give the person a notice from the module, replacing the last; null takes it away (`OS0125` when it is not a notice). */
-  notify(notice: { title: string, body?: string } | null): void;
+  notify(notice: { title: string, body?: string, screen?: string } | null): void;
   /**
    * Serve a contract from this window. Each handler gets the input and a context whose `caller` says who asked
    * (`assistant`, another module's id, `shell`), so the module can mark the assistant's requests to its own server.
@@ -1338,10 +1338,13 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const toastedAt = new Map<string, number>();
   const toastTimers = new Set<any>();
   /** Open the module a notice is from (its window, or a new one) and count the notice as seen. */
-  function openNotice(module: string) {
+  function openNotice(module: string, screen?: string) {
     kernel.dismissNotice(module);
     const running = windowsOf(module);
-    if (running.length) setDesktop(focusWindow(desktop, running[running.length - 1].id)); else open(module);
+    if (!running.length) { open(module, screen); return; }
+    const id = running[running.length - 1].id;
+    setDesktop(focusWindow(desktop, id));
+    if (screen !== undefined) showScreen(id, screen);
   }
   /** A notice as the toast and the mail panel show it: its module's glyph, its words, Open and Dismiss. */
   function noticeEl(notice: Notice, tag: 'div' | 'li'): HTMLElement {
@@ -1353,7 +1356,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     text.append(title, from);
     if (notice.body) { const body = doc.createElement('p'); body.textContent = notice.body; text.append(body); }
     const openButton = doc.createElement('button'); openButton.type = 'button'; openButton.className = 'tos-notice-open'; openButton.textContent = t('notice/open');
-    openButton.addEventListener('click', () => { el.remove(); openNotice(notice.module); });
+    openButton.addEventListener('click', () => { el.remove(); openNotice(notice.module, notice.screen); });
     const dismiss = doc.createElement('button'); dismiss.type = 'button'; dismiss.className = 'tos-notice-dismiss'; dismiss.textContent = '×';
     dismiss.setAttribute('aria-label', t('notice/dismiss')); dismiss.title = t('notice/dismiss');
     dismiss.addEventListener('click', () => { el.remove(); kernel.dismissNotice(notice.module); });

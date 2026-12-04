@@ -20,6 +20,7 @@ import { CAPABILITY_SCHEMA, capabilityIssues, type CapabilityDocument } from './
 import { APPS_KEY, consentNeeded, originOf, scopesOf, type Consent, type InstalledApp } from './consent.ts';
 import { WEB_CODES, unconfiguredWebReader, type WebBlock, type WebPage, type WebReader } from './web.ts';
 import { JOB_CODES, unconfiguredJobQueue, type JobQueue } from './jobs.ts';
+import type * as AuthoringModule from './authoring.ts';
 
 export type Layer = 'shipped' | 'suite' | 'user';
 export type JournalEntry = { seq: number, at: number, layer: Layer, module: string, kind: 'install' | 'patch' | 'remove', patch?: unknown[], inverse?: unknown[], consent?: Consent };
@@ -57,7 +58,8 @@ export type DockHiding = 'app' | 'maximized' | 'always' | 'never';
 /** A module's count on its dock tile: a whole number, or a dot for "something new". */
 export type Badge = number | 'dot';
 /** A module's standing notice: one per module, replaced by the next, kept until the person opens or dismisses it. */
-export type Notice = { module: string, title: string, body?: string, at: number };
+/** A module's standing notice; `screen`, where Open takes the person (the module's own address, as `desktop.open(module, screen)`). */
+export type Notice = { module: string, title: string, body?: string, screen?: string, at: number };
 export const DOCK_HIDING: readonly DockHiding[] = ['app', 'maximized', 'always', 'never'];
 /**
  * `header`: a window's header bar changed (`window`), or one of its items was
@@ -318,6 +320,15 @@ const refusal = (code: string, message: string): Outcome => ({ ok: false, error:
 /** The member a built-in operation's refusal travels in through the contract client. */
 const REFUSED = '__tangle_os_refused';
 const scopeOf = (contract: string, op: string) => [`${contract}.${op}`, `${contract}.*`];
+/**
+ * How a host lets the assistant write applications: a loader of
+ * `@tangleai/os/authoring` (`() => import('@tangleai/os/authoring')`). The
+ * kernel never imports that module itself, so a desktop without it does not
+ * carry Jaren's application runtime.
+ */
+export type AuthoringLoader = () => Promise<typeof AuthoringModule>;
+/** The operations of `tangle_os_apps` that write an application: a desktop without authoring neither offers nor serves them. */
+const AUTHORING_OPS = new Set(['apps.crib', 'apps.check', 'apps.suggest', 'apps.revise']);
 
 /**
  * `assistantGrants`: what the assistant may call — `'all'`, or scopes
@@ -326,9 +337,16 @@ const scopeOf = (contract: string, op: string) => [`${contract}.${op}`, `${contr
  * (`setConfirmer`, which the shell registers); a "no", or no one to ask, refuses the call (`OS0126`, `OS0127`).
  * `onCall`: every call as the ledger keeps it (caller, contract, operation, outcome, time; never input or result),
  * for a host that keeps an audit of its own.
+ * `authoring`: the loader that lets the assistant write applications for the person ({@link AuthoringLoader});
+ * without it `apps.crib`, `apps.check`, `apps.suggest` and `apps.revise` are not offered and refuse (`OS0164`).
  */
-export function createKernel(options: { recovery?: boolean, now?: () => number, assistantGrants?: 'all' | string[], assistantConfirm?: 'commands', onCall?: (entry: LedgerEntry) => void, tools?: ToolBuilder, settings?: SettingsStore, state?: StateOption, web?: WebReader, webBudget?: WebBudget, jobs?: JobQueue } = {}) {
+export function createKernel(options: { recovery?: boolean, now?: () => number, assistantGrants?: 'all' | string[], assistantConfirm?: 'commands', onCall?: (entry: LedgerEntry) => void, tools?: ToolBuilder, settings?: SettingsStore, state?: StateOption, web?: WebReader, webBudget?: WebBudget, jobs?: JobQueue, authoring?: AuthoringLoader } = {}) {
   const now = options.now ?? (() => Date.now());
+  const noAuthoring = () => refusal('OS0164', 'this desktop does not write applications (createKernel({ authoring }))');
+  /** The authoring module, or null on a desktop the host made without it. */
+  const authoring = async () => options.authoring ? options.authoring() : null;
+  /** Whether a built-in operation is served on this desktop: the authoring ones only with a loader. */
+  const served = (contract: string, op: string) => contract !== APPS_CONTRACT.id || !AUTHORING_OPS.has(op) || options.authoring !== undefined;
   const recovery = options.recovery === true;
   const entries = new Map<string, Entry>();
   const journal: JournalEntry[] = [];
@@ -962,12 +980,13 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       }
       if (contract === APPS_CONTRACT.id) {
         if (!kernel.allowed(caller, contract, op)) return write(refusal('OS0101', `'${caller}' is not granted ${contract}.${op}`));
+        if (!served(contract, op)) return write(noAuthoring());
         appsContract ??= compileContract(APPS_CONTRACT as any);
         const client = openLocalClient(appsContract, {
-          'apps.crib': async () => ({ crib: (await import('./authoring.ts')).authoringCrib() }),
+          'apps.crib': async () => ({ crib: (await authoring())!.authoringCrib() }),
           'apps.check': async ({ doc, probes }: any) => {
             if (JSON.stringify(doc).length > AUTHORED_MAX_BYTES) return { ok: false, problems: [`the document is larger than ${AUTHORED_MAX_BYTES} bytes`] };
-            const verdict = await (await import('./authoring.ts')).checkAuthoredApp(doc, probes ?? []);
+            const verdict = await (await authoring())!.checkAuthoredApp(doc, probes ?? []);
             return { ok: verdict.ok, problems: verdict.problems, ...(verdict.shown ? { shown: verdict.shown } : {}) };
           },
           'apps.read': ({ module }: any) => {
@@ -1187,7 +1206,9 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
           const base = `my-${payload.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'app'}`;
           let candidate = base;
           for (let n = 2; entries.has(candidate); n++) candidate = `${base}-${n}`;
-          const manifest = (await import('./authoring.ts')).authoredManifest(payload.doc, { id: candidate, title: { en: payload.title } });
+          const module_ = await authoring();
+          if (!module_) { const no = noAuthoring(); if (!no.ok) settle('pending', no.error); return no; }
+          const manifest = module_.authoredManifest(payload.doc, { id: candidate, title: { en: payload.title } });
           const joined = kernel.join(manifest, { scopes: [], assistant: false, source: `assistant:${payload.by}` });
           if (!joined.ok) { settle('pending', { code: 'OS0112', message: joined.error.message }); return refusal('OS0112', joined.error.message); }
           module = candidate;
@@ -1404,7 +1425,9 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     async proposeApp(caller: string, offer: { title: string, summary?: string, doc: unknown }): Promise<Outcome> {
       if (typeof offer.title !== 'string' || !offer.title.trim()) return refusal('OS0160', 'an application needs a title');
       if (JSON.stringify(offer.doc ?? null).length > AUTHORED_MAX_BYTES) return refusal('OS0160', `the document is larger than ${AUTHORED_MAX_BYTES} bytes`);
-      const { problems } = (await import('./authoring.ts')).gateAuthoredApp(offer.doc);
+      const module_ = await authoring();
+      if (!module_) return noAuthoring();
+      const { problems } = module_.gateAuthoredApp(offer.doc);
       if (problems.length) return refusal('OS0160', `the application does not pass the gate: ${problems.slice(0, 5).join('; ')}`);
       const slug = offer.title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'app';
       const id = `app-${caller}-${slug}`.replace(/[^A-Za-z0-9._:-]/g, '_').slice(0, 128);
@@ -1429,7 +1452,9 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       if (!app) return refusal('OS0161', `'${offer.module}' is not an application written for the person`);
       if (revisionOf(app.doc) !== offer.revision) return refusal('OS0112', `'${offer.module}' changed since revision ${offer.revision}; read it again`);
       if (JSON.stringify(offer.doc ?? null).length > AUTHORED_MAX_BYTES) return refusal('OS0160', `the document is larger than ${AUTHORED_MAX_BYTES} bytes`);
-      const { problems } = (await import('./authoring.ts')).gateAuthoredApp(offer.doc);
+      const module_ = await authoring();
+      if (!module_) return noAuthoring();
+      const { problems } = module_.gateAuthoredApp(offer.doc);
       if (problems.length) return refusal('OS0160', `the new version does not pass the gate: ${problems.slice(0, 5).join('; ')}`);
       const id = `app-revise-${offer.module}`.slice(0, 128);
       const proposal: Proposal = { id, kind: 'app.revise', status: 'pending', payload: { module: offer.module, title: app.manifest.title.en, revision: offer.revision, ...(offer.summary ? { summary: offer.summary } : {}), doc: cloneJson(offer.doc), by: caller } };
@@ -1574,12 +1599,13 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     notify(module: string, notice: unknown): Outcome {
       if (!kernel.effective(module)) return refusal('OS0108', `no module '${module}'`);
       if (notice === null) { if (notices.delete(module)) emit({ kind: 'notice', module }); return { ok: true, value: {} }; }
-      const n = notice as { title?: unknown, body?: unknown };
-      if (typeof n?.title !== 'string' || !n.title.trim() || n.title.length > 120 || (n.body !== undefined && (typeof n.body !== 'string' || n.body.length > 500)))
-        return refusal('OS0125', 'a notice is { title } of up to 120 characters, with a body of up to 500');
+      const n = notice as { title?: unknown, body?: unknown, screen?: unknown };
+      if (typeof n?.title !== 'string' || !n.title.trim() || n.title.length > 120 || (n.body !== undefined && (typeof n.body !== 'string' || n.body.length > 500))
+        || (n.screen !== undefined && (typeof n.screen !== 'string' || !n.screen || n.screen.length > 200)))
+        return refusal('OS0125', 'a notice is { title } of up to 120 characters, with a body of up to 500 and a screen of up to 200');
       // a notice's time moves on even within one millisecond: the desktop tells two notices apart by it
       const at = Math.max(now(), (notices.get(module)?.at ?? 0) + 1);
-      notices.set(module, { module, title: n.title.trim(), ...(typeof n.body === 'string' && n.body.trim() ? { body: n.body.trim() } : {}), at });
+      notices.set(module, { module, title: n.title.trim(), ...(typeof n.body === 'string' && n.body.trim() ? { body: n.body.trim() } : {}), ...(typeof n.screen === 'string' ? { screen: n.screen } : {}), at });
       emit({ kind: 'notice', module });
       return { ok: true, value: {} };
     },
@@ -1750,7 +1776,7 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       }
       // the kernel's own contracts, under the same grants
       for (const builtin of [HEADER_CONTRACT, DOCK_CONTRACT, FILES_CONTRACT, APPS_CONTRACT, WEB_CONTRACT, JOBS_CONTRACT] as const)
-        for (const [op, spec] of Object.entries<any>(builtin.operations)) if (kernel.allowed(caller, builtin.id, op))
+        for (const [op, spec] of Object.entries<any>(builtin.operations)) if (served(builtin.id, op) && kernel.allowed(caller, builtin.id, op))
           out.push({ tool: toolName(builtin.id, op), contract: builtin.id, op, kind: spec.kind, doc: spec.doc, input: spec.input, output: spec.output });
       return out;
     },
@@ -1777,7 +1803,7 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       webContract ??= compileContract(WEB_CONTRACT as any);
       jobsContract ??= compileContract(JOBS_CONTRACT as any);
       for (const [doc, compiled] of [[HEADER_CONTRACT, headerContract], [DOCK_CONTRACT, dockContract], [FILES_CONTRACT, filesContract], [APPS_CONTRACT, appsContract], [WEB_CONTRACT, webContract], [JOBS_CONTRACT, jobsContract]] as const) {
-        const ops = Object.keys(doc.operations).filter(op => kernel.allowed(caller, doc.id, op));
+        const ops = Object.keys(doc.operations).filter(op => served(doc.id, op) && kernel.allowed(caller, doc.id, op));
         if (!ops.length) continue;
         const client = { invoke: (op: string, input: unknown) => kernel.call(caller, doc.id, op, input) };
         options.tools.toolboxFromContract(compiled, client, { toolbox, ops, name: (op: string) => toolName(doc.id, op) });

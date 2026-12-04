@@ -6,7 +6,7 @@
  * handlers, the assistant reaching only what the consent allows, proposals
  * filed and decided through the inbox's own path.
  */
-import { createKernel, RESERVED_IDS, type Kernel, type Decider, type Outcome } from './kernel.ts';
+import { createKernel, RESERVED_IDS, type Kernel, type Decider, type Outcome, type AuthoringLoader } from './kernel.ts';
 import { validateManifest, type ModuleManifest } from './manifest.ts';
 import { checkCapabilities, type CapabilityDocument } from './capability.ts';
 import { memoryStore } from './state.ts';
@@ -75,9 +75,10 @@ export async function createTestDesktop(options: {
   capabilities?: CapabilityDocument[],
   assistantGrants?: 'all' | string[],
   now?: () => number,
+  authoring?: AuthoringLoader,
 } = {}) {
   const store = memoryStore();
-  const kernel: Kernel = createKernel({ assistantGrants: options.assistantGrants ?? 'all', state: store, ...(options.now ? { now: options.now } : {}) });
+  const kernel: Kernel = createKernel({ assistantGrants: options.assistantGrants ?? 'all', state: store, ...(options.now ? { now: options.now } : {}), ...(options.authoring ? { authoring: options.authoring } : {}) });
   await kernel.ready();
   for (const capability of options.capabilities ?? []) {
     const installed = kernel.installCapability(capability, 'suite');

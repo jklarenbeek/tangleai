@@ -6,6 +6,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createApp } from '@jarenjs/app';
 import { AUTHORING_OPERATORS, AUTHORING_SEED, authoringCrib, authoredManifest, checkAuthoredApp, lintAuthoredApp } from '@tangleai/os/authoring';
 import { validateManifest } from '@tangleai/os';
@@ -97,7 +98,7 @@ describe('the desktop\'s apps contract', () => {
 
   it('gives the assistant the crib and a check, and offers a finished application in the inbox, never on the desktop', async () => {
     const { createKernel, memoryStore } = await import('@tangleai/os');
-    const kernel = createKernel({ assistantGrants: 'all', state: memoryStore() });
+    const kernel = createKernel({ assistantGrants: 'all', state: memoryStore(), authoring: () => import('@tangleai/os/authoring') });
     await kernel.ready();
     assert.ok(kernel.operations().some(o => o.tool === 'tangle_os_apps__apps_suggest'));
     const crib: any = await kernel.call('assistant', 'tangle_os_apps', 'apps.crib', {});
@@ -130,12 +131,28 @@ describe('the desktop\'s apps contract', () => {
   });
 });
 
+describe('a desktop made without authoring', () => {
+  it('neither offers nor serves writing an application, and its kernel never imports the authoring module', async () => {
+    const { createKernel, memoryStore } = await import('@tangleai/os');
+    const kernel = createKernel({ assistantGrants: 'all', state: memoryStore() });
+    await kernel.ready();
+    const offered = kernel.operations().filter(o => o.contract === 'tangle_os_apps').map(o => o.op);
+    assert.deepEqual(offered, ['apps.read'], 'only reading what the person already has');
+    for (const [op, input] of [['apps.crib', {}], ['apps.check', { doc: {} }], ['apps.suggest', { title: 'X', doc: {} }], ['apps.revise', { module: 'x', revision: 'r', doc: {} }]] as const)
+      assert.equal(((await kernel.call('assistant', 'tangle_os_apps', op, input)) as any).error.code, 'OS0164', op);
+    assert.equal(((await kernel.proposeApp('assistant', { title: 'X', doc: {} })) as any).error.code, 'OS0164');
+    // the bytes a host saves: no path from the kernel's source to the authoring module
+    const source = readFileSync(new URL('../../components/os/src/kernel.ts', import.meta.url), 'utf8');
+    assert.doesNotMatch(source.replace(/import type [^;]+;/g, ''), /['"]\.\/authoring(\.ts)?['"]/);
+  });
+});
+
 describe('changing an application written for the person', () => {
   const app = (total: string) => ({ $app: '0.1', state: { n: 0 }, view: { $jslt: '0.1', rules: [{ match: '$', body: ['p', {}, total, '$.n'] }] } });
 
   it('reads it with a revision, offers a new version in the inbox, and refuses one written against an older revision', async () => {
     const { createKernel, memoryStore } = await import('@tangleai/os');
-    const kernel = createKernel({ assistantGrants: 'all', state: memoryStore() });
+    const kernel = createKernel({ assistantGrants: 'all', state: memoryStore(), authoring: () => import('@tangleai/os/authoring') });
     await kernel.ready();
     await kernel.call('assistant', 'tangle_os_apps', 'apps.suggest', { title: 'Counter', doc: app('Count: ') });
     await kernel.decide(kernel.mail().at(-1)!.id, 'accept');

@@ -206,7 +206,12 @@ An open window does the same through its context (`context.setBadge`,
 `context.notify`) or, framed, its connection (`connection.setBadge`,
 `connection.notify`). A badge is a whole number from 1, `'dot'` or `null`; a
 notice is plain text, a title of up to 120 characters and a body of up to 500
-(`OS0125` otherwise).
+(`OS0125` otherwise). A notice may name a `screen` (up to 200 characters, the
+module's own address, as `desktop.open(module, screen)` takes it): its Open
+button opens the module there, or, when a window of it runs, brings that
+window to the front and shows it the screen. A host does this for a closed
+module: `kernel.notify('print', { title: 'A print request is waiting', screen:
+'incoming' })`.
 
 - **The tile.** The count, or a dot while a notice stands, sits on the
   module's tile and its folder, and is in the tile's name for a screen reader
@@ -744,7 +749,16 @@ const manifest = authoredManifest(doc, { id: 'bill-splitter', title: { en: 'Bill
   proposal (`OS0160` when it does not pass the gate). The inbox says who wrote
   it and that it asks for nothing; when the person accepts, it joins their
   layer through `kernel.join` with no grants, opens, and runs in its sandboxed
-  frame. The kernel loads this code only when the assistant uses it.
+  frame.
+- **Only where the host asks for it.** A host lets the assistant write
+  applications with `createKernel({ authoring: () =>
+  import('@tangleai/os/authoring') })`; the kernel loads the module through
+  that loader the first time the assistant uses it. Without it the kernel
+  never names the module, so a host's bundle carries neither it nor Jaren's
+  application runtime (about 283 KB minified, 93 KB gzip, of a desktop that
+  can load everything). `apps.crib`, `apps.check`, `apps.suggest` and
+  `apps.revise` are then not offered as tools and refuse (`OS0164`);
+  `apps.read` still lists what the person was given.
 - **Changing one.** `apps.read` gives an application written for the person
   with its revision (`OS0161` for any other module: a host's own is never the
   assistant's to change), and `apps.revise` offers a new version against that
@@ -882,7 +896,10 @@ await desktop.sendMail({ subject: '3 items out of stock' });
 
 - **Bounded.** `connectTimeoutMs` bounds the wait for a desktop's answer and
   `signal` abandons it; either refuses with an `OsConnectError` (`OS0401` no
-  answer in time, `OS0403` abandoned) and leaves no listener behind. A page
+  answer in time, `OS0403` abandoned) and leaves no listener behind. A
+  connected page keeps one `message` listener on its window for as long as
+  the connection lives (it tells the desktop's callers apart), so a test that
+  counts listeners sees one while connected and none after `close()`. A page
   that is not framed at all is refused at once (`OS0402`), so the same page
   runs on its own too. `timeoutMs` bounds each call once connected.
 - **Presentation.** By default the desktop's theme tokens, colour scheme,

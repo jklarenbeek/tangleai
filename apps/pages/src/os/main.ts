@@ -52,7 +52,7 @@ const webReader = pagesWebReader(() => prefs.desktop().webReader);
 const twinOn = twinWanted(location.search, navigator.webdriver === true);
 let twinQueue: JobQueue | null = null, twin: { stop(): void } | null = null, ownsRuntime = false;
 const jobQueue = pagesJobQueue(() => prefs.desktop().jobQueue, { twin: () => twinQueue });
-const kernel = createKernel({ recovery: location.hash.includes('recovery'), assistantGrants: 'all', tools: toolbox, web: webReader, jobs: jobQueue, ...(state ? { state } : {}) });
+const kernel = createKernel({ recovery: location.hash.includes('recovery'), assistantGrants: 'all', tools: toolbox, web: webReader, jobs: jobQueue, authoring: () => import('@tangleai/os/authoring'), ...(state ? { state } : {}) });
 if (twinOn) {
   try {
     twinQueue = browserJobQueue({ channelName: TWIN.channel });
