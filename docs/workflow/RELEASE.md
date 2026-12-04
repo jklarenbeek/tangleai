@@ -77,10 +77,19 @@ separate manual author action.
    Two things consumers cannot see from the code are always named in the notes.
    When the desktop's English texts changed, the `@tangleai/os` changeset ends with the list that
    `node scripts/os-message-changes.ts` prints: hosts that carry their own catalogue translate from it.
+   A changeset whose change asks something of a host says so in one sentence that starts
+   `**What a host does:**` (or "nothing"): `release:prepare` copies that sentence into
+   `releases/<version>.host.json`, the release's host notes as data (see below).
    When a file that consumers' vendor scripts read moves or is renamed (`jaren/foundations.json`,
    `releases/os/*`, a release record), that is a breaking change: name the old and new paths.
 3. Run `npm run release:prepare`. Changesets calculates public versions and
-   changelogs. The wrapper synchronizes the root, private versions, every internal
+   changelogs. It also writes `releases/<version>.host.json`
+   ([`host-notes.ts`](../../scripts/release/host-notes.ts)): whether any published
+   source changed since the base release, the Jaren versions before and after, per
+   package the export subpaths added or removed, the English text keys added,
+   changed or removed in `@tangleai/os` and `@tangleai/assistant`, the theme tokens
+   added or removed, and each changeset's host sentence. A suite's pin move reads
+   it instead of the notes' prose. The wrapper synchronizes the root, private versions, every internal
    reference and the lockfile. Every workspace, public or private, depends on the
    others at the exact suite version, so one install never mixes two releases.
 4. Review the generated change. If fixes are needed before committing, apply them

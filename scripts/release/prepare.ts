@@ -6,6 +6,7 @@ import { getReleasePlan } from '@changesets/get-release-plan';
 import { applyReleasePlan } from '@changesets/apply-release-plan';
 import { readConfig } from '@changesets/config';
 import { getPackages } from '@manypkg/get-packages';
+import { hostNotes } from './host-notes.ts';
 import { ROOT, SECTIONS, config, readJson, writeJson, git, npm, npmCommand, manifestPaths,
   inputHash, versionTuple, compareVersions, validateManifests, assertRefreshable, mainCommit, isMain, type ReleaseRecord } from './common.ts';
 
@@ -57,6 +58,7 @@ export async function prepare(root = ROOT, options: { initial?: boolean; refresh
     record.inputHash = inputHash(root);
     record.preparationCommit = git(root, 'rev-parse', 'HEAD');
     writeJson(currentRecordPath, record);
+    writeJson(resolve(root, `releases/${record.version}.host.json`), hostNotes(root, record.baseCommit, record.version, record.changesets as any));
     console.log(`Refreshed ${record.version}; its version was not bumped again.`);
     return;
   }
@@ -95,7 +97,7 @@ export async function prepare(root = ROOT, options: { initial?: boolean; refresh
   const paths = [
     ...manifestPaths(root).flatMap(dir => [dir ? `${dir}/package.json` : 'package.json', dir ? `${dir}/CHANGELOG.md` : 'CHANGELOG.md']),
     ...readdirSync(resolve(root, '.changeset')).filter(p => p.endsWith('.md')).map(p => `.changeset/${p}`),
-    'package-lock.json', recordPath,
+    'package-lock.json', recordPath, `releases/${version}.host.json`,
   ];
   const backup = Object.fromEntries(paths.map(path => [path, existsSync(resolve(root, path)) ? readFileSync(resolve(root, path)).toString('base64') : null]));
   const preparationCommit = git(root, 'rev-parse', 'HEAD');
@@ -134,6 +136,8 @@ export async function prepare(root = ROOT, options: { initial?: boolean; refresh
     writeFileSync(resolve(root, 'CHANGELOG.md'), `# Tangle releases\n\n## ${version}\n\n${notes}\n\n${previous}`.trimEnd() + '\n');
     record.inputHash = inputHash(root);
     writeJson(resolve(root, recordPath), record);
+    // what a host must do to take this release, as data (`scripts/release/host-notes.ts`)
+    writeJson(resolve(root, `releases/${version}.host.json`), hostNotes(root, baseCommit, version, plan.changesets as any));
     rmSync(backupPath);
     console.log(`Prepared ${version} across ${names.length} public packages and all private workspaces. Run npm run release:verify before closeout.`);
   } catch (error) {
