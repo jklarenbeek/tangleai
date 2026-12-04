@@ -26,8 +26,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.259.0",
-    "@jarenjs/validate": "0.259.0",
+    "@jarenjs/core": "0.260.0",
+    "@jarenjs/validate": "0.260.0",
     "@tangleai/models": "0.89.0"
   },
   "private": false,
