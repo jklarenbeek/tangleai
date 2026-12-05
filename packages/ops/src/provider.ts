@@ -73,11 +73,6 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
   /** A job or schedule of this registry; an `ops.fire` (written before 0.81) is by its id. */
   const owns = (record: { id?: unknown, kind?: unknown }) => !kinds || kinds.has(record.kind as string)
     || (record.kind === FIRE_KIND && typeof record.id === 'string' && record.id.startsWith(registryPrefix));
-  /** Every job of this registry, through Jaren's cursor per kind (the legacy fire kind filtered by id). */
-  async function* ownJobs(filter: { state?: JobState } = {}) {
-    for (const kind of [...kinds!, FIRE_KIND])
-      for await (const job of jobs.page({ ...filter, kind, limit: Number.MAX_SAFE_INTEGER })) if (owns(job)) yield job;
-  }
   /** The history, when the host's model holds its collection. */
   const history = () => {
     try { (store as any).collection(OPS_EVENTS); return opsEvents(store as any); }
@@ -96,9 +91,11 @@ export function jobQueueProvider(store: JobStore, options: JobQueueProviderOptio
     async counts(input) {
       inScope(input);
       if (kinds) {
-        // Jaren counts the whole store; a registry's share is counted from its own kinds' rows
-        const out: JobCounts = { pending: 0, leased: 0, done: 0, failed: 0, dead: 0, cancelled: 0, pendingKinds: {} };
-        for await (const job of ownJobs()) {
+        // Jaren counts the registry's own kinds in one grouped read
+        const c = await jobs.counts({ kinds: [...kinds] });
+        const out: JobCounts = { pending: c.pending ?? 0, leased: c.leased ?? 0, done: c.done ?? 0, failed: c.failed ?? 0, dead: c.dead ?? 0, cancelled: c.cancelled ?? 0, pendingKinds: { ...(c.pendingKinds ?? {}) } };
+        // fires written before 0.81 share the plain fire kind across registries: this registry's are told apart by id
+        for await (const job of jobs.page({ kind: FIRE_KIND, limit: Number.MAX_SAFE_INTEGER })) if (owns(job)) {
           (out as any)[job.state] = ((out as any)[job.state] ?? 0) + 1;
           if (job.state === 'pending') out.pendingKinds[job.kind] = (out.pendingKinds[job.kind] ?? 0) + 1;
         }

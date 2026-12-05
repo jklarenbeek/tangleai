@@ -41,11 +41,11 @@
     "@tangleai/models": "0.90.0",
     "@tangleai/context": "0.90.0",
     "@tangleai/agents": "0.90.0",
-    "@jarenjs/core": "0.260.0",
-    "@jarenjs/json": "0.260.0",
-    "@jarenjs/app": "0.260.0",
-    "@jarenjs/md": "0.260.0",
-    "@jarenjs/mermaid": "0.260.0"
+    "@jarenjs/core": "0.261.0",
+    "@jarenjs/json": "0.261.0",
+    "@jarenjs/app": "0.261.0",
+    "@jarenjs/md": "0.261.0",
+    "@jarenjs/mermaid": "0.261.0"
   },
   "private": false,
   "files": [

@@ -104,9 +104,11 @@ records a crashed attempt as `lost` only for its own kinds. A product's queue (`
 with `{ runtime, only: 'registry' }`) answers for its registry only — its jobs, schedules, history and heartbeat — so
 one application's queue neither shows nor steers another's; without `only` a provider answers for the whole store.
 Two registries on one store must not share a job kind (each would run the other's jobs with its own handler): prefix
-each registry's kinds with its own name. Retention is the store's: Jaren sweeps settled jobs across the store, so
-give every registry on it the same `keepDays`. Jaren counts only the whole store, so a registry's counts read its own
-kept jobs: 112 ms over 20,000 (8 ms for the store's), once per refresh of an open Jobs window. A schedule written
+each registry's kinds with its own name. Retention is each registry's own: a runtime sweeps only its kinds and its own
+fire kind (Jaren's `jobs.sweep({ kinds })`), so registries on one store may keep different `keepDays`; fires written
+before 0.81 under the shared `ops.fire` kind are left to the store. A registry's counts are one grouped read of its kinds
+(Jaren's `jobs.counts({ kinds })`, 8.5 ms over 20,000 kept jobs, against 112 ms when they were counted row by row),
+plus the few fires from before 0.81, told apart by id. A schedule written
 before 0.81 (it fired `ops.fire`) is rewritten at the next start, and a fire of it still waiting is run by its own
 registry; a runtime older than 0.81 does not run the schedules a newer one rewrote. `test/ops/shared-store.test.ts`:
 three registries on one store, 24 hours, every hourly run fired once with its own handler.

@@ -149,11 +149,17 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
     }
   }
 
-  /** Retention: history and settled jobs older than `keepDays` go (Jaren's own sweep for the jobs). */
+  /**
+   * Retention: history and settled jobs older than `keepDays` go (Jaren's own sweep for the jobs). Only this
+   * registry's kinds and its own fire kind are swept, so a registry sharing the store with another never removes
+   * the other's settled jobs before that one's own `keepDays`; fires written before 0.81 under the shared plain
+   * kind belong to no single registry and are left.
+   */
   async function retain() {
     const before = now() - (options.keepDays ?? 30) * 86_400_000;
     await events.prune(before);
-    try { for (let more = true; more;) { const { removed } = await jobs.sweep({ settledBefore: before, limit: 500 }); more = removed === 500; } }
+    const kinds = [...byKind.keys(), fireKind];
+    try { for (let more = true; more;) { const { removed } = await jobs.sweep({ settledBefore: before, kinds, limit: 500 }); more = removed === 500; } }
     catch { /* a store whose jobs cannot be swept keeps them; the history is still bounded */ }
   }
 

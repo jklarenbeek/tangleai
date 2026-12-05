@@ -141,6 +141,22 @@ describe('the operations runtime', () => {
     await store.close();
   });
 
+  it('sweeps only its own kinds: another registry on the same store keeps its settled jobs', async () => {
+    const clock = { t: Date.parse('2027-03-01T08:00:00Z') };
+    const store = await open('retain-own', clock);
+    // another registry's job, settled long ago, kept under that registry's own (longer) retention
+    const theirs = await store.jobs.enqueue('report.build', {}, { id: 'theirs' });
+    const lease = await store.jobs.claim({ kinds: ['report.build'], owner: 'other-registry', leaseMs: 60_000 });
+    assert.ok(lease && await store.jobs.complete(lease.lease, {}));
+    const JOB = { kind: 'note.send', title: { en: 'Send a note' }, handler: { code: 'note' }, safety: 'safe-read' as const };
+    clock.t += 31 * 86_400_000;
+    const rt = createOpsRuntime({ store, registry: registry([JOB]), handlers: { note: async () => {} }, now: () => clock.t, keepDays: 30, worker: { pollInterval: 1 } });
+    await rt.start();
+    await rt.stop();
+    assert.equal((await store.jobs.get(theirs))?.state, 'done', 'not this registry\'s to remove');
+    await store.close();
+  });
+
   it('refuses to run a kind now while one waits, and spends no more than its budget', async () => {
     const clock = { t: Date.parse('2027-03-01T08:00:00Z') };
     const store = await open('budget', clock);

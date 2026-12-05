@@ -52,12 +52,12 @@
     "./src/module-host.ts"
   ],
   "dependencies": {
-    "@jarenjs/core": "0.260.0",
-    "@jarenjs/json": "0.260.0",
-    "@jarenjs/validate": "0.260.0",
-    "@jarenjs/contract": "0.260.0",
-    "@jarenjs/app": "0.260.0",
-    "@jarenjs/forms": "0.260.0"
+    "@jarenjs/core": "0.261.0",
+    "@jarenjs/json": "0.261.0",
+    "@jarenjs/validate": "0.261.0",
+    "@jarenjs/contract": "0.261.0",
+    "@jarenjs/app": "0.261.0",
+    "@jarenjs/forms": "0.261.0"
   },
   "private": false,
   "files": [
