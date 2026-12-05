@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { osMessagesEn } from '@tangleai/os';
 import { assistantMessagesEn } from '@tangleai/assistant/messages';
-import { catalogue, hostAction, hostNotes, membersOf, storesOf, tokensOf } from '../../scripts/release/host-notes.ts';
+import { catalogue, hostAction, hostNotes, membersOf, releaseBase, storesOf, tokensOf } from '../../scripts/release/host-notes.ts';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -66,4 +67,11 @@ it('says whether every shipped pack carries the English keys, and names what a p
   }
   assert.deepEqual(notes.pack, { node: '>=24.14', npm: '11.x' });
   assert.deepEqual(Object.keys(notes.options).sort(), ['OsConnection', 'ShippedContext', 'connectToOs', 'createKernel', 'mountDesktop']);
+});
+
+it('compares a release with the previous release\'s tag, not with the main commit it was prepared on', () => {
+  // a release record's base is the pushed main commit, which may carry unreleased work; its version names the release
+  const version = JSON.parse(read('package.json')).version;
+  const tagged = (() => { try { return execFileSync('git', ['rev-parse', '--verify', '--quiet', `v${version}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })();
+  assert.equal(releaseBase(ROOT, 'HEAD'), tagged ?? 'HEAD');
 });

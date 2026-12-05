@@ -26,7 +26,7 @@
  *   node scripts/release/host-notes.ts [--base <ref>]   prints the notes from a ref to the working tree
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { ROOT, config, git, isMain } from './common.ts';
@@ -146,8 +146,21 @@ function missingIn(root: string, dir: string, keys: string[]): Record<string, st
   return out;
 }
 
-export function hostNotes(root: string, base: string, version: string, changesets: Array<{ id: string, summary: string, releases: Array<{ name: string }> }>): HostNotes {
+/**
+ * The commit a release is compared with: the previous release's own tag (`v<version>`) when it exists. A release
+ * record's base is the main commit it was prepared on, which may carry unreleased work already pushed; comparing
+ * with that would hide the work from the notes.
+ */
+export function releaseBase(root: string, ref: string): string {
+  const version = JSON.parse(atRef(root, ref, 'package.json') ?? '{}').version;
+  if (!version) return ref;
+  try { return git(root, 'rev-parse', '--verify', '--quiet', `v${version}^{commit}`) || ref; }
+  catch { return ref; }
+}
+
+export function hostNotes(root: string, ref: string, version: string, changesets: Array<{ id: string, summary: string, releases: Array<{ name: string }> }>): HostNotes {
   const cfg = config(root);
+  const base = releaseBase(root, ref);
   const baseVersion = JSON.parse(atRef(root, base, 'package.json') ?? '{}').version ?? base;
   const packages: HostNotes['packages'] = {};
   for (const dir of cfg.packages) {
@@ -198,8 +211,18 @@ export function hostNotes(root: string, base: string, version: string, changeset
 }
 
 if (isMain(import.meta.url)) {
-  const at = process.argv.indexOf('--base');
-  const base = at > 0 ? process.argv[at + 1] : git(ROOT, 'describe', '--tags', '--abbrev=0', '--match', 'v*');
-  const version = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).version;
-  console.log(JSON.stringify(hostNotes(ROOT, base, version, []), null, 2));
+  // `--release <version>` rewrites that release's notes from its record (its base and changesets); otherwise print
+  // the notes from `--base <ref>` (default: the newest v* tag) to the working tree
+  const at = (flag: string) => { const i = process.argv.indexOf(flag); return i > 0 ? process.argv[i + 1] : undefined; };
+  const release = at('--release');
+  if (release) {
+    const record = JSON.parse(readFileSync(resolve(ROOT, `releases/${release}.json`), 'utf8'));
+    const notes = hostNotes(ROOT, record.baseCommit, release, record.changesets);
+    writeFileSync(resolve(ROOT, `releases/${release}.host.json`), JSON.stringify(notes, null, 2) + '\n');
+    console.log(`releases/${release}.host.json against ${notes.base}`);
+  } else {
+    const base = at('--base') ?? git(ROOT, 'describe', '--tags', '--abbrev=0', '--match', 'v*');
+    const version = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).version;
+    console.log(JSON.stringify(hostNotes(ROOT, base, version, []), null, 2));
+  }
 }

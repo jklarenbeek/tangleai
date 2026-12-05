@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "version": "0.91.0",
   "base": "0.90.0",
-  "sourceChanged": false,
+  "sourceChanged": true,
   "jaren": {
-    "from": "0.261.0",
+    "from": "0.260.0",
     "to": "0.261.0"
   },
   "packages": {
@@ -39,7 +39,7 @@
       "exportsRemoved": []
     },
     "@tangleai/os": {
-      "sourceChanged": false,
+      "sourceChanged": true,
       "exportsAdded": [],
       "exportsRemoved": []
     },
@@ -139,14 +139,16 @@
       "exportsRemoved": []
     },
     "@tangleai/ops": {
-      "sourceChanged": false,
+      "sourceChanged": true,
       "exportsAdded": [],
       "exportsRemoved": []
     }
   },
   "options": {
     "createKernel": {
-      "added": [],
+      "added": [
+        "authoring"
+      ],
       "changed": [],
       "removed": []
     },
@@ -157,7 +159,9 @@
     },
     "ShippedContext": {
       "added": [],
-      "changed": [],
+      "changed": [
+        "notify"
+      ],
       "removed": []
     },
     "connectToOs": {
@@ -167,7 +171,9 @@
     },
     "OsConnection": {
       "added": [],
-      "changed": [],
+      "changed": [
+        "notify"
+      ],
       "removed": []
     }
   },
