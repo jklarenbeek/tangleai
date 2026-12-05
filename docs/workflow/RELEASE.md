@@ -88,8 +88,13 @@ separate manual author action.
    source changed since the base release, the Jaren versions before and after, per
    package the export subpaths added or removed, the English text keys added,
    changed or removed in `@tangleai/os` and `@tangleai/assistant`, the theme tokens
-   added or removed, and each changeset's host sentence. A suite's pin move reads
-   it instead of the notes' prose. The wrapper synchronizes the root, private versions, every internal
+   added or removed, the members added, changed or removed in what a host passes
+   or receives (`createKernel`, `mountDesktop`, a shipped module's context,
+   `connectToOs` and its connection), whether every shipped language pack carries
+   each new key, the store formats a changeset declares (`**Store:** <store> <from>
+   → <to>`, "one way" when an older release can no longer open it), the Node and
+   npm range that packs identical archives, and each changeset's host sentence. A
+   suite's pin move reads it instead of the notes' prose. The wrapper synchronizes the root, private versions, every internal
    reference and the lockfile. Every workspace, public or private, depends on the
    others at the exact suite version, so one install never mixes two releases.
 4. Review the generated change. If fixes are needed before committing, apply them

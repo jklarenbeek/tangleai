@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { osMessagesEn } from '@tangleai/os';
 import { assistantMessagesEn } from '@tangleai/assistant/messages';
-import { catalogue, hostAction, hostNotes, tokensOf } from '../../scripts/release/host-notes.ts';
+import { catalogue, hostAction, hostNotes, membersOf, storesOf, tokensOf } from '../../scripts/release/host-notes.ts';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -36,5 +36,34 @@ it('compares the working tree with a release: an unchanged base reports nothing'
   assert.equal(notes.jaren.to, JSON.parse(read('jaren/foundations.json')).source.version);
   assert.ok(notes.packages['@tangleai/os'], Object.keys(notes.packages).join(' '));
   assert.deepEqual(notes.actions, [{ changeset: 'x', packages: ['@tangleai/os'], text: 'nothing.' }]);
-  for (const changes of Object.values(notes.messages)) for (const list of Object.values(changes)) assert.ok(Array.isArray(list));
+  for (const changes of Object.values(notes.messages)) for (const list of [changes.added, changes.changed, changes.removed]) assert.ok(Array.isArray(list));
+});
+
+it('reads what a host passes: an option added to createKernel and a context method whose type changed', () => {
+  const before = "export function createKernel(options: { now?: () => number, jobs?: JobQueue } = {}) {}\nexport type ShippedContext = {\n  /** a notice */\n  notify(notice: { title: string } | null): void;\n};";
+  const after = "export function createKernel(options: { now?: () => number, jobs?: JobQueue, authoring?: AuthoringLoader } = {}) {}\nexport type ShippedContext = {\n  notify(notice: { title: string, screen?: string } | null): void;\n};";
+  const kernelBefore = membersOf(before, 'param', 'createKernel'), kernelAfter = membersOf(after, 'param', 'createKernel');
+  assert.deepEqual([...kernelAfter.keys()].filter(k => !kernelBefore.has(k)), ['authoring']);
+  assert.notEqual(membersOf(before, 'type', 'ShippedContext').get('notify'), membersOf(after, 'type', 'ShippedContext').get('notify'));
+  // the live sources carry the members hosts use
+  assert.ok(membersOf(read('components/os/src/kernel.ts'), 'param', 'createKernel').has('authoring'));
+  assert.ok(membersOf(read('components/os/src/shell.ts'), 'type', 'ShippedContext').has('notify'));
+  assert.ok(membersOf(read('components/os/src/module.ts'), 'type', 'ConnectOptions').has('origins'));
+});
+
+it('reads a store format a changeset declares, and whether it is one way', () => {
+  assert.deepEqual(storesOf('The jobs move. **Store:** `tangle_os_jobs` 3 → 4 (one way: 0.89 cannot open it). **What a host does:** nothing.'),
+    [{ store: 'tangle_os_jobs', from: '3', to: '4', oneWay: true }]);
+  assert.deepEqual(storesOf('**Store:** desktop-state 1 -> 2.'), [{ store: 'desktop-state', from: '1', to: '2', oneWay: false }]);
+  assert.deepEqual(storesOf('Nothing stored changes.'), []);
+});
+
+it('says whether every shipped pack carries the English keys, and names what a pack lacks', () => {
+  const notes = hostNotes(ROOT, 'HEAD', '9.9.9', []);
+  for (const name of ['@tangleai/os', '@tangleai/assistant']) {
+    assert.equal(typeof notes.messages[name].complete, 'boolean');
+    assert.equal(notes.messages[name].complete, Object.keys(notes.messages[name].missing).length === 0);
+  }
+  assert.deepEqual(notes.pack, { node: '>=24.14', npm: '11.x' });
+  assert.deepEqual(Object.keys(notes.options).sort(), ['OsConnection', 'ShippedContext', 'connectToOs', 'createKernel', 'mountDesktop']);
 });
