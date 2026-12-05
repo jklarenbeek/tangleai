@@ -101,8 +101,9 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   splits chunks ships a desktop of in-page modules without it. A failed
   fetch fails that window, and its Retry fetches again.
 - **Visibility.** A shipped module's context carries `visible` and
-  `onVisibility(listener)`: a window is visible when it is not minimized and,
-  on a compact desktop, focused; a module pauses its polling while hidden.
+  `onVisibility(listener)`: a window is visible when it is not minimized, not
+  under a maximized window and, on a compact desktop, focused; a module pauses
+  its polling while hidden. A window under a maximized one is not painted.
 - **Focus.** `focused` and `onFocus(listener)` say whether the window is the
   desktop's focused one, the one the person works in: a chat marks what it
   shows read while it is focused and the document is visible. A framed page
@@ -136,6 +137,11 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   `--control-border`, set in every shipped theme at 3:1 or more against the
   surfaces a field sits on (WCAG 1.4.11). A host theme without it keeps
   `--border`; a host overrides that one variable to set its own.
+- **Plain windows.** A host that wants opaque windows that open without
+  motion sets three tokens: `--os-glass: none` (no blur behind windows,
+  menus and toasts), an opaque `--os-window-bg`, and `--os-window-open: none`
+  (no opening scale; a person who asked for reduced motion gets none
+  anyway). A window under a maximized one is not painted at all.
 - **Glyphs.** A manifest's `icon.glyph` names a mask the shell draws in the
   module's hue, in the dock, the title bar and the menus. The shell ships
   `app`, `mail`, `sun`, `moon`, `info`, `check`, `records`, `spark` and `gear`;

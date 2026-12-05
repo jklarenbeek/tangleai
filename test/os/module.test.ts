@@ -296,6 +296,17 @@ describe('the window document', () => {
     assert.deepEqual(d.windows[0].rect, before, 'a window the desktop maximized gets its place back');
     assert.deepEqual(d.windows.map(w => isVisible(d, w)), [true, true, true]);
   });
+  it('does not show a window under a maximized one, and shows it again when that one is restored or minimized', () => {
+    let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });
+    d = openWindow(d, { module: 'b', title: 'B', width: 400, height: 300 });
+    d = toggleMaximize(d, 'w2');
+    assert.deepEqual(d.windows.map(w => isVisible(d, w)), [false, true], 'the maximized window covers the one below');
+    d = focusWindow(d, 'w1');
+    assert.deepEqual(d.windows.map(w => isVisible(d, w)), [true, true], 'brought above it, the window shows');
+    d = focusWindow(d, 'w2');
+    d = minimizeWindow(d, 'w2');
+    assert.deepEqual(d.windows.map(w => isVisible(d, w)), [true, false], 'a minimized window covers nothing');
+  });
 });
 
 describe('theme documents', () => {

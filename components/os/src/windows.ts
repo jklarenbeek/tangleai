@@ -149,8 +149,13 @@ export function resizeDesktop(d: Desktop, viewport: Desktop['viewport'], compact
   return setViewport(setCompact({ ...d, viewport }, compact), viewport);
 }
 
-/** Whether a window is on screen: not minimized, and on a compact desktop the focused one. */
-export const isVisible = (d: Desktop, w: WindowState) => !w.minimized && (!d.compact || d.focus === w.id);
+/** Whether a maximized window stands above `w`: it fills the desktop, so nothing of `w` shows. */
+const covered = (d: Desktop, w: WindowState) => d.windows.some(o => o.id !== w.id && o.maximized && !o.minimized && o.z > w.z);
+/**
+ * Whether a window is on screen: not minimized, not under a maximized window, and on a compact desktop the
+ * focused one. A window that is not on screen is not painted, and its module hears that it is hidden.
+ */
+export const isVisible = (d: Desktop, w: WindowState) => !w.minimized && (!d.compact || d.focus === w.id) && !covered(d, w);
 
 export function minimizeWindow(d: Desktop, id: string): Desktop {
   const windows = d.windows.map(w => w.id === id ? { ...w, minimized: true } : w);

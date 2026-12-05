@@ -46,7 +46,9 @@
   transition: box-shadow 200ms ease, opacity 200ms ease, transform 200ms ease;
 }
 /* once, when the window opens: not again when it is shown or restored */
-.tos-window.is-opening { animation: tos-open 220ms cubic-bezier(.2, .9, .3, 1.2); }
+.tos-window.is-opening { animation: var(--os-window-open, tos-open 220ms cubic-bezier(.2, .9, .3, 1.2)); }
+/* a click that lands while a window opens hits where the window will be: no scale for a person who asked for less motion */
+@media (prefers-reduced-motion: reduce) { .tos-window.is-opening { animation: none; } }
 .tos-window.is-focused { box-shadow: var(--os-shadow-focus); }
 /* an unfocused window dims its controls, never its name: the subtitle is muted already */
 .tos-window:not(.is-focused) .tos-titlebar > :not(.tos-titlebox) { opacity: .82; }
@@ -464,7 +466,7 @@
 .tos-settings-nav button.is-current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .tos-settings-nav .tos-glyph { inline-size: 18px; block-size: 18px; border-radius: 5px; flex: none; }
 .tos-settings-group { margin: 12px 12px 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.tos-settings-pane { position: relative; padding: 20px 24px 28px; display: grid; align-content: start; gap: 14px; min-inline-size: 0; min-block-size: 0; overflow: auto; }
+.tos-settings-pane { position: relative; padding: 20px 24px 28px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 14px; min-inline-size: 0; min-block-size: 0; overflow: auto; }
 .tos-settings-pane:has(> .tos-settings-frame) { padding: 0; align-content: stretch; }
 .tos-settings-frame { inline-size: 100%; block-size: 100%; border: 0; }
 .tos-settings-status { margin: 0; font-size: 12.5px; color: var(--muted); }
@@ -536,7 +538,7 @@
 @container (max-width: 640px) { .tos-files { grid-template-columns: minmax(0, 1fr); } .tos-files-side { display: flex; overflow-x: auto; border-inline-end: 0; border-block-end: 1px solid var(--border); } .tos-files-preview { inline-size: auto; border-inline-start: 0; border-block-start: 1px solid var(--border); } }
 
 /* ── Web: a reader of pages, drawn in the desktop's look ─────────────────── */
-.tos-web { display: grid; grid-template-rows: auto auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; }
+.tos-web { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); block-size: 100%; min-block-size: 0; }
 .tos-web-bar { display: flex; gap: 8px; padding: 10px 12px 0; }
 .tos-web-address { flex: 1; min-inline-size: 0; padding: 7px 10px; border: 1px solid var(--control-border, var(--border)); border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; }
 .tos-web-address:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }

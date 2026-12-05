@@ -25,7 +25,7 @@
 .tos-settings-pane .tos-muted { margin: 0; font-size: 12.5px; line-height: 1.5; }
 .tos-field { display: grid; gap: 6px; }
 .tos-field > span, .tos-field > label, .tos-choices legend { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.tos-row { display: flex; gap: 8px; align-items: center; }
+.tos-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .tos-row > input { flex: 1; min-inline-size: 0; }
 .tos-wrap { flex-wrap: wrap; }
 .tos-settings input[type="password"], .tos-settings input[type="text"], .tos-settings input[type="url"], .tos-settings input[type="search"], .tos-settings select {
@@ -38,7 +38,10 @@
 .tos-btn {
   min-block-size: 34px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
   background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+  /* a label longer than the window (a long sentence in Russian on a phone) wraps instead of running off it */
+  max-inline-size: 100%; overflow-wrap: anywhere;
 }
+@container (max-width: 480px) { .tos-btn { white-space: normal; } }
 .tos-btn:hover { background: var(--accent-soft); }
 .tos-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .tos-btn.primary:hover { filter: brightness(1.06); }
@@ -92,7 +95,7 @@
 .tos-settings h3 { margin: 10px 0 0; font-size: 14px; }
 .tos-table { inline-size: 100%; border-collapse: collapse; font-size: 13px; }
 .tos-table th { text-align: start; font-size: 12px; color: var(--muted); font-weight: 600; padding: 6px 8px; border-block-end: 1px solid var(--border); }
-.tos-table td { padding: 7px 8px; border-block-end: 1px solid var(--border); }
+.tos-table td { padding: 7px 8px; border-block-end: 1px solid var(--border); overflow-wrap: anywhere; }
 .tos-table tr.is-active td { background: var(--accent-soft); }
 .tos-table td .tos-badge-soft { margin-inline-start: 6px; }
 .tos-chip.is-chosen { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
