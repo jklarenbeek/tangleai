@@ -174,7 +174,8 @@ test('the host rebuilds the desktop from its events, and a screen hears when its
   });
   expect(rebuilt.windows).toEqual(state.windows);
   expect(types).toEqual(['closed', 'focused', 'maximized', 'minimized', 'moved', 'opened', 'ready', 'restored']);
-  expect(visibility.w1).toEqual([true, false, true], 'the first screen was told it was hidden and shown again');
+  // hidden while minimized, shown when focused, hidden again under the second window maximized above it, shown when that one is restored
+  expect(visibility.w1).toEqual([true, false, true, false, true], 'the first screen was told each time it was hidden and shown again');
 });
 
 test('a host glyph renders in the dock, a title bar and a menu', async ({ page }) => {
