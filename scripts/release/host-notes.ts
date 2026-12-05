@@ -20,7 +20,8 @@
  * - `stores`: each store format a changeset declares changed
  *   (`**Store:** <store> <from> → <to>`, "one way" when an older release cannot
  *   open it afterwards);
- * - `pack`: the Node and npm range that packs byte-identical archives (measured);
+ * - `pack`: the Node and npm range a plain `npm pack` gives byte-identical archives on (measured), and the exact
+ *   Node and npm the release route (`jaren:bootstrap`, `release:build`) runs on;
  * - `actions`: each changeset's own "**What a host does:**" sentence.
  *
  *   node scripts/release/host-notes.ts [--base <ref>]   prints the notes from a ref to the working tree
@@ -42,7 +43,7 @@ export type HostNotes = {
   messages: Record<string, { added: string[], changed: string[], removed: string[], complete: boolean, missing: Record<string, string[]> }>,
   tokens: { added: string[], removed: string[] },
   stores: Array<{ store: string, from: string, to: string, oneWay: boolean }>,
-  pack: { node: string, npm: string },
+  pack: { node: string, npm: string, releaseBuild: { node: string | null, npm: string | null } },
   actions: Array<{ changeset: string, packages: string[], text: string }>,
 };
 
@@ -62,7 +63,11 @@ const SURFACES = [
   ['connectToOs', 'components/os/src/module.ts', 'type', 'ConnectOptions'],
   ['OsConnection', 'components/os/src/module.ts', 'type', 'OsConnection'],
 ] as const;
-/** Measured 2026-12-04: Node 24.14.0 to 25.5.0 with npm 11.8.0 to 11.19.1 pack byte-identical archives. */
+/**
+ * Measured 2026-12-04: `npm pack` of a package's directory gives byte-identical archives on Node 24.14.0 to 25.5.0 with
+ * npm 11.8.0 to 11.19.1. The release route (`jaren:bootstrap`, `npm ci`, `release:build`) runs on the Node Jaren's
+ * foundation records and the npm `packageManager` names, which `releaseBuild` gives.
+ */
 const PACK = { node: '>=24.14', npm: '11.x' };
 const STORE = /\*\*Store:\*\*\s*`?([\w@/.-]*[\w-])`?\s+`?([\w-]+(?:\.[\w-]+)*)`?\s*(?:→|->)\s*`?([\w-]+(?:\.[\w-]+)*)`?([^.\n]*)/g;
 const THEME = 'components/os/src/theme.ts';
@@ -202,7 +207,10 @@ export function hostNotes(root: string, ref: string, version: string, changesets
     packages, options, messages,
     tokens: { added: sorted([...tokensNow].filter(t => !tokensBefore.has(t))), removed: sorted([...tokensBefore].filter(t => !tokensNow.has(t))) },
     stores: changesets.flatMap(change => storesOf(change.summary)),
-    pack: PACK,
+    pack: { ...PACK, releaseBuild: {
+      node: (() => { try { return JSON.parse(now(root, 'jaren/foundations.json') ?? '{}').source?.node ?? null; } catch { return null; } })(),
+      npm: (JSON.parse(now(root, 'package.json') ?? '{}').packageManager ?? '').replace(/^npm@/, '') || null,
+    } },
     actions: changesets.flatMap(change => {
       const text = hostAction(change.summary);
       return text ? [{ changeset: change.id, packages: change.releases.map(r => r.name).sort(), text }] : [];

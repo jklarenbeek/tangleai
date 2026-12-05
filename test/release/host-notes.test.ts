@@ -65,7 +65,8 @@ it('says whether every shipped pack carries the English keys, and names what a p
     assert.equal(typeof notes.messages[name].complete, 'boolean');
     assert.equal(notes.messages[name].complete, Object.keys(notes.messages[name].missing).length === 0);
   }
-  assert.deepEqual(notes.pack, { node: '>=24.14', npm: '11.x' });
+  assert.deepEqual(notes.pack, { node: '>=24.14', npm: '11.x', releaseBuild: {
+    node: JSON.parse(read('jaren/foundations.json')).source.node, npm: JSON.parse(read('package.json')).packageManager.replace('npm@', '') } });
   assert.deepEqual(Object.keys(notes.options).sort(), ['OsConnection', 'ShippedContext', 'connectToOs', 'createKernel', 'mountDesktop']);
 });
 
