@@ -72,7 +72,8 @@ it('says whether every shipped pack carries the English keys, and names what a p
 
 it('compares a release with the previous release\'s tag, not with the main commit it was prepared on', () => {
   // a release record's base is the pushed main commit, which may carry unreleased work; its version names the release
-  const version = JSON.parse(read('package.json')).version;
+  // the committed version, as the code reads it: a prepared release has bumped the working tree's already
+  const version = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { cwd: ROOT, encoding: 'utf8' })).version;
   const tagged = (() => { try { return execFileSync('git', ['rev-parse', '--verify', '--quiet', `v${version}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })();
   assert.equal(releaseBase(ROOT, 'HEAD'), tagged ?? 'HEAD');
 });
