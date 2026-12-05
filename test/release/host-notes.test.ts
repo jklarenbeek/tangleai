@@ -67,7 +67,7 @@ it('says whether every shipped pack carries the English keys, and names what a p
   }
   assert.deepEqual(notes.pack, { node: '>=24.14', npm: '11.x', releaseBuild: {
     node: JSON.parse(read('jaren/foundations.json')).source.node, npm: JSON.parse(read('package.json')).packageManager.replace('npm@', '') } });
-  assert.deepEqual(Object.keys(notes.options).sort(), ['OsConnection', 'ShippedContext', 'connectToOs', 'createKernel', 'mountDesktop']);
+  assert.deepEqual(Object.keys(notes.options).sort(), ['DesktopHandle', 'OsConnection', 'ShippedContext', 'connectToOs', 'createKernel', 'mountDesktop']);
 });
 
 it('compares a release with the previous release\'s tag, not with the main commit it was prepared on', () => {
@@ -76,4 +76,15 @@ it('compares a release with the previous release\'s tag, not with the main commi
   const version = JSON.parse(execFileSync('git', ['show', 'HEAD:package.json'], { cwd: ROOT, encoding: 'utf8' })).version;
   const tagged = (() => { try { return execFileSync('git', ['rev-parse', '--verify', '--quiet', `v${version}^{commit}`], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch { return null; } })();
   assert.equal(releaseBase(ROOT, 'HEAD'), tagged ?? 'HEAD');
+});
+
+it('reads the methods of the handle a function returns, by their parameters', () => {
+  const before = "export function mountDesktop(node, options) {\n  function open(moduleId: string, screen?: string) { return 1; }\n  return { open, maximize: (id: string) => 1, state() { return 2; } };\n}";
+  const after = "export function mountDesktop(node, options) {\n  function open(moduleId: string, screen?: string, place?: WindowPlace) { return 1; }\n  return { open, maximize: (id: string) => 2, setMaximized: (id: string, on: boolean) => 1, state() { return 3; } };\n}";
+  const a = membersOf(before, 'return', 'mountDesktop'), b = membersOf(after, 'return', 'mountDesktop');
+  assert.deepEqual([...b.keys()].filter(k => !a.has(k)), ['setMaximized']);
+  assert.notEqual(a.get('open'), b.get('open'), 'open gained a parameter');
+  assert.equal(a.get('maximize'), b.get('maximize'), 'a changed body is not a changed signature');
+  assert.equal(a.get('state'), b.get('state'));
+  assert.ok(membersOf(read('components/os/src/shell.ts'), 'return', 'mountDesktop').has('onRelayout'));
 });

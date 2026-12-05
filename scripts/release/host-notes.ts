@@ -59,6 +59,7 @@ const CATALOGUES = [
 const SURFACES = [
   ['createKernel', 'components/os/src/kernel.ts', 'param', 'createKernel'],
   ['mountDesktop', 'components/os/src/shell.ts', 'type', 'DesktopOptions'],
+  ['DesktopHandle', 'components/os/src/shell.ts', 'return', 'mountDesktop'],
   ['ShippedContext', 'components/os/src/shell.ts', 'type', 'ShippedContext'],
   ['connectToOs', 'components/os/src/module.ts', 'type', 'ConnectOptions'],
   ['OsConnection', 'components/os/src/module.ts', 'type', 'OsConnection'],
@@ -112,26 +113,48 @@ export function hostAction(summary: string): string | null {
 const sorted = (values: Iterable<string>) => [...values].sort();
 
 /** The members of a host-facing type and their declared types, read from source text with TypeScript's parser. */
-export function membersOf(source: string | null, kind: 'type' | 'param', name: string): Map<string, string> {
+export function membersOf(source: string | null, kind: 'type' | 'param' | 'return', name: string): Map<string, string> {
   const members = new Map<string, string>();
   if (source === null) return members;
   const file = ts.createSourceFile('x.ts', source, ts.ScriptTarget.Latest, true);
-  let literal: ts.TypeLiteralNode | ts.InterfaceDeclaration | undefined;
+  let literal: ts.TypeLiteralNode | ts.InterfaceDeclaration | ts.ObjectLiteralExpression | undefined;
   const visit = (node: ts.Node) => {
     if (literal) return;
     if (kind === 'type' && ts.isTypeAliasDeclaration(node) && node.name.text === name && ts.isTypeLiteralNode(node.type)) literal = node.type;
     else if (kind === 'type' && ts.isInterfaceDeclaration(node) && node.name.text === name) literal = node;
-    else if (kind === 'param' && ts.isFunctionDeclaration(node) && node.name?.text === name) {
+    else if (kind === 'return' && ts.isFunctionDeclaration(node) && node.name?.text === name && node.body) {
+      // the object the function returns last at its own level: a handle's methods and their parameters
+      const returned = [...node.body.statements].reverse().find(s => ts.isReturnStatement(s) && s.expression && ts.isObjectLiteralExpression(s.expression)) as ts.ReturnStatement | undefined;
+      if (returned) literal = returned.expression as ts.ObjectLiteralExpression;
+    } else if (kind === 'param' && ts.isFunctionDeclaration(node) && node.name?.text === name) {
       const type = node.parameters[0]?.type;
       if (type && ts.isTypeLiteralNode(type)) literal = type;
     } else ts.forEachChild(node, visit);
   };
   visit(file);
-  for (const member of literal?.members ?? []) {
+  const entries = literal ? (ts.isObjectLiteralExpression(literal) ? literal.properties : literal.members) : [];
+  for (const member of entries) {
     const key = member.name && (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) ? member.name.text : null;
-    if (key) members.set(key, member.getText(file).replace(/\/\*\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/[;,]$/, '').trim());
+    if (!key) continue;
+    // a returned method is compared by its signature (name and parameters), not its body
+    const text = ts.isObjectLiteralExpression(literal!) ? signatureOf(member as ts.ObjectLiteralElementLike, file) : member.getText(file);
+    members.set(key, text.replace(/\/\*\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' ').replace(/[;,]$/, '').trim());
   }
   return members;
+}
+
+/** A returned member's signature: a method's or arrow's parameters, or, for a shorthand, the function it names. */
+function signatureOf(member: ts.ObjectLiteralElementLike, file: ts.SourceFile): string {
+  const parameters = (fn: ts.SignatureDeclaration) => `(${fn.parameters.map(p => p.getText(file)).join(', ')})`;
+  if (ts.isMethodDeclaration(member)) return parameters(member);
+  if (ts.isPropertyAssignment(member) && (ts.isArrowFunction(member.initializer) || ts.isFunctionExpression(member.initializer))) return parameters(member.initializer);
+  if (ts.isShorthandPropertyAssignment(member)) {
+    let found = '';
+    const visit = (node: ts.Node) => { if (!found && ts.isFunctionDeclaration(node) && node.name?.text === member.name.text) found = parameters(node); else ts.forEachChild(node, visit); };
+    visit(file);
+    return found || member.name.text;
+  }
+  return member.getText(file);
 }
 
 /** The store formats a changeset declares changed. */
