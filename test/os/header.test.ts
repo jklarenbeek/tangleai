@@ -115,7 +115,8 @@ describe('header bars in the kernel', () => {
   it('offers the header to the assistant as tools only under its grants', async () => {
     const none = createKernel({ tools: toolbox });
     assert.deepEqual(none.operations().map(o => o.tool), []);
-    const kernel = createKernel({ assistantGrants: 'all', tools: toolbox });
+    // a host whose assistant writes applications: the authoring operations are tools too
+    const kernel = createKernel({ assistantGrants: 'all', tools: toolbox, authoring: () => import('@tangleai/os/authoring') });
     kernel.install(app('cal'), 'shipped');
     kernel.setHeader('cal', 'w1', HEADER);
     const used: any[] = [];
