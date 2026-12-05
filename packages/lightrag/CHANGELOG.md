@@ -1,5 +1,16 @@
 # @tangleai/lightrag
 
+## 0.92.0
+
+### Patch Changes
+
+- @tangleai/agents@0.92.0
+  - @tangleai/context@0.92.0
+  - @tangleai/core@0.92.0
+  - @tangleai/documents@0.92.0
+  - @tangleai/models@0.92.0
+  - @tangleai/outcomes@0.92.0
+
 ## 0.91.0
 
 ### Patch Changes

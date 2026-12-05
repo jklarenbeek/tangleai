@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "version": "0.92.0",
+  "base": "0.91.0",
+  "sourceChanged": true,
+  "jaren": {
+    "from": "0.261.0",
+    "to": "0.261.0"
+  },
+  "packages": {
+    "@tangleai/models": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/context": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/agents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/linq": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/jaren": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/assistant": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/os": {
+      "sourceChanged": true,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/core": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/config": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/mas": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/documents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/memory": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/search": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/pipeline": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/outcomes": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trace2skill": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/evolve": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/gmpl": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/hera": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/forecast": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/grounding": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/lightrag": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trading": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/research": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/experiential": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/store": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/ops": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    }
+  },
+  "options": {
+    "createKernel": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "mountDesktop": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "ShippedContext": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "connectToOs": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "OsConnection": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    }
+  },
+  "messages": {
+    "@tangleai/os": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    },
+    "@tangleai/assistant": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    }
+  },
+  "tokens": {
+    "added": [],
+    "removed": []
+  },
+  "stores": [],
+  "pack": {
+    "node": ">=24.14",
+    "npm": "11.x",
+    "releaseBuild": {
+      "node": "24.20.0",
+      "npm": "11.12.1"
+    }
+  },
+  "actions": [
+    {
+      "changeset": "remembered-layout",
+      "packages": [
+        "@tangleai/os"
+      ],
+      "text": "nothing; a host that read the state before each `maximize`, re-minimized after it, or clamped windows in its own resize observer can use these instead."
+    }
+  ]
+}

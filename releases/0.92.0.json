@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.92.0",
+  "baseVersion": "0.91.0",
+  "baseCommit": "b5fa8cd46b99d47fb38c5cb0976f8cdc03defb99",
+  "preparationCommit": "e34d34d41096452e6f19bd204b576c4fadcfeb9f",
+  "initial": false,
+  "inputHash": "b5c20dde97b8d58d2805c62c7c07b613b4615ff0f9c362f43dc1cad204221684",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "A host restores a remembered window layout without reading the desktop first or replaying it. `desktop.open(module, screen, place)` opens a new window at its remembered position and size, maximized (restoring to the remembered size) or minimized, and with `focus: false` behind the window in front, in one step, so a full-screen window no longer jumps on reload. `desktop.setMaximized(id, maximized, { focus })` (and `setMaximized` from `@tangleai/os`) sets maximized whatever it is now, where `maximize(id)` toggles; `focus: false` leaves the stacking and a minimized window alone. `desktop.onRelayout(listener)` hears the desktop's state after it fitted its windows to a new area, so a host clamping windows to a strip of its own runs after the desktop's fit whatever order the observers were made in. **What a host does:** nothing; a host that read the state before each `maximize`, re-minimized after it, or clamped windows in its own resize observer can use these instead. No text keys added, changed or removed.",
+      "id": "remembered-layout"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.92.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.92.0"
+    }
+  ]
+}
