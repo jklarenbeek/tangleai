@@ -1,5 +1,17 @@
 # @tangleai/os
 
+## 0.91.0
+
+### Minor Changes
+
+- 31ea4b4: Assistant-written applications are a host's choice, and a desktop without them is about 283 KB lighter. The kernel no longer imports `@tangleai/os/authoring` itself: a host that lets the assistant write applications passes `createKernel({ authoring: () => import('@tangleai/os/authoring') })`, and the kernel loads the module through it the first time the assistant uses it. Without it, `apps.crib`, `apps.check`, `apps.suggest` and `apps.revise` are not offered as tools and refuse with `OS0164`, `kernel.proposeApp` and `kernel.reviseApp` refuse the same way, and the host's bundle carries neither the module nor Jaren's application runtime (283 KB minified, 93 KB gzip, measured on a desktop's whole loadable closure). `apps.read` still lists the applications the person was given. **What a host does:** nothing, unless its assistant writes applications; then it passes the loader. No text keys added, changed or removed.
+- 31ea4b4: A notice takes the person where it is about. `kernel.notify(module, { title, body, screen })`, `context.notify` and a framed page's `connection.notify` accept an optional `screen` (up to 200 characters, the module's own address, as `desktop.open(module, screen)` takes it): the notice's Open button opens the module at that screen, or brings its running window to the front and shows it the screen. A host sets one for a closed module, so a request waiting in an application opens straight at it. **What a host does:** nothing; a notice without `screen` opens the module as before. The `notice.give` operation's input accepts `screen`. No text keys added, changed or removed.
+- 5a69d4e: Windows cost less to paint and can be plain. A window under a maximized one is no longer painted, and its module hears that it is hidden (`isVisible` is false, `onVisibility(false)`), as for a minimized window, so it can pause its polling and the glass behind the maximized window has nothing to recompute. The opening scale is a token, `--os-window-open` (a host sets `none` for windows that appear at once, so a click during the opening lands where the window is), and a person who asked for reduced motion gets no scale. With `--os-glass: none` and an opaque `--os-window-bg`, a host has opaque, still windows without overriding the shell's CSS. **What a host does:** nothing; a host that overrode `.tos-window` to remove the glass or the animation can set the tokens instead. No text keys added, changed or removed.
+
+### Patch Changes
+
+- 5a69d4e: On a phone, Settings and the Web app stay within the screen in every language. A long word (Tamil, Hungarian, Russian, Turkish) or a model id in the providers table used to widen the pane's single column past the window, so the whole pane scrolled sideways; the column now takes the window's width and the content wraps inside it (`.tos-settings-pane` and `.tos-web` declare `grid-template-columns: minmax(0, 1fr)`). **What a host does:** nothing. No text keys added, changed or removed.
+
 ## 0.90.0
 
 ### Minor Changes

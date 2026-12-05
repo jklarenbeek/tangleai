@@ -1,5 +1,13 @@
 # @tangleai/jaren
 
+## 0.91.0
+
+### Patch Changes
+
+- @tangleai/agents@0.91.0
+  - @tangleai/context@0.91.0
+  - @tangleai/models@0.91.0
+
 ## 0.90.0
 
 ### Patch Changes
