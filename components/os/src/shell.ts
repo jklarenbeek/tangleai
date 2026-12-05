@@ -19,7 +19,7 @@ import { patternBackground } from './wallpaper.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
 import { applyTheme, applyLocale } from './apply.ts';
 import {
-  closeWindow, emptyDesktop, focusWindow, isVisible, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setTitle, stacked, toggleMaximize,
+  closeWindow, emptyDesktop, focusWindow, isVisible, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setMaximized, setTitle, stacked, toggleMaximize,
   type Desktop, type WindowState,
 } from './windows.ts';
 import type { Kernel, Decider, Notice } from './kernel.ts';
@@ -27,6 +27,8 @@ import type { OpenedFile } from './module.ts';
 import { HEADER_CONTRACT, HEADER_GLYPHS, fitHeader, headerItems, type Header, type HeaderHandler, type HeaderItem, type HeaderMenu } from './header.ts';
 import { arrangeDock, dockIcons, folderTitles, groupInDock, hideInDock, moveInDock, renameDockFolder, showInDock, type DockIcon, type DockLayout } from './dock.ts';
 
+/** Where a host puts a new window it remembered: `desktop.open(module, screen, place)`. */
+export type WindowPlace = { x?: number, y?: number, width?: number, height?: number, maximized?: boolean, minimized?: boolean, focus?: boolean };
 export type ShippedContext = {
   module: ModuleManifest;
   window: string;
@@ -196,6 +198,13 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
 
   // ── events ────────────────────────────────────────────────────────────────
   const listeners = new Set<(event: DesktopEvent) => void>();
+  const relayoutListeners = new Set<(state: Desktop) => void>();
+  let relayoutSoon = false;
+  /** Tell a host the windows were fitted to a new area: once per fit, after the desktop's own. */
+  function relayout() {
+    relayoutSoon = false;
+    for (const listener of [...relayoutListeners]) { try { listener(JSON.parse(JSON.stringify(desktop))); } catch (error) { report(error); } }
+  }
   const visibility = new Map<string, { visible: boolean, listeners: Set<(visible: boolean) => void>, focused: boolean, focusListeners: Set<(focused: boolean) => void> }>();
   const copy = (w: WindowState): WindowState => JSON.parse(JSON.stringify(w));
   function changes(prev: Desktop, next: Desktop): DesktopEvent[] {
@@ -228,7 +237,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     // a called dock has done its work once another window is in front or one opened or closed
     if (next.focus !== prev.focus || next.windows.length !== prev.windows.length) dockCalled = false;
     // the dock leaving or coming back moves the window layer's bottom: lay the windows out in it before drawing
-    if (applyDockAway()) desktop = resized(desktop, layerArea());
+    if (applyDockAway()) { desktop = resized(desktop, layerArea()); relayoutSoon = true; }
     render();
     for (const [id, entry] of visibility) {
       const w = desktop.windows.find(x => x.id === id);
@@ -253,6 +262,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       m.moduleClient.invoke('module.focus', { focused }).catch(() => {});
     }
     if (listeners.size) for (const event of changes(prev, desktop)) tell(event);
+    if (relayoutSoon) relayout();
     // the person opened (or came back to) a module: its notice has been seen
     const focused = desktop.windows.find(x => x.id === desktop.focus);
     if (focused && desktop.focus !== prev.focus && kernel.notices().some(n => n.module === focused.module)) Promise.resolve().then(() => kernel.dismissNotice(focused.module));
@@ -578,13 +588,39 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     });
   }
 
-  /** Open a module (at one of its screens): a running singleton comes to the front and hears the screen. */
-  function open(moduleId: string, screen?: string): string | null {
+  /** A new window put where a host remembered it: a pure change of the desktop, made before it is drawn. */
+  function placeWindow(d: Desktop, id: string, place: WindowPlace, focusBefore: string | null): Desktop {
+    let next = setMaximized(d, id, false, { focus: false });
+    const w = next.windows.find(x => x.id === id)!;
+    if (place.width !== undefined || place.height !== undefined) next = resizeWindow(next, id, place.width ?? w.rect.w, place.height ?? w.rect.h);
+    if (place.x !== undefined || place.y !== undefined) next = moveWindow(next, id, place.x ?? w.rect.x, place.y ?? w.rect.y);
+    if (place.maximized || (place.maximized === undefined && d.windows.find(x => x.id === id)?.maximized)) next = setMaximized(next, id, true, { focus: false });
+    if (place.minimized) next = minimizeWindow(next, id);
+    else if (place.focus === false && focusBefore !== null) {
+      // the window stays behind the one in front: under it, not raised
+      const top = next.windows.find(x => x.id === focusBefore);
+      if (top) {
+        const z = Math.max(...next.windows.map(x => x.z));
+        next = { ...next, focus: focusBefore, windows: next.windows.map(x => x.id === id ? { ...x, z } : x.id === focusBefore ? { ...x, z: z + 1 } : x) };
+      }
+    }
+    return next;
+  }
+
+  /**
+   * Open a module (at one of its screens): a running singleton comes to the front and hears the screen. `place`
+   * opens a new window where a host remembered it, in one step (no jump from the default place on a reload):
+   * its position and size, maximized or not (its remembered size is where it restores to), minimized, and
+   * `focus: false` to leave the window in front as it is.
+   */
+  function open(moduleId: string, screen?: string, place?: WindowPlace): string | null {
     const manifest = kernel.effective(moduleId);
     if (!manifest) { report(new Error(`no module '${moduleId}'`)); return null; }
     const before = new Set(desktop.windows.map(w => w.id));
     const title = localized(manifest.title, locale.locale);
-    const next = openWindow(desktop, { module: moduleId, title, ...manifest.window });
+    let next = openWindow(desktop, { module: moduleId, title, ...manifest.window });
+    const opened = next.windows.find(w => !before.has(w.id));
+    if (opened && place) next = placeWindow(next, opened.id, place, desktop.focus);
     const created = next.windows.find(w => !before.has(w.id));
     if (!created) { setDesktop(next); if (screen !== undefined && desktop.focus) showScreen(desktop.focus, screen); return desktop.focus; }
     const entry = createWindowElement(created, manifest);
@@ -1893,7 +1929,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   win.addEventListener('blur', onBlur);
   // windows live in the window layer, which stops above the dock: lay them out in its area
   const area = layerArea;
-  const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => setDesktop(resized(desktop, area()))) : null;
+  const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { setDesktop(resized(desktop, area())); relayout(); }) : null;
   observer?.observe(node);
 
   let joining: Promise<unknown> = Promise.resolve();
@@ -1908,7 +1944,13 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     close,
     focus: (id: string) => setDesktop(focusWindow(desktop, id)),
     minimize: (id: string) => setDesktop(minimizeWindow(desktop, id)),
+    /** Maximize a window, or give it its place back when it is maximized. */
     maximize: (id: string) => setDesktop(toggleMaximize(desktop, id)),
+    /**
+     * Maximize a window or give it its place back, whatever it is now (asking twice is one change); `focus: false`
+     * leaves the stacking and a minimized window as they are, for a host restoring a remembered layout.
+     */
+    setMaximized: (id: string, maximized: boolean, options?: { focus?: boolean }) => setDesktop(setMaximized(desktop, id, maximized, options)),
     move: (id: string, x: number, y: number) => setDesktop(moveWindow(desktop, id, x, y)),
     state: (): Desktop => JSON.parse(JSON.stringify(desktop)),
     /** Open the desktop's Settings, at a module's own section when one is named. */
@@ -1928,6 +1970,12 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     },
     /** Every window change, as it happens; returns the unsubscribe. */
     subscribe(listener: (event: DesktopEvent) => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    /**
+     * After the desktop fitted its windows to a new area (the page resized, the dock left or came back): a host that
+     * keeps windows in a narrower strip of its own clamps them here, after the desktop's own fit, whatever order
+     * the observers were made in. Returns the unsubscribe.
+     */
+    onRelayout(listener: (state: Desktop) => void) { relayoutListeners.add(listener); return () => { relayoutListeners.delete(listener); }; },
     setTheme: applyShellTheme,
     setLocale: applyShellLocale,
     theme: () => theme,

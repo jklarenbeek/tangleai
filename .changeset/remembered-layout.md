@@ -1,0 +1,5 @@
+---
+"@tangleai/os": minor
+---
+
+A host restores a remembered window layout without reading the desktop first or replaying it. `desktop.open(module, screen, place)` opens a new window at its remembered position and size, maximized (restoring to the remembered size) or minimized, and with `focus: false` behind the window in front, in one step, so a full-screen window no longer jumps on reload. `desktop.setMaximized(id, maximized, { focus })` (and `setMaximized` from `@tangleai/os`) sets maximized whatever it is now, where `maximize(id)` toggles; `focus: false` leaves the stacking and a minimized window alone. `desktop.onRelayout(listener)` hears the desktop's state after it fitted its windows to a new area, so a host clamping windows to a strip of its own runs after the desktop's fit whatever order the observers were made in. **What a host does:** nothing; a host that read the state before each `maximize`, re-minimized after it, or clamped windows in its own resize observer can use these instead. No text keys added, changed or removed.

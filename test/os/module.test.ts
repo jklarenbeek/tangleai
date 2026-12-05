@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { connectToOs, OsConnectError } from '@tangleai/os/module';
 import {
   CONNECT, HELLO, PORT, PROTOCOL, createKernel, systemContracts, checkTheme, DEFAULT_THEMES,
-  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, minimizeWindow, setViewport, resizeDesktop, isVisible, stacked,
+  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, setMaximized, minimizeWindow, setViewport, resizeDesktop, isVisible, stacked,
 } from '@tangleai/os';
 import { openPortClient } from '@jarenjs/contract/port';
 import { compileContract } from '@jarenjs/contract';
@@ -295,6 +295,22 @@ describe('the window document', () => {
     assert.deepEqual(d.windows.map(w => w.maximized), [false, true, false], "the person's own maximize stays");
     assert.deepEqual(d.windows[0].rect, before, 'a window the desktop maximized gets its place back');
     assert.deepEqual(d.windows.map(w => isVisible(d, w)), [true, true, true]);
+  });
+  it('sets maximized whatever it is now: twice is one change, and without focus it leaves the stacking and a minimized window alone', () => {
+    let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });
+    d = openWindow(d, { module: 'b', title: 'B', width: 400, height: 300 });
+    const rect = d.windows[0].rect;
+    d = setMaximized(d, 'w1', true);
+    assert.equal(d.windows[0].maximized, true);
+    assert.equal(d.focus, 'w1', 'by default it comes to the front');
+    assert.deepEqual(setMaximized(d, 'w1', true), d, 'asking again changes nothing');
+    d = setMaximized(d, 'w1', false);
+    assert.deepEqual(d.windows[0].rect, rect, 'it gets its place back');
+    assert.deepEqual(setMaximized(d, 'w1', false), d);
+    d = minimizeWindow(focusWindow(d, 'w2'), 'w1');
+    const quiet = setMaximized(d, 'w1', true, { focus: false });
+    assert.deepEqual([quiet.windows[0].maximized, quiet.windows[0].minimized, quiet.focus], [true, true, 'w2'], 'maximized behind the scenes, still minimized, focus unchanged');
+    assert.deepEqual(setMaximized(d, 'nobody', true), d);
   });
   it('does not show a window under a maximized one, and shows it again when that one is restored or minimized', () => {
     let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });

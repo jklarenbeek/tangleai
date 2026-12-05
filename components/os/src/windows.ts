@@ -119,12 +119,24 @@ export function resizeWindowFrom(d: Desktop, id: string, edge: ResizeEdge, start
 
 /** Maximize or restore; on a compact desktop every window stays maximized. */
 export function toggleMaximize(d: Desktop, id: string): Desktop {
-  if (d.compact) return focusWindow(d, id);
-  return focusWindow({ ...d, windows: d.windows.map(w => {
+  const target = d.windows.find(w => w.id === id);
+  return target ? setMaximized(d, id, !target.maximized) : d;
+}
+
+/**
+ * Maximize a window or give it its place back, whatever it is now: asking twice for the same is one change, so a
+ * host that restores a remembered layout need not read the state first. It brings the window to the front unless
+ * `focus: false`, which also leaves a minimized window minimized. A compact desktop keeps every window maximized.
+ */
+export function setMaximized(d: Desktop, id: string, maximized: boolean, options: { focus?: boolean } = {}): Desktop {
+  const target = d.windows.find(w => w.id === id);
+  if (!target) return d;
+  const next = d.compact || target.maximized === maximized ? d : { ...d, windows: d.windows.map(w => {
     if (w.id !== id) return w;
-    if (w.maximized) return { ...w, maximized: false, compacted: undefined, rect: w.restore ?? w.rect, restore: undefined };
+    if (!maximized) return { ...w, maximized: false, compacted: undefined, rect: w.restore ?? w.rect, restore: undefined };
     return { ...w, maximized: true, restore: w.rect, rect: full(d) };
-  }) }, id);
+  }) };
+  return options.focus === false ? next : focusWindow(next, id);
 }
 
 /**

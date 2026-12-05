@@ -115,6 +115,18 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   open comes to the front and hears the new screen, as from a launch entry,
   where before 0.84.2 it only came to the front. The desktop keeps no window
   across a reload; a host that reopens windows passes each one's screen again.
+- **Restoring a layout.** `desktop.open(module, screen, place)` opens a new
+  window where the host remembered it, in one step and so without a jump on
+  reload: `place` is `{ x, y, width, height, maximized, minimized, focus }`,
+  each optional; a maximized window restores to the remembered size, and
+  `focus: false` leaves the window in front where it is. A running singleton
+  ignores `place`. `desktop.setMaximized(id, maximized, { focus })` maximizes
+  or restores whatever the window is now (twice is one change), where
+  `desktop.maximize(id)` toggles; `focus: false` leaves the stacking, and a
+  minimized window, as they are. `desktop.onRelayout(listener)` hears the
+  desktop's state after it fitted the windows to a new area (the page resized,
+  the dock left or came back), after its own fit, so a host that keeps windows
+  in a narrower strip clamps them there.
 - **Scoping styles.** A window's root carries `data-module="<id>"`, and so
   does the Settings pane while it shows a module's section, so a host scopes an
   application's stylesheet with `.tos-window[data-module="shop"] …` and

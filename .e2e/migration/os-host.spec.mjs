@@ -148,6 +148,51 @@ test('the host decides the tray: no mail tile, a brand mark first that takes no 
   await expect(page.getByRole('menuitem', { name: 'Mail' })).toHaveCount(0);
 });
 
+test('a host restores a remembered layout in one step each: a window opens at its place, maximize is set not toggled, and the host hears each relayout', async ({ page }) => {
+  await host(page, 'modules=3', { width: 1280, height: 800 });
+  const out = await page.evaluate(() => {
+    const { desktop } = window.harness;
+    const events = [];
+    const stop = desktop.subscribe(e => events.push(`${e.type}:${e.window}`));
+    // one maximized window remembered at its own place, and one remembered minimized
+    const a = desktop.open('screen-1', undefined, { x: 40, y: 30, width: 500, height: 360, maximized: true });
+    const b = desktop.open('screen-2', undefined, { x: 300, y: 200, width: 420, height: 300, minimized: true });
+    const s = desktop.state();
+    const wa = s.windows.find(w => w.id === a), wb = s.windows.find(w => w.id === b);
+    // asking for maximized twice is one change; restoring gives back the remembered place
+    desktop.setMaximized(a, true); desktop.setMaximized(a, true);
+    const maximizedEvents = events.filter(e => e.startsWith('maximized')).length;
+    desktop.setMaximized(a, false);
+    const restored = desktop.state().windows.find(w => w.id === a).rect;
+    // without focus, a minimized window stays minimized
+    desktop.setMaximized(b, true, { focus: false });
+    const quiet = desktop.state().windows.find(w => w.id === b);
+    // a window remembered maximized AND minimized: back from the dock it is maximized, and restores to its remembered size
+    const c = desktop.open('screen-3', undefined, { x: 60, y: 50, width: 450, height: 320, maximized: true, minimized: true });
+    desktop.focus(c);
+    const back = desktop.state().windows.find(w => w.id === c);
+    desktop.setMaximized(c, false);
+    const cRestored = desktop.state().windows.find(w => w.id === c).rect;
+    stop();
+    return { wa, wb, focus: s.focus, maximizedEvents, restored, quiet: [quiet.maximized, quiet.minimized], back: [back.maximized, back.minimized], cRestored };
+  });
+  expect(out.back).toEqual([true, false]);
+  expect(out.cRestored).toEqual({ x: 60, y: 50, w: 450, h: 320 });
+  expect(out.wa.maximized).toBe(true);
+  expect(out.wa.restore).toEqual({ x: 40, y: 30, w: 500, h: 360 });
+  expect(out.wb.minimized).toBe(true);
+  expect(out.wb.rect).toEqual({ x: 300, y: 200, w: 420, h: 300 });
+  expect(out.focus).toBe(out.wa.id);
+  expect(out.maximizedEvents).toBe(0); // it opened maximized: asking for maximized again, twice, changes nothing
+  expect(out.restored).toEqual({ x: 40, y: 30, w: 500, h: 360 });
+  expect(out.quiet).toEqual([true, true]);
+  // the desktop fits its windows to a narrower page first, then tells the host
+  await page.evaluate(() => { window.relayouts = []; window.harness.desktop.onRelayout(s => window.relayouts.push(s.viewport.w)); });
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect.poll(() => page.evaluate(() => window.relayouts.length)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => window.relayouts.at(-1))).toBeLessThanOrEqual(1000);
+});
+
 test('the host rebuilds the desktop from its events, and a screen hears when its window is hidden', async ({ page }) => {
   await host(page, 'modules=3', { width: 1280, height: 800 });
   await page.evaluate(() => {
