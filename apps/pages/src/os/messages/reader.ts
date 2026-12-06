@@ -152,7 +152,7 @@ export const readerPacks: Record<'ar' | 'bn' | 'de' | 'es' | 'et' | 'fr' | 'hi' 
     'reader/chart-strict-title': 'ライブの構造化出力（スキーマの形式別）', 'reader/chart-strict-as-is': '記述どおりのスキーマ', 'reader/chart-strict-profile': '厳格プロファイル',
     'reader/chart-outcome-refused': '拒否', 'reader/chart-outcome-valid': '有効', 'reader/chart-outcome-invalid': '無効', 'reader/chart-outcome-error': 'エラー',
     'reader/chart-authoring-title': '動作するアプリケーションにたどり着いた平易な依頼', 'reader/chart-authoring-en': '会話（英語）', 'reader/chart-authoring-nl': '会話（オランダ語）', 'reader/chart-authoring-alone': '作成者のみ',
-    'reader/chart-runs': '依頼', 'reader/chart-works': '動作するアプリケーション',
+    'reader/chart-runs': '依頼', 'reader/chart-works': '動作するアプリ',
   },
   ko: {
     'reader/rail-docs': '문서', 'reader/rail-reports': '보고서',
