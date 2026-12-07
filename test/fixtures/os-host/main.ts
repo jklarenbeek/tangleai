@@ -151,6 +151,16 @@ if (query.get('till') === '1') {
   kernel.install({ $module: '0.1', id: 'till', version: '1.0.0', title: { en: 'Till' }, icon: { glyph: 'tag', hue: 150 }, host: { kind: 'shipped', mount: 'till' }, window: { singleton: true, fullscreen: true } }, 'shipped');
   shipped.till = (node: HTMLElement) => { node.innerHTML = '<p class="screen">Till</p><button type="button" class="pay">Pay</button>'; };
 }
+if (query.get('page') === '1') {
+  // a shipped module that shows a same-origin page of its own in an iframe, no connectToOs and no script in the page
+  kernel.install({ $module: '0.1', id: 'page', version: '1.0.0', title: { en: 'Page' }, icon: { glyph: 'records', hue: 200 }, host: { kind: 'shipped', mount: 'page' }, window: { singleton: true } }, 'shipped');
+  shipped.page = (node: HTMLElement) => {
+    const frame = document.createElement('iframe');
+    frame.className = 'own-page'; frame.style.cssText = 'inline-size: 100%; block-size: 100%; border: 0';
+    frame.srcdoc = '<!doctype html><button type="button" class="inside">Inside</button>';
+    node.append(frame);
+  };
+}
 if (query.get('flaky') === '1') {
   kernel.install({ $module: '0.1', id: 'flaky', version: '1.0.0', title: { en: 'Flaky' }, icon: { glyph: 'records', hue: 30 }, host: { kind: 'shipped', mount: 'flaky' } }, 'shipped');
   shipped.flaky = (node: HTMLElement, context: any) => {

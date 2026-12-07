@@ -193,6 +193,22 @@ test('a host restores a remembered layout in one step each: a window opens at it
   expect(await page.evaluate(() => window.relayouts.at(-1))).toBeLessThanOrEqual(1000);
 });
 
+test('a page a shipped module mounts in its own window raises the window when used, and forwards the dock key', async ({ page }) => {
+  await host(page, 'modules=2&page=1', { width: 1280, height: 800 });
+  // the second window in front, moved clear of the page's button so the press reaches the page itself
+  const ids = await page.evaluate(() => { const { desktop } = window.harness; const p = desktop.open('page'); const s = desktop.open('screen-1'); desktop.move(p, 20, 20); desktop.move(s, 600, 300); return { p, s }; });
+  expect(await page.evaluate(() => window.harness.desktop.state().focus)).toBe(ids.s);
+  // the desktop hears a same-origin page once it has loaded, as a person can only use it then
+  await page.waitForFunction(() => document.querySelector('.tos-window[data-module="page"] iframe.own-page')?.contentDocument?.readyState === 'complete');
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
+  const inside = page.frameLocator('.tos-window[data-module="page"] iframe.own-page').locator('button.inside');
+  await inside.click();
+  await expect.poll(() => page.evaluate(() => window.harness.desktop.state().focus)).toBe(ids.p);
+  // Ctrl/⌘+K inside the page reaches the desktop: the dock takes the focus
+  await inside.press('Control+k');
+  await expect.poll(() => page.evaluate(() => document.activeElement?.classList.contains('tos-dock-item'))).toBe(true);
+});
+
 test('the host rebuilds the desktop from its events, and a screen hears when its window is hidden', async ({ page }) => {
   await host(page, 'modules=3', { width: 1280, height: 800 });
   await page.evaluate(() => {

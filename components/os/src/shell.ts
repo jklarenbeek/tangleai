@@ -536,6 +536,24 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     wireHeader(w.id, header);
 
     el.addEventListener('pointerdown', () => { if (desktop.focus !== w.id) setDesktop(focusWindow(desktop, w.id)); }, true);
+    // focus moving into the window from elsewhere (Tab, or a press inside a frame it holds, which focuses that frame)
+    el.addEventListener('focusin', () => { if (desktop.focus !== w.id) setDesktop(focusWindow(desktop, w.id)); });
+    // a page of its own that a shipped module puts in its window: a same-origin frame is heard directly, as the
+    // window's own content is (a press or focus raises the window, Ctrl/⌘+K goes to the dock); a cross-origin one
+    // posts the same messages a framed module's page does
+    el.addEventListener('load', (event) => {
+      const frame = event.target as HTMLIFrameElement | null;
+      if (frame?.tagName !== 'IFRAME' || frame === mounted.get(w.id)?.frame) return;
+      let inner: Window | null = null;
+      try { inner = frame.contentWindow; void inner?.document; } catch { return; }
+      if (!inner) return;
+      const raise = () => { if (desktop.focus !== w.id) setDesktop(focusWindow(desktop, w.id)); };
+      inner.addEventListener('pointerdown', raise, true);
+      inner.addEventListener('focusin', raise);
+      inner.addEventListener('keydown', (key: KeyboardEvent) => {
+        if ((key.ctrlKey || key.metaKey) && key.key.toLowerCase() === 'k') { key.preventDefault(); (dock.querySelector('.tos-dock-item') as HTMLElement | null)?.focus(); }
+      });
+    }, true);
     controls.addEventListener('click', (event) => {
       const action = (event.target as HTMLElement).closest('button')?.dataset.action;
       if (action === 'close') close(w.id);
@@ -1910,7 +1928,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const onKey = (event: MessageEvent) => {
     const type = (event.data as any)?.type;
     if (type !== KEY && type !== FOCUS) return;
-    const source = [...mounted].find(([, m]) => m.frame?.contentWindow === event.source);
+    // the shell's own frame of a framed module, or a frame a shipped module put in its window (a page of its own)
+    const source = [...mounted].find(([, m]) => m.frame?.contentWindow === event.source
+      || [...m.el.querySelectorAll('iframe')].some(frame => frame.contentWindow === event.source));
     if (!source) return;
     if (type === FOCUS) { if (desktop.focus !== source[0]) setDesktop(focusWindow(desktop, source[0])); return; }
     if ((event.data as any).key?.endsWith('+k')) (dock.querySelector('.tos-dock-item') as HTMLElement | null)?.focus();
@@ -1924,7 +1944,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const onBlur = () => win.setTimeout(() => {
     const active = doc.activeElement;
     if (active?.tagName !== 'IFRAME') return;
-    for (const [id, entry] of mounted) if (entry.frame === active && desktop.focus !== id) setDesktop(focusWindow(desktop, id));
+    // the shell's own frame, or one a shipped module mounted in its window: either way the window comes to the front
+    for (const [id, entry] of mounted) if ((entry.frame === active || entry.el.contains(active)) && desktop.focus !== id) setDesktop(focusWindow(desktop, id));
   }, 0);
   win.addEventListener('blur', onBlur);
   // windows live in the window layer, which stops above the dock: lay them out in its area

@@ -109,6 +109,17 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   shows read while it is focused and the document is visible. A framed page
   reads `connection.focused` and `onFocus` in `connectToOs`; a page built
   before 0.82 is not told, and is not an error.
+- **A page inside a shipped window.** A shipped module may put an `<iframe>`
+  of its own (an existing web app, no `connectToOs`) into its window. A
+  same-origin frame needs nothing: the desktop hears it once it loads, so a
+  press or focus in it brings the window to the front and Ctrl/⌘+K goes to the
+  dock, as in the window's own content. A cross-origin frame posts what a
+  framed module's page does: `{ type: 'tangle-os.focus' }` on `pointerdown`
+  and `{ type: 'tangle-os.key', key: 'ctrl+k' }` for the dock key. A drag or resize of the window
+  covers every frame with a shield, so the mount sets nothing on the frame,
+  and the window's node is never moved while it is open (minimized, covered
+  or on a compact desktop it is hidden, not unmounted), so the frame does
+  not reload until the window closes.
 - **Opening at an address.** `desktop.open(module, screen)` opens a window
   that reads `screen` in its context and hears later ones at
   `onScreen(listener)` (a framed page at `module.screen`). A singleton already
