@@ -39,7 +39,15 @@ export function mountPageHost(options: {
   const lifetime = new AbortController(), document = options.root.ownerDocument, panes: Record<string, any> = {}, editors: Record<string, any> = {}, snapshots: Record<string, any> = {};
   const slots = { settings: volatile(), transcript: volatile(), ledger: volatile(), projects: volatile(), play: volatile(), ...options.slots };
   const docStore = createDocStore({ storage: slots.projects }), playStore = createDocStore({ storage: slots.play, key: 'play' });
-  const ledgerStorage = createSlotLedgerStorage(slots.ledger, { locks: options.locks, singleWriter: options.singleWriter ?? true, name: slots.ledger.key ?? 'tangle-ai-ledger' });
+  const ledgerName = slots.ledger.key ?? 'tangle-ai-ledger', singleWriter = options.singleWriter ?? true;
+  const ledgerStorage = createSlotLedgerStorage(slots.ledger, { locks: options.locks, singleWriter, name: ledgerName });
+  // many writers: every tab holds the owner lock shared for its lifetime, so an import, which asks for it alone,
+  // still refuses while another Tangle tab is open
+  let leavePresence: (() => void) | undefined;
+  if (!singleWriter && typeof options.locks?.request === 'function') {
+    const held = new Promise<void>((resolve) => { leavePresence = resolve; });
+    options.locks.request(`ledger-owner:${ledgerName}`, { mode: 'shared' }, () => held).catch(() => {});
+  }
   const ledger = createLedger({ storage: ledgerStorage });
   const removals: any[] = [];
   const listen = (node: any, type: any, fn: any) => { node.addEventListener(type, fn); removals.push(() => node.removeEventListener(type, fn)); };
@@ -185,7 +193,7 @@ export function mountPageHost(options: {
     capabilities: ['Validate a schema or run a playground engine.', 'Author a project file and inspect its result.', 'Edit a workflow or data query.'],
     settingsHint: 'Bring your own key. Your settings stay in this browser. Your key is sent only to the provider you choose.',
     toolbox, system: SYSTEM_PROMPT, headers: { 'X-Title': 'Tangle Pages' }, aiFetch: options.aiFetch,
-    aiStorage: slots.settings, aiChat: slots.transcript, ledger, onDispose: () => ledgerStorage.close(),
+    aiStorage: slots.settings, aiChat: slots.transcript, ledger, onDispose: () => { leavePresence?.(); return ledgerStorage.close(); },
   });
   function registerWebMcp() {
     binding = registerModelContext(toolbox, undefined, options.onError, { realm: options.realm ?? {}, ...options.webmcp, signal: lifetime.signal });

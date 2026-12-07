@@ -4,6 +4,7 @@ import { createTransport } from '@jarenjs/studio/data';
 import { resolveBootBudgets } from '@jarenjs/studio/data/host';
 import { mountPageHost } from './host.ts';
 import { mountTransferControls } from './transfer-controls.ts';
+import { coherentAcrossTabs } from './storage-engine.ts';
 export function bootDemos(window: any) {
   const document = window.document;
   const jsonSlot = (key: any) => ({
@@ -39,7 +40,7 @@ export function bootDemos(window: any) {
   try { budgetOverrides = JSON.parse(window.sessionStorage.getItem('tangle-data-boot-budgets') ?? 'null'); } catch { /* Invalid overrides use the qualified production budgets. */ }
   const host = mountPageHost({
     root: document.getElementById('demos'), assistantNode: document.getElementById('assistant'), landingNode: document.getElementById('app'),
-    slots, gameSave, locks: window.navigator.locks, singleWriter: true, realm: window, lifecycleTarget: window,
+    slots, gameSave, locks: window.navigator.locks, singleWriter: !coherentAcrossTabs(window.navigator), realm: window, lifecycleTarget: window,
     hash: window.location.hash || '#/', navigate: (hash: any) => { if (window.location.hash !== hash) window.location.hash = hash; },
     share: async (hash: any) => { const url = new URL(window.location.href); url.hash = hash; await window.navigator.clipboard.writeText(url.href); return url.href; },
     download, openFile, aiFetch: window.fetch.bind(window), onError: (error: any) => window.console.error('[tangle-demos]', error),

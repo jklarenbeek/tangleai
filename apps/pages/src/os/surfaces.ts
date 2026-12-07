@@ -16,6 +16,7 @@ import { mountTransferControls } from '../demos/transfer-controls.ts';
 import { SYSTEM_PROMPT } from '../demos/playground/toolbox.ts';
 import { t } from './i18n.ts';
 import { activeLanguage } from './language.ts';
+import { coherentAcrossTabs } from '../demos/storage-engine.ts';
 
 /** Which application a former page link opens. */
 export const SURFACE_OF: Record<string, string> = { project: 'studio', studio: 'studio', play: 'playground', flow: 'flow', data: 'data', game: 'adventure' };
@@ -58,7 +59,7 @@ export function createSurfaces(win: any, options: { settings: () => any, open: (
 
   const host = mountPageHost({
     root: parking, windowed: true, settings: options.settings, language: activeLanguage(),
-    slots, gameSave, locks: win.navigator.locks, singleWriter: true, realm: win, lifecycleTarget: win,
+    slots, gameSave, locks: win.navigator.locks, singleWriter: !coherentAcrossTabs(win.navigator), realm: win, lifecycleTarget: win,
     hash: '#/', navigate: (hash: string) => { const page = new URL(hash.replace(/^#/, ''), 'https://tangle.invalid').pathname.slice(1); const module = SURFACE_OF[page]; if (module) options.open(module); },
     share: async (hash: string) => { const url = new URL(win.location.href); url.hash = hash; await win.navigator.clipboard.writeText(url.href); return url.href; },
     download, openFile, aiFetch: win.fetch.bind(win), onError,

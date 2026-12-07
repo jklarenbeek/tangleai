@@ -61,8 +61,11 @@ Tangle, the shared product suite, then the products.
 ### Storage behind the host
 
 - [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
-  the site elects one writer tab there. *Closes on:* a storage host with
-  demonstrated coherent reads; timing delays are not evidence.
+  the site elects one writer tab there (Safari, and every browser on iOS and
+  iPadOS); Chromium and Firefox write from every tab. *Closes on:* a storage host
+  with demonstrated coherent reads; timing delays are not evidence. WebKit does
+  not start on a host without its system libraries, so a measurement runs where
+  they are installed.
 
 ## Part two — The engine
 
