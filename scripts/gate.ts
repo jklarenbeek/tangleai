@@ -22,9 +22,9 @@ import { ROOT, git, isMain } from './release/common.ts';
 import { runRuntimeFixture } from './runtime-fixture.ts';
 
 /** Inputs of every test: the Node pin, the dependency graph, Jaren, the compiler settings and the runner. */
-const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tsconfig.json', 'vendor/jarenjs', 'scripts/test.ts'];
+export const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tsconfig.json', 'vendor/jarenjs', 'scripts/test.ts'];
 /** Read by no test: the order the runner starts files in, and editor state (a directory ends in `/`). */
-const NO_TEST = ['scripts/test-durations.json', '.vscode/'];
+export const NO_TEST = ['scripts/test-durations.json', '.vscode/'];
 /** What the packed-consumer stage builds from or copies, besides the tests it copies. */
 const PACKED = [/^package(-lock)?\.json$/, /^(packages|components|apps)\/[^/]+\/package\.json$/, /^scripts\/release\/(build|consumers)\.ts$/, /^test\/release\/fixtures\//];
 /**
@@ -53,6 +53,7 @@ const DECLARED: Record<string, string[]> = {
   'test/context/ledger.test.ts': ['packages/agents/src/'],
   'test/context/recall-quality-artifacts.test.ts': ['benchmark/recall-quality-pressure-hash.json', 'benchmark/recall-quality-pressure-live.json', 'benchmark/recall-quality-scifact-live.json', 'benchmark/recall-quality.schema.json'],
   'test/context/retention.test.ts': ['benchmark/patch-decoding-live.json', 'benchmark/patch-decoding-preparatory.json', 'benchmark/retention-result.json', 'benchmark/retention-result.schema.json'],
+  'test/gate.test.ts': ['apps/', 'benchmark/', 'components/', 'examples/', 'packages/', 'scripts/', 'test/'],
   'test/hera/mutate.test.ts': ['test/hera/'],
   'test/hera/topology.test.ts': ['test/hera/'],
   'test/jaren/authoring-evidence.test.ts': ['benchmark/programmind-authoring-fixture.json', 'benchmark/programmind-authoring-live.json', 'benchmark/programmind-authoring-remeasured-live.json'],
@@ -64,12 +65,15 @@ const DECLARED: Record<string, string[]> = {
   'test/mas/validation.test.ts': ['benchmark/fixtures/mas/'],
   'test/models/deps.test.ts': ['packages/agents/package.json', 'packages/agents/src/', 'packages/context/package.json', 'packages/context/src/', 'packages/models/package.json', 'packages/models/src/'],
   'test/models/repair-record.test.ts': ['test/models/'],
+  'test/os/jaren-languages.test.ts': ['.e2e/', 'apps/', 'components/', 'packages/', 'test/'],
   'test/release/docs.test.ts': ['glob:packages/*/README.md', 'glob:packages/*/docs/**', 'glob:packages/*/package.json'],
   'test/release/push-policy.test.ts': ['.bun-version'],
-  'test/release/release.test.ts': ['.changeset/config.json', 'apps/', 'benchmark/package.json'],
-  'test/research/control-plane-parity.test.ts': ['packages/research/src/stages/'],
-  'test/research/health.test.ts': ['packages/research/src/stages/'],
+  'test/release/host-notes.test.ts': ['components/', 'packages/'],
+  'test/release/release.test.ts': ['.changeset/config.json', 'apps/', 'benchmark/package.json', 'components/', 'packages/'],
+  'test/research/control-plane-parity.test.ts': ['packages/research/src/'],
+  'test/research/health.test.ts': ['packages/research/src/'],
   'test/store/mas-terminal.test.ts': ['benchmark/fixtures/mas/'],
+  'test/trace-audit.test.ts': ['apps/', 'benchmark/', 'components/', 'examples/', 'packages/', 'scripts/', 'test/'],
   'test/trading/index.test.ts': ['packages/agents/package.json', 'packages/agents/src/', 'packages/context/package.json', 'packages/context/src/', 'packages/gmpl/artifacts/', 'packages/gmpl/schemas/', 'packages/gmpl/src/', 'packages/mas/schemas/', 'packages/mas/src/', 'packages/models/package.json', 'packages/models/src/', 'packages/trading/artifacts/', 'packages/trading/schemas/', 'packages/trading/src/'],
 };
 /** The tests the packed-consumer stage copies, each also run there under Bun. */
