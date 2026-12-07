@@ -1,5 +1,9 @@
 # Tangle releases
 
+## 0.93.1
+
+Build on Jaren 0.263.0: a held store's lease check (`owner: { held: true, check: 'lease' }`) now works on PostgreSQL too, and Mermaid state diagrams read `;` as Mermaid 11 does (a `;` in a label prints back as `#59;`). Tangle prints no state diagram with a `;`, so no diagram changes, and the desktop's size is unchanged (a host's whole desktop 500,482 bytes, 154,481 gzip). **What a host does:** nothing. No text keys added, changed or removed.
+
 ## 0.93.0
 
 Build on Jaren 0.262.0, whose core contract compiler no longer carries the validator's normalizer: it builds the coercion of an HTTP operation's path, query and header members only when a server first needs it. A host's desktop loads less: its whole closure 527,209 → 500,482 bytes (gzip 163,175 → 154,481), the split first load 624,074 → 596,497 (gzip 195,045 → 186,173). A contract that declares such members still compiles and installs, as before. **What a host does:** nothing. No text keys added, changed or removed.

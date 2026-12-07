@@ -1,195 +1,195 @@
 {
-  "version": "0.93.0",
-  "inputHash": "faae673ce0046530822b4b5d1b95ca43ed77a7eb9ca06ec9a8fb035aca3f22f1",
+  "version": "0.93.1",
+  "inputHash": "835d1314937955cd9f9da0394db12e5051f2334253e79f51d8123d602c3e2d68",
   "packages": [
     {
       "name": "@tangleai/models",
-      "file": "tangleai-models-0.93.0.tgz",
-      "size": 76626,
-      "sha256": "f8fc0a9369c5a68300e0f88391b4e9e3edee8e15ec75e0c7e1ac079e21abaa27",
-      "integrity": "sha512-l72+7XzBcvQQzjDtL9PtPxssgjRf0qeMhsrQiSuCHKaSfj/L0zYXhDpgpbnSUXQlYzLYiHfPkk8nlzBTwANVCg=="
+      "file": "tangleai-models-0.93.1.tgz",
+      "size": 76632,
+      "sha256": "ef801f8daa76f096a0f17dc928ae4d327716d07fdd9c720cfc0dc09f9f8d39cd",
+      "integrity": "sha512-bjgpSC3veD9vLMOIGsCBDQBaQKIhI1dJqPC5E8GKy1LvHJZJuq/2vjoahTziUBh0PONblDeM4pxQ5Z0u9UQiKg=="
     },
     {
       "name": "@tangleai/context",
-      "file": "tangleai-context-0.93.0.tgz",
-      "size": 87650,
-      "sha256": "862ecd40fec08522645afafaa2db8094d3b12e039cb00acae2f8f4d5bdb7d278",
-      "integrity": "sha512-9w+yuU0o8cJGI3MxYYPEo0Iofkoa8RwTKmdc5mHXpwZ4FkdlXJXeawxZ5aJ52oLAzh7I9JnbhfLb10E/RhUZyQ=="
+      "file": "tangleai-context-0.93.1.tgz",
+      "size": 87657,
+      "sha256": "a862083635f1d9cc4c25580aaa2f11aeb649f1c9a63ac2a784069ab32d4346c8",
+      "integrity": "sha512-dYM6TpGEfRBQI14glF9a7d3y9YrSc94NP7S3wmLKN8EzXu7hMarg1Mpkmh9t/smYF7gAX1PJ6WSv6gDH552HHQ=="
     },
     {
       "name": "@tangleai/agents",
-      "file": "tangleai-agents-0.93.0.tgz",
-      "size": 110413,
-      "sha256": "d4503888452ecb053ed5a559fc64738086b33600ab8edf5c51dccf2b0d20c591",
-      "integrity": "sha512-8GObJxxbUyH3H9WsjPxNUEvQJwvtduZAkYTuo7cfcst7yVFaLHJR3NL0bFjvmSeUvbzVo/DR/jfmAL3qr31Miw=="
+      "file": "tangleai-agents-0.93.1.tgz",
+      "size": 110437,
+      "sha256": "09503aa56ea28c4d059b32639f33a0aa1fba81c180631b20adc82016fcb0c4a5",
+      "integrity": "sha512-tqs5uCDxN7rXYCimsvRAw5lILNyiK6NrZk4X0uF5/M5AQR8wEutnYWiPMuPuDiH9OtcG8EV46/1AMuYeWjRV1w=="
     },
     {
       "name": "@tangleai/linq",
-      "file": "tangleai-linq-0.93.0.tgz",
-      "size": 21803,
-      "sha256": "135a3cc489a6dd89808947ccf3ded71a1b9386cc81cb16a4ee1ce7e3673ab9e6",
-      "integrity": "sha512-48i9PdQahw3/3vQJnYzsoH2vFzB7ndwAoLPeMTs5nlDkyfOdnNQNgwuNu09nGfyzd2L5qnd8PpJODwlREzyylw=="
+      "file": "tangleai-linq-0.93.1.tgz",
+      "size": 21808,
+      "sha256": "3e63ace6ea4239d043d4a2615c9a8c3a3c1c4ecce16fd833f05dd41a731587d6",
+      "integrity": "sha512-Zga8KnzbfY3gmj8ymrc8qJXhmAART9ShuBfKT8/LvabytL+cU3rnI7AY27LaPGJHV1TdcccRGwPU35qkA2to7A=="
     },
     {
       "name": "@tangleai/jaren",
-      "file": "tangleai-jaren-0.93.0.tgz",
-      "size": 62319,
-      "sha256": "de49ad9c481dbd0b5f882f3ea713f905c29ce4fdc72c26821111f9a47b65ca3b",
-      "integrity": "sha512-UXM1Ge76NqiDqHJ2wna6io4JmvX2p/sR5C6qksfFeJjpg5gxWX1fMI5VehnkxNb2slPI27IzUgVDc+gQauicnA=="
+      "file": "tangleai-jaren-0.93.1.tgz",
+      "size": 62330,
+      "sha256": "d0851a062852eb9b17c3e90952fe62ed67fc780a7dbc0de8ab82dfe08f6980db",
+      "integrity": "sha512-SqwqaPw72Rm8uyfWeNghv/CUnI8QP2yy8ibmJX1HGU5nzN6epMzOdMIWZcy+N8MJdzvrR+zTas8fi/TXAvn0ww=="
     },
     {
       "name": "@tangleai/assistant",
-      "file": "tangleai-assistant-0.93.0.tgz",
-      "size": 83599,
-      "sha256": "704174d2e028b218509058522ea87608262dd6bc92779827a09dc2dc6498fb14",
-      "integrity": "sha512-yvJxUSowq9uny8Ns6DZaeXkIZYQVRtvWV+Sw0xByX/WlhlVEnCdavtnK/Bxx1Qi718rZ3LQYmVX5e9pWR9tINw=="
+      "file": "tangleai-assistant-0.93.1.tgz",
+      "size": 83615,
+      "sha256": "fc39a1f9b595be3f80c278d0b8cf7a4e0f60e85136cb00d52bd553bf7de82a81",
+      "integrity": "sha512-37qnTrDJ8evuX7XqiFdI3Itm4v8qVvi+4HTMwT2GplLwEI4xILAD/EtNSiFkmRhceH5IaGBClPwCo/1SCIGHAg=="
     },
     {
       "name": "@tangleai/os",
-      "file": "tangleai-os-0.93.0.tgz",
-      "size": 395317,
-      "sha256": "4446c2342b431fd5553e12a2b2b1275325ec3a7b7e1eb6c385bb87394791bbd0",
-      "integrity": "sha512-txOX9BSCGT9isbc55x0bBHJ5PeOuTYJNCRRtPtZGJnVojhI5dTkNdt+R9K0N3lYs1W9yR8egYoK7mF7N8Qm2XA=="
+      "file": "tangleai-os-0.93.1.tgz",
+      "size": 395478,
+      "sha256": "429bef35c61d8b579322e54e19f42f176765c49748b9ea9b0888119cdd6a46ef",
+      "integrity": "sha512-+MunA85mlvqF8m2bdJBXG+nRTmd0x05LnsiS97Y7WGwvOS3OJAoMKgN4Ir/A4raGR8TuswpVcERD9WGR6VoviQ=="
     },
     {
       "name": "@tangleai/core",
-      "file": "tangleai-core-0.93.0.tgz",
-      "size": 60395,
-      "sha256": "9439599a91b5c0012e8129dc6512acb61e6af6ad0a8f5b3575abe6cdac3be473",
-      "integrity": "sha512-EqFLb+SyWUEkoIiGAUJckvdLPHIVN/T55HLm07LNvRNRIDQl4Yc1NkjPUShEPRSa92hKw5GjzPPyu4dPsKEtQA=="
+      "file": "tangleai-core-0.93.1.tgz",
+      "size": 60404,
+      "sha256": "02ee6d260dbe55f0a6214dc092ba0ebbfa514c2c95fcbfa2695434e3f53c9e8d",
+      "integrity": "sha512-02bCarWt7oakoJdqE209iNmuvFsxYVoTInWfn/FLDMQo1QgmruRzJHQirTKU1/HyJhmTyp0CtZXO8lBvyla//w=="
     },
     {
       "name": "@tangleai/config",
-      "file": "tangleai-config-0.93.0.tgz",
-      "size": 43883,
-      "sha256": "4015126ffadc0840559481e6c850f3e0865c427853a3d20cb57878faa0021ead",
-      "integrity": "sha512-59nC5BQakdjGms9S6zL91AmD5zk3hhESzWVkBZIbuYehJa6Icx3uV/IYX2LOV9/A4RWmbPJoTIN2wik1v2eDAQ=="
+      "file": "tangleai-config-0.93.1.tgz",
+      "size": 43891,
+      "sha256": "ca697bea31a5642e1b522c810b0ff472970c332ecaf5f9b03232ca45a8f2f03d",
+      "integrity": "sha512-XDPmX5TLxHjIPkWzUj07H2qSrklReqcS6WJQWUhYDeRUMMcdVcTbgEYnXqBGI6ggqWgrBV2iD/CoC+7NBcoBqQ=="
     },
     {
       "name": "@tangleai/mas",
-      "file": "tangleai-mas-0.93.0.tgz",
-      "size": 109973,
-      "sha256": "5d4bf3eb301e44b47fcc4b37730e674bc6efc3a93493706eba2c2ed84570df12",
-      "integrity": "sha512-9EkgYH1ZDgAdcwdk2CTlwIa8/P9HdpmmzKOLAq6IT9jPTTMwrxtAoGO4SPTQw+QoQQd8un+imjT4vIjk4lFBOg=="
+      "file": "tangleai-mas-0.93.1.tgz",
+      "size": 109994,
+      "sha256": "acca429c67d0f2f09b63f67770e04cdb3ba924b6e8594fd9e1cb7cf88e52480b",
+      "integrity": "sha512-I9x0/oCJvWzfAIi1cf5Y+rXjvj7cHbVtlzWwln9kWvOlzXXokWi4Y0x/HfLkOumfJfJRPc4rggnxn01z4DAcLg=="
     },
     {
       "name": "@tangleai/documents",
-      "file": "tangleai-documents-0.93.0.tgz",
-      "size": 58163,
-      "sha256": "2a1d80e07bb6c3532aff947a836dd024cae746005c6a4b5d823644509b9f7239",
-      "integrity": "sha512-RJwvVS3c5rKFL8x46UL7aH7tX8/ABnDLh2wcN0eGeL04g3/7lK0WHL0uNj3nLvQLUvT+D0zczCkKlyEVSKsQOg=="
+      "file": "tangleai-documents-0.93.1.tgz",
+      "size": 58176,
+      "sha256": "85f9da40daf994a918e4d3c44de495fa99fe30f745d5cab1c8784017d6ac9e6c",
+      "integrity": "sha512-EAXbOb56qy/zSNAzCPe+Nc/PoqtPNGf1MfArUNIEm0lkHfHkMz5B91iDMSoJrWJTPS3lcgyWnBnF6bqiv+7SiQ=="
     },
     {
       "name": "@tangleai/memory",
-      "file": "tangleai-memory-0.93.0.tgz",
-      "size": 116005,
-      "sha256": "209bc3242b3e5229928c5cc21407978c283eea534f4d658721686c5498f371dc",
-      "integrity": "sha512-hrFHTX1Lf2QvUQsIHB8qgcEsJy9PzN7DlVy388+uBzZ/nuGTN6pD4eQdW2jlRvd/LvAsQFNtqpPbNcvUMfWxnw=="
+      "file": "tangleai-memory-0.93.1.tgz",
+      "size": 116020,
+      "sha256": "b822ae7b2571b52c619ab9aea28e051fc9eb959116595f9e306c1d2275f8d7d0",
+      "integrity": "sha512-Fq+rTkn32nYLrnwMMWyTYVlalMcgrgW/sgFGVF9ywvGhMupZVWPoYzJv/UVwz9JiXaTfDYX/eGWBRkN4J8YCNw=="
     },
     {
       "name": "@tangleai/search",
-      "file": "tangleai-search-0.93.0.tgz",
-      "size": 18414,
-      "sha256": "699c0e4cd4cfd5a47ad413128216314f4ecfbb7f674dc96d485a9584542f4e01",
-      "integrity": "sha512-njGbQAyt6fh95U6oLbDaHJoTQhtQvG/0F+iVtGPQIC4d4M3VHsQ4zWixDaBaWe4iskjOU1zOBZyhD99wunSp6Q=="
+      "file": "tangleai-search-0.93.1.tgz",
+      "size": 18422,
+      "sha256": "867e9a6042326c1fe343863e550d38472cb47220456b3e9af69e80bc97f12095",
+      "integrity": "sha512-u3vx5Tk95YofJ/l6eBBCFCDsa6OZLqY1nzTIhqiLvd6MU0zl7AThP0c6ECFuuRlQ/2oabQxL1sV2CBW9EzP0ww=="
     },
     {
       "name": "@tangleai/pipeline",
-      "file": "tangleai-pipeline-0.93.0.tgz",
-      "size": 24319,
-      "sha256": "6537e1af4333b855a93f54d2590447da3049ef566c7fc4fbfb1bcc1d3d8b3199",
-      "integrity": "sha512-LEZL9HvawDBj+CS6DE7Bhjg+A2i7NzkEiSZuHcJah4t8ZABR8ainb1Ok+BAquzdxxzjiipt5gip48DVpzpNVbA=="
+      "file": "tangleai-pipeline-0.93.1.tgz",
+      "size": 24336,
+      "sha256": "a5432f432d17254914cbd91e6cebe85998df91c627e8c40fa05d6ee87d1d134d",
+      "integrity": "sha512-nbmraCsNJu82+Q7mFtG0leFaK8smmVr2eL7Y5lxI/2YChl4kvKtS/QG7WvrIyapnrrJA1pn4/FTMPRrOoXwI5A=="
     },
     {
       "name": "@tangleai/outcomes",
-      "file": "tangleai-outcomes-0.93.0.tgz",
-      "size": 77726,
-      "sha256": "b0b49ae67a1ec093a15d95ad336ad082ef3696ecff200280a5c370fc5cb7f62f",
-      "integrity": "sha512-+/9uT+TpkdxRWRmG2oQ1wh8ts9VoveK5lBYmpdKPxGRR0lVSp0v56Rjs7DffaQSo9/hlj3Qaf9RGwpjbx/+6vA=="
+      "file": "tangleai-outcomes-0.93.1.tgz",
+      "size": 77740,
+      "sha256": "87b9adaa6fb5a43e850fc2a0afb55c8b2f2b8143a709ae7195025223ffe2eab4",
+      "integrity": "sha512-LaInERXHbTKW9TLC3EFVBX8EH2g0anvxFn6mfTAglo7SFjQG3XwfQy4zuVolw3PaTsMA80PW2iWnsjif0OAVog=="
     },
     {
       "name": "@tangleai/trace2skill",
-      "file": "tangleai-trace2skill-0.93.0.tgz",
-      "size": 115119,
-      "sha256": "e8405591430026126d9e601f3cb7c3e05132fa9c50a5310d5a65e5a42fcb7cc4",
-      "integrity": "sha512-GXKSLXdx7DN7S2dt/R78Bqx+1LZ8UAiTakJKJU0QuLnfy2a4U5Mbk4+jxnrrtJNLvrDE/8KluNqvfX0vVFfF2Q=="
+      "file": "tangleai-trace2skill-0.93.1.tgz",
+      "size": 115140,
+      "sha256": "cbbdadf8c61f92ac697c1b08929c2ebf99e38ca4231ed4bbf00e8d7404772f47",
+      "integrity": "sha512-3MiiLGA5b/yi3jLyVjxEzMdJW0JDTjoq7YBTkTyUPLaBI+LlTuaL59wfhZ7BeRg8roLyYLUC4wqP9dZIYxRHwg=="
     },
     {
       "name": "@tangleai/evolve",
-      "file": "tangleai-evolve-0.93.0.tgz",
-      "size": 142060,
-      "sha256": "26091e1eb94e3bf1f207e9a66c4800b77af70f12f607250b351136ec1cfe309a",
-      "integrity": "sha512-de+4tuEIuD2RsvWuCWktT6e4yyBr3Kk/GgjbPYSu8vj4qW4b9M6FEr6julcVM8mKJl7ycPpqHwzeQgH0tVO1Nw=="
+      "file": "tangleai-evolve-0.93.1.tgz",
+      "size": 142105,
+      "sha256": "7aa0eb856f39cdf04c6939c5170cde2af356185a03c36f75a1beac60ccf0f887",
+      "integrity": "sha512-e+9XY9WLmBBtFMqbmGQ25a5C3P6SuMD+PxcPHeH2Ifdg5fhhpKKk7OEzNfhVfTdclYhLbwd/WLK3fyT0CdwE9g=="
     },
     {
       "name": "@tangleai/gmpl",
-      "file": "tangleai-gmpl-0.93.0.tgz",
-      "size": 58812,
-      "sha256": "77a40b8b66c9774b0e9c5ea9a2a0814318bb10d33bfeba49bababe3bd1e5c419",
-      "integrity": "sha512-A3rZqBnvN5dhmwlCz5bTwJE8kTzKrnJNE/mxhiVSDApU7XY97et9KRnkZtZws406z59OvGA6ChrzWGPQrf7eQg=="
+      "file": "tangleai-gmpl-0.93.1.tgz",
+      "size": 58818,
+      "sha256": "643ba3779abdbd0764551e373ed23be8941fe8755f63a906185b2b8a32f2a65d",
+      "integrity": "sha512-yeWhG/a2Tg0P7xiaPvxbMb0MlCdr+g7wf4s4FeVKiRLVK9+3Ou3vg6Auxmt0RhH1cG8j9Dyi9gQ4VpfBpo11cw=="
     },
     {
       "name": "@tangleai/hera",
-      "file": "tangleai-hera-0.93.0.tgz",
-      "size": 145132,
-      "sha256": "5f38e45e0b57dc57c08589d1312f737a1fd7ca497d22bf752924517a564f58d9",
-      "integrity": "sha512-EBbB7zZW6tWOAHw8aTZ+L3NkLSA99lbgdL2eQA9r0ccRV75c9E2khm3RKx3BhrW5TDXYM96gp7al+n0l2eZwig=="
+      "file": "tangleai-hera-0.93.1.tgz",
+      "size": 145162,
+      "sha256": "6b730dde8de74902d1b50e0a758f90dfb65ecb6d87bcb868471ed1083bb48fd6",
+      "integrity": "sha512-XEnD9LXazKMlNtyUOyJhKGqe/7WbyjUc5ofI9/842G72yevAH9gQ+F6lnxlR/nAviwHBxEkhF6dudNSvpg8AbQ=="
     },
     {
       "name": "@tangleai/forecast",
-      "file": "tangleai-forecast-0.93.0.tgz",
-      "size": 127427,
-      "sha256": "2404dc7c8fd6512a5f02d523773fce7e02b6342eaa0ea7325d865fe6864941ae",
-      "integrity": "sha512-5xYsB4pIZJ1hxww7So+vI4eDYNc9kK2IuQXeqtcg6zZ7Tl8ylzgSNFODXRZ4CP6t+uvpUQIP5wmdYexSwmZAgA=="
+      "file": "tangleai-forecast-0.93.1.tgz",
+      "size": 127451,
+      "sha256": "a519bd2d8f0fc03a3b13c80c7a3523a98e5cef21e6423ebad9f5dae48c6ad385",
+      "integrity": "sha512-eTVY55UxC6y+ymeyD5yrWBEpHIPA9BBocFK7kxMSqOqC6GIIwUvX7z4tmmNMFJWiQz8vl1Saqh7MCN0kjIt6fA=="
     },
     {
       "name": "@tangleai/grounding",
-      "file": "tangleai-grounding-0.93.0.tgz",
-      "size": 111812,
-      "sha256": "b6a79af5f2152572a47f74661bc1ba3567a4705384f3de68e153a07833bf225c",
-      "integrity": "sha512-Oqokj9Jrbq2WaBNJekpfa0OknzY6j35Z4lJZWgZBuZcY6uAUutTFUSygTF+7wFpp8lmqozftCOknyGidyTAvnQ=="
+      "file": "tangleai-grounding-0.93.1.tgz",
+      "size": 111834,
+      "sha256": "f6ef376afb172333983b6eb26a0f1a70e2c4ab0353e08fc9f8cae4cbce501dcc",
+      "integrity": "sha512-XiwREokqirWezUOjVH6mjzIIZNNSL6T3t8t+l7ZF/+hiowiCBR0o8cb3uf2IapGQiifJMFOPDUu4uglosPDweQ=="
     },
     {
       "name": "@tangleai/lightrag",
-      "file": "tangleai-lightrag-0.93.0.tgz",
-      "size": 82201,
-      "sha256": "976e0a1cef2ccb7714114d67877f4f1fa720ee59b3bb88fa7201c4c8c20f543b",
-      "integrity": "sha512-FGZJX96xcuEhTSmWdJeQv7f6rLLVYW0i/Uc6NoDQcK7rW23y7UeKn6or/qwHTyMOyjxc781ogIN6B0C4it7IAQ=="
+      "file": "tangleai-lightrag-0.93.1.tgz",
+      "size": 82231,
+      "sha256": "10f79dd8da4a22dfa6fb2d85cacd52cbce67ac19466472f0261213a142bbb4b8",
+      "integrity": "sha512-3XIHPR3vvTPVEvoastYiVlyBFqCa+1WHzKZHXmAJYLrhlbA7KCAWpPf5VI5sJZXgvaSG9p1lrkq1hEQOn2flEQ=="
     },
     {
       "name": "@tangleai/trading",
-      "file": "tangleai-trading-0.93.0.tgz",
-      "size": 139801,
-      "sha256": "d28a2b57bef857f1d8bd527dc02e3beaa5ce7d0858e9d0ebd76cb564219fd168",
-      "integrity": "sha512-Qume5GZxTJEJiXZRifXLalsbrcguMp0Hm9NvRa82aZLxVlr8HstY71ieVRD9n9W7M0PIfy9+KYbNC7Od5y2fNQ=="
+      "file": "tangleai-trading-0.93.1.tgz",
+      "size": 139812,
+      "sha256": "1640f1267a6bc95fff928546c0b9306eec1a4a0211fca619522fb882ba4db4e6",
+      "integrity": "sha512-FWn2AO0vNKwzOr6jW9BA6VBIGceegRGXZrqvnica/imV8Q+VEC6ugqpNnbT6iP8AGTwoTA53+/Zen8knseaF8Q=="
     },
     {
       "name": "@tangleai/research",
-      "file": "tangleai-research-0.93.0.tgz",
-      "size": 367384,
-      "sha256": "4419d566de65b0b4da8b2e7ebcd759338f968eb4c4ade93a31cd9c52035bea67",
-      "integrity": "sha512-jPa0UDv4AriEW/T0cWx/JAr3zGxSewuyorf6enxB3/QhOnkgHISvchtK+Xo+ayB7L6nrW3QH2N27mw9kLxDUXQ=="
+      "file": "tangleai-research-0.93.1.tgz",
+      "size": 367424,
+      "sha256": "9ba0085c084fb35ac0088e12a6c93475cc17a19dac3316b288d554e2cc93ec31",
+      "integrity": "sha512-LYKtPtvSx7g6hAqy0I9E8NJZrPxXqGSlysoN0IucoWm6nM6vbG2K0m8dQThr1SIuhbXvSdtAl+0E/WUzWSOWRQ=="
     },
     {
       "name": "@tangleai/experiential",
-      "file": "tangleai-experiential-0.93.0.tgz",
-      "size": 140982,
-      "sha256": "4d600514858dbdda26f17b8472e91876627c7f9c46926f0b8b977659e1402677",
-      "integrity": "sha512-nroROFziGw48BH15TvY0cYrPWOpfLD2f52HIsvv51tdPVWsULh9oXz+qq8MWDrS59O/EuWlmIUwctdt7ahB2uA=="
+      "file": "tangleai-experiential-0.93.1.tgz",
+      "size": 141004,
+      "sha256": "76e948ceee3fad3d5c53d512488192b995e99dc5a8dbc798cbada05c6c439f46",
+      "integrity": "sha512-pA6jHwsUeBYMfSHoUwh3gTqa+unHhv22TnKCuVocIDpUiWDrcAt8v8YmlEbWkZW3wru/OoDnx/U6wmGUQGStIQ=="
     },
     {
       "name": "@tangleai/store",
-      "file": "tangleai-store-0.93.0.tgz",
-      "size": 136674,
-      "sha256": "224b3567eed711c440680b23b2da7bdea91f0b5c862c6011b14a7883985ff23e",
-      "integrity": "sha512-hxhqEC+OpmdRYERnieQgvIzUC3FtONV20Y7owOdPiz8eXNB4tp+Y1MGGd4hmNKVACuY37/8olbB+bQ0cy1nRUw=="
+      "file": "tangleai-store-0.93.1.tgz",
+      "size": 136745,
+      "sha256": "bc4d2176accb3b3a2fd255eaf71b17cb8cd492f294f50511faf6fdc294f06b3b",
+      "integrity": "sha512-jyHIhxWQ39p/lUbZOmjONI8AxXEY+Swr4ET97a+v/qqVB/sUXcax+pt5WpWTXSvkHfz+h0/jYGs6p1EnrVIUHA=="
     },
     {
       "name": "@tangleai/ops",
-      "file": "tangleai-ops-0.93.0.tgz",
-      "size": 45286,
-      "sha256": "798b8cd646c1b2f1fa228e26366ccb3fc7bbe07a79191a4a4e31f63c75641a1a",
-      "integrity": "sha512-oiIrlt/Ko4KV8Telc6Al4VibcR8mqvfLgvlE2eQTKOGdvklk3IRHvK9FwKxJvUAhPra7a9/vr+X7+vWdVqYiAA=="
+      "file": "tangleai-ops-0.93.1.tgz",
+      "size": 45304,
+      "sha256": "5f3724c6802ba83d88b5994d2c67420dd3cf739fcfb2296643012e9cf5c8f23b",
+      "integrity": "sha512-LzjGg0K4rDBdK5KSpFak3XIlEDYNQQxdUzjGZfmEXamCr49qQXcnXZN9FLCiBAXV19fOXWgwiKD9jdvZZzyj+A=="
     }
   ]
 }
