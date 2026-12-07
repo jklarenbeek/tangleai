@@ -44,8 +44,9 @@ export function trace(files: string[]): Array<{ test: string, reads: string[] }>
     try {
       execFileSync(process.execPath, [join(ROOT, 'scripts/test.ts'), ...files], {
         cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'],
-        // a run started from inside a test is a run of its own, not that test's child (node:test marks its children)
-        env: { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'NODE_TEST_CONTEXT')), TANGLE_TRACE_DIR: dir, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${preload}`.trim() },
+        // a run started from inside a test is a run of its own, not that test's child (node:test marks its children),
+        // and an audit traces every file: no receipt may skip one
+        env: { ...Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'NODE_TEST_CONTEXT')), TANGLE_TRACE_DIR: dir, TANGLE_TEST_CACHE: '0', NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} ${preload}`.trim() },
       });
     } catch { /* a failing test still read what it read; the suite's own result is not this audit's */ }
     return readdirSync(dir).map(name => JSON.parse(readFileSync(join(dir, name), 'utf8')));

@@ -21,8 +21,8 @@ import { importSpecifiers, stringLiterals } from '../test/import-specifiers.ts';
 import { ROOT, git, isMain } from './release/common.ts';
 import { runRuntimeFixture } from './runtime-fixture.ts';
 
-/** Inputs of every test: the Node pin, the dependency graph, Jaren, the compiler settings and the runner. */
-export const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tsconfig.json', 'vendor/jarenjs', 'scripts/test.ts'];
+/** Inputs of every test: the Node pin, the dependency graph, Jaren, the compiler settings, the runner and the receipts it keys by the gate's model. */
+export const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tsconfig.json', 'vendor/jarenjs', 'scripts/test.ts', 'scripts/test-receipts.ts', 'scripts/gate.ts', 'test/import-specifiers.ts'];
 /** Read by no test: the order the runner starts files in, and editor state (a directory ends in `/`). */
 export const NO_TEST = ['scripts/test-durations.json', '.vscode/'];
 /** What the packed-consumer stage builds from or copies, besides the tests it copies. */
@@ -73,6 +73,7 @@ const DECLARED: Record<string, string[]> = {
   'test/research/control-plane-parity.test.ts': ['packages/research/src/'],
   'test/research/health.test.ts': ['packages/research/src/'],
   'test/store/mas-terminal.test.ts': ['benchmark/fixtures/mas/'],
+  'test/test-receipts.test.ts': ['apps/', 'benchmark/', 'components/', 'examples/', 'packages/', 'scripts/', 'test/'],
   'test/trace-audit.test.ts': ['apps/', 'benchmark/', 'components/', 'examples/', 'packages/', 'scripts/', 'test/'],
   'test/trading/index.test.ts': ['packages/agents/package.json', 'packages/agents/src/', 'packages/context/package.json', 'packages/context/src/', 'packages/gmpl/artifacts/', 'packages/gmpl/schemas/', 'packages/gmpl/src/', 'packages/mas/schemas/', 'packages/mas/src/', 'packages/models/package.json', 'packages/models/src/', 'packages/trading/artifacts/', 'packages/trading/schemas/', 'packages/trading/src/'],
 };

@@ -449,25 +449,26 @@ it helps.
   runs what a change can reach, in minutes for a typical change and at most 30
   minutes for one that touches every package, and a release gate of at most an
   hour with a Jaren bump; neither grows when a benchmark is added that the
-  change does not touch. Today every change pays for the whole repository: the
-  suite is 595 files and 333 minutes of file time, and a full run at six
-  workers takes 61 minutes because the trading reproduction alone takes that
-  long in one file (the research one: 57). A release regenerates
-  every source-bound artifact (1 h 35 min) because each hashes the whole
-  `package.json` and `package-lock.json`, whose version and Jaren lines move
-  every release. Since 0.50.0 the release suite leaves those reproductions and
-  the crash-recovery qualification to a separate, non-blocking long-running set
-  (`npm run test:long`), about 88% of the recorded file time.
-  [`scripts/test.ts`](../scripts/test.ts) starts the longest
-  recorded files first; the import-graph walk in
-  [`import-graph.test.ts`](../test/assistant/import-graph.test.ts) and the
-  artifact source manifests already name inputs; `dist/release/gate.json`
-  already lets closeout reuse a verified gate. *Constraint:* a skipped test
-  must never hide a change it would have caught. Selection over-approximates
-  (static imports plus declared inputs), a reproduction is skipped only on a
-  receipt for exactly the inputs it read, and timing receipts stay dated
-  measurements of named code. *Closes on:* measured change gates under 10
-  minutes for an assistant-only change and under 30 for a change to
-  `packages/core`, a version-only bump that regenerates no artifact, a second
-  `npm run check` on an unchanged tree that runs no reproduction, and a
-  measured release gate under an hour with a Jaren bump.
+  change does not touch. *Where it stands:* the change gate
+  ([`scripts/gate.ts`](../scripts/gate.ts)) runs what a change can reach (an
+  assistant-only change in about 4 minutes; one that reaches every test runs the
+  release suite, about 14 minutes); a read tracer
+  ([`scripts/trace-audit.ts`](../scripts/trace-audit.ts)) audits that reach and
+  found every read of the release suite claimed; a test file whose audited inputs
+  match a passing run is not run again
+  ([`scripts/test-receipts.ts`](../scripts/test-receipts.ts)), so a second
+  `npm test` on an unchanged tree runs no file (11 s against about 14 minutes);
+  a version-only bump regenerates no artifact; and a release with a Jaren bump
+  gated in 45 to 66 minutes (0.90.0 to 0.93.0). What is left is the long set
+  (`npm run test:long`: the measurements' reproductions and the crash-recovery
+  qualification), outside the release suite since 0.50.0: the trading
+  reproduction alone still takes about an hour in one file, it runs on no
+  receipt, and a release's regeneration still re-runs it; CI's fresh runner has
+  no receipts. *Constraint:* a skipped test must never hide a change it would
+  have caught. Selection over-approximates (static imports plus declared inputs,
+  audited by the tracer), a file is skipped only on a receipt for exactly the
+  inputs it can read, a release runs every file once, and timing receipts stay
+  dated measurements of named code. *Closes on:* the long set split or on
+  receipts so no file bounds a run past 15 minutes, receipts restored on CI, and
+  a measured release gate under an hour with a Jaren bump that includes the
+  long set.

@@ -15,6 +15,9 @@
  * work included. Arguments that name files (`npm test -- test/assistant/*.test.ts`)
  * run just those; `--test-reporter`, `--test-reporter-destination`,
  * `--test-name-pattern` and `--test-skip-pattern` work as for `node --test`.
+ * A file whose inputs match a passing run's receipt is not run again
+ * (`scripts/test-receipts.ts`); `--no-cache` or `TANGLE_TEST_CACHE=0` runs
+ * everything, and a recording run never skips.
  */
 import assert from 'node:assert/strict';
 import { createWriteStream, globSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,15 +27,17 @@ import { finished } from 'node:stream/promises';
 import { run } from 'node:test';
 import * as reporters from 'node:test/reporters';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readReceipts, receiptKeys, writeReceipts } from './test-receipts.ts';
 
 const RECORD = fileURLToPath(new URL('test-durations.json', import.meta.url));
 /** The long-running set: reproducing committed measurements, and qualifying crash recovery. */
 export const LONG = ['test/benchmark/**/*.test.ts', 'test/trading/recovery.test.ts'];
 const FLAGS = ['test-reporter', 'test-reporter-destination', 'test-name-pattern', 'test-skip-pattern', 'test-concurrency'];
 const flags = new Map(FLAGS.map(name => [name, [] as string[]])), patterns: string[] = [];
-let scope: 'release' | 'long' | 'all' = 'release';
+let scope: 'release' | 'long' | 'all' = 'release', noCache = process.env.TANGLE_TEST_CACHE === '0';
 for (const arg of process.argv.slice(2)) {
   if (arg === '--long' || arg === '--all') { scope = arg === '--long' ? 'long' : 'all'; continue; }
+  if (arg === '--no-cache') { noCache = true; continue; }
   const flag = /^--([a-z-]+)=(.*)$/s.exec(arg);
   if (flag && flags.has(flag[1])) flags.get(flag[1])!.push(flag[2]);
   else {
@@ -48,9 +53,16 @@ const all = [...new Set(patterns.length ? patterns.flatMap(pattern => globSync(p
   : scope === 'long' ? [...long] : scope === 'all' ? everything : everything.filter(file => !long.has(file)))].sort();
 assert.ok(all.length, `No test file matches ${patterns.join(' ')}`);
 const recorded = new Map(Object.entries(JSON.parse(readFileSync(RECORD, 'utf8')).seconds as Record<string, number>));
-const files = process.env.TANGLE_TEST_ORDER === 'alpha' ? all
+const ordered = process.env.TANGLE_TEST_ORDER === 'alpha' ? all
   : [...all.filter(file => !recorded.has(file)), ...all.filter(file => recorded.has(file)).sort((a, b) => recorded.get(b)! - recorded.get(a)!)];
 const record = process.env.TANGLE_TEST_RECORD === '1';
+// verification receipts: a file whose inputs match a passing run is not run again; a pattern run issues none
+const caching = !noCache && !record;
+const keys = caching ? receiptKeys(ordered) : new Map<string, string>();
+const issuing = caching && !given('test-name-pattern') && !given('test-skip-pattern');
+const receipts = caching ? readReceipts() : {};
+const files = ordered.filter(file => !caching || receipts[file] !== keys.get(file));
+if (files.length < ordered.length) console.log(`${ordered.length - files.length} of ${ordered.length} test files skipped: their inputs match a passing run (--no-cache runs them).`);
 assert.ok(!record || (scope === 'all' && !patterns.length && !given('test-name-pattern') && !given('test-skip-pattern') && process.env.TANGLE_TEST_ORDER !== 'alpha'),
   'TANGLE_TEST_RECORD=1 records only a full run (--all) in the recorded order');
 const requested = Number(flags.get('test-concurrency')!.at(-1) ?? process.env.TANGLE_TEST_CONCURRENCY);
@@ -64,6 +76,7 @@ const loaded = await Promise.all((given('test-reporter') ?? ['spec']).map(async 
   reporter = reporter.default ?? reporter;
   return reporter.prototype && Object.getOwnPropertyDescriptor(reporter.prototype, 'constructor') ? new reporter() : reporter;
 }));
+if (!files.length) { console.log('Nothing to run.'); process.exit(0); }
 const absolute = new Map(files.map(file => [resolve(file), file]));
 const source = run({ files: [...absolute.keys()], concurrency, isolation: 'process', testNamePatterns: given('test-name-pattern'), testSkipPatterns: given('test-skip-pattern') });
 const done = loaded.map((reporter, index) => {
@@ -80,11 +93,24 @@ source.on('test:complete', data => {
   const file = data.file && absolute.get(path(data.file));
   if (data.nesting === 0 && file && path(data.name) === path(data.file!)) measured.set(file, Math.round(data.details.duration_ms / 1000));
 });
+// a receipt only for a file that passed with nothing skipped, left to do or failed
+const spoiled = new Set<string>(), passedFiles = new Set<string>();
+source.on('test:fail', data => { const file = data.file && absolute.get(path(data.file)); if (file) spoiled.add(file); });
+source.on('test:pass', data => {
+  const file = data.file && absolute.get(path(data.file));
+  if (file && (data.skip !== undefined || data.todo !== undefined)) spoiled.add(file);
+});
+// the file itself completes like the runner's timing reads it: spawn to exit, passed or not
+source.on('test:complete', data => {
+  const file = data.file && absolute.get(path(data.file));
+  if (file && data.nesting === 0 && path(data.name) === path(data.file!)) (data.details.passed ? passedFiles : spoiled).add(file);
+});
 source.on('test:summary', data => {
   if (!data.success) process.exitCode = 1;
   if (data.file === undefined) wallSeconds = Math.round(data.duration_ms / 1000);
 });
 await Promise.all(done);
+if (issuing) writeReceipts(new Map([...passedFiles].filter(file => !spoiled.has(file)).map(file => [file, keys.get(file)!])), files.filter(file => !passedFiles.has(file) || spoiled.has(file)));
 
 if (record && process.exitCode !== 1) {
   const seconds = Object.fromEntries([...measured].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)));

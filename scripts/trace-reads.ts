@@ -23,11 +23,14 @@ if (DIR) {
   const ownFile = process.argv[1] && /[\\/]test[\\/].+\.test\.ts$/.test(process.argv[1]) ? resolve(process.argv[1]) : undefined;
   const test = ownFile ? relative(ROOT, ownFile).split(sep).join('/') : process.env.TANGLE_TRACE_TEST;
   if (test) process.env.TANGLE_TRACE_TEST = test;
+  // the test runner a test starts reads the whole tree to key its receipts: those are the runner's reads (its code is
+  // an input of every test), not the test's; the files the runner then runs inherit the test as usual
+  const runner = !!process.argv[1] && /[\\/]scripts[\\/]test\.ts$/.test(process.argv[1]);
   const reads = new Set<string>();
   const skip = /^(node_modules|vendor|\.git)(\/|$)/;
   /** A repository path as the gate names it: files plain, directories with a trailing `/`. */
   const note = (target: unknown, directory = false) => {
-    if (!test) return;
+    if (!test || runner) return;
     let path = target instanceof URL ? (target.protocol === 'file:' ? fileURLToPath(target) : '') : typeof target === 'string' ? (target.startsWith('file:') ? fileURLToPath(target) : target) : '';
     if (!path) return;
     const absolute = isAbsolute(path) ? path : resolve(path);

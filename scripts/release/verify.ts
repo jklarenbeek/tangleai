@@ -21,6 +21,8 @@ export function assertVerifiedGate(root = ROOT) {
 export async function verifyRelease(root = ROOT) {
   assert.equal(process.versions.node, readFileSync(resolve(root, '.nvmrc'), 'utf8').trim(), 'Run the complete release gate on the pinned Node version');
   const record = checkRelease(root)!;
+  // a release runs every test file once on its own inputs: no verification receipt stands in for a run
+  process.env.TANGLE_TEST_CACHE = '0';
   npm(['run', 'check'], { root });
   assert.equal(checkRelease(root)!.inputHash, record.inputHash, 'Release inputs changed while the source gate was running');
   await buildPackages(root);
