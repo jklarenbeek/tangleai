@@ -84,7 +84,14 @@ test('reloads lose and double nothing: no single-send task is called twice and e
 
 test('closing the owner tab 20 times hands the runtime to a waiting tab on the same durable store, calling nothing twice', async ({ browser }, info) => {
   const context = await browser.newContext();
-  const rows = (page) => page.evaluate(async () => [...await window.allJobs('ping.send'), ...await window.allJobs('tick.read')]);
+  // a new owner may still be opening its store right after it reports the takeover: that refusal (OS0195, "the
+  // background runtime is starting") is transient by contract, so wait it out; anything else fails at once
+  const rows = async (page) => {
+    for (let attempt = 0; ; attempt++) {
+      try { return await page.evaluate(async () => [...await window.allJobs('ping.send'), ...await window.allJobs('tick.read')]); }
+      catch (error) { if (attempt < 50 && /runtime is starting/.test(String(error))) { await sleep(200); continue; } throw error; }
+    }
+  };
   const drift = { checked: 0, missing: 0, changed: 0, examples: [] };
   let owner = await context.newPage();
   await owner.goto(origin);
