@@ -4,6 +4,7 @@
 [submodule "vendor/jarenjs"]
 	path = vendor/jarenjs
 	url = https://github.com/jklarenbeek/jarenjs.git
+	shallow = true
 [submodule "benchmark/longmemeval"]
 	path = benchmark/longmemeval
 	url = https://github.com/xiaowu0162/LongMemEval.git
