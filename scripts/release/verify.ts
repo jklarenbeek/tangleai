@@ -21,14 +21,15 @@ export function assertVerifiedGate(root = ROOT) {
 export async function verifyRelease(root = ROOT) {
   assert.equal(process.versions.node, readFileSync(resolve(root, '.nvmrc'), 'utf8').trim(), 'Run the complete release gate on the pinned Node version');
   const record = checkRelease(root)!;
-  // a release runs every test file once on its own inputs: no verification receipt stands in for a run
-  process.env.TANGLE_TEST_CACHE = '0';
-  npm(['run', 'check'], { root });
-  assert.equal(checkRelease(root)!.inputHash, record.inputHash, 'Release inputs changed while the source gate was running');
+  // the minutes-long stages first, so a packing, consumer or Pages failure surfaces before the long check
   await buildPackages(root);
   await testConsumers(root);
   npm(['run', 'pages:build'], { root });
   assert.equal(checkRelease(root)!.inputHash, record.inputHash, 'Release inputs changed while the consumer gate was running');
+  // a release runs every test file once on its own inputs: no verification receipt stands in for a run
+  process.env.TANGLE_TEST_CACHE = '0';
+  npm(['run', 'check'], { root });
+  assert.equal(checkRelease(root)!.inputHash, record.inputHash, 'Release inputs changed while the source gate was running');
   writeJson(resolve(root, 'dist/release/gate.json'), {
     schemaVersion: 1, version: record.version, inputHash: record.inputHash, node: process.version,
     npm: readJson(resolve(root, 'package.json')).packageManager,

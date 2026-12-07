@@ -37,3 +37,9 @@ it('the arguments take a base, a dry run and paths in any order, and refuse anyt
   assert.deepEqual(parse(['--print', 'a.ts', '--base', 'origin/main', 'b.ts']), { base: 'origin/main', print: true, paths: ['a.ts', 'b.ts'] });
   for (const args of [['--bogus'], ['--base'], ['--base', '--print']]) assert.throws(() => parse(args), /Use node scripts\/gate\.ts/, args.join(' '));
 });
+
+it('leaves the long-running set to npm run test:long and says how many files it left', () => {
+  const { tests, reasons } = select(['benchmark/results/forecast.json']);
+  assert.ok(!tests.some(test => test.startsWith('test/benchmark/')), tests.join(' '));
+  assert.ok(reasons.some(reason => /long-running test files? left to npm run test:long/.test(reason)), reasons.join('\n'));
+});

@@ -461,14 +461,13 @@ it helps.
   a version-only bump regenerates no artifact; and a release with a Jaren bump
   gated in 45 to 66 minutes (0.90.0 to 0.93.0). What is left is the long set
   (`npm run test:long`: the measurements' reproductions and the crash-recovery
-  qualification), outside the release suite since 0.50.0: the trading
-  reproduction alone still takes about an hour in one file, it runs on no
-  receipt, and a release's regeneration still re-runs it; CI's fresh runner has
-  no receipts. *Constraint:* a skipped test must never hide a change it would
+  qualification), outside the release suite since 0.50.0: its files take
+  receipts too, but a first run still takes about an hour because the trading
+  reproduction runs in one file, and a release's regeneration re-runs it. CI
+  runs `release:verify`, which runs every file by design. *Constraint:* a skipped test must never hide a change it would
   have caught. Selection over-approximates (static imports plus declared inputs,
   audited by the tracer), a file is skipped only on a receipt for exactly the
   inputs it can read, a release runs every file once, and timing receipts stay
-  dated measurements of named code. *Closes on:* the long set split or on
-  receipts so no file bounds a run past 15 minutes, receipts restored on CI, and
-  a measured release gate under an hour with a Jaren bump that includes the
-  long set.
+  dated measurements of named code. *Closes on:* the long set split so no
+  file bounds a run past 15 minutes, and a measured release gate under an hour
+  with a Jaren bump that includes the long set.

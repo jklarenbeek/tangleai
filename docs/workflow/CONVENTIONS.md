@@ -48,10 +48,10 @@ Every other workflow file points here instead of restating these.
 
 | Gate | Command | When |
 |---|---|---|
-| The change gate | `node scripts/gate.ts` (every `npm run check` step but the suite, then the test files the change can reach, their Bun legs, and the packed-consumer stage when packaging changed) | every change, before every commit |
+| The change gate | `node scripts/gate.ts` (every `npm run check` step but the suite, then the test files the change can reach outside the long-running set, which `npm run test:long` runs apart, their Bun legs, and the packed-consumer stage when packaging changed) | every change, before every commit |
 | The full gate | `npm run check` (strict tsc + every test file; a file whose audited inputs match a passing run is skipped on its receipt, `--no-cache` or `TANGLE_TEST_CACHE=0` runs them all) | once per release, inside `release:verify` (which runs every file); CI on every push |
 | The reach audit | `node scripts/trace-audit.ts [file …]` (runs tests under a read tracer and fails on any read the change gate's reach does not claim; widen `DECLARED` in `scripts/gate.ts` for each) | when a test starts reading files by computed names, and before trusting the gate's reach for skipping work |
-| Release | `npm run release:verify` (full gate, version record, JavaScript tarballs, external consumers and Pages build) | before release closeout |
+| Release | `npm run release:verify` (version record, JavaScript tarballs, external consumers and Pages build first, then the full gate with every file run) | before release closeout |
 | Outcome lifecycle | `npm run outcomes:smoke`, `npm run benchmark:outcome -- --require complete`, `npm run outcomes:contract:check` | when outcome schemas, lifecycle, guards, storage or measurement change |
 | Policy contract | `npm run policy:check`, `npm run policy:contract:check`, `npm run emit:policy -- --check` (also in `check`) | when memory defaults or their contract change |
 | Skeleton | `npm run skeleton` | when the loop's policies or core schemas changed |

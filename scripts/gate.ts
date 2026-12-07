@@ -23,6 +23,12 @@ import { runRuntimeFixture } from './runtime-fixture.ts';
 
 /** Inputs of every test: the Node pin, the dependency graph, Jaren, the compiler settings, the runner and the receipts it keys by the gate's model. */
 export const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tsconfig.json', 'vendor/jarenjs', 'scripts/test.ts', 'scripts/test-receipts.ts', 'scripts/gate.ts', 'test/import-specifiers.ts'];
+/**
+ * The long-running set: reproducing committed measurements, and qualifying crash recovery. It is not a release
+ * criterion (`npm run test:long` runs it apart), so the change gate does not run it either: it reports how many of
+ * the reached files it left there.
+ */
+export const LONG = ['test/benchmark/**/*.test.ts', 'test/trading/recovery.test.ts'];
 /** Read by no test: the order the runner starts files in, and editor state (a directory ends in `/`). */
 export const NO_TEST = ['scripts/test-durations.json', '.vscode/'];
 /** What the packed-consumer stage builds from or copies, besides the tests it copies. */
@@ -177,7 +183,10 @@ export function select(changed: string[]) {
     for (const test of claimed) chosen.add(test);
     reasons.push(`${path}: ${claimed.length} test file${claimed.length === 1 ? '' : 's'}`);
   }
-  return { full, tests: full ? tests : [...chosen].sort(), reasons };
+  const long = new Set(LONG.flatMap(pattern => globSync(pattern, { cwd: ROOT })));
+  const reached = full ? tests : [...chosen].sort(), left = reached.filter(test => long.has(test));
+  if (left.length) reasons.push(`${left.length} long-running test file${left.length === 1 ? '' : 's'} left to npm run test:long`);
+  return { full, tests: reached.filter(test => !long.has(test)), reasons };
 }
 
 /** Minutes the selection takes by the recorded file times: its longest file, or its share of the workers. */

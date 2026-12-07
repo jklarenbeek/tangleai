@@ -27,11 +27,10 @@ import { finished } from 'node:stream/promises';
 import { run } from 'node:test';
 import * as reporters from 'node:test/reporters';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { LONG } from './gate.ts';
 import { readReceipts, receiptKeys, writeReceipts } from './test-receipts.ts';
 
 const RECORD = fileURLToPath(new URL('test-durations.json', import.meta.url));
-/** The long-running set: reproducing committed measurements, and qualifying crash recovery. */
-export const LONG = ['test/benchmark/**/*.test.ts', 'test/trading/recovery.test.ts'];
 const FLAGS = ['test-reporter', 'test-reporter-destination', 'test-name-pattern', 'test-skip-pattern', 'test-concurrency'];
 const flags = new Map(FLAGS.map(name => [name, [] as string[]])), patterns: string[] = [];
 let scope: 'release' | 'long' | 'all' = 'release', noCache = process.env.TANGLE_TEST_CACHE === '0';
