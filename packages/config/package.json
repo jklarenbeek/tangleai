@@ -17,9 +17,9 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/json": "0.261.0",
-    "@jarenjs/core": "0.261.0",
-    "@jarenjs/validate": "0.261.0",
+    "@jarenjs/json": "0.262.0",
+    "@jarenjs/core": "0.262.0",
+    "@jarenjs/validate": "0.262.0",
     "@tangleai/context": "0.92.0"
   },
   "private": false,

@@ -27,8 +27,8 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.261.0",
-    "@jarenjs/validate": "0.261.0"
+    "@jarenjs/core": "0.262.0",
+    "@jarenjs/validate": "0.262.0"
   },
   "private": false,
   "files": [
