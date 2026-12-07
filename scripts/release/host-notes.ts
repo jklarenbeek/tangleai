@@ -3,6 +3,8 @@
  * written by `release:prepare` beside the release record. A product suite's pin
  * move reads it instead of the release notes' prose:
  *
+ * - `summary`: one line first: whether a host on the base release has a reason to move (what changed for it),
+ *   and which Jaren the release stands on;
  * - `sourceChanged`: whether any published package's source differs from the
  *   base release (false: only versions, changelogs and artifacts moved);
  * - `jaren`: the Jaren version before and after;
@@ -34,6 +36,7 @@ import { ROOT, config, git, isMain } from './common.ts';
 
 export type HostNotes = {
   schemaVersion: 1,
+  summary: string,
   version: string,
   base: string,
   sourceChanged: boolean,
@@ -186,6 +189,20 @@ export function releaseBase(root: string, ref: string): string {
   catch { return ref; }
 }
 
+/** The notes' first line: whether a host on the base release has a reason to move, and the Jaren it stands on. */
+export function summaryOf(notes: Omit<HostNotes, 'summary' | 'schemaVersion'>): string {
+  const reasons = [
+    ...Object.entries(notes.packages).filter(([, p]) => p.sourceChanged).length
+      ? [`source changed in ${Object.entries(notes.packages).filter(([, p]) => p.sourceChanged).map(([name]) => name).join(', ')}`] : [],
+    ...notes.jaren.from !== notes.jaren.to ? [`Jaren ${notes.jaren.from ?? 'none'} → ${notes.jaren.to ?? 'none'}`] : [],
+    ...notes.stores.map(s => `store ${s.store} ${s.from} → ${s.to}${s.oneWay ? ' (one way)' : ''}`),
+  ];
+  const todo = notes.actions.filter(a => !/^nothing\b/i.test(a.text.trim())).length;
+  const stands = `It stands on Jaren ${notes.jaren.to ?? 'none'}.`;
+  if (!reasons.length) return `A host on ${notes.base} has no reason to move: only versions, changelogs and artifacts changed. ${stands}`;
+  return `A host on ${notes.base} has a reason to move: ${reasons.join('; ')}. ${todo ? `${todo} host action${todo > 1 ? 's' : ''} below.` : 'It needs to do nothing.'} ${stands}`;
+}
+
 export function hostNotes(root: string, ref: string, version: string, changesets: Array<{ id: string, summary: string, releases: Array<{ name: string }> }>): HostNotes {
   const cfg = config(root);
   const base = releaseBase(root, ref);
@@ -223,8 +240,8 @@ export function hostNotes(root: string, ref: string, version: string, changesets
   }
   const tokensBefore = tokensOf(atRef(root, base, THEME)), tokensNow = tokensOf(now(root, THEME));
   const jarenOf = (text: string | null) => text ? (JSON.parse(text).source?.version ?? null) : null;
-  return {
-    schemaVersion: 1, version, base: baseVersion,
+  const body = {
+    version, base: baseVersion,
     sourceChanged: Object.values(packages).some(p => p.sourceChanged),
     jaren: { from: jarenOf(atRef(root, base, 'jaren/foundations.json')), to: jarenOf(now(root, 'jaren/foundations.json')) },
     packages, options, messages,
@@ -239,6 +256,7 @@ export function hostNotes(root: string, ref: string, version: string, changesets
       return text ? [{ changeset: change.id, packages: change.releases.map(r => r.name).sort(), text }] : [];
     }),
   };
+  return { schemaVersion: 1, summary: summaryOf(body), ...body };
 }
 
 if (isMain(import.meta.url)) {

@@ -84,7 +84,9 @@ separate manual author action.
    `releases/os/*`, a release record), that is a breaking change: name the old and new paths.
 3. Run `npm run release:prepare`. Changesets calculates public versions and
    changelogs. It also writes `releases/<version>.host.json`
-   ([`host-notes.ts`](../../scripts/release/host-notes.ts)): whether any published
+   ([`host-notes.ts`](../../scripts/release/host-notes.ts)): first a one-line
+   `summary` (whether a host on the base release has a reason to move, and the
+   Jaren the release stands on), then whether any published
    source changed since the base release, the Jaren versions before and after, per
    package the export subpaths added or removed, the English text keys added,
    changed or removed in `@tangleai/os` and `@tangleai/assistant`, the theme tokens
@@ -136,8 +138,23 @@ separate manual author action.
    dependency/lock drift, modified inputs and failed consumers before Pages
    deployment. A successful push is not a completed CI or deployment result.
 
+8. Attach the archives to the tag's GitHub release (npm publishing is not
+   available; hosts install by address with the hash in their lock file):
+
+   ```sh
+   node scripts/release/github-release.ts --dry-run
+   node scripts/release/github-release.ts
+   ```
+
+   It attaches every `.tgz` in `dist/release` with `artifacts.json` and
+   `verification.json`, only when each archive matches the tag's own
+   `releases/digests.json`, so a rebuild never reaches a release. The release's
+   first line is the host notes' `summary`. An attached asset is never replaced
+   or removed: a rerun skips what is there with the same bytes and refuses one
+   with other bytes. A wrong archive gets a new version.
+
 For an explicit **local-only closeout**, run step 5 without `--push`, skip
-steps 6–7, and verify the local commit and clean tree. Local-only is an operator
+steps 6–8, and verify the local commit and clean tree. Local-only is an operator
 choice expressed through this sequence; the current CLI has no `--local-only`
 flag. A later request to finish the Git release resumes the push/tag steps at
 the existing verified commit, without creating another release.

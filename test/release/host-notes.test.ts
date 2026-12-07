@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { osMessagesEn } from '@tangleai/os';
 import { assistantMessagesEn } from '@tangleai/assistant/messages';
-import { catalogue, hostAction, hostNotes, membersOf, releaseBase, storesOf, tokensOf } from '../../scripts/release/host-notes.ts';
+import { catalogue, hostAction, hostNotes, membersOf, releaseBase, storesOf, summaryOf, tokensOf } from '../../scripts/release/host-notes.ts';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -34,6 +34,8 @@ it('takes the first sentence after "What a host does", and nothing from a change
 it('compares the working tree with a release: an unchanged base reports nothing', () => {
   const notes = hostNotes(ROOT, 'HEAD', '9.9.9', [{ id: 'x', summary: '**What a host does:** nothing.', releases: [{ name: '@tangleai/os' }] }]);
   assert.equal(notes.schemaVersion, 1);
+  assert.equal(Object.keys(notes)[1], 'summary', 'the summary line comes first');
+  assert.match(notes.summary, new RegExp(`It stands on Jaren ${notes.jaren.to!.replace(/\./g, '\\.')}\\.$`));
   assert.equal(notes.jaren.to, JSON.parse(read('jaren/foundations.json')).source.version);
   assert.ok(notes.packages['@tangleai/os'], Object.keys(notes.packages).join(' '));
   assert.deepEqual(notes.actions, [{ changeset: 'x', packages: ['@tangleai/os'], text: 'nothing.' }]);
@@ -87,4 +89,16 @@ it('reads the methods of the handle a function returns, by their parameters', ()
   assert.equal(a.get('maximize'), b.get('maximize'), 'a changed body is not a changed signature');
   assert.equal(a.get('state'), b.get('state'));
   assert.ok(membersOf(read('components/os/src/shell.ts'), 'return', 'mountDesktop').has('onRelayout'));
+});
+
+it('says in one line whether a host on the base has a reason to move, and the Jaren the release stands on', () => {
+  const quiet = { version: '0.93.2', base: '0.93.1', sourceChanged: false, jaren: { from: '0.263.0', to: '0.263.0' },
+    packages: { '@tangleai/os': { sourceChanged: false, exportsAdded: [], exportsRemoved: [] } }, options: {}, messages: {},
+    tokens: { added: [], removed: [] }, stores: [], pack: { node: '', npm: '', releaseBuild: { node: null, npm: null } }, actions: [] };
+  assert.equal(summaryOf(quiet), 'A host on 0.93.1 has no reason to move: only versions, changelogs and artifacts changed. It stands on Jaren 0.263.0.');
+  assert.equal(summaryOf({ ...quiet, jaren: { from: '0.263.0', to: '0.264.0' }, actions: [{ changeset: 'j', packages: [], text: 'nothing.' }] }),
+    'A host on 0.93.1 has a reason to move: Jaren 0.263.0 → 0.264.0. It needs to do nothing. It stands on Jaren 0.264.0.');
+  assert.equal(summaryOf({ ...quiet, packages: { '@tangleai/os': { sourceChanged: true, exportsAdded: [], exportsRemoved: [] } },
+    stores: [{ store: 'tangle_os_jobs', from: '3', to: '4', oneWay: true }], actions: [{ changeset: 'a', packages: [], text: 'pass `authoring`.' }] }),
+    'A host on 0.93.1 has a reason to move: source changed in @tangleai/os; store tangle_os_jobs 3 → 4 (one way). 1 host action below. It stands on Jaren 0.263.0.');
 });
