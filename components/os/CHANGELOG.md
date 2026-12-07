@@ -1,5 +1,15 @@
 # @tangleai/os
 
+## 0.93.0
+
+### Minor Changes
+
+- e80959f: Build on Jaren 0.262.0, whose core contract compiler no longer carries the validator's normalizer: it builds the coercion of an HTTP operation's path, query and header members only when a server first needs it. A host's desktop loads less: its whole closure 527,209 → 500,482 bytes (gzip 163,175 → 154,481), the split first load 624,074 → 596,497 (gzip 195,045 → 186,173). A contract that declares such members still compiles and installs, as before. **What a host does:** nothing. No text keys added, changed or removed.
+
+### Patch Changes
+
+- f56b9a8: A page a shipped module puts in its own window (an `<iframe>` of an existing web app, without `connectToOs`) is part of the window. A same-origin frame needs nothing: once it loads, a press or focus in it brings the window to the front and Ctrl/⌘+K goes to the dock. A cross-origin frame posts the messages a framed module's page does (`tangle-os.focus`, `tangle-os.key`), which the desktop now takes from any frame in a window, not only its own. Before, such a window stayed behind the one in front when the person used its page. **What a host does:** nothing; a shipped module that mounts a same-origin page can drop any focus forwarding of its own. No text keys added, changed or removed.
+
 ## 0.92.0
 
 ### Minor Changes
