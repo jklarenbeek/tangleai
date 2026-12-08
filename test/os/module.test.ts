@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { connectToOs, OsConnectError } from '@tangleai/os/module';
 import {
   CONNECT, HELLO, PORT, PROTOCOL, createKernel, systemContracts, checkTheme, DEFAULT_THEMES,
-  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, setMaximized, minimizeWindow, setViewport, resizeDesktop, isVisible, stacked,
+  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, setMaximized, minimizeWindow, setViewport, resizeDesktop, isVisible, stacked, keepWhole,
 } from '@tangleai/os';
 import { openPortClient } from '@jarenjs/contract/port';
 import { compileContract } from '@jarenjs/contract';
@@ -277,6 +277,21 @@ describe('the window document', () => {
     d = openWindow(resizeDesktop(emptyDesktop({ w: 1000, h: 700 }), { w: 390, h: 768 }, true), { module: 'till', title: 'Till', fullscreen: true });
     d = resizeDesktop(d, { w: 1000, h: 700 }, false);
     assert.deepEqual([d.windows[0].maximized, d.windows[0].rect], [true, { x: 0, y: 0, w: 1000, h: 700 }]);
+  });
+  it("keeps a restored window whole on the desktop when the host asks: moved back, or maximized when it is larger", () => {
+    let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });
+    d = moveWindow(d, 'w1', 900, 650);
+    assert.ok(d.windows[0].rect.x + d.windows[0].rect.w > 1000, 'without the rule a window may hang off the desktop');
+    d = keepWhole(d);
+    assert.deepEqual(d.windows[0].rect, { x: 600, y: 400, w: 400, h: 300 });
+    assert.equal(keepWhole(d), d, 'a whole desktop is left as it is');
+    d = keepWhole(setViewport({ ...d, windows: d.windows.map(w => ({ ...w, rect: { x: 0, y: 0, w: 900, h: 300 } })) }, { w: 1000, h: 700 }));
+    d = keepWhole({ ...d, viewport: { w: 800, h: 700 } });
+    assert.deepEqual([d.windows[0].maximized, d.windows[0].rect, d.windows[0].restore], [true, { x: 0, y: 0, w: 800, h: 700 }, { x: 0, y: 0, w: 900, h: 300 }]);
+    const minimized = minimizeWindow(moveWindow(openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'b', title: 'B', width: 400, height: 300 }), 'w1', 900, 650), 'w1');
+    assert.equal(keepWhole(minimized), minimized, 'a minimized window is left where it is');
+    const compact = resizeDesktop(minimized, { w: 390, h: 768 }, true);
+    assert.equal(keepWhole(compact), compact, 'a compact desktop maximizes every window already');
   });
   it('on a compact desktop opens every window maximized, shows only the focused one, and restores on leaving', () => {
     let d = openWindow(emptyDesktop({ w: 1000, h: 700 }), { module: 'a', title: 'A', width: 400, height: 300 });

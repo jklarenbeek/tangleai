@@ -4,6 +4,8 @@
  * sets. The page reads them from its query, so one fixture covers a phone and
  * a wide screen:
  *   ?modules=16  how many screens   ?compact=760  compact below this width
+ *   ?rules=760   the host's window rules: a screen opens maximized on a desktop this wide or wider (Settings
+ *                at its own size), and every restored window stays wholly on the desktop
  *   ?mail=0      no mail tile       ?brand=1      a brand mark in the dock (large: a 1200×400 image)
  *   ?framed=1    two applications on a second origin (localhost): one that
  *                never says hello, one that serves `echo`; ?deadline=ms
@@ -434,6 +436,7 @@ const desktop = mountDesktop(document.getElementById('desktop')!, {
   kernel, shipped,
   ...(query.has('compact') ? { compact: { below: Number(query.get('compact')) } } : {}),
   tray: { mail: query.get('mail') !== '0', ...(brand ? { brand } : {}) },
+  ...(query.has('rules') ? { windows: { openMaximized: { from: Number(query.get('rules')), modules: (module: string) => module.startsWith('screen-') }, whole: true } } : {}),
   ...(query.has('deadline') ? { connectTimeoutMs: Number(query.get('deadline')) } : {}),
   ...(query.get('dir') === 'rtl' || lang === 'ar' || lang === 'ur' ? { locale: lang === 'ur' ? 'ur' : 'ar', dir: 'rtl' as const } : lang && lang !== 'sentinel' ? { locale: lang } : {}),
   ...(messages ? { messages } : {}),

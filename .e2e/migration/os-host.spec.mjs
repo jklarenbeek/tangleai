@@ -193,6 +193,37 @@ test('a host restores a remembered layout in one step each: a window opens at it
   expect(await page.evaluate(() => window.relayouts.at(-1))).toBeLessThanOrEqual(1000);
 });
 
+test("the host's window rules: a screen opens maximized on a wide desktop, Settings at its own size, and a restored window stays whole", async ({ page }) => {
+  await host(page, 'modules=3&settings=1&rules=760', { width: 1280, height: 800 });
+  const opened = await page.evaluate(() => {
+    const { desktop } = window.harness;
+    const screen = desktop.open('screen-1'), settings = desktop.open('settings');
+    const s = desktop.state();
+    return { screen: s.windows.find(w => w.id === screen).maximized, settings: s.windows.find(w => w.id === settings).maximized };
+  });
+  expect(opened).toEqual({ screen: true, settings: false });
+  const placed = await page.evaluate(() => {
+    const { desktop } = window.harness;
+    // a remembered place wins over the rule; a drag past the edge leaves the whole window on the desktop
+    const id = desktop.open('screen-2', undefined, { x: 100, y: 80, width: 1000, height: 500 });
+    desktop.move(id, 5000, 5000);
+    const s = desktop.state(), w = s.windows.find(x => x.id === id);
+    return { id, maximized: w.maximized, right: w.rect.x + w.rect.w, bottom: w.rect.y + w.rect.h, viewport: s.viewport };
+  });
+  expect(placed.maximized).toBe(false);
+  expect(placed.right).toBe(placed.viewport.w);
+  expect(placed.bottom).toBe(placed.viewport.h);
+  // a narrower page: the 1000-pixel window no longer fits and is maximized, keeping the size it restores to
+  await page.setViewportSize({ width: 950, height: 800 });
+  await expect.poll(() => page.evaluate((id) => window.harness.desktop.state().windows.find(w => w.id === id).maximized, placed.id)).toBe(true);
+  const after = await page.evaluate((id) => window.harness.desktop.state().windows.find(w => w.id === id).restore, placed.id);
+  expect([after.w, after.h]).toEqual([1000, 500]);
+  // Settings (900 pixels), smaller than the page, stays restored and wholly on it
+  const settings = await page.evaluate(() => { const s = window.harness.desktop.state(); const w = s.windows.find(x => x.module === 'settings'); return { maximized: w.maximized, right: w.rect.x + w.rect.w, width: s.viewport.w }; });
+  expect(settings.maximized).toBe(false);
+  expect(settings.right).toBeLessThanOrEqual(settings.width);
+});
+
 test('a page a shipped module mounts in its own window raises the window when used, and forwards the dock key', async ({ page }) => {
   await host(page, 'modules=2&page=1', { width: 1280, height: 800 });
   // the second window in front, moved clear of the page's button so the press reaches the page itself

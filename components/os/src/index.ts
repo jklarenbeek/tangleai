@@ -25,7 +25,7 @@ export type { DockLayout, DockFolder, DockIcon, DockView } from './dock.ts';
 export { HEADER_SCHEMA, HEADER_CONTRACT, HEADER_GLYPHS, headerItems, headerFor, activateHeader, duplicateHeaderId, fitHeader } from './header.ts';
 export type { Header, HeaderItem, HeaderButton, HeaderToggle, HeaderMenu, HeaderMenuEntry, HeaderSearch, HeaderTabs, HeaderGlyph, HeaderActivation, HeaderHandler } from './header.ts';
 export {
-  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, setMaximized, minimizeWindow, setTitle, setViewport, setCompact, resizeDesktop, isVisible, stacked, fit,
+  emptyDesktop, openWindow, focusWindow, closeWindow, moveWindow, resizeWindow, resizeWindowFrom, toggleMaximize, setMaximized, minimizeWindow, setTitle, setViewport, setCompact, resizeDesktop, isVisible, stacked, fit, keepWhole,
 } from './windows.ts';
 export type { Desktop, WindowState, WindowRequest, Rect, ResizeEdge } from './windows.ts';
 export { DEFAULT_THEMES, AURORA, checkTheme } from './theme.ts';

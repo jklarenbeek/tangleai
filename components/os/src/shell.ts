@@ -19,7 +19,7 @@ import { patternBackground } from './wallpaper.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
 import { applyTheme, applyLocale } from './apply.ts';
 import {
-  closeWindow, emptyDesktop, focusWindow, isVisible, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setMaximized, setTitle, stacked, toggleMaximize,
+  closeWindow, emptyDesktop, focusWindow, isVisible, keepWhole, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setMaximized, setTitle, stacked, toggleMaximize,
   type Desktop, type WindowState,
 } from './windows.ts';
 import type { Kernel, Decider, Notice } from './kernel.ts';
@@ -124,6 +124,14 @@ export type DesktopOptions = {
    * leaves the desktop at any width: its tiles shrink to fit, then it scrolls.
    */
   compact?: { below: number };
+  /**
+   * Window rules a host switches on. `openMaximized`: a window of the modules it names opens maximized on a desktop
+   * at least `from` pixels wide that is not compact (other windows, such as Settings, open at their own size; a
+   * window opened at a remembered place keeps it). `whole`: after every change a restored window stays wholly on the
+   * desktop: one larger than the desktop in either direction is maximized, any other is moved back until all of it
+   * shows (after a drag, or when the page narrows). Without it a window may hang off the desktop by all but a grip.
+   */
+  windows?: { openMaximized?: { from: number, modules: readonly string[] | ((module: string) => boolean) }, whole?: boolean };
   /**
    * What the dock carries after the modules: the mail tile and the light/dark
    * switch (both by default), and a brand mark at its start, which is not a
@@ -233,11 +241,11 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   /** Every change of the desktop goes through here: it renders, tells modules what is on screen, and reports. */
   function setDesktop(next: Desktop) {
     const prev = desktop;
-    desktop = next;
+    desktop = tidy(next);
     // a called dock has done its work once another window is in front or one opened or closed
     if (next.focus !== prev.focus || next.windows.length !== prev.windows.length) dockCalled = false;
     // the dock leaving or coming back moves the window layer's bottom: lay the windows out in it before drawing
-    if (applyDockAway()) { desktop = resized(desktop, layerArea()); relayoutSoon = true; }
+    if (applyDockAway()) { desktop = tidy(resized(desktop, layerArea())); relayoutSoon = true; }
     render();
     for (const [id, entry] of visibility) {
       const w = desktop.windows.find(x => x.id === id);
@@ -273,7 +281,22 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const w = desktop.windows.find(x => x.id === id);
     if (w) tell({ type, window: w.id, module: w.module, state: copy(w) });
   }
-  const resized = (d: Desktop, viewport: Desktop['viewport']) => resizeDesktop(d, viewport, options.compact !== undefined && viewport.w < options.compact.below);
+  /** The host's `windows.whole`: every restored window wholly on the desktop. */
+  const tidy = (d: Desktop) => options.windows?.whole ? keepWhole(d) : d;
+  /** Whether a window of this module opens maximized now (the host's `windows.openMaximized`). */
+  const opensMaximized = (module: string) => {
+    const rule = options.windows?.openMaximized;
+    if (!rule || desktop.compact || desktop.viewport.w < rule.from) return false;
+    return typeof rule.modules === 'function' ? rule.modules(module) : rule.modules.includes(module);
+  };
+  /**
+   * The windows in a new area. With `windows.whole` a window larger than the new area is maximized before the
+   * desktop fits the rest, so it keeps the size it restores to instead of being shrunk to the area.
+   */
+  const resized = (d: Desktop, viewport: Desktop['viewport']) => {
+    const compact = options.compact !== undefined && viewport.w < options.compact.below;
+    return resizeDesktop(options.windows?.whole && !compact ? keepWhole({ ...d, viewport }) : d, viewport, compact);
+  };
 
   // ── theme and language ────────────────────────────────────────────────────
   function applyShellTheme(next: ThemeDocument) {
@@ -636,7 +659,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     if (!manifest) { report(new Error(`no module '${moduleId}'`)); return null; }
     const before = new Set(desktop.windows.map(w => w.id));
     const title = localized(manifest.title, locale.locale);
-    let next = openWindow(desktop, { module: moduleId, title, ...manifest.window });
+    let next = openWindow(desktop, { module: moduleId, title, ...manifest.window, ...(!place && opensMaximized(moduleId) ? { fullscreen: true } : {}) });
     const opened = next.windows.find(w => !before.has(w.id));
     if (opened && place) next = placeWindow(next, opened.id, place, desktop.focus);
     const created = next.windows.find(w => !before.has(w.id));
@@ -1956,7 +1979,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   let joining: Promise<unknown> = Promise.resolve();
   // the person's yes before the assistant changes something (createKernel({ assistantConfirm: 'commands' }))
   const releaseConfirmer = kernel.setConfirmer(createConfirmer({ doc, node, get locale() { return locale.locale; }, t, manifest: (module) => kernel.effective(module) ?? null }));
-  desktop = resized(desktop, area());
+  desktop = tidy(resized(desktop, area()));
   applyShellTheme(theme);
   applyShellLocale(locale);
 

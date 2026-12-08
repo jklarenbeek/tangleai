@@ -184,5 +184,24 @@ export function setViewport(d: Desktop, viewport: Desktop['viewport']): Desktop 
   return { ...d, viewport, windows: d.windows.map(w => w.maximized ? { ...w, rect: { x: 0, y: 0, w: viewport.w, h: viewport.h } } : { ...w, rect: fit(w.rect, viewport, w.min) }) };
 }
 
+/**
+ * Keep every restored window wholly on the desktop (a host's `windows.whole`): one larger than the desktop in
+ * either direction is maximized, keeping the size it restores to; any other is moved back until all of it shows.
+ * A compact desktop maximizes every window already; minimized and maximized windows are left as they are.
+ */
+export function keepWhole(d: Desktop): Desktop {
+  if (d.compact) return d;
+  let changed = false;
+  const windows = d.windows.map(w => {
+    if (w.minimized || w.maximized) return w;
+    if (w.rect.w > d.viewport.w || w.rect.h > d.viewport.h) { changed = true; return { ...w, maximized: true, restore: w.rect, rect: full(d) }; }
+    const x = clamp(w.rect.x, 0, d.viewport.w - w.rect.w), y = clamp(w.rect.y, 0, d.viewport.h - w.rect.h);
+    if (x === w.rect.x && y === w.rect.y) return w;
+    changed = true;
+    return { ...w, rect: { ...w.rect, x, y } };
+  });
+  return changed ? { ...d, windows } : d;
+}
+
 /** Windows in stacking order, bottom first. */
 export const stacked = (d: Desktop) => [...d.windows].sort((a, b) => a.z - b.z);

@@ -1,0 +1,5 @@
+---
+"@tangleai/os": minor
+---
+
+Two window rules a host switches on with `mountDesktop({ windows })`, so a host no longer keeps them itself. With `openMaximized: { from, modules }`, a window of the named modules opens maximized on a desktop at least `from` pixels wide that is not compact. Other windows, such as Settings, open at their own size, and a window opened at a remembered place keeps that place. With `whole: true`, after every change a restored window stays wholly on the desktop. One larger than the desktop in either direction is maximized and keeps the size it restores to; any other is moved back until all of it shows, after a drag or when the page narrows. Without `whole`, a window may still hang off the desktop by all but a grip. `keepWhole` is the pure transition, exported beside the other window transitions. **What a host does:** a host that maximizes its screens on open, or clamps windows after desktop events, passes `windows: { openMaximized: { from: 760, modules }, whole: true }` and drops its own code. No text keys added, changed or removed.

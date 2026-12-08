@@ -70,6 +70,7 @@ import { mountDesktop } from '@tangleai/os/shell';
 const desktop = mountDesktop(node, {
   kernel, shipped,
   compact: { below: 760 },                          // a phone: one maximized window at a time
+  windows: { openMaximized: { from: 760, modules: (m) => m.startsWith('screen.') }, whole: true },
   tray: { mail: false, brand: { label: 'Example shop', src: '/logo.svg' } },
 });
 desktop.subscribe((event) => save(event));           // opened, focused, minimized, restored, maximized, moved, resized, retitled, closed, ready, failed
@@ -80,6 +81,13 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   windows the desktop maximized get their places back. At any width the dock
   stays on the desktop: its tiles shrink to fit, then it scrolls sideways,
   every tile reachable by pointer and keyboard.
+- **Window rules.** `windows.openMaximized` opens a window of the modules it
+  names (a list or a test) maximized on a desktop at least `from` pixels wide
+  that is not compact; other windows, such as Settings, open at their own size,
+  and a window opened at a remembered place keeps it. `windows.whole` keeps every
+  restored window wholly on the desktop after each change: one larger than the
+  desktop is maximized (it restores to its own size), any other is moved back
+  until all of it shows. Without it a window may hang off by all but a grip.
 - **Tray.** The mail tile and the light/dark switch are on by default
   (`tray.mail`, `tray.theme`); mail still reaches `kernel.mail()` without its
   tile. `tray.brand` puts a mark at the dock's start, an image (`src`) or a
