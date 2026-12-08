@@ -1,5 +1,14 @@
 # @tangleai/experiential
 
+## 0.94.0
+
+### Patch Changes
+
+- @tangleai/config@0.94.0
+  - @tangleai/documents@0.94.0
+  - @tangleai/models@0.94.0
+  - @tangleai/outcomes@0.94.0
+
 ## 0.93.1
 
 ### Patch Changes

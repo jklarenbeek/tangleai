@@ -1,5 +1,11 @@
 # Tangle releases
 
+## 0.94.0
+
+Build on Jaren 0.264.0. A PostgreSQL schema can now hold several store namespaces beside the default one, each migrating its own chain under `<namespace>__<name>` names. Tangle's stores run on SQLite and open no namespace, so nothing Tangle stores changes. With this release's window rules, a host's whole desktop is 501,206 bytes (154,758 gzip) and its first load 597,261 bytes (186,434 gzip), up from 500,482 (154,481) and 596,497 (186,173). **What a host does:** nothing. No text keys added, changed or removed.
+
+Two window rules a host switches on with `mountDesktop({ windows })`, so a host no longer keeps them itself. With `openMaximized: { from, modules }`, a window of the named modules opens maximized on a desktop at least `from` pixels wide that is not compact. Other windows, such as Settings, open at their own size, and a window opened at a remembered place keeps that place. With `whole: true`, after every change a restored window stays wholly on the desktop. One larger than the desktop in either direction is maximized and keeps the size it restores to; any other is moved back until all of it shows, after a drag or when the page narrows. Without `whole`, a window may still hang off the desktop by all but a grip. `keepWhole` is the pure transition, exported beside the other window transitions. **What a host does:** a host that maximizes its screens on open, or clamps windows after desktop events, passes `windows: { openMaximized: { from: 760, modules }, whole: true }` and drops its own code. No text keys added, changed or removed.
+
 ## 0.93.1
 
 Build on Jaren 0.263.0: a held store's lease check (`owner: { held: true, check: 'lease' }`) now works on PostgreSQL too, and Mermaid state diagrams read `;` as Mermaid 11 does (a `;` in a label prints back as `#59;`). Tangle prints no state diagram with a `;`, so no diagram changes, and the desktop's size is unchanged (a host's whole desktop 500,482 bytes, 154,481 gzip). **What a host does:** nothing. No text keys added, changed or removed.
