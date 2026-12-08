@@ -418,7 +418,8 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   const idOf = (scope: StateScope, key: string) => `${scope}\u0000${key}`;
   const queue = new Map<string, { scope: StateScope, key: string, value: unknown, attempt: number, timer?: any, refused?: string }>();
   const refusedSave = () => [...queue.values()].find(q => q.refused)?.refused ?? null;
-  const inflight = new Set<string>();
+  /** Each document whose save is on its way, with what was sent: the page may go before it is answered. */
+  const inflight = new Map<string, { scope: StateScope, key: string, value: unknown, ifRevision: number }>();
   let stateStatus: StateStatus['status'] = options.state ? 'loading' : 'ready';
   let failed: string | null = null;
   let activeStore: DesktopStore | null = options.state && 'load' in options.state ? options.state : options.state ? null : memoryStore();
@@ -445,9 +446,9 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   function flushKey(id: string) {
     const pending = queue.get(id);
     if (!pending || inflight.has(id) || !activeStore || stateStatus !== 'ready') return;
-    inflight.add(id);
     queue.delete(id);
     const ifRevision = cache.get(id)?.revision ?? 0;
+    inflight.set(id, { scope: pending.scope, key: pending.key, value: pending.value, ifRevision });
     const store = activeStore;
     store.save({ scope: pending.scope, key: pending.key, value: pending.value }, ifRevision).then((answer) => {
       inflight.delete(id);
@@ -1360,6 +1361,25 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
 
     /** Load the state again (after it could not be loaded, or to take what another device changed). */
     reloadState(): Promise<void> { return activeStore ? loadState(activeStore) : Promise.resolve(); },
+
+    /**
+     * The page is going: a store that can send without waiting (`saveNow`) gets every unsaved change at once. That
+     * includes the newest value of a document whose save is still on its way, sent on the revision that save will
+     * make, and a save on its way is sent again, since the page may take its request with it. A copy that arrives
+     * twice is refused as moved, so nothing is stored twice. Without `saveNow`, as `flushState()`.
+     */
+    leaveState(): void {
+      const store = activeStore;
+      if (!store?.saveNow || stateStatus !== 'ready') { for (const id of [...queue.keys()]) flushKey(id); return; }
+      const saves = new Map<string, { scope: StateScope, key: string, value: unknown, ifRevision: number }>();
+      for (const [id, sent] of inflight) saves.set(id, sent);
+      for (const [id, q] of queue) {
+        if (q.refused) continue;
+        const sent = inflight.get(id);
+        saves.set(id, { scope: q.scope, key: q.key, value: q.value, ifRevision: sent ? sent.ifRevision + 1 : cache.get(id)?.revision ?? 0 });
+      }
+      if (saves.size) store.saveNow([...saves.values()].map(save => ({ ...save, value: cloneJson(save.value) })));
+    },
 
     /** Resolves when every change made so far is saved (or has failed). */
     async flushState(): Promise<void> {

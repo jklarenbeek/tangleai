@@ -1959,9 +1959,11 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     if ((event.data as any).key?.endsWith('+k')) (dock.querySelector('.tos-dock-item') as HTMLElement | null)?.focus();
   };
   win.addEventListener('message', onKey);
-  // leaving the page sends what is still unsaved
-  const onPageHide = () => { void kernel.flushState(); };
+  // leaving the page sends what is still unsaved; a page the browser kept and shows again sends what is left
+  const onPageHide = () => { kernel.leaveState(); };
+  const onPageShow = (event: PageTransitionEvent) => { if (event.persisted) void kernel.flushState(); };
   win.addEventListener('pagehide', onPageHide);
+  win.addEventListener('pageshow', onPageShow);
   // a click inside a framed window goes to the frame, not the shell: when
   // focus moves into a frame, raise the window that holds it
   const onBlur = () => win.setTimeout(() => {
@@ -2026,7 +2028,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     /** The framed module's own context row, for the assistant. */
     context: (id: string) => mounted.get(id)?.moduleClient?.invoke('module.context', {}),
     dispose() {
-      unsubscribe(); releaseConfirmer(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide);
+      unsubscribe(); releaseConfirmer(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide); win.removeEventListener('pageshow', onPageShow);
       closeMenu(); node.removeEventListener('contextmenu', onContextMenu); doc.removeEventListener('pointerdown', onOutside, true);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
       win.clearTimeout(dockTimer); win.clearTimeout(dwell); for (const timer of toastTimers) win.clearTimeout(timer);

@@ -107,6 +107,47 @@ describe('the desktop state in the kernel', () => {
     assert.deepEqual((await inner.load()).map(d => d.value), [{ big: 'y' }]);
   });
 
+  it('hands a store that can send without waiting every unsaved change as the page goes, a newer value behind a save on its way included', async () => {
+    const { store, inner } = heldStore();
+    const sent: { key: string, value: unknown, ifRevision: number }[][] = [];
+    const leaving: DesktopStore = { load: () => store.load(), save: (d, r) => store.save(d, r), saveNow: saves => { sent.push(saves.map(({ key, value, ifRevision }) => ({ key, value, ifRevision }))); } };
+    const kernel = createKernel({ state: leaving });
+    store.release(); await kernel.ready();
+    kernel.setState('prefs', { theme: 'one' });
+    store.release(); await tick();
+    kernel.setState('prefs', { theme: 'two' });
+    kernel.setState('prefs', { theme: 'three' });
+    kernel.setState('layout', { cols: 2 }, 'application');
+    // 'two' is on its way on revision 1, 'three' waits behind it, 'layout' is on its way on revision 0
+    kernel.leaveState();
+    assert.deepEqual(sent, [[
+      { key: 'prefs', value: { theme: 'three' }, ifRevision: 2 },
+      { key: 'layout', value: { cols: 2 }, ifRevision: 0 },
+    ]], 'the newest value on the revision the save on its way makes, and the save on its way again');
+    assert.equal(kernel.stateStatus().saving, 3, 'still waiting for their answers: a page the browser keeps sends them again');
+    // a store without saveNow: leaving starts the saves as flushState() does
+    const plain = createKernel({ state: inner });
+    await plain.ready();
+    plain.setState('prefs', { theme: 'four' });
+    plain.leaveState();
+    await plain.flushState();
+    assert.deepEqual((await inner.load()).map(d => d.value), [{ theme: 'four' }]);
+  });
+
+  it("writes the browser's storage before the page goes, the newer value on the revision the first save made", async () => {
+    const entries = new Map<string, string>();
+    const storage = { getItem: (k: string) => entries.get(k) ?? null, setItem: (k: string, v: string) => { entries.set(k, v); }, removeItem: (k: string) => { entries.delete(k); }, key: (i: number) => [...entries.keys()][i] ?? null, get length() { return entries.size; } };
+    const store = webStorageStore(storage);
+    await store.save({ scope: 'person', key: 'dock', value: { a: 1 } }, 0);
+    store.saveNow!([{ scope: 'person', key: 'dock', value: { a: 2 }, ifRevision: 1 }, { scope: 'person', key: 'dock', value: { a: 9 }, ifRevision: 1 }]);
+    assert.deepEqual((await store.load()).map(d => [d.value, d.revision]), [[{ a: 2 }, 2]], 'compare-and-set: the second copy on the same revision is refused');
+    const calls: unknown[][] = [];
+    const sending = contractStore({ invoke: async () => ({ ok: true, value: { revision: 1 } }) }, { send: (op, input) => { calls.push([op, input]); } });
+    sending.saveNow!([{ scope: 'person', key: 'dock', value: 1, ifRevision: 3 }]);
+    assert.deepEqual(calls, [['state.save', { scope: 'person', key: 'dock', value: 1, ifRevision: 3 }]]);
+    assert.equal(contractStore({ invoke: async () => null }).saveNow, undefined);
+  });
+
   it('takes a document another device changed instead of overwriting it, and a suggestion made before goes stale', async () => {
     const inner = memoryStore();
     const kernel = createKernel({ state: inner, assistantGrants: ['tangle_os_dock.*'] });

@@ -26,6 +26,11 @@ export type StateDocument = { scope: StateScope, key: string, value: unknown, re
 export type DesktopStore = {
   load(): Promise<StateDocument[]>,
   save(document: { scope: StateScope, key: string, value: unknown }, ifRevision: number): Promise<{ revision: number } | { conflict: StateDocument }>,
+  /**
+   * Optional: send these saves at once, without an answer, because the page is going (a request the browser
+   * keeps after the page, or a write done before it returns). Each is compare-and-set like `save`.
+   */
+  saveNow?(saves: { scope: StateScope, key: string, value: unknown, ifRevision: number }[]): void,
 };
 
 const KEY = { type: 'string', pattern: '^[A-Za-z0-9._:/-]{1,200}$' };
@@ -104,19 +109,25 @@ export function webStorageStore(storage: { getItem(key: string): string | null, 
       for (let i = 0; i < storage.length; i++) { const name = storage.key(i); if (name?.startsWith(`${prefix}:`)) { const d = read(name); if (d) out.push(d); } }
       return out;
     },
-    async save(document, ifRevision) {
-      const name = slot(document.scope, document.key), current = read(name);
-      if ((current?.revision ?? 0) !== ifRevision) return { conflict: current ?? { ...document, value: null, revision: 0 } };
-      const revision = ifRevision + 1;
-      if (document.value === null) storage.removeItem(name);
-      else storage.setItem(name, JSON.stringify({ scope: document.scope, key: document.key, value: document.value, revision }));
-      return { revision };
-    },
+    async save(document, ifRevision) { return write(document, ifRevision); },
+    saveNow(saves) { for (const { ifRevision, ...document } of saves) { try { write(document, ifRevision); } catch { /* full: the page is going */ } } },
   };
+  function write(document: { scope: StateScope, key: string, value: unknown }, ifRevision: number): { revision: number } | { conflict: StateDocument } {
+    const name = slot(document.scope, document.key), current = read(name);
+    if ((current?.revision ?? 0) !== ifRevision) return { conflict: current ?? { ...document, value: null, revision: 0 } };
+    const revision = ifRevision + 1;
+    if (document.value === null) storage.removeItem(name);
+    else storage.setItem(name, JSON.stringify({ scope: document.scope, key: document.key, value: document.value, revision }));
+    return { revision };
+  }
 }
 
-/** The store as a `tangle_os_state` client: over HTTP to the host's server, or over a port to the application that serves it. */
-export function contractStore(client: { invoke(op: string, input: unknown): Promise<any> }): DesktopStore {
+/**
+ * The store as a `tangle_os_state` client: over HTTP to the host's server, or over a port to the application that
+ * serves it. `send`, when given, sends one operation without waiting for its answer, as the page goes: over HTTP, a
+ * `fetch` with `keepalive: true` to the operation's address (the binding's `POST <base>/state.save` with the JSON input).
+ */
+export function contractStore(client: { invoke(op: string, input: unknown): Promise<any> }, options: { send?(op: string, input: unknown): void } = {}): DesktopStore {
   const value = (outcome: any, op: string) => {
     // a refusal the server meant (a declared one, or a status it will answer again) carries retryable: false
     if (outcome?.ok === false) throw Object.assign(new Error(outcome.error?.message ?? `${op} failed`), {
@@ -130,5 +141,6 @@ export function contractStore(client: { invoke(op: string, input: unknown): Prom
       const answer = value(await client.invoke('state.save', { ...document, ifRevision }), 'state.save');
       return answer.conflict ? { conflict: answer.conflict } : { revision: answer.revision };
     },
+    ...(options.send ? { saveNow(saves: { scope: StateScope, key: string, value: unknown, ifRevision: number }[]) { for (const save of saves) options.send!('state.save', save); } } : {}),
   };
 }

@@ -642,7 +642,13 @@ another device is never overwritten unseen (and a dock suggestion made before
 goes stale). Until the state has loaded, nothing in it can change (`OS0121`):
 a dock arranged before the person's own dock arrived would replace it. When it
 cannot be loaded, or a change cannot be saved, the dock says so and offers to
-try again; leaving the page sends what is unsaved.
+try again. Leaving the page hands a store with `saveNow` every unsaved change at
+once: the browser's storage writes them before the page goes, and a server's
+client sends them with requests the browser keeps after the page
+(`contractStore(client, { send })`, a `fetch` with `keepalive: true`). A newer
+value behind a save still on its way goes on the revision that save makes: kept
+when that save arrived, refused as moved when the page took it with it. A store
+without `saveNow` only starts the saves, which the page may take with it.
 
 A host keeps its own preferences there too, so they follow the person:
 `kernel.setState('preferences', { scheme: 'dark' })`, `kernel.state('preferences')`,
