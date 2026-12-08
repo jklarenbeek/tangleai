@@ -3,8 +3,8 @@
   "mode": "candidate-artifacts",
   "legacyAiAllowed": false,
   "source": {
-    "commit": "f9b9f85106e3e0f518772bb9864f2ac349862775",
-    "version": "0.264.0",
+    "commit": "bf538459cb86a5f5967776b20e05351db3cda84f",
+    "version": "0.266.0",
     "node": "24.20.0",
     "npm": "11.12.1",
     "patchSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -13,16 +13,16 @@
   "packages": [
     {
       "name": "@jarenjs/app",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/app",
-      "filename": "jarenjs-app-0.264.0.tgz",
-      "sha256": "79ec92728888906a0084349910d2af21cc4ac17f832f07e5308bca23bc1f043f",
-      "integrity": "sha512-PPQr7mw85H6i4V3GbzF65Z5UXlEkK5y3P+LzaC/JixYTKKqLedPUr/iGVI/dlxPKWpUojHd01ygDVkABf9t3Fg==",
+      "filename": "jarenjs-app-0.266.0.tgz",
+      "sha256": "17875662e33502069329503130f9ac1f0283e5b1d364ceed4ae27a75797036ab",
+      "integrity": "sha512-7Hwam9zSaljG/8Za99Dkg7ibscBd3ZItO7DMhVvnAEiqx/NUTmHquWs13qwcjL0RuCAaepoe4TsP5vABaBkbsQ==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/view": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/view": "0.266.0"
         }
       },
       "files": {
@@ -51,7 +51,7 @@
         "docs/COLLECTION-PROVIDER.md": "aca0bc329288634a6c46f2bb31941348c2b628d75f572350fc61641ee938ea63",
         "docs/SEARCH.md": "d1f92091299f470114337c075d7c21b87fbbd0f4f50bf05b212fd375c9b2e066",
         "docs/TASKS.md": "82aed450794e2e2c6c3baa02521fb6f05edf949a514e908391f1d2695e8370ea",
-        "package.json": "53540f97d9d03e9190f5a8ffc5bf434430fb6b989761605d5088b57e24601e97",
+        "package.json": "f62cd2c9dc0365838d08928a89d3723ce4d8eacd681d2bf003886cf64326718b",
         "schemas/jaren-app.authoring.schema.json": "47d5351080e304dc361dc633650fb1d59aaa1ec3f3b69163e4467c37597c344a",
         "schemas/jaren-app.draft-07.schema.json": "d20d5b2e9cf2f95b1f9f3c16443dcf3df8cdaa2b384100e27e9731dbc89e9c61",
         "schemas/jaren-app.schema.json": "0a04f5e71c104cbbc77afb86c66fb1fb66b1a7d46f0bfc975909de903ff2dc2f",
@@ -79,17 +79,17 @@
     },
     {
       "name": "@jarenjs/calc",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/calc",
-      "filename": "jarenjs-calc-0.264.0.tgz",
-      "sha256": "3e80b4c289864d0d21987799f39d94a7c7d281f31d263985d8b58dc8ec6bbd6d",
-      "integrity": "sha512-HZ10xSFDPBBUhZG4olPGkg+1tMUo8xM2hZ46mcwbNrzRUu7q50ggV0TDtjxr6On+thbym844b42ZCk1RBCYrYg==",
+      "filename": "jarenjs-calc-0.266.0.tgz",
+      "sha256": "521613b924d081d7391d2aaffea3efa7230d5480e1c5e6ca403f72b28096e6b9",
+      "integrity": "sha512-UaasqhzGmcgirkVogWBn9bXa0PgX/mmmR5Be59VEEBh2qnTznThdUSOx8o61t3s3OHXsQciunx6raHnOQR+F1Q==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0",
-          "@jarenjs/forms": "0.264.0",
-          "@jarenjs/app": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0",
+          "@jarenjs/forms": "0.266.0",
+          "@jarenjs/app": "0.266.0"
         }
       },
       "files": {
@@ -126,7 +126,7 @@
         "dist/types/to-expr.d.ts": "90e0bc46c4f58cd46842b06de8835bce10f20d2484f899c4febbb2547ad4d904",
         "dist/types/utils.d.ts": "2f85409b0e0e8ef0ea4adbcfb47542bd0d8eb273bf53895f859222f3e39e129c",
         "docs/CALC-FORMAT.md": "64b373fe6430181a55f2e83f3a4d3dc76657e65b37163fb9097436986e28d10b",
-        "package.json": "c0febefef9cb1dcd4242a405c5ccc907d38c00591de9ca0ee6210156d9f41651",
+        "package.json": "43d32772027f874a6fc26461290c5c750d7e21155abb87a7273d6da57db41191",
         "schemas/financial-inputs.schema.json": "78a5e40de15dd4bacc874f6e98f5d6a295f43313ce2f232f357838d9e09cc47a",
         "schemas/jaren-calc-ast.schema.json": "93c98bfaae3b9dc84b220b65b897779f4ffacfe06b651144a0afc37167f32bfa",
         "schemas/jaren-calc-state.schema.json": "8546dc9cf0225867bc83043e9093d0a509a3f6e10181832fdce9837d66d6f92b",
@@ -166,15 +166,15 @@
     },
     {
       "name": "@jarenjs/charts",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/charts",
-      "filename": "jarenjs-charts-0.264.0.tgz",
-      "sha256": "ecfcbbc41663964ae8422f2aac15e0afd8c608dab20eedb76b3d536150506ca6",
-      "integrity": "sha512-Ek67E2vrA1KTVvO4Eavepxl/mARL4cCYMAWs6IThVj4a2n6iCE9Mx7fETW8tZ9mzpcN2IOvBeQN+t8yUX+Dm/Q==",
+      "filename": "jarenjs-charts-0.266.0.tgz",
+      "sha256": "7a4a8f833d35c5bcf2db5c9a9bb92b24de4fa9b8123822fe43269b5a645a6394",
+      "integrity": "sha512-tsYqKLFRHat3UqTD6hAYPMMRz9Jd+0t1iybNJQPneGUl1FswkWdzGRYuktXmWrGKcHOMnKfeJuDikhKgcvYXpw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0"
         }
       },
       "files": {
@@ -208,7 +208,7 @@
         "dist/types/types/scatter.d.ts": "4ef333f87fab17143cee36e41db04cbbb4f5f59961c075cc1aa54db6bad2107c",
         "dist/types/types/streamgraph.d.ts": "fb7079472ce499d49168b2031d054a3f6e7c9f5231b74b9beeed29aa0ab143a8",
         "dist/types/types/treemap.d.ts": "15a73a691e01f8603190df6903c4cbf66b7843116eb4fbb96449c994c9708458",
-        "package.json": "77a5b512f2d341e75eb668c1a7c7464b575ebc911efd0f8c8db1020038a1aa23",
+        "package.json": "f6cd1d5e37b144dab6adbb015783ca86f6a36c9386c64da00eb753f614d8d001",
         "schemas/chart-definition.schema.json": "e5bdc6e20edb968f6e24f23a2f7bf06dafd6a281105f22851884c669a4db4bcc",
         "src/component/index.js": "4923ac9cda0c5bb0ae64f846c6842ad0b9d344c85ca2132ec089112153dcd8f6",
         "src/core/axis.js": "bfac21ffc244408a90b07eec73bcde3f7ae10782d65023be6a3c7b5234468769",
@@ -244,16 +244,16 @@
     },
     {
       "name": "@jarenjs/collection",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/collection",
-      "filename": "jarenjs-collection-0.264.0.tgz",
-      "sha256": "905e040a3b9b32c4d31b95959d1e37d839007f11c20d781b4c141dad9aa5816e",
-      "integrity": "sha512-IxlMvF4wBlkJqIoaSpb8Jkn2vk4VEWqNpI3u7x3lJ4elExpiExI8goxwRWDUXbDZ4znAv0cxwMLH0htuKigU8g==",
+      "filename": "jarenjs-collection-0.266.0.tgz",
+      "sha256": "5fa8f5b25e850c03dbad82050288c55b2e36bdde343d96368b688754e784018a",
+      "integrity": "sha512-T12yfBNmFgfT9ezrulDX1kc9W/BZ3cqG7pyhoDW4PwSjKCzQSMQZ2wBnw8mFLb9EgRMxfGyMrrPzuyHF28nfgw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0",
-          "@jarenjs/app": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0",
+          "@jarenjs/app": "0.266.0"
         }
       },
       "files": {
@@ -268,7 +268,7 @@
         "dist/types/messages.d.ts": "958c2bae62e2ca162d1eb801d180a3f216df04367e2b910b0038d3f9e2033344",
         "docs/COLLECTION.md": "dfaffc39f3a00ca4cd9965bd486f44b4e128753ad9eb55f273e63c89a06d3a2d",
         "docs/MEASUREMENTS.md": "82c2b5a47be5370e9f2eff9fb03ccef367e1043a75f97fb87129268aee7fb64a",
-        "package.json": "e74d2cb4dbabe8b7a13bd1e21aed4b52c21927cb4045d388d7a74de5c1e18673",
+        "package.json": "949a5837cae5bc99ba8cdcf0502934ecfd83f23b988b3f4e36320f63f99db727",
         "src/collection.js": "beb40990dbaf13774dd503334d66ed303982b09f04d1fdca4a188b5bb2b99c1d",
         "src/component/drag.js": "c944aae1bcdad3c71a441447b5a4464f019da5183908b2be4db3568d3c8a4280",
         "src/component/index.js": "c93fe18d99beefc9a1d3f4d4f540146299ea2223767e28d9631031fc5632eb86",
@@ -281,17 +281,17 @@
     },
     {
       "name": "@jarenjs/contract",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/contract",
-      "filename": "jarenjs-contract-0.264.0.tgz",
-      "sha256": "26eb40a28c668d9a2efb9da5d30f67760f9c18a9ebfae16c4c70ab98fc6fc440",
-      "integrity": "sha512-955fCpEtJLAfrQ/3uMNo0dnep9CHsn1ZDTn9aYWVG8AgQE3IaHig2TiorG1vZR8jvQ38OGjPW7TqcPSMER7nUA==",
+      "filename": "jarenjs-contract-0.266.0.tgz",
+      "sha256": "d2e84ecf07d1ad6eef9fb39ab3fffcb890a535aee11632d9f56a105c1193711a",
+      "integrity": "sha512-7YC3CmnKA7G5tl1E6zuWeRboQ8bZh0wAuZpHExCrff7+RCVe00BkdFlPwNgH7BPMcwWu8VTVdAllyfWXZwvRfg==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/validate": "0.264.0",
-          "@jarenjs/emit": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/validate": "0.266.0",
+          "@jarenjs/emit": "0.266.0"
         }
       },
       "files": {
@@ -358,7 +358,7 @@
         "docs/DURABLE.md": "7e4f766596bd5f03696d305089dfb8872a742e2adf0a6a0a5419ce01a019f48b",
         "docs/PROVIDER-FORMAT.md": "6932cce5113947f6b7a0704dab86123edb877567e9ee0395cf8dcfb98c6ddbcf",
         "jaren-contract.js": "9484771cff901ee4280bd09f1f93ce3783c20bd9e1e1568a10eb2d463a092c5f",
-        "package.json": "38d4d58d39f6a84402c03f5d841f309b333abb697a25c37ed5aea3c26806107f",
+        "package.json": "3835334fcc704d1faaf68b8bfac147af7ed0a6a46f5ead616cf31dc8672467d9",
         "schemas/continuation.schema.json": "1c0516f07269e1b4f5d20c17f8ca45dd59fa899215cf7e8803288dc0df35a529",
         "schemas/jaren-contract-port.draft-07.schema.json": "fe6648943bdd260d9eb3abc36fcf47814a030503bf1a3cb7f5726acabff782b3",
         "schemas/jaren-contract-port.schema.json": "3b0ecb790ede57404f0c78d9a34f497c39255ebfe31d4cce1e83543cdfd1e4f4",
@@ -427,11 +427,11 @@
     },
     {
       "name": "@jarenjs/core",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/core",
-      "filename": "jarenjs-core-0.264.0.tgz",
-      "sha256": "1ef09e2eae20dd530b6b6814e5c5b6e916ba7ee52a18a156f72a174bd2a560b5",
-      "integrity": "sha512-POexlo0jAOLKM8V73DBMaEpjR/0ApmDYTF9Ah2u2QxRLq4zPFyUF1775oP8aflYIy9IfG0+87/8wgRJ73HHRRw==",
+      "filename": "jarenjs-core-0.266.0.tgz",
+      "sha256": "0782cfcf0365973c4ad8a5352b4669c8e88483c7c2ffe0831beebaf66eb76974",
+      "integrity": "sha512-K8SGGimBRMxPxk9v1mL7MPi/E2XKXGRRvO80vrNGN+8+JCCvLXP/UOal2VQf2O2xrdDam5M6qGChnQyzA3wPHQ==",
       "edges": {},
       "files": {
         "ARCHITECTURE.md": "9539d531f83503ea1eaa9e315dd0952f16e9dee68fd17d5e3ff7238cefbd93e3",
@@ -583,7 +583,7 @@
         "docs/SEARCH.md": "207694ca472e8fb95cb6304196773735980e07cb921a8b83dc07def5af9ec20c",
         "docs/SERIES.md": "e5e1526eab789faa4f7a682fde47b3e77adea0dca244ce127f188b0bcc71ad74",
         "docs/VIRTUAL.md": "782f9f1c2e86eef12fccac6f6235ab70a3ee4eed620487746d41a57dc6859058",
-        "package.json": "695daf97fd9ecdc0af39ba14aae3475f1830eb3980eaed7e9f2d907c86421f47",
+        "package.json": "ae3c6f2a25b8c26e4d57cb1ce1c67cbc476b5f9917d4ac3ba23495200f8e32c6",
         "schemas/assign/problem.schema.json": "abc0e61d05b817677ac62aacc98193cef82b00c5c2770de3424eb955a08383f5",
         "schemas/calendar/rrule.schema.json": "73befd9d9bb1d43e004889065ae5b0d67ffee13256b3d9d7a84472596ddeeedd",
         "schemas/calendar/temporal.schema.json": "24037bfc242f80ce986a123e64c03841b6569846b2e5d392d4f6300fbed60b8f",
@@ -725,34 +725,34 @@
     },
     {
       "name": "@jarenjs/db",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/db",
-      "filename": "jarenjs-db-0.264.0.tgz",
-      "sha256": "6dc458c3b3e7509edccdd49674a68ead1e222fcd70deb60f1799237e3e8fd9e1",
-      "integrity": "sha512-qac2m9yw+WClqq2fiAN7vWoGzbJUfvVfbNlffEIos2SfbFeSMmB9pR01HZ67rhTriIT2q6xzfSWuxKQaM8ZWEw==",
+      "filename": "jarenjs-db-0.266.0.tgz",
+      "sha256": "d8ae7349f1d5bf063177a52ba0f0b3ed844cae6f8b06a88545558676cf4b21d9",
+      "integrity": "sha512-BiL82Um3JlTwxfjGOrgLtSKjuAShnvMMiB+eBc7I/JStfEhFPuBRPHSfkM9WnvHUg7DK/NkU/+bP8Ek0PFZqvw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/validate": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/validate": "0.266.0"
         }
       },
       "files": {
         "ARCHITECTURE.md": "297e24d66d69b208def52c29e0d03b6c7c1b3d9c8efa131821c7135b077ff319",
-        "README.md": "5e2c74dafc703b8b3b8f49572668a56f0b429bf90a35261c3743d7d228dbde01",
+        "README.md": "fe65708ac311e558819b4efd79f812ab92781728e71409f3e0739f0a7bb0189b",
         "docs/HOSTS.md": "c1b0449d8535a1053d52008f963a9df3e7977c966e8d2e36d5efd6d248047cc6",
         "docs/JOBS-FORMAT.md": "a60e884021542afe48174811734e34a343ba2f59ce76711173a5f12d9b6d6583",
         "docs/LIVE-FORMAT.md": "661e4d337cec248ffe6ffbf182270a32ae4271b96deb8ecfd4dd07132c3aa075",
-        "docs/MIGRATION-FORMAT.md": "d85920b6a2be098ae3b12c5d40669b16bf8312aab03f0e35179674a0366267a1",
-        "docs/MIGRATION-UPGRADE.md": "8e34cd8b7e3e024a6a82fc312dde1ac464fa2573dd563ae431514fcb55b8dc7c",
-        "docs/MODEL-FORMAT.md": "c68563eb1a83e61cb9ba1deea66388e49b56670cb30b5b1249c0e11180adbed9",
+        "docs/MIGRATION-FORMAT.md": "78ae108d24027688282214434daf8a8f06a0ba88af53704a64f00e84b79f60a1",
+        "docs/MIGRATION-UPGRADE.md": "dffdbb7b86117446e309aff781600bc870995ab56405544269ca434dccc4c253",
+        "docs/MODEL-FORMAT.md": "a1e36918b1bcc9064b5f475c6377d6a3d1a1e8d6bdbcb45d3f2cfef74bc4a5fb",
         "docs/NATIVE-PLANS.md": "141ddd1cf89da0a6784f5b53c7c4cb970901e5099a203ad6faff6e6fee5831d5",
-        "docs/POSTGRESQL.md": "c53c4065e06f8e7d50ed12f10cd1fe5dd7a6f2f625a2c820b40578343456f764",
+        "docs/POSTGRESQL.md": "29b2e2e86226f9d808af23dbe03f5ba94652a5c25cfa615d2deb0ed27ca1a581",
         "docs/REPLICATION-FORMAT.md": "3dfca713a8e9d8c79b7ca32cdd223617e01d72ea92384c19a8baecb1b7e03319",
         "docs/SEARCH.md": "81af1b433a512c017b46f4d91d1e517dbfb97fdae7b12b04bc2ba69aad6f0fa9",
         "docs/SQLITE-RELATIONAL.md": "62afeb81c9c347e1aa2bbd8dd1825f8c228ab945be6f2a2a1f2be671e37d3944",
         "jaren-db.js": "d1a3289ef035c9f828e6f57fcab07f9d389aee50af54445d48eb37eef5baf18d",
-        "package.json": "181b8f79de29ddb064810595c684559bb3a6322e2f63bc7df09b8a720c2cde2c",
+        "package.json": "a2dbfaa75f2f067f7d07d048a402ae67bc1b146ea57d00de08e9c2c0b164a0ab",
         "schemas/jaren-migration.draft-07.schema.json": "e4c25c89cb9361367208a4091783b2698bfa10661947e210a27cf1950b78c0b0",
         "schemas/jaren-migration.schema.json": "28ed8fc0cc4c8530e77d2a27139f7b95be734a11feb66afa3ba9d284b57e164c",
         "schemas/jaren-model.authoring.schema.json": "23ebac766bdcd87c0a61545ea923e957fa41eb861dd1c8f309e4bba8cee4451f",
@@ -769,12 +769,12 @@
         "src/cancellation.js": "e9a86f99452e2cbfb74e6f58b6d59265b1e9bfc9cf2a3b4d84e7ef068b04f366",
         "src/capture.js": "acdfdb2d45271da1a8b193f345c13e895d35f2b1cb8e48c0e48463b4d84bdd38",
         "src/cascade.js": "f561397e6e6be317b3463d7763ad4f232816321b722d4ca43345f344d3b0eabd",
-        "src/cli.js": "5df106ef3df4468d2fe47f692dfdfd1c23e3e0e3a5bdb3d11120339d977a3690",
+        "src/cli.js": "f99203b8c34ad0576832c7a36753de2ffefaa796a33f5d58df83be5ae4439868",
         "src/cursor.js": "d7426977ab9dfedd97bbffb4c3f36db86e3b304761a6620f96d65d3177bea69f",
         "src/dag-job.js": "7472cdb04b5d54f28fd252eef3d1ca20620b816973d4fe2660a24aa26e1cb35f",
-        "src/ddl.js": "2793e3b6a05906959226b3fd6e9ab83e25093970aa5e38ddbebaf967abc324d7",
+        "src/ddl.js": "34a65ab193d257dfa48629b649190cb6488d2a7cfb3186cf260c2d110e1d85cc",
         "src/derive.js": "8e6afc7472e4e69e63a309c2826f5ca0a8306b816c78700305ab6ca5eca2e55c",
-        "src/dialect.js": "9bd5cd7369f0ffbacc22d66dd05d2415498ef042d838ab63d227af5068d96bf3",
+        "src/dialect.js": "eb2b90f7921afea57f3dec0fb3b07453ce947bb1624e0fcff2b498059ea6c345",
         "src/dialects/check-read.js": "10538d457c286fdb81d3ca49a9192c90a6f31424adfca7869865bccbf4d6214c",
         "src/dialects/expression-read.js": "c6ccb0975e2c2b246f863eaf345b9e0301ede5d867da61ef33dff284558bef36",
         "src/dialects/invariant-sql.js": "62fc2a5f9541096ace029b71d8484f51d5d33d9352294fdaa59277ed59c6646e",
@@ -783,16 +783,17 @@
         "src/dialects/postgres-capture.js": "00895372f5d03092eadb28fdced8536f1397414fcea1a0bf40defbf9b2ee9a67",
         "src/dialects/postgres-catalog.js": "2e1a15c9b8e414e37deacfb08b0b9eaae008dfc2c0c3b866083f6a14b0682b4c",
         "src/dialects/postgres-dependencies.js": "2516037abf49d3269d96f8272d7426cf837d1f955b84fc890bf765ca91a81b02",
-        "src/dialects/postgres-invariants.js": "21f90b9873e540aaa854591ea8df112352f646bf82dfd89468136406f6270905",
+        "src/dialects/postgres-invariants.js": "f57c41ae05d4792412c14eec14288846bb18c720392cc2d69f50b2bc662a0040",
         "src/dialects/postgres-jobs.js": "1d5e16b4150cba127d16011ff20b8426a1b4c62580b1d8f3c1e4f052279c7dfc",
         "src/dialects/postgres-locks.js": "b6e99cde09fb5869f70e91a8ad08748d9aa2de470b0c985f3be6e039a4957953",
         "src/dialects/postgres-metadata.js": "3e27eb50b5f824752af8320e51ada0c228a12745828297f62dd57e5a2a013496",
         "src/dialects/postgres-migration.js": "568be9ad890296c2fecae7abaed13e27390f27e88f5f2d05156c19d1f6a21a3d",
+        "src/dialects/postgres-namespace-catalog.js": "cd27b3a1ddaf53382246bf9d538e5f635a30e724b4be940859ff3a5d0fe6eab3",
         "src/dialects/postgres-physical.js": "ce4b5e6e8cbf3ab9ab83e80ebf674861f75c817fa726149d8b163808911b52fc",
         "src/dialects/postgres-read-back.js": "36f80dae6b7f8eef40b74963c9e6a4b672a3cd5534f15c7232e37689d3ca98c6",
         "src/dialects/postgres-relational.js": "4e1b8087cfcdc8d781b3fae1ae8592a5a846d7ee0202e41cd8e573d55d73d6a1",
         "src/dialects/postgres-replication.js": "08ccc4657d4d171e4b2afe0a0b12a66b96d59851d63c3f3d5287dba8a59518bd",
-        "src/dialects/postgres.js": "8a32bc081ec2b14874a65d9f001044d4ff877fe5a3b840385743c94a28c0b371",
+        "src/dialects/postgres.js": "350a619696d5f45aef0632eaabfecadf5a1ad06c00a1702216f8fc703d1c36da",
         "src/dialects/program-spellings.js": "01f4200ed63d870042f09002aee812f5e3b665f20a0a58a95befc925831f3248",
         "src/dialects/replication.js": "55813cc42d259000bd7185b590b68d47eff6ae26294652aa50fb4d0621f1c994",
         "src/dialects/row-predicate.js": "d70d14a04c960f31b0acf9ef78bcc34d927a8723134463c759131db85b4b876c",
@@ -800,8 +801,9 @@
         "src/dialects/sqlite-catalog.js": "f2a3223c41141c245f2014da5aea9c87dbd1095ef53cf88353ab6928c63ffde5",
         "src/dialects/sqlite-relational.js": "19160e92f9ee18faaa55cbbd46330e965b33faa48b869b91a907a0e06dc1c3bb",
         "src/dialects/sqlite-schema.js": "04eb3221855cc820fe4d86c0bf6ebd79800006aa22be22a82ebe3ff90e8a88e1",
-        "src/dialects/sqlite-trigger-rules.js": "d1b237bda4bc016be09ba8521b828e3ae51ed438012b57af93d574c9964eefe7",
+        "src/dialects/sqlite-trigger-rules.js": "774fbce5f7384c586e429f9ea0be1534d07e6f7905f770b937c695ad17191ad9",
         "src/dialects/sqlite.js": "8b1ee8fb422d7fb9e385d2fc094190bf4c78c74e1f8c0f0f2508c92db9291c16",
+        "src/dialects/store-rule-read.js": "25ef225e79dfd5ea143505d79f4460529524bfa87f3e567c2d3b931d2cd87e9f",
         "src/dialects/temporal.js": "1e5ea90377728c4ac9ea44cd66ca098a4c2fcfe809972ec8969f4bc3611dc6bf",
         "src/document-files.js": "ba126491bdd08362fdb739fff9f81b64a8bfad7fbb9505760d5f09eac5eeb5f0",
         "src/document-steps.js": "de0167d29b60e48ccad5e292711bbb9d8518a631a30b3a418702f9f8f15a3d2f",
@@ -820,9 +822,9 @@
         "src/drivers/node-worker.js": "23a842e146edd7ca0845970974af435d5a33c9a76a7eaf55463ed78d639a6507",
         "src/drivers/node.js": "aa83e4442b81ef1f02689b243ff16526e4bd113a325b9ecf9ed5a2af63367604",
         "src/drivers/postgres-cursor.js": "18a86efbc0af9c89f23c2756254ae1d04b234646f6ccd735194b05df9560a470",
-        "src/drivers/postgres-notifications.js": "e8e1f6572451ffe239b4324efddc55b27eca8030be4b3f713b0f372b8dacbdb0",
+        "src/drivers/postgres-notifications.js": "50a396055a59e1a12e5ef11fcb3fbf4c6bf347adc005a4858ebb020ee75ffec4",
         "src/drivers/postgres-options.js": "2a8b7e845410696a09862ad8822f825ebd77b250719a708629764c3bb9027049",
-        "src/drivers/postgres.js": "e07b42acda3d5f0b3fa05f2f930a07d58b7b49e91291af1a13a16a738edbfaca",
+        "src/drivers/postgres.js": "d13ba958e616e76f5a756c73346702236a06f026f109e883caadd4fc8a874006",
         "src/drivers/snapshot.js": "b1727bbd69a6a3b36ecf96e5f0dcc5adfad388e8b22f374632d7dd68a407614f",
         "src/drivers/sqlite-endpoint.js": "f597b13177d1149d0e64728139988334ffe80cf1ef949ed7cc2e8e96943035b6",
         "src/drivers/sqlite-integers.js": "6b69e7128e8546ca045c0fe2c3fc5cb8d00d73e31a506f464827ed96e9c21faa",
@@ -835,15 +837,15 @@
         "src/drivers/worker-protocol.js": "79f0eca4dc90f78498ef1a9bbe74612cbc07c65724fab4a981ea7da3c0b7ee34",
         "src/drivers/worker-queue.js": "dbd3d391a36856e6ed873dbe9d6d753e8967e845b7102f8d1aa26743b4cd09e8",
         "src/emit-model.js": "cf6d846aa14803efaf5e340aa1e09aadb6babe058fcb57ed068a9f89f1e2d5f7",
-        "src/emit.js": "bff81982593a00f8e150ef0ca211bd64c808917dab79d0a362e1d5281c7d1455",
+        "src/emit.js": "62b63bc0b51d34cefe2fce23d64e0eeceb902f9cb4cc2cf150293b58c4aeb5d1",
         "src/engine-metadata.js": "c841b99b715d24960390ed40c43432d837b4b9555b86eb0b79a4ef59e7dee275",
         "src/entity.js": "75fb7e78e829357dc761f98c8a15a6b710a944cd0a642c1780e8f4a060177acd",
-        "src/errors.js": "5a8b3fab88b5ed0d2c642d9c1f982a5a095eda78354403a357ec626a7474bfcf",
+        "src/errors.js": "a9ae7a9bd5fe82d86ab406da3c4e99b7fa37d35a9e2cf072388360c022e454c3",
         "src/expression.js": "9686b00ad333028365089367479cfe97b089c0aeb4fbbb78eb65b92a804e25a8",
         "src/foreign-key-scope.js": "c0f471fb62476fd0b6d8f2a4e3ba031e7432d9f9c3f2c302c8355ee908ba8443",
         "src/graph.js": "0ed4a75b0417367baa8ef1865119ee30ee178a2055b118e9368269eee597d528",
-        "src/index.js": "8da324978535752a1cb2b8bd93fdfc0e5381737ef05438838320bdd0f936fe3b",
-        "src/introspect.js": "245466782402e748b25d0e7d1e63abe3f1f32e0640a3528f24a9f0682fb49d65",
+        "src/index.js": "38733ad091ff64d1120bff74f4d5c3c1e3173021b3f3e96ea1e0f27ace1ec7e0",
+        "src/introspect.js": "b6e2fa6522c7a9891640d05aa844113ecc2972f873b5a0b945cceb2a75028dc5",
         "src/invariants.js": "2476d8a06dc5952ace59e61edc5268faab8bd6ab7e1521aae2cf163c7ef168f3",
         "src/job-schedules.js": "4248a3db2c89a2e702f0ed03915f51fb3ab088113f6fd0b6e8176ee806d5d1b9",
         "src/jobs.js": "56e7a7ba99a96067760b21a54cd0bdb6542de83defa0890855004c00611b0957",
@@ -858,21 +860,22 @@
         "src/live.js": "5816475dfe8b9b6642995c7d908a31f304a862979e7d8c3fa2ddfcb55bb26ded",
         "src/logical-rows.js": "c6cc5473d588e581e447fce28276ad39054f47921881cc362728fea7dc95a616",
         "src/maintenance.js": "fbc435ff41ccf4a33e8e605d13251a52fbe00b5c5be8f6beb97110b7d0e7e796",
-        "src/migrate.js": "092e63ec3370d95f3a114f48503592a5e269ed189a82d0e48cd9adacc7c20b80",
+        "src/migrate.js": "6d719cde8748dd53a4a53f42ea22a282fcdf722d0115d531ed9f6d898c198bce",
         "src/migration-history.js": "9d911b116f62afc8ddc2108e8d9170d91940231657023937ed0c43f8dcf7eb11",
         "src/migration-identity.js": "98c05937f8100d12b01f3f59657958463012d6ac97590b595ae843c4c30fe281",
-        "src/migration-target.js": "ae8fa34e1e6f1ebbedbe97ae714b549330d5c4de361edd832888bbcd25beb887",
+        "src/migration-render.js": "e26deee0f7ca077d6f772d861a5bf7cf51bee845f74aa757e6fa61f0ce4584de",
+        "src/migration-target.js": "8c4c4ddde3189435d739b9ff6a8df21ad8b0d5b2abd61da26172316ab9ad93fa",
         "src/model-api.js": "186ed76d953a846c8d8ddd8eb1d199fa523baedba933f178a2541f4402cdada0",
         "src/model-path.js": "0725e9bf30a84ef3ddff1c43b494387e03b2260405ee0a394d39d1cb3d60829d",
-        "src/model.js": "38593a2bf596584a6eb4a80467cd241baa3757344f980ed55a2508f2b3b1acfc",
+        "src/model.js": "88052ab15856409bba2ab050078bbe0e2a2a7cd59eaec839b084d9f732e7ca87",
         "src/move.js": "349b279ec9b9543280adb3f8831437362b6676117e09899d862777057a3b4302",
         "src/mutation.js": "d9d9c6a96e7e7ba249482d92b66a30ebca9de42096561b7efacf72931fec2ad3",
         "src/namespace-catalog.js": "6f471b06609652d6b64bdece021a7f2fa83647e891428f3a0a3b778066192d69",
-        "src/namespace-sql.js": "f101f25b531bea0d73f1da2b00b077f6467303ab314ca88c2ee6376ec48a7719",
+        "src/namespace-sql.js": "e4663e017eb1a44b6c41eef6ba192fa2879aafed5bdea27623852b3848326c18",
         "src/options.js": "a3eca9b98e9418b8431ae69d91155bc09973c6a8d8080eb71079de136ad09a9b",
-        "src/owner.js": "a5518fbfcb47e12170e6664864304e6a4bcdabfa7d60500b3cb12084bfc10ef7",
+        "src/owner.js": "d7e1fb122db66aca92b3ee5aff2146aa05e17cbfd7949be32e1b36b55621b884",
         "src/patch-sql.js": "3fbfdda62e45a6f956fb1adaf287124416294126c20ab5980b92b6b7f425b73e",
-        "src/physical-transform.js": "ae42e1aa5f7ac70bc1dcaac48fcae5347c60e4960fb428edc49cebff851ff6ae",
+        "src/physical-transform.js": "331c6c92613d2895747e57870b186efdc2d27b34bf778737f26cab086ea1b083",
         "src/physical.js": "3a0d3375688f8f06470f493fd84d780be1fcc813102951d4dcdc528833a06a66",
         "src/plan.js": "186e11a4bf308fb9e22e43fc0f6f64029bcdfad9ca8110d1ad57545fd7d9d4ad",
         "src/pragmas.js": "069aa3b6cc1862f52be8ac141bd9ebdc507765f29513aaf245c1268df78fbeb4",
@@ -896,12 +899,12 @@
         "src/snapshot.js": "4af8f405af53f90d69b5f60f3a89f616bc16e047daf16cd1345b66f4c49a4e7c",
         "src/sql.js": "2df651f92d4f38e042ee1c4c09dd65f6d63439fc9d1e7ada1c8842c3d652f848",
         "src/store.js": "e2bc3ded304f279b1429e4a72089ca878577d6b46cfe18969b9161ace34402d2",
-        "src/table-migration.js": "c0b9b661d4c9a87de6e1b8b17cf8e3bc224cf246c63b1a102fab98d99b4518c2",
+        "src/table-migration.js": "6035cc463f63afb80d212656fd42531d91d9e5bc3ec44601536aa3b3ae0948ba",
         "src/temporal-seam.js": "0bf2926ee884eafaab0c9e5ada05cd6140b123548e7f69bb6c243287fb39b025",
         "src/temporal.js": "a9aa975d656122db445852f0b7975cc81b498fd21efe7e8d169b446253c3cf15",
         "src/temporals.js": "06ad9105fbf1e905eb67acb5d5586ea496f24af5620a89b50016dd8c455a3e88",
         "src/tracker.js": "83cc80eb2b4d07bd9cfbf1937b61377a1add642fcfdd4f2609c38a14ac2cad66",
-        "src/trigger-rules.js": "8889f88141b72b511e528e5493f99f6721f5ad83e9bd8b9896f4fe5461f017b6",
+        "src/trigger-rules.js": "7da62bf8988d20597c04fb95b7c990dfe21e9d9765114a271b4456f2e7b1486d",
         "src/typed.js": "83a0a9d6233547d52d3d17010da73e3d5d2e006696f7a317520f609fb31fb244",
         "src/types.js": "edba8d7fd057d5af4b7e827cb6b3b07cbdc0410b2af8cc6f3ac79f7f3bae0443",
         "src/udf.js": "461177692d8a3144cd9a287b9972812a0a059b3933f1e323fad853bc06f41303",
@@ -910,7 +913,7 @@
         "types/async-live.d.ts": "cb8ce3e6c1621d8b3e1b48cee4a14ff19a4bd63dc03e109a7cfa5c194d909f1f",
         "types/bun.d.ts": "4727f01456b6b2e5b2272649b1b5a93ee356f9c7af9ba8cea4abf7267bdf6d4e",
         "types/entity.d.ts": "03e2073bc7b864d9d9840e19a3bfe4528604c94e033bb4fc728d5eb8a37ea380",
-        "types/index.d.ts": "0267b9d69bb903b4e294b12aa3d43f5093cebfb3147320a11c105e59af95abd1",
+        "types/index.d.ts": "357783dd017e3a196cd99649509eb4e1c38194ddb58b451544518af1c51c1494",
         "types/model.d.ts": "570e33ec6e68d623dfb6cc0afd51c5e181b07d472b044966d41797d70557182e",
         "types/node-pool.d.ts": "ad8d528f8838db38be805afd4e400aa882fb24a81139eae498f291ac8ccf7478",
         "types/node-process.d.ts": "30c5d417d4215201e78339cf343504df9af49a9b8effe2120cdefadd4b409476",
@@ -918,11 +921,11 @@
         "types/node.d.ts": "6eabffe02973f4a6e28970682612e3a9396f70a5b23234ebac41f962bde85174",
         "types/postgres.d.ts": "ab3a5d2bbac253277397d1b3f9d969d39e21d6a93517143071cc6e1793203759",
         "types/query.d.ts": "12edfbb77cf1caf5143f3b37d7f45ea0ed860f48385eca9a065828516f419043",
-        "types/relational.d.ts": "22bc5075d366189e531c0b7fa471d3152ee66ba5d51c7b9b98735dae4557e843",
+        "types/relational.d.ts": "99bfe40d13c56dc5e73b4c2e12f78cfb2dd3fab1c2e2f1af9c3baa7a20c04f5f",
         "types/schedules.d.ts": "9411e78bd30624fa618fd0247b59c2a7d632456c759b13c52abc2dccd9354aa2",
         "types/search.d.ts": "498dd06694077707f8bd8760c0b7056c8f135b3a38f7bbef5583c049108149ce",
         "types/temporals.d.ts": "7c291f25bdb3af97ce21efb5debe749effd42fa9193ae937840e33aaa2663639",
-        "types/trigger-rules.d.ts": "983a53885935c79c3b43a2b4cbed9d1a63c2873dc861f54690c5e874da0fd866",
+        "types/trigger-rules.d.ts": "a473a02beef353138f94f068f716b52ea533e40f394486e719015ee4ae0acf25",
         "types/typed.d.ts": "81eb76db124a74089b67bb24e85a79705a9027eab0a764e52d31e4478c8988d9",
         "types/wasm.d.ts": "edd6d9d5bbe5ed277e9dac9b2c8772ec31e0e549ce791549a659d6607766f490",
         "types/worker-endpoint.d.ts": "f9d156ea08abff2ad3b7d903cbb0f2f0ed63d2fd17b98a84d83c30804a5afe79"
@@ -930,16 +933,16 @@
     },
     {
       "name": "@jarenjs/emit",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/emit",
-      "filename": "jarenjs-emit-0.264.0.tgz",
-      "sha256": "cf23b0f6fa8e4097a3e94b3c49f6762fbc4b9a7f371d429d17b5a5b85bfea360",
-      "integrity": "sha512-MkrLOxkxlsrEnRq43TywtL6lpo8jQ+HjA81TiybMVL8pIg22OvmuC0s+DY2RSY7HqY3ZTOqM7ReDDpjmfFx0Jg==",
+      "filename": "jarenjs-emit-0.266.0.tgz",
+      "sha256": "d30f6da7359d80f1e32113e9a21e269fdc353d3c8fa0967ad7bc5056692a8d58",
+      "integrity": "sha512-eBPQrAIVujXcg7PoMQfFpwzVg5WXJ4ywQSIxqEzDhdIcmF4BcSZRjJfzNggZitMGNBnUkPaQIuRbZd97Vzfn8A==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/validate": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/validate": "0.266.0"
         }
       },
       "files": {
@@ -955,7 +958,7 @@
         "dist/types/typescript.d.ts": "5e18b3fad192570a2ea0f7598d2f9b3167381da89b9ce3cf456987d4cd1eb68a",
         "docs/EMIT-FORMAT.md": "257d52873b0eb2d000af3b6f865cf378e93cdc747cc88d0edc99bccf02a76479",
         "jaren-emit.js": "495a6516c83a50b1d322945986653c9af7cb3627d38a06eb706fe40bf0391a65",
-        "package.json": "b4a3b0655544bca4f74b7c34695d04228710eb7742cf20939f753058af1dc064",
+        "package.json": "2a84fbe7daa471a4f9f5c1f86891b2b323a0efc191779785924eb394279b5863",
         "schemas/jaren-emit-model.schema.json": "90889a8d7d0bc458f2c874d028ef6e4e60ca9512d9728b4aeac0f744b347d977",
         "src/cli.js": "8cc57829f23d1f623cce87292b704b488f5235791c9344140564576927446e74",
         "src/importmap.js": "c099ce1c54f4cedc7022f61ed77ace831e7b3a4303211b1b44d4ba82c9581d83",
@@ -969,15 +972,15 @@
     },
     {
       "name": "@jarenjs/flow",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/flow",
-      "filename": "jarenjs-flow-0.264.0.tgz",
-      "sha256": "77e0772ad63d1c3a390cc6d9e1674e569a9a22dd9ce9c8b71d45a37889733a4c",
-      "integrity": "sha512-pQmaB1ya4MB+s7RWrEskXSEvNNNJK2121dyTfU0nYcWWgeKdNMXLF/Y+Y1EzXErvu0zyAlcEPWLBe4DqX0HXjg==",
+      "filename": "jarenjs-flow-0.266.0.tgz",
+      "sha256": "eca1c6749140d366eecdf4bd301c7a0bed1c70ce0cda13d7282aa90ac3a61483",
+      "integrity": "sha512-tvufB0g7Zya4djBSmokY4alyOwET5gyQ8zgDUk4xkdr+LRwyzJC0wRpld/gEtpMqQoke8uKLdey2E2KXsWn2Qw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0"
         }
       },
       "files": {
@@ -997,7 +1000,7 @@
         "docs/FLOW-FORMAT.md": "925e6ee9b1117a7620d1618683bc90d9b6d773d5da3701d41626b31216780cf8",
         "docs/STATECHART-FORMAT.md": "9d209d267f107c50616ab22eae30cfabd0f775be9a4fbb09f3d53b22c56499af",
         "docs/WORKFLOW-FORMAT.md": "24b0b413827b5080e7a66b4ffa810fc1ac7ece701b707df884506de082aafbcc",
-        "package.json": "793e78e5a1b1769ad58bcd1a820ccd06a54eddf857d1bd795208f5cdba01f368",
+        "package.json": "3d2ceef51e5e3edbd2adbf84927a837452a14c142aaa6596c7b1206831347351",
         "schemas/jaren-dag.authoring.schema.json": "bced235ee608682630efc4bc8aab68bd2d170b82f62611c44978160851ef1732",
         "schemas/jaren-dag.draft-07.schema.json": "841ed9c2f07590d09b89872b6261d602d96b2c08b027fe5f3e07d84b09517f89",
         "schemas/jaren-dag.schema.json": "ea082ed7248fecc891f51ec3d78749e22a7dee54378ceba5e968805318af0d55",
@@ -1027,15 +1030,15 @@
     },
     {
       "name": "@jarenjs/formats",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/formats",
-      "filename": "jarenjs-formats-0.264.0.tgz",
-      "sha256": "517030e8011585a71223a645b7e1dcfe3dcd94cf5307a6ec3de9bc13c204aa60",
-      "integrity": "sha512-imFF6RzgHLJxSgrKymffNwVimgSvE0BfN3Lhcwz3sh1JqlMr0k/H99dOdZReP9BPq3pNkNEQNKqoq9kpjyuZaQ==",
+      "filename": "jarenjs-formats-0.266.0.tgz",
+      "sha256": "7ef813a8ef3c5155920b3f71b18d4c38bb3567cb8a6a29ac4c8b4e220f40c025",
+      "integrity": "sha512-xw/QqRpyurd/7KMsPS2STFbIoOofTCrVY9fri+W3ldGOnnnt7oRdhcg/mrzf7UN3dWXx4nLIkxAXk/QfvAYK1Q==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0"
         }
       },
       "files": {
@@ -1048,7 +1051,7 @@
         "dist/types/number.d.ts": "d6180237e9c9104aea10fc7b4e0e3bbab03f028cd415f0205b074163f83479d3",
         "dist/types/string.d.ts": "264a2d66034d6eb1e0c38cb71d947f5a007305191fdb993507339c257acf1f1b",
         "dist/types/testers.d.ts": "928c1444520ae0bdd086afb58bed1a47a8404b4d5375c37e72018e5f139ea846",
-        "package.json": "0284d4aad02fd351395e16d7c1d2c1cb65ead0c2ee7d3b07b38e5a00c03d137c",
+        "package.json": "de558aefaaa2d4e8e8b7986b3641f96a752781687a9f1fef55dde3ac5e0a4e9e",
         "src/datetime.js": "d9a8cb4dea8fade25a23dc1cfe19dd3a3d721e2d3dec1abcbe312c614c5f2273",
         "src/geo.js": "f5d1cbafc9c5f08873f174e70a0e52110befa89e84bea45e8c9fd4c1471a2609",
         "src/index.js": "e5ca52b9066c6a6940149d53ae3252a0baf130421456e02c4df0a4f226ce5748",
@@ -1060,17 +1063,17 @@
     },
     {
       "name": "@jarenjs/forms",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/forms",
-      "filename": "jarenjs-forms-0.264.0.tgz",
-      "sha256": "305ae5d590a54ef2ebac773eb0d07b9b6c71e37f7adf1ad666d9fa622e30a748",
-      "integrity": "sha512-tkNZrFgfPGq7DIslxO0ITsWTuCiziDdLMF66JAUUkZUCwkel6B5W13CmaULDaiUt7fMGQ6g7VPhgnwb84303PA==",
+      "filename": "jarenjs-forms-0.266.0.tgz",
+      "sha256": "39946901f04b287208d6c5e44b914ae9d04ebeca20033800e9b4ff048068e9d9",
+      "integrity": "sha512-sL9B3OmtImGnTeayEdtYjkhmTII2IDSxymtyICPeG2Da04eLVXZuXqhy/1O+fckwd5Ngb3Dhsbik8+09KopAYQ==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/formats": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/validate": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/formats": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/validate": "0.266.0"
         }
       },
       "files": {
@@ -1085,7 +1088,7 @@
         "dist/types/rules.d.ts": "3170b16bd1f0d7c4e84eeb5aa44d3a72ad6566e3c400bb595fd765208a83d30d",
         "dist/types/validate.d.ts": "09afc6c146dad1b40a51d8591db6e684d60e39cc3321bab8e903fa0bb20e0bac",
         "dist/types/viewmodel.d.ts": "6dc324ba68695b98c24a76cc3293908784fb4d2770a15fea532ca092c850f512",
-        "package.json": "c967990a986ac4e4afb00c2acea57648448f5900175749c371d156d050fd1adf",
+        "package.json": "53974275f64cab383521ec3a7cd8a3271e68d343943cd965806752f8848f45bd",
         "src/data.js": "7eca18a63f6391f375a862b1c72e39c60950f53a66988f735ed6245125626292",
         "src/deps.js": "06ee18c72fad9bc8087f5ca645b33e2e846d32f8c699499da003ca396b49e8d3",
         "src/formats.js": "c359fed066e232deae0723d48139ae7985976708eeb9091a760d935681cced6b",
@@ -1099,14 +1102,14 @@
     },
     {
       "name": "@jarenjs/josl",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/josl",
-      "filename": "jarenjs-josl-0.264.0.tgz",
-      "sha256": "b3b01f7e87727811e602670048af5288126a503a84fa2b475feb4b9392c39296",
-      "integrity": "sha512-J/711xqmh8D8Q+1Vm7Tc6evUhRr5qRfnUXVAsFobWyYqqIpcZKm9QWYVgFBk3jW7o+b/int8nkcY17X1Zsbq+w==",
+      "filename": "jarenjs-josl-0.266.0.tgz",
+      "sha256": "09ba35b59e045f2dffb7cb9f388c9df5bc099418dcd4f24b16ee5789e6e94aba",
+      "integrity": "sha512-QQpBJEz3is8bQXwaPNYAeACVibfreSp2eRzblLkP2HtGglQmsXTKDqrjIQeNcHqaFR192rGoY7LHgp4zvgKoCQ==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0"
+          "@jarenjs/core": "0.266.0"
         }
       },
       "files": {
@@ -1142,7 +1145,7 @@
         "dist/types/values.d.ts": "17b5bc89a7478fd41e78b845bbbcccedacc16db919bfae9430fb9ab674a69e53",
         "dist/types/write.d.ts": "dbfd98aed21d87d2ea9e93227421234eb1ac5bc472264a8712a01ff6db39b4c4",
         "docs/ICAL.md": "d19a3ff20fad8312a28aac5967c4e22a75588c67d35a9ce45ab1ef6d3751b700",
-        "package.json": "d86ba82f958d932570ffa5929e5571c4f22260ecf1d0d07f1431e6234c7d8b0e",
+        "package.json": "9b2cecd6198d5de7e9588f9146eb326646643ed6b85a9e17d24cb8a10ff5b38c",
         "schemas/jaren-josl-data.schema.json": "95c19c6733c032ab6bd1800664499f887b28b44c7416f8663e694a2a80c79ab3",
         "schemas/jaren-josl-ical.schema.json": "d570e3f50a99bd5ece7318b27f12bb42b390571ed8cc4750c21effba5d6a4b57",
         "src/cst.js": "4ea3baf889b055105139861e37415131f27bbd05d7ae73518be7d0727ceee941",
@@ -1178,14 +1181,14 @@
     },
     {
       "name": "@jarenjs/json",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/json",
-      "filename": "jarenjs-json-0.264.0.tgz",
-      "sha256": "45b517c240972d6d435bc99845293b5e3304023df069793db9e6bdc0575b3890",
-      "integrity": "sha512-hDisw0iV6driLHJgn8SayKHL9YP9EGh1q9SIfngDVRYkCwjqhS5nVcpcDcdFHjuTB76ypTC4599T2jQCE1dICg==",
+      "filename": "jarenjs-json-0.266.0.tgz",
+      "sha256": "5fad21a843b808a54c1c899c237f28277254e2fad9bcbb1c092fbf3edb9fdc02",
+      "integrity": "sha512-xYC0wKohVLT0qDcrnqNv+22YW++1tg4FDuiU75yrYlwN1AuHRrfUtsrvKVnuagV/G2wX75CY2e3pdc0vtSXIlg==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0"
+          "@jarenjs/core": "0.266.0"
         }
       },
       "files": {
@@ -1252,7 +1255,7 @@
         "docs/JTLT-FORMAT.md": "6ae231c464f3448d2fa275b10df279bf9eb475f1b49836eebddda070b0d22a22",
         "docs/QUERY-FORMAT.md": "c35b198d951b64ca78b2f2b38428834b082546bfc09192d88d9b694489b6f751",
         "docs/XQUERY-FRONTEND.md": "fe33f126ca911ecab494eb434a623033b3679809e6d5365d39093106fb0a8b28",
-        "package.json": "f2c05dd930db370553c214ff073ce9aa6d845276a4807207fdfb934d63340e9d",
+        "package.json": "b18cc951fa0dbc7f58a5753b474f1b4efdd06c2a4b8b9646c7f195c9c1636f47",
         "schemas/geojson.draft-07.schema.json": "0aaa3b491640b1164e7164e2a1969375cfd23d60cf9037463959fc2fad63842d",
         "schemas/geojson.jaren.schema.json": "d8b56e9a37d80a5a64577553005284372ca8543d1c530b2187019da59d38aaee",
         "schemas/geojson.schema.json": "931a73bb9dfc20da803b725fc52896f53ceafb68019e117fd9042432c17a8fcf",
@@ -1324,20 +1327,20 @@
     },
     {
       "name": "@jarenjs/linq",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/linq",
-      "filename": "jarenjs-linq-0.264.0.tgz",
-      "sha256": "8ba38ad55f65c39a56ee1e07fc552788086857d6c3537bf872cb5ac79d91827d",
-      "integrity": "sha512-Ce4XmXtD29vjvrQt1wJ6IQDZzmFzI4szv09lcEGb+sfxmViaaNDi4m8fjjc7py9Eh6+J08vX8tWWclPBnPM+aA==",
+      "filename": "jarenjs-linq-0.266.0.tgz",
+      "sha256": "490dcbc423a399a60571fd22217537f8ab265a129206f6c4308a6d748bfb2444",
+      "integrity": "sha512-wcHU5+jgZHTcA/4GeKQrUdnpcjru0BMgi2OFVsexkins8J2TxhyWZREoHYMJFJm/GX0fJm2x1jp6bX78yFNC/Q==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0"
         },
         "peerDependencies": {
-          "@jarenjs/db": "0.264.0",
-          "@jarenjs/formats": "0.264.0",
-          "@jarenjs/validate": "0.264.0"
+          "@jarenjs/db": "0.266.0",
+          "@jarenjs/formats": "0.266.0",
+          "@jarenjs/validate": "0.266.0"
         }
       },
       "files": {
@@ -1346,20 +1349,20 @@
         "docs/APP-PEN.md": "73e2cf38a6dbf29d9bcbd9c1d647b3170b80c62ddd1f7f71e04bf52cb1dc1337",
         "docs/CHARTS-PEN.md": "f262e116dec7bfd0f8bec50f9a5fbd310da14021cf993b3cec1e712e5996e420",
         "docs/CONTRACT-PEN.md": "1d881e7ebec17d17eb913e55d402ec2b934f4787a82bd9615e3fb57dd41adbe1",
-        "docs/DB-CLIENT.md": "f600abad9aff3ff72b12fc088dde162ad27ca40e70d42c905d9feb6e21649d29",
+        "docs/DB-CLIENT.md": "2bc30f48ba69ab4beab7a574492f259eab5aa7473aa4a47224d5021c9c50f2e5",
         "docs/FLOW-PEN.md": "5459c979d8228eb7b1eb64d1d212f9005c1c6923e4af3c1cffdff6753f9c9747",
         "docs/FORMS-PEN.md": "84649b2d58467414753a20d3f4f4f743eabd68d4e6bf4baaa0ab26251cb4210f",
         "docs/FORMULA-PEN.md": "d5d618fc38a7e0171a5f0779636909c68172f4e3506656fd4446c9d8051edb9a",
         "docs/JSLT-PEN.md": "f29f20655ab68b0aad7107ecd004f7397a436c53aaf56f1d0a2121c0aa6de626",
         "docs/JTLT-PEN.md": "c11a224d23bfede719ce05093cdece2ec7cab58bfe373cc81fc0872c3fbcd96b",
-        "docs/LINQ-FORMAT.md": "5e559df39362d9ced5a2655a3997079217a867797f93555e5e87f0c107a8f107",
+        "docs/LINQ-FORMAT.md": "4210aa3acbaf3f3662836c6cdab196ee8d3e2be1672d9766cb81cd0f233dc740",
         "docs/MESSAGES-PEN.md": "bed3e6f45f486b5c074daff8fd06f209e9451021b39ad2b1c84a861def4e61e9",
         "docs/MIGRATION-PEN.md": "bcfce8c5e7b467550135a75e1a559c478d63c94bcb528a9c7f37efc113362e9c",
         "docs/MODEL-PEN.md": "c85dd073b4b515c60ac818c3f698ae778966a9f044cd8a66a2fc6a912b02d7ce",
         "docs/PROJECT-PEN.md": "2c7841e8cdd424c6c3c10afb1deffe4291c8a33dc4246c4351546f2507088194",
-        "docs/QUERY-PEN.md": "5b7262c904cbbd89983352da2b4e668f3451057542ec2ecbba858bf19675e605",
+        "docs/QUERY-PEN.md": "4f54fe164886a917e5dadcaedf7ff94d73b62a09d8c84704a35646d6cce9e5ac",
         "docs/SCHEMA-PEN.md": "be3692bdf17367a3cdc1703537536ef065297902e58ec02610110aa76c3a1f04",
-        "package.json": "7a423ee9124202f6b6dadf8bff15332f50b62536823260c2cb00cc24f3d23693",
+        "package.json": "05ee25c35f45b93eb3b350fb44bd8cf446026571b565922b914494375f002bc1",
         "src/app/action.js": "e756939b7d048a605ed31fbcdc93f73259b7be6919d265d80f7eed3876698793",
         "src/app/await.js": "0254fe989cd21dfa139af72d89d3e1a8d0d78e1aa82efe336e432e178227e3b8",
         "src/app/capture.js": "d880076224dec75be3b2d5ffa6d8686c8cc59efbd47bccbfadb4a9bc6ec9a618",
@@ -1459,14 +1462,14 @@
     },
     {
       "name": "@jarenjs/locales",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/locales",
-      "filename": "jarenjs-locales-0.264.0.tgz",
-      "sha256": "ef66456046f7f3ddd76e71bcd7b9a74ddc3255e771b3b179176fb4ccf24032b4",
-      "integrity": "sha512-fq7iX2iVQv5ZB+dysRWdHEURpIkCLr8nzpylk64RkYnSF3QvpN415AP9hT/sS3Ab3EUpfkbWeBSSShV6aGxOow==",
+      "filename": "jarenjs-locales-0.266.0.tgz",
+      "sha256": "cc4ab4a9f699720487ccf2d6ebce2c35784a6c83541dbcafef33843eb9ea0318",
+      "integrity": "sha512-dYP06yuNP0P9djHDwVgK0prrhdl6tC46C+E16eMEtmXkK/CN3v09lUIzG6uufkdL6Hpu/nbtMPVTxBR5aApTzg==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0"
+          "@jarenjs/core": "0.266.0"
         }
       },
       "files": {
@@ -1496,7 +1499,7 @@
         "dist/types/tr.d.ts": "68e7c99d9e5f96e256dd89061a4f8005bb12537047944dcd5620cc6bb8ffb0b0",
         "dist/types/ur.d.ts": "a5c88de1c3ce2577fe03910c441034eef25cc74964c3b7b07c800a6a4c7adedf",
         "dist/types/zh-tw.d.ts": "30d8d4c3bba42e8371a2f848c30af28b760906023238fff572466ff44d5e0fa3",
-        "package.json": "72c54fd4eabb5b572d26adce7699caa454374fa832371ecc0e1b2f2e71db267b",
+        "package.json": "83948f7c147fa2d3675f8fe48fd4883ff4304cb5a1b12f45e823bb39b01afda3",
         "src/ar.js": "044fb2ded5de408533b67d906a73cec70e64ea5f141f5983de17f70b7042a4f3",
         "src/bn.js": "e79041fbc962182608dfe5700322e14028c49ce24276f4348b055ace5296ed9b",
         "src/dates.js": "d53169e492578db2779ac9605aa8ac4c4facc9be587ad30d2361663e0b0df42c",
@@ -1525,15 +1528,15 @@
     },
     {
       "name": "@jarenjs/md",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/md",
-      "filename": "jarenjs-md-0.264.0.tgz",
-      "sha256": "5b14bfdaa5d29f29bb2311dacc36d707a6af3b9edfe1aa005e06873fcab090ac",
-      "integrity": "sha512-FShpvDsYRCP5qyAvnLU9YdwkK9/efBfTILEaW7ptbVXJUy14zhSJCqpt38NOmTNzUU4sz/FeZgveAMc5WlWdGQ==",
+      "filename": "jarenjs-md-0.266.0.tgz",
+      "sha256": "d351c5e93b6cb0a390eebda6bf368d5e3b07639d0b6db1a4d8a2c47730f0f366",
+      "integrity": "sha512-Bw114hqED9WXasPPDoQYir+QIexIWWYFU/utRGxYBPT3w6lbQUh/SqdQ/H1LAyMWaH4tmxEbMrvVqReHtcIKjQ==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0"
         }
       },
       "files": {
@@ -1564,7 +1567,7 @@
         "docs/LOADER.md": "cb55bd58ecfb39f6614c12b4d7762cc6bc5a34677b26d45d214538bc7888d887",
         "docs/MD-FORMAT.md": "5f7c49da1263855be16bfd948d54d26dd1be1667bef14fad8b75d53132c168e4",
         "docs/PLUGINS.md": "4aeb77dc641cfaaf362eea5a2401338bde2798bf638133c0d104d3402f399324",
-        "package.json": "7c3780b38b844cf960a03417a514a411a28c1b02f8a3494186e1dd25acf5d972",
+        "package.json": "a98d81b61f0e440dc5cac29a5a2e85a7f13dbc782c3f252d3c8c8bd3cce02c68",
         "schemas/jaren-md-ast.schema.json": "58330c6cccef7909d2be5be9b197c7ce5515dee600516e004889c9991eb50a91",
         "src/ast.js": "26b3ee53244d2815a021887985162a49f298a2561bc7165eb81b9e469319b5d7",
         "src/bake.js": "a82779abcb6283d3ed97172f6c22cfabd7771be082203ef1b6fa3a47f0936679",
@@ -1594,15 +1597,15 @@
     },
     {
       "name": "@jarenjs/mermaid",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/mermaid",
-      "filename": "jarenjs-mermaid-0.264.0.tgz",
-      "sha256": "2ed6dfbd09992dfd8cd4662bc7f2be6505b9c78aef7c29b679927c9612e49e48",
-      "integrity": "sha512-R8fVyyCMFrAZX7OnptySn7fxakSgDM3OEi1x7i7CJIs/Fe8NmODFV5HUrJRuDJ9VaPQye3PJKIl0mGvW+MR0DQ==",
+      "filename": "jarenjs-mermaid-0.266.0.tgz",
+      "sha256": "bb662284d254d90b353ad9f348513e3bfdb30143d452075a8bc49accff309fb2",
+      "integrity": "sha512-X4xAqKNMmEfwhGAp/rDQNOhiOCV4oDZ+xFxPhWVEVBggxwzIVn/Ti7kDSA7xbEBqqxEDEOBNDR7FkEnGPUZE1A==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0"
         }
       },
       "files": {
@@ -1647,7 +1650,7 @@
         "dist/types/tooltips.d.ts": "7c70e5c1280f529797c85bc193aebe9944dc7c3f61fdc54467dc474dbc993a65",
         "dist/types/utils.d.ts": "02e0ed4f3a735da189bb00d8de18ec5753922acd38316c9cae1ae308a45ca581",
         "docs/MERMAID-FORMAT.md": "82be19e7e6d35e4d689c36a55cc2ffa9e57ea7efc2444ba2b4ccab8448b3775d",
-        "package.json": "476cb189b05e231e5798582b55517f2c6447d7b00d2cac33a2c23bd998d5523f",
+        "package.json": "2083ddea30d5aa6a3830e556eb6c0cd0e80f9a37e88f2b4bd5664d5880b7b488",
         "schemas/jaren-mermaid-ast.schema.json": "ec5fb71aa9f847beeb72a9489e08d7d52f2bdec7ef8d2662e2aed24cd8646fe6",
         "schemas/jaren-workflow.schema.json": "f5c7abe6a1ad9e63494c8e83c55f592cffb5b3a1a784f29b33a350421739a730",
         "src/ast.js": "c439eec4f28908e3f60df931df96dbef2108db8a324f8081efa81d8fe2860468",
@@ -1700,21 +1703,21 @@
     },
     {
       "name": "@jarenjs/play",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/play",
-      "filename": "jarenjs-play-0.264.0.tgz",
-      "sha256": "a30e0a14c7dc7d88c7a148c6f40e5de3abb9819dc81220acf845650675e04c81",
-      "integrity": "sha512-vR0gxRUcD/Ga4RaIB4XEDi3LDKgl+3AqMa9H5GVOn+f3+izsX6UTMzI5XuKPBEAIFN0w8YYrt2rFzOlRQ9DY5w==",
+      "filename": "jarenjs-play-0.266.0.tgz",
+      "sha256": "7a7f7b193e711c57eecb8a3dd6e8b5e6164797fd8745c6181388e45a200fe47f",
+      "integrity": "sha512-2lAtRM5LPsbW3NrLlpvykM1cUZ5OfNRcGGr27w5Zwn3UjabV2Oz3LK29/oM5Xsz8AZyVfDHJ8dZrNm6s+r+1Bw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/contract": "0.264.0",
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/emit": "0.264.0",
-          "@jarenjs/josl": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/linq": "0.264.0",
-          "@jarenjs/locales": "0.264.0",
-          "@jarenjs/validate": "0.264.0"
+          "@jarenjs/contract": "0.266.0",
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/emit": "0.266.0",
+          "@jarenjs/josl": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/linq": "0.266.0",
+          "@jarenjs/locales": "0.266.0",
+          "@jarenjs/validate": "0.266.0"
         }
       },
       "files": {
@@ -1736,7 +1739,7 @@
         "dist/types/kernels.d.ts": "2aef2b6fee47f22e4f63305676e6780cacc74e804385199521affdf4a878866e",
         "dist/types/messages.d.ts": "55c0efb5f526f2d1f67ac3cba556b4a80fa1914ca94d9058170e1c9177d3835e",
         "docs/PLAY-FORMAT.md": "2fffd8ebebd7313433faec692f539bbfa62579286e60eefc40b6ea8a622afbbb",
-        "package.json": "39b7e4fecf764df7381d57bc7e5523a83be805a64ba00d021936dfd280ebf87a",
+        "package.json": "40634f627a86d1bf47e71825f6eb07fd168bb791f459f40a5468b95b44703c8e",
         "src/chain.js": "2e93f6f00f8c1b8d9cae0488b325a7399f0eec908b44e100b1848d3e23dfe545",
         "src/component/index.js": "3c6ad4a3bb5b4fb41e5ce8bdf9469aec4ac4a504eb9e5d628f6265aa275f4697",
         "src/component/view.js": "b43f76fbbbb5814a5db970b9fb30f9503f53e8563df047c21825153437909035",
@@ -1758,15 +1761,15 @@
     },
     {
       "name": "@jarenjs/refs",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/refs",
-      "filename": "jarenjs-refs-0.264.0.tgz",
-      "sha256": "7c3e3b0851df1442b2929ed05aace23b79ece307a9565aef4e98d48086fbcb2b",
-      "integrity": "sha512-QVfPMBvOL3QZolvwpJQbIIhfQA4yCrLEo4MVHD/od5ohX2DYy6liLTXgOP1D69ods+Vefwu62+/fsHWHUklYaA==",
+      "filename": "jarenjs-refs-0.266.0.tgz",
+      "sha256": "eb24f02bccfb131f055ca434399251c585480532bde853959f80bf09623e8e7f",
+      "integrity": "sha512-zGCQzWoKq9jEyYbrJV3Du4A4z+mT4l3IDWI1SzPqUwr6QUivVcneYqCi5BhgYOqrZP36LqQaBZGr+FRe9CRy5w==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0"
         }
       },
       "files": {
@@ -1779,7 +1782,7 @@
         "dist/types/json-schema-2019-09/index.import.no-lint.d.ts": "a000066b387e4a016a1c8b7de3aa6e819538daf1d5fb19deb2ab1b71046140b3",
         "dist/types/json-schema-2020-12/index.d.ts": "a2d868d0c76629eef3327d3e6d4267f68f14b7ba1dd6dcf50ab304c933b6c5e0",
         "dist/types/json-schema-2020-12/index.import.no-lint.d.ts": "61f13b35b32db92dcedc2c1ff427d10b19e477e0a6a9aa258bb023b42f0465d3",
-        "package.json": "c565069113d04e859a20c1667bf4e06901227b0950b86e28ca7b5d3ea054052f",
+        "package.json": "f94981c395bb01e27455fc178021bf0012599bb4d570b063ae466d312d7962ec",
         "src/data.json": "d24ab8a97c18b3f5afdde7d7024a0e0ac1df0614a16a41cb88f81379edcc2db3",
         "src/index.import.no-lint.js": "80ec60a37736faa820f420fae790159a52c8133af70ca3894bbfe45b237cf598",
         "src/index.js": "579bd1510ef1164292bd054318a7542910a8a93db7c5272e070a736bedeacefb",
@@ -1813,17 +1816,17 @@
     },
     {
       "name": "@jarenjs/rules",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/rules",
-      "filename": "jarenjs-rules-0.264.0.tgz",
-      "sha256": "1b338a7fc79d332ed1aec8114d0187b0236304b46ef4ca6b6444202e3f57e4bb",
-      "integrity": "sha512-D8X88ChP4Hc3Dclk3LciEULdDGoZlWoDKLZ3UaVCMraapuCSFM8DjvO1mCJhtX5150t3Lxea5jFx73pICxB7Pw==",
+      "filename": "jarenjs-rules-0.266.0.tgz",
+      "sha256": "4aab59a1b7e3effb16e3be7bf6094c74da78fce0a82e004d3cc06745faab2d65",
+      "integrity": "sha512-6/7ivH/y6cGz0FsDk5cNW8uOxfeDiuuEUbbfUsvFIeJqBiAWEb33qtiQ2hcvH8WtV6ELWrKKVpYMXoJQZpKtHw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/view": "0.264.0",
-          "@jarenjs/app": "0.264.0",
-          "@jarenjs/forms": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/view": "0.266.0",
+          "@jarenjs/app": "0.266.0",
+          "@jarenjs/forms": "0.266.0"
         }
       },
       "files": {
@@ -1832,7 +1835,7 @@
         "dist/types/component/index.d.ts": "0021e8c462ede4a5255e37da76d9a523b5c222da7723585ef1d6e0b96c91cf64",
         "dist/types/index.d.ts": "d0ebf1002a58887bcb9fc64e325ae587f400129f528d9d705d1906b428716a0f",
         "dist/types/messages.d.ts": "e412b30a415605e17ab92513dff9bf43b4643acf45aa82dbeaea5391cd383473",
-        "package.json": "6a45f0639878f17dc03d9310eb12d1f9f893e8bf42e55c2d4305c09c4d704009",
+        "package.json": "742ba17758f31cc1ee27fc7685210c1171746d20a1363ace14a248167334ac7d",
         "src/component/index.js": "c51cfcff505c3ed3c3c71be2589895a63e28aff8e9cb6a462460e48eccb5ac4c",
         "src/index.js": "6248716c2e7deae975db653a862a51b78f6b4545901ec4a4cbb1b9549cd3f2b4",
         "src/messages.js": "a0193b8e3caffb537fa3817f899c0f08f91abf0c8f6a7644da90a261e1c2b548",
@@ -1841,25 +1844,25 @@
     },
     {
       "name": "@jarenjs/studio",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "components/studio",
-      "filename": "jarenjs-studio-0.264.0.tgz",
-      "sha256": "a5c39209195b8b3f1db0251326370892ba8b45f9e1fb81423beaaf5782cc3c14",
-      "integrity": "sha512-cS7y2KkikyzNimriSzBMDDC1u/IYdLdwYLFhitM6wCfSebrreKlh3S59UauzrDjznyR1sPtgSIZCMZyeB+E8pw==",
+      "filename": "jarenjs-studio-0.266.0.tgz",
+      "sha256": "ccb922872aad9c53ef8410f3da820cbf8d6f0e8ebbceb8daff0c136cc402ffe5",
+      "integrity": "sha512-fKl099MlD0U7qpAawaQxFwLs2bxJqALeSt/TJrI1EdPMDdxHZbJlDornH3HPgEgE8R9dPVVcKDWPOrS2q1z3+Q==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/validate": "0.264.0",
-          "@jarenjs/json": "0.264.0",
-          "@jarenjs/app": "0.264.0",
-          "@jarenjs/flow": "0.264.0",
-          "@jarenjs/db": "0.264.0",
-          "@jarenjs/contract": "0.264.0",
-          "@jarenjs/view": "0.264.0",
-          "@jarenjs/forms": "0.264.0",
-          "@jarenjs/formats": "0.264.0",
-          "@jarenjs/charts": "0.264.0",
-          "@jarenjs/mermaid": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/validate": "0.266.0",
+          "@jarenjs/json": "0.266.0",
+          "@jarenjs/app": "0.266.0",
+          "@jarenjs/flow": "0.266.0",
+          "@jarenjs/db": "0.266.0",
+          "@jarenjs/contract": "0.266.0",
+          "@jarenjs/view": "0.266.0",
+          "@jarenjs/forms": "0.266.0",
+          "@jarenjs/formats": "0.266.0",
+          "@jarenjs/charts": "0.266.0",
+          "@jarenjs/mermaid": "0.266.0"
         }
       },
       "files": {
@@ -1921,7 +1924,7 @@
         "dist/types/validate.d.ts": "ec95877dea41b737f5f9c8e42efc6a1f3cecac4c9d2bc9000e6484d7479a5f9e",
         "docs/EDITORS.md": "9eea1d86025af2eaf6778adac6070a1353a21f8d2e5e506ec1e5cce00b6454c5",
         "docs/PROJECT-FORMAT.md": "a28b528bc62da7f70844491d0a913e02a4344ec54e7491ee7a94a6fd688bad23",
-        "package.json": "b026c0201aaf6ac09ae893015273e445df94926d3694f21eb5a41e6213a361f6",
+        "package.json": "0e4b01417f6144a11981a97c36cc05fb30023665377c6124c861f2ccdabb29bc",
         "schemas/jaren-project.draft-07.schema.json": "c0ac564eb028efac3b91b5da2a0579b2993ad01c50f072cc88bc220f441983cc",
         "schemas/jaren-project.schema.json": "0ad2b7e5f36757243063d26df2aeb5411a64bbea47310ba2b044b9fb3dd3e78e",
         "src/assemble.js": "a307248ddbe18a8cf2ed4f098b92b01ce03c9f843c98acffcee95f13b0e95736",
@@ -1986,15 +1989,15 @@
     },
     {
       "name": "@jarenjs/validate",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/validate",
-      "filename": "jarenjs-validate-0.264.0.tgz",
-      "sha256": "59262d0a7d21cccb61b6bba008c44a73c574517b50199d526cb1bff94d736988",
-      "integrity": "sha512-eQadsVoMn/8iKxgTzyVE+xlCzd+ynom0kGxtBcHMQfI+cN6dqu4MNSrOxueG38RCzkNvoIw0+O/As3nvP+CATg==",
+      "filename": "jarenjs-validate-0.266.0.tgz",
+      "sha256": "b3a856b455a102c5ec06ef9122befe23f92a1113c70d56353645cd1b270dca14",
+      "integrity": "sha512-Grm0o8TnnPFRH1+BRAq2A/9gXdfU/seSqYv2GrrDezDY8R6ev/saYGO6aU8K/AHXJicxBLrLHAjSRu7p8yNPxg==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0",
-          "@jarenjs/json": "0.264.0"
+          "@jarenjs/core": "0.266.0",
+          "@jarenjs/json": "0.266.0"
         }
       },
       "files": {
@@ -2037,7 +2040,7 @@
         "dist/types/unevaluated.d.ts": "962286b6f878515b3e4d0f5dcc23a262bfa19f1b77fa9ebeeac00db75d938476",
         "dist/types/validator-state.d.ts": "f7ecf965e85c61c9430015cba8011d8d25b2223dbb73c0076e6b58fdca16dbab",
         "docs/ERROR-MESSAGES.md": "59aa61155da6cbf40b603734ba866dbbd20a2634642e12116972b6f43abbc019",
-        "package.json": "057f0169cda96d575928d85852b270a703c80eb356ba30dcaa07590c70274427",
+        "package.json": "9217e88dbadd13b09039a48b1e409d85bd66e7f342f58589620194bcb064c629",
         "src/array.js": "d68f7a804a4adf9073f4873c8cfe5f2bcbc675dbd635f54163dc0b3b132c893f",
         "src/bigint.js": "d5f70059501977d551f458e4ca089200b2885637bf636b3c52a763f05bdbb2f7",
         "src/combine.js": "fed0e72c1fa3b0167c236e1483d9eb0477a348fb674f8abede65ce13dac6832d",
@@ -2077,14 +2080,14 @@
     },
     {
       "name": "@jarenjs/view",
-      "version": "0.264.0",
+      "version": "0.266.0",
       "directory": "packages/view",
-      "filename": "jarenjs-view-0.264.0.tgz",
-      "sha256": "65210ae9c8169ff5d6029388712df9cd48f1b34a4e05fcd53b375be7b2c6f91b",
-      "integrity": "sha512-J+WFOxPGE74CZPtqnhbdZb7f1PQD+ywmoXM4X2ZAi72DqWRWCM1Qd0QrxjIwA5YbJv4y9xXA3DMPxBthMLgwqg==",
+      "filename": "jarenjs-view-0.266.0.tgz",
+      "sha256": "cd07f6e4f30dd2799edd08ed33ff59f7609ea78b9729fe5964acb870df37be8b",
+      "integrity": "sha512-/wJYf/q7rbOYO+eXW5USoxFJQUUUe2Lxm3wintMiEy3D6ve/JO5rJIBnJJ9J6IZ9cNCK0j0tNwDh77xHyopTiw==",
       "edges": {
         "dependencies": {
-          "@jarenjs/core": "0.264.0"
+          "@jarenjs/core": "0.266.0"
         }
       },
       "files": {
@@ -2106,7 +2109,7 @@
         "dist/types/safe.d.ts": "39a4feef302bfa61b2bdad7d290e56181b6929dfb25db63e14cbe8b16611ea53",
         "dist/types/vnode.d.ts": "3d6b1a3a5194ca83073c50dec8aa7b4f7fddd6f23af241ee2c40b8cfcb840ea8",
         "docs/VIEW-FORMAT.md": "4bfbec3554e97e8682601cb1a3805523394a957d930ff6f410378c64a6bd870c",
-        "package.json": "57956d87ccd1e45a6f7bca46ea095c4c0f2ca9e7431e3212e965cd4e0607646b",
+        "package.json": "5659609df2e6d3f410d56913fb9a0ad931b12601f9b56018c4a4e4132baf6bdf",
         "schemas/jaren-vnode-safe.schema.json": "065807c8c1fb41f9446bc5f8ffcb8d700afa23267ef1a704ba0399edacdbcf70",
         "schemas/jaren-vnode.schema.json": "65bd4ee1cf87e7bcf0921388cd995444e76747e5841d849d327b2cd0f7c5503c",
         "src/dom.js": "c7a4c940c846685e84da4f6245aa5bd030716564f68a07d601feab41bb38a79e",
