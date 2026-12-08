@@ -121,9 +121,17 @@ describe('the desktop state in the kernel', () => {
     // 'two' is on its way on revision 1, 'three' waits behind it, 'layout' is on its way on revision 0
     kernel.leaveState();
     assert.deepEqual(sent, [[
-      { key: 'prefs', value: { theme: 'three' }, ifRevision: 2 },
       { key: 'layout', value: { cols: 2 }, ifRevision: 0 },
-    ]], 'the newest value on the revision the save on its way makes, and the save on its way again');
+      { key: 'prefs', value: { theme: 'three' }, ifRevision: 1 },
+      { key: 'prefs', value: { theme: 'three' }, ifRevision: 2 },
+    ]], 'the save on its way again, and the newest value behind one on the revision it started from and on the one it makes');
+    // whichever lands first, the newest value is what stays (compare-and-set refuses the copies that came too late)
+    for (const order of [['first', 'r', 'r+1'], ['r', 'first', 'r+1'], ['r', 'r+1', 'first'], ['first', 'r+1', 'r'], ['r+1', 'r', 'first']]) {
+      const server = memoryStore([{ scope: 'person', key: 'prefs', value: { theme: 'one' }, revision: 1 }]);
+      const copy = { first: [{ theme: 'two' }, 1], r: [{ theme: 'three' }, 1], 'r+1': [{ theme: 'three' }, 2] } as const;
+      for (const name of order) await server.save({ scope: 'person', key: 'prefs', value: copy[name as keyof typeof copy][0] }, copy[name as keyof typeof copy][1] as number);
+      assert.deepEqual(server.documents()[0].value, { theme: 'three' }, order.join(' → '));
+    }
     assert.equal(kernel.stateStatus().saving, 3, 'still waiting for their answers: a page the browser keeps sends them again');
     // a store without saveNow: leaving starts the saves as flushState() does
     const plain = createKernel({ state: inner });

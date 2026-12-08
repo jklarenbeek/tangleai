@@ -645,10 +645,12 @@ cannot be loaded, or a change cannot be saved, the dock says so and offers to
 try again. Leaving the page hands a store with `saveNow` every unsaved change at
 once: the browser's storage writes them before the page goes, and a server's
 client sends them with requests the browser keeps after the page
-(`contractStore(client, { send })`, a `fetch` with `keepalive: true`). A newer
-value behind a save still on its way goes on the revision that save makes: kept
-when that save arrived, refused as moved when the page took it with it. A store
-without `saveNow` only starts the saves, which the page may take with it.
+(`contractStore(client, { send })`, a `fetch` with `keepalive: true`). A save
+still on its way is sent again, and the newer value behind it goes on both the
+revision that save started from and the one it makes, so it is kept whether that
+save lands first, later or never (save the one order in which the second copy
+lands, then that save, then the first). A store without `saveNow` only starts
+the saves, which the page may take with it.
 
 A host keeps its own preferences there too, so they follow the person:
 `kernel.setState('preferences', { scheme: 'dark' })`, `kernel.state('preferences')`,

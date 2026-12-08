@@ -1363,22 +1363,23 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     reloadState(): Promise<void> { return activeStore ? loadState(activeStore) : Promise.resolve(); },
 
     /**
-     * The page is going: a store that can send without waiting (`saveNow`) gets every unsaved change at once. That
-     * includes the newest value of a document whose save is still on its way, sent on the revision that save will
-     * make, and a save on its way is sent again, since the page may take its request with it. A copy that arrives
-     * twice is refused as moved, so nothing is stored twice. Without `saveNow`, as `flushState()`.
+     * The page is going: a store that can send without waiting (`saveNow`) gets every unsaved change at once, each
+     * compare-and-set. A save still on its way is sent again (the page may take its request with it). The newest value
+     * behind it is sent twice: on the revision that save started from, kept if that save never lands or lands after it,
+     * and on the revision that save makes, kept if it landed first. Without `saveNow`, as `flushState()`.
      */
     leaveState(): void {
       const store = activeStore;
       if (!store?.saveNow || stateStatus !== 'ready') { for (const id of [...queue.keys()]) flushKey(id); return; }
-      const saves = new Map<string, { scope: StateScope, key: string, value: unknown, ifRevision: number }>();
-      for (const [id, sent] of inflight) saves.set(id, sent);
+      const saves: { scope: StateScope, key: string, value: unknown, ifRevision: number }[] = [];
+      for (const [id, sent] of inflight) if (!queue.has(id) || queue.get(id)!.refused) saves.push(sent);
       for (const [id, q] of queue) {
         if (q.refused) continue;
-        const sent = inflight.get(id);
-        saves.set(id, { scope: q.scope, key: q.key, value: q.value, ifRevision: sent ? sent.ifRevision + 1 : cache.get(id)?.revision ?? 0 });
+        const sent = inflight.get(id), document = { scope: q.scope, key: q.key, value: q.value };
+        if (sent) saves.push({ ...document, ifRevision: sent.ifRevision }, { ...document, ifRevision: sent.ifRevision + 1 });
+        else saves.push({ ...document, ifRevision: cache.get(id)?.revision ?? 0 });
       }
-      if (saves.size) store.saveNow([...saves.values()].map(save => ({ ...save, value: cloneJson(save.value) })));
+      if (saves.length) store.saveNow(saves.map(save => ({ ...save, value: cloneJson(save.value) })));
     },
 
     /** Resolves when every change made so far is saved (or has failed). */

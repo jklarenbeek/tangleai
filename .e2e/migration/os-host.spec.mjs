@@ -21,6 +21,8 @@ let server, origin, minified;
 const repository = memoryStateRepository();
 const stateHandlers = serveDesktopState(repository, () => ({ person: 'ann', application: 'acme' }));
 let stateDown = false;
+// saves the server received, and how long it holds the next one before it answers (a slow connection)
+let savesSeen = 0, holdNextSave = 0;
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async () => {
@@ -44,6 +46,11 @@ test.beforeAll(async () => {
       request.on('data', chunk => { body += chunk; });
       request.on('end', async () => {
         if (stateDown) { response.writeHead(503); response.end(); return; }
+        if (route === '/state/state.save') {
+          savesSeen++;
+          const hold = holdNextSave; holdNextSave = 0;
+          if (hold) await new Promise(resolve => setTimeout(resolve, hold));
+        }
         const answer = await stateHandlers[route.slice('/state/'.length)]?.(JSON.parse(body || '{}'));
         response.writeHead(answer ? 200 : 404, { 'content-type': 'application/json' }); response.end(JSON.stringify(answer ?? {}));
       });
@@ -955,6 +962,27 @@ test("with a server, the person's dock follows them to another browser, and a ch
   await page.locator('.tos-dock-state').click();
   await expect(page.locator('.tos-dock-state')).toHaveCount(0);
   expect(repository.rows()[0].value.hidden).toEqual(['screen-1']);
+});
+
+test('a change made while the one before it is still on its way reaches the server when the page goes', async ({ page }) => {
+  await host(page, 'modules=3&dock=1&state=server', { width: 1280, height: 800 });
+  await page.waitForFunction(() => window.harness.kernel.stateStatus().status === 'ready');
+  const hidden = () => repository.rows().find(r => r.key === 'dock')?.value.hidden;
+  // the first save reaches the server, which takes its time to answer; the second change waits behind it
+  const seen = savesSeen;
+  holdNextSave = 1500;
+  await page.evaluate(() => { const { kernel } = window.harness; kernel.setDock({ ...kernel.dockView().layout, hidden: ['screen-3'] }); });
+  await expect.poll(() => savesSeen).toBeGreaterThan(seen);
+  await page.evaluate(() => { const { kernel } = window.harness; kernel.setDock({ ...kernel.dockView().layout, hidden: ['screen-2'] }); });
+  expect(await page.evaluate(() => window.harness.kernel.stateStatus().saving)).toBe(2);
+  // the person leaves before the first answer: the page goes, and the newer arrangement is what the server keeps
+  await page.goto(`${origin}/?modules=3&dock=1&state=server`);
+  await expect.poll(hidden, { timeout: 5000 }).toEqual(['screen-2']);
+  await page.waitForTimeout(1600);
+  expect(hidden(), 'the first save, answered after the page went, did not overwrite it').toEqual(['screen-2']);
+  await page.reload();
+  await page.waitForFunction(() => window.harness.kernel.stateStatus().status === 'ready');
+  expect(await tiles(page)).not.toContain('screen-2');
 });
 
 // ── Files ─────────────────────────────────────────────────────────────────

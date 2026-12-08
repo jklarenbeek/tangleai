@@ -107,7 +107,9 @@ const httpClient = { invoke: async (op: string, input: unknown) => {
   if (!response.ok) throw new Error(`state ${op}: ${response.status}`);
   return { ok: true, value: await response.json() };
 } };
-const state = serverState ? contractStore(httpClient) : withDock ? webStorageStore(sessionStorage) : undefined;
+// as the page goes, a save is a request the browser finishes after it (keepalive)
+const sendKept = (op: string, input: unknown) => { void fetch(`/state/${op}`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }); };
+const state = serverState ? contractStore(httpClient, { send: sendKept }) : withDock ? webStorageStore(sessionStorage) : undefined;
 // the kernel's job queue is the scripted one below once `?jobs=` sets it up (its decisions, Run again, call it)
 let fixtureJobs: JobQueue = unconfiguredJobQueue();
 const delegatingJobs = new Proxy({} as JobQueue, { get: (_t, op: string) => op === 'scopes' ? (fixtureJobs as any).scopes?.bind(fixtureJobs) : (input: unknown) => (fixtureJobs as any)[op](input) });

@@ -8,11 +8,15 @@ What the stores do with it:
 - `webStorageStore` writes each save before the page goes.
 - `contractStore(client, { send })` sends each one without waiting, through `send(op, input)`. Over HTTP, `send` is a `fetch` with `keepalive: true` to `<base>/state.save` with the JSON input, which the browser completes after the page is gone.
 
-The newer value goes on the revision its earlier save makes. It is kept when that save arrived. When the page took that save's request with it, both values are lost, as before. A save still on its way is sent again too; when it arrived, the second copy is refused as moved and nothing is stored twice. A page the browser keeps and shows again (`pageshow` with `persisted`) sends whatever is still waiting.
+A save still on its way is sent again, since the page may take its request with it. The newer value behind it is sent twice, each copy compare-and-set:
+- on the revision that earlier save started from: kept when that save never lands, or lands after it;
+- on the revision that save makes: kept when it landed first.
+
+Of the orders in which the three can land, one still loses the newer value: the second copy, then the earlier save, then the first copy. A copy that comes too late is refused as moved, and at most one extra revision stores the same value again. A page the browser keeps and shows again (`pageshow` with `persisted`) sends whatever is still waiting.
 
 The shell calls the new `kernel.leaveState()` on `pagehide` in place of `flushState()`. Without `saveNow`, `leaveState()` only starts the saves, as `flushState()` did.
 
-Together with the declared state refusals, a host's whole desktop is 502,397 bytes (155,181 gzip) and its first load 598,577 bytes (186,893 gzip), up from 501,206 (154,758) and 597,261 (186,434).
+Together with the declared state refusals, a host's whole desktop is 502,491 bytes (155,207 gzip) and its first load 598,671 bytes (186,927 gzip), up from 501,206 (154,758) and 597,261 (186,434).
 
 **What a host does:** a host whose desktop keeps its state on its server passes `send` to `contractStore`, for example:
 
