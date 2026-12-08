@@ -1,5 +1,27 @@
 # @tangleai/store
 
+## 0.95.1
+
+### Patch Changes
+
+- 6f018cb: Build on Jaren 0.266.0. On PostgreSQL an index member that is a number may now declare `doubleOrder`, so a page of one group ordered by that number reads the index instead of sorting; Tangle's outcome index does not declare it yet, because SQLite refuses the option on an integer member. A PostgreSQL connection that fails no longer names the server's address in its error. `graphVectorMigrationOptions` now says in its type that it sets no migration owner, so its options pass to a borrowed connection too. Nothing Tangle stores changes, and the desktop's size is unchanged (a host's whole desktop 501,206 bytes, 154,758 gzip; its first load 597,261 bytes, 186,434 gzip). **What a host does:** nothing. No text keys added, changed or removed.
+- 7957e70: The PostgreSQL leg's container asks for a password from 127.0.0.1 too (`POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256`). On the host's network the image would otherwise trust every local connection, so a test of a refused password would prove nothing. The release gate's browsers run offline, in a network namespace that holds only loopback, so 0.95.0's gate did not run the live AI tier's browser test, and a release gate makes no model call unless the operator decides one may. No text keys added, changed or removed.
+- @tangleai/config@0.95.1
+  - @tangleai/core@0.95.1
+  - @tangleai/documents@0.95.1
+  - @tangleai/evolve@0.95.1
+  - @tangleai/experiential@0.95.1
+  - @tangleai/forecast@0.95.1
+  - @tangleai/grounding@0.95.1
+  - @tangleai/hera@0.95.1
+  - @tangleai/lightrag@0.95.1
+  - @tangleai/mas@0.95.1
+  - @tangleai/memory@0.95.1
+  - @tangleai/outcomes@0.95.1
+  - @tangleai/research@0.95.1
+  - @tangleai/trace2skill@0.95.1
+  - @tangleai/trading@0.95.1
+
 ## 0.95.0
 
 ### Patch Changes
