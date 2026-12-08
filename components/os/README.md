@@ -652,14 +652,18 @@ host keeps it.
 
 **The server side** is `@tangleai/os/state-server`, with no database driver of
 its own. An application with a database (SQLite or PostgreSQL through
-`@jarenjs/db`, or anything that can compare and set a row) makes a table from
-`DESKTOP_STATE_MODEL`, implements a `StateRepository` (`list(owner)`,
-`swap(owner, document, ifRevision)`, in one transaction) and serves
-`tangle_os_state` with `serveDesktopState(repository, owner)`:
+`@jarenjs/db`) opens a store from `DESKTOP_STATE_MODEL` with its own driver and
+serves `tangle_os_state` with `serveDesktopState(dbStateRepository(store), owner)`.
+A save compares and sets in one transaction holding the store's writer lock,
+on SQLite and PostgreSQL alike. Any other storage implements a
+`StateRepository` (`list(owner)`, `swap(owner, document, ifRevision)`, compare
+and set in one step):
 
 ```ts
-import { serveDesktopState } from '@tangleai/os/state-server';
-const handlers = serveDesktopState(repository, (ctx) => ({ person: ctx.session.userId, application: ctx.session.tenantId }));
+import { openStore } from '@jarenjs/db';
+import { DESKTOP_STATE_MODEL, dbStateRepository, serveDesktopState } from '@tangleai/os/state-server';
+const store = await openStore(DESKTOP_STATE_MODEL, { driver });   // nodeDriver(), postgresDriver(pool), …
+const handlers = serveDesktopState(dbStateRepository(store), (ctx) => ({ person: ctx.session.userId, application: ctx.session.tenantId }));
 ```
 
 The owner always comes from the server's own session, never from the

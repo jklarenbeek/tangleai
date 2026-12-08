@@ -4,8 +4,9 @@
  * `tangle_os_state` (over HTTP to its desktop page, or from its framed page
  * over the port the desktop handed it) with {@link serveDesktopState}, over a
  * repository on its own storage: a table made from
- * {@link DESKTOP_STATE_MODEL} by `@jarenjs/db` (SQLite or PostgreSQL alike),
- * or any store that can compare and set one row.
+ * {@link DESKTOP_STATE_MODEL} by `@jarenjs/db` (SQLite or PostgreSQL alike;
+ * {@link dbStateRepository} is that repository over a store the application
+ * opened), or any store that can compare and set one row.
  *
  * Who owns a document is the server's to say, from its own session: a
  * person's documents (`scope: person`) belong to the signed-in person, the
@@ -32,7 +33,7 @@ export type StateRepository = {
 
 /**
  * The table the documents live in, as a `@jarenjs/db` model document: one
- * collection keyed by `<owner>\u0000<scope>\u0000<key>`, read by owner.
+ * collection keyed by `<owner>\u001f<scope>\u001f<key>` (the unit separator: PostgreSQL's text holds no NUL), read by owner.
  */
 export const DESKTOP_STATE_MODEL = {
   $model: '0.1',
@@ -57,7 +58,7 @@ export const DESKTOP_STATE_MODEL = {
 } as const;
 
 /** The row's id in {@link DESKTOP_STATE_MODEL}. */
-export const stateRowId = (owner: string, scope: StateScope, key: string) => `${owner}\u0000${scope}\u0000${key}`;
+export const stateRowId = (owner: string, scope: StateScope, key: string) => `${owner}\u001f${scope}\u001f${key}`;
 /** Whose a document is: the person's id for `person`, the application's (tenant's) for `application`. */
 export const ownerOf = (owner: StateOwner, scope: StateScope) => scope === 'person' ? `person:${owner.person}` : `application:${owner.application}`;
 
@@ -81,6 +82,53 @@ export function memoryStateRepository(now: () => string = () => new Date().toISO
       return { revision };
     },
     rows: () => [...rows.values()].map(r => structuredClone(r)),
+  };
+}
+
+/**
+ * The part of a `@jarenjs/db` store that {@link dbStateRepository} uses, by shape: nothing here imports the
+ * package. A store opened from {@link DESKTOP_STATE_MODEL}, on SQLite or PostgreSQL, has it.
+ */
+export type StateStore = {
+  collection(name: 'desktop_state'): { list(query: unknown): Promise<unknown[]> },
+  transaction<R>(body: (tx: { collection(name: 'desktop_state'): StateCollection }) => Promise<R>,
+    options?: { mode?: 'immediate', retry?: { attempts: number } }): Promise<R>,
+};
+type StoredRow = StateRow & { id: string };
+type StateCollection = {
+  get(key: string): Promise<unknown>,
+  put(row: StoredRow): Promise<unknown>,
+  delete(key: string): Promise<unknown>,
+};
+
+/**
+ * The repository on a `@jarenjs/db` store opened from {@link DESKTOP_STATE_MODEL}: SQLite or PostgreSQL alike,
+ * the host's driver and file or database. A save compares and sets in one transaction that holds the store's
+ * writer lock (SQLite's `BEGIN IMMEDIATE`, an advisory lock on PostgreSQL), so two saves from the same revision
+ * never both win; a busy store is tried again.
+ */
+export function dbStateRepository(store: StateStore, now: () => string = () => new Date().toISOString()): StateRepository {
+  const documentOf = (row: StoredRow): StateDocument => ({ scope: row.scope, key: row.key, value: row.value, revision: row.revision });
+  const byOwner = (who: string) => ({ $for: { it: '$[*]' }, $where: { $eq: ['$it.owner', who] }, $orderby: [{ $key: '$it.id' }], $return: '$it' });
+  return {
+    async list(owner) {
+      const rows = store.collection('desktop_state');
+      const person = await rows.list(byOwner(ownerOf(owner, 'person'))) as StoredRow[];
+      const application = await rows.list(byOwner(ownerOf(owner, 'application'))) as StoredRow[];
+      return [...person, ...application].map(documentOf);
+    },
+    swap(owner, document, ifRevision) {
+      const who = ownerOf(owner, document.scope), id = stateRowId(who, document.scope, document.key);
+      return store.transaction(async (tx) => {
+        const rows = tx.collection('desktop_state');
+        const current = await rows.get(id) as StoredRow | undefined;
+        if ((current?.revision ?? 0) !== ifRevision) return { conflict: current ? documentOf(current) : { ...document, value: null, revision: 0 } };
+        const revision = ifRevision + 1;
+        if (document.value === null) { if (current) await rows.delete(id); }
+        else await rows.put({ id, owner: who, scope: document.scope, key: document.key, value: document.value, revision, updatedAt: now() });
+        return { revision };
+      }, { mode: 'immediate', retry: { attempts: 5 } });
+    },
   };
 }
 
