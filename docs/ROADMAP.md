@@ -62,11 +62,17 @@ Tangle, the shared product suite, then the products.
 
 - [ ] **Every store on PostgreSQL.** A host may keep everything in the suite's one
   SQLite file or, for a tenant, in PostgreSQL, so every store Tangle opens runs on
-  both. *Stands on:* the PostgreSQL leg (`npm run test:postgres`), which runs the
-  store, outcome and desktop-state tests unchanged on PostgreSQL 17. *Constraint:*
-  the other stores (memory, documents, MAS runs, the background jobs and ledger)
-  are not in the leg yet. On PostgreSQL a page ordered by a number sorts instead of
-  reading an index, a `@jarenjs/db` matter Jaren has taken. CI runs no leg.
+  both. *Stands on:* the PostgreSQL leg (`npm run test:postgres`), which runs 39
+  test files unchanged on PostgreSQL 17: the store (memory, documents, MAS runs,
+  run frames, ledger, places, temporal state), the outcomes and the desktop state.
+  *Constraint:* the experiential, forecast and research stores are not measured
+  there yet, and their fixtures run in a child process. On PostgreSQL a page ordered by a number sorts instead of
+  reading an index, a `@jarenjs/db` matter Jaren has taken. PostgreSQL's json
+  refuses a lone surrogate, which SQLite keeps: a run frame carrying one fails to
+  write there instead of answering as a value, so the run log has to decide what
+  such text becomes on every store. The graph-vector column migration plans in
+  SQLite's dialect only (`planGraphVectorMigration`), so PostgreSQL refuses its
+  DDL. CI runs no leg.
   *Closes on:* every test that opens a store passing in the leg, the leg in CI, and
   a history page on PostgreSQL served by an index.
 

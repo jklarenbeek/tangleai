@@ -14,6 +14,8 @@ const query = {
   $orderby: '$r.id', $return: '$r',
 };
 interface Plan { mode: string; indexes: string[]; scanNarrative: string }
+/** SQLite's plan wording (`SEARCH … USING INDEX`, `SCAN …`); the PostgreSQL leg (`npm run test:postgres`) checks the index list only. */
+const sqlitePlan = !process.env.TANGLE_TEST_POSTGRES;
 // The prior physical shape is independent data: key plus JSON document,
 // required string id/runId, and no generated column or secondary index.
 const legacyTraceCollection = {
@@ -40,7 +42,7 @@ it('every MAS trace collection seeks the exact run and preserves deterministic r
       const plan = await collection.explain(query) as Plan;
       assert.equal(plan.mode, 'native');
       assert.ok(plan.indexes.includes(name + '_by_run'));
-      assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
+      if (sqlitePlan) assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
       assert.deepEqual(await collection.execute(query), [rows[1], rows[0]]);
     }
   } finally { await db.close(); }
@@ -55,7 +57,7 @@ it('a saved migration chain, applied before any writable open, preserves prior t
     for (const name of collections) {
       for (const row of rows) await db.collection(name).put(row);
       const plan = await db.collection(name).explain(query) as Plan;
-      assert.ok(plan.scanNarrative.includes('SCAN ' + name));
+      if (sqlitePlan) assert.ok(plan.scanNarrative.includes('SCAN ' + name));
     }
     await db.collection('settings').put({ key: 'unrelated', value: { keep: true } });
     await db.jobs!.enqueue('retained-job', { original: true }, { id: 'retained-job' });
@@ -88,7 +90,7 @@ it('a saved migration chain, applied before any writable open, preserves prior t
       assert.deepEqual(await db.collection(name).execute(query), [rows[1], rows[0]]);
       assert.deepEqual(await db.collection(name).execute(allRows), [rows[1], rows[2], rows[0]]);
       const plan = await db.collection(name).explain(query) as Plan;
-      assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
+      if (sqlitePlan) assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
     }
     assert.deepEqual(await db.collection('settings').get('unrelated'), { key: 'unrelated', value: { keep: true } });
     assert.deepEqual(await db.jobs!.get('retained-job'), jobBefore);
@@ -118,7 +120,7 @@ it('a writable open adds the trace indexes in place, keeping every record and jo
       assert.deepEqual(await db.collection(name).execute(query), [rows[1], rows[0]]);
       assert.deepEqual(await db.collection(name).execute(allRows), [rows[1], rows[2], rows[0]]);
       const plan = await db.collection(name).explain(query) as Plan;
-      assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
+      if (sqlitePlan) assert.ok(plan.scanNarrative.includes('SEARCH ' + name + ' USING INDEX ' + name + '_by_run'));
     }
     assert.deepEqual(await db.collection('settings').get('unrelated'), { key: 'unrelated', value: { keep: true } });
     assert.deepEqual(await db.jobs!.get('retained-job'), jobBefore);

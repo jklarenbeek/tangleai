@@ -82,7 +82,8 @@ describe('Tangle on a host\'s own database', () => {
       assert.equal((await host.mas.getRun('run-1'))?.id, 'run-1');
       assert.equal((await log.getRun(started.id))?.frames, 2, 'the progress frame and the terminal status frame');
       const files = (await readdir(host.dir)).filter(name => !/-(wal|shm|journal)$/.test(name));
-      assert.deepEqual(files, ['host.sqlite'], 'no second database is opened');
+      // a SQLite file's directory: the PostgreSQL leg (`npm run test:postgres`) keeps the same store in a schema
+      if (!process.env.TANGLE_TEST_POSTGRES) assert.deepEqual(files, ['host.sqlite'], 'no second database is opened');
     } finally { await host.done(); }
   });
 

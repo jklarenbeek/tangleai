@@ -10,6 +10,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { nodeDriver } from '@jarenjs/db/node';
+import { nodeWorkerDriver } from '@jarenjs/db/node-worker';
+import { asyncLive } from '@jarenjs/db/async-live';
 import { openStore, planMigration, migrate } from '@jarenjs/db';
 import { isSubscriptionLike } from '@jarenjs/contract/stream';
 
@@ -309,6 +311,26 @@ describe('run frames: subscriptions', () => {
     await db.close();
   });
 
+  it('emits each frame under its own seq on a host whose live queries re-read, however close the appends', async () => {
+    // a worker driver, like PostgreSQL, keeps live queries by re-reading: an empty pass and several frames in one pass
+    const scratch = await mkdtemp(join(tmpdir(), 'tangle-frames-async-'));
+    const db = await openTangleDb({ driver: nodeWorkerDriver(), path: join(scratch, 'tangle.db'),
+      capture: { mode: 'journal', log: true }, live: asyncLive({ pollMs: 20 }) });
+    try {
+      const log = createRunLog(db, { now: clock() });
+      const run = await log.startRun('chat');
+      const watched = await log.subscribeRun(run.id);
+      const seen: any[] = [];
+      const stop = watched.subscribe((emission: any) => seen.push(emission));
+      for (let i = 0; i < 5; i++) await log.appendFrame(run.id, { kind: 'delta', body: { text: `d${i}`, chars: 2 } });
+      await settle(() => seen.length >= 5);
+      assert.deepEqual(seen.filter(e => e.error !== undefined), [], 'a pass that found nothing new is no error');
+      assert.deepEqual(seen.map(e => e.seq), [1, 2, 3, 4, 5]);
+      assert.deepEqual(seen.map(e => e.patch.length), [1, 1, 1, 1, 1]);
+      stop(); watched.close();
+    } finally { await db.close(); await rm(scratch, { recursive: true, force: true }); }
+  });
+
   it('shows a run starting as an add and its finish as a replace, with the identity status', async () => {
     const db = await open();
     const log = createRunLog(db, { now: clock(), configAwareKinds: ['sync'] });
@@ -356,7 +378,8 @@ describe('run frames: subscriptions', () => {
 });
 
 describe('run frames: a database written before frames existed', () => {
-  it('preserves every legacy row through an explicit native migration and then appends frames', async () => {
+  // a SQLite file an earlier desktop wrote: no PostgreSQL database was ever written before frames existed
+  it('preserves every legacy row through an explicit native migration and then appends frames', { skip: !!process.env.TANGLE_TEST_POSTGRES }, async () => {
     // Frozen legacy data has the three-state run enum, events, empty skill
     // tables and no frame collection or MAS run indexes. Its independent
     // model includes those empty tables; it is not derived from today's model.
@@ -419,7 +442,9 @@ describe('run frames: a database written before frames existed', () => {
   });
 });
 
-describe('run frames: byte bounds', () => {
+// PostgreSQL's json refuses a lone surrogate, which these bounds measure: the leg skips them until the run log
+// decides what such text becomes on every store (docs/ROADMAP.md, "Every store on PostgreSQL")
+describe('run frames: byte bounds', { skip: !!process.env.TANGLE_TEST_POSTGRES }, () => {
   it('measures a frame body as its JSON text, a lone surrogate as its 6-byte escape, at the bound and one over', async () => {
     const db = await open();
     const log = createRunLog(db, { now: clock() });

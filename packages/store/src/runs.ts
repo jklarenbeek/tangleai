@@ -491,7 +491,8 @@ export function createRunLog(db: RunLogStore, options: RunLogOptions = {}): RunL
      * One run's frames, live. The emission's own `seq` is the
      * store-wide capture record's; it is re-emitted under the appended
      * frame's seq so that a `Last-Event-ID` means the same thing here
-     * and in `replayPage`.
+     * and in `replayPage`. Every frame is its own emission, also on a
+     * host whose live queries re-read (PostgreSQL, a worker driver).
      */
     async subscribeRun(runId) {
       const live = await runFrames.live(framesLive(runId));
@@ -505,12 +506,21 @@ export function createRunLog(db: RunLogStore, options: RunLogOptions = {}): RunL
               : emission);
             return;
           }
-          const seq = addedSeq(emission?.patch);
+          const patch = emission?.patch;
+          // an asynchronous host (PostgreSQL, a worker driver) re-reads the query: a pass that found nothing new is empty
+          if (Array.isArray(patch) && patch.length === 0) return;
+          // and frames appended between two passes arrive together: each goes out under its own seq, in order
+          const frames = Array.isArray(patch) && patch.length > 1 ? patch.map(op => addedSeq([op])) : [];
+          if (frames.length && frames.every(seq => seq !== null) && patch.every((op: any) => op?.op === 'add')) {
+            patch.forEach((op: unknown, i: number) => observer({ patch: [op], seq: frames[i]! }));
+            return;
+          }
+          const seq = addedSeq(patch);
           if (seq === null) {
             observer({ error: new TypeError('an append-only frame stream emitted a change that adds no frame') });
             return;
           }
-          observer({ patch: emission.patch, seq });
+          observer({ patch, seq });
         }),
         close: () => live.close(),
         replay: (after, replayOptions) => this.replayPage(runId, after, replayOptions),

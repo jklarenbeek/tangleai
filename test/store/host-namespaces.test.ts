@@ -79,6 +79,8 @@ describe('Tangle in namespaces of a host\'s file', () => {
       assert.equal((await createRunLog(again).getRun(started.id))?.run.status, 'ok');
       await again.close();
       // in the file itself every table sits behind its namespace's prefix, and nothing of Tangle's is unprefixed
+      // (a SQLite file's own catalog: the PostgreSQL leg, `npm run test:postgres`, keeps the same store in a schema)
+      if (process.env.TANGLE_TEST_POSTGRES) return;
       const file = new DatabaseSync(path, { readOnly: true });
       const tables = (file.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>).map(row => row.name);
       file.close();

@@ -92,6 +92,11 @@ this, with no second file opened. The run log's entry (`@tangleai/store/runs`) a
 Tangle's own code to the Jaren packages such a host already has; the model's
 (`@tangleai/store/model`) 47 KB (8.8 KB gzipped), most of it the LightRAG schema.
 
+On PostgreSQL the same Store opens with Jaren's `postgresDriver`. The run log's subscriptions are live queries,
+which Jaren keeps there by re-reading: open with `capture: { log: true }` and `live: asyncLive()` from
+`@jarenjs/db/async-live`. Each frame is still its own emission under its own seq. `npm run test:postgres` runs
+Tangle's store tests on PostgreSQL ([`scripts/test-postgres.ts`](../../scripts/test-postgres.ts)).
+
 ## In namespaces of a host's database file
 
 A host that keeps one SQLite file for several applications gives Tangle
