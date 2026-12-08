@@ -15,7 +15,7 @@ import { asyncLive } from '@jarenjs/db/async-live';
 import { openStore, planMigration, migrate } from '@jarenjs/db';
 import { isSubscriptionLike } from '@jarenjs/contract/stream';
 
-import { openTangleDb, createRunLog, frameIdOf, MAX_FRAME_BODY_BYTES, TANGLE_DB_MODEL, type TangleDb } from '@tangleai/store';
+import { openTangleDb, createRunLog, frameIdOf, MAX_FRAME_BODY_BYTES, wellFormedBody, TANGLE_DB_MODEL, type TangleDb } from '@tangleai/store';
 import legacyModel from '../fixtures/desktop-0.27.3-model.json' with { type: 'json' };
 
 const clock = (): (() => string) => {
@@ -442,16 +442,32 @@ describe('run frames: a database written before frames existed', () => {
   });
 });
 
-// PostgreSQL's json refuses a lone surrogate, which these bounds measure: the leg skips them until the run log
-// decides what such text becomes on every store (docs/ROADMAP.md, "Every store on PostgreSQL")
-describe('run frames: byte bounds', { skip: !!process.env.TANGLE_TEST_POSTGRES }, () => {
-  it('measures a frame body as its JSON text, a lone surrogate as its 6-byte escape, at the bound and one over', async () => {
+describe('run frames: byte bounds', () => {
+  it('keeps a lone surrogate as U+FFFD on every store, a whole pair as it is, in frames and in the summary', async () => {
     const db = await open();
     const log = createRunLog(db, { now: clock() });
     const run = await log.startRun('chat');
-    // '{"text":"","chars":1}' is 21 bytes; JSON writes each lone surrogate as the 6 bytes of `\ud800`
-    const body = (filler: number) => ({ text: '\uD800'.repeat(10919) + 'a'.repeat(filler), chars: 1 });
-    assert.equal(new TextEncoder().encode(JSON.stringify(body(1))).length, MAX_FRAME_BODY_BYTES);
+    const text = 'a\uD800b\uDC00c\uD83D\uDE00';
+    assert.equal((await log.appendFrame(run.id, { kind: 'delta', body: { text, chars: text.length } })).ok, true);
+    assert.equal((await log.finishRun(run.id, 'ok', { note: '\uDFFF' })).ok, true);
+    const page = await log.replayPage(run.id, 0, { limit: 10, maxBytes: 1 << 20 });
+    const bodies = page!.items.map(item => JSON.stringify(item.patch));
+    assert.ok(bodies.some(b => b.includes('a\uFFFDb\uFFFDc\uD83D\uDE00')), bodies.join('\n'));
+    assert.ok(bodies.some(b => b.includes('\uFFFD') && b.includes('note')));
+    assert.deepEqual(wellFormedBody({ k: ['x'] }), { k: ['x'] });
+    const same = { k: ['x'] };
+    assert.equal(wellFormedBody(same), same, 'a well-formed body is not copied');
+    assert.deepEqual(wellFormedBody({ ['\uD800']: 1 }), { '\uFFFD': 1 });
+    await db.close();
+  });
+
+  it('measures a frame body as its stored JSON text, a lone surrogate as the 3 bytes of U+FFFD, at the bound and one over', async () => {
+    const db = await open();
+    const log = createRunLog(db, { now: clock() });
+    const run = await log.startRun('chat');
+    // '{"text":"","chars":1}' is 21 bytes; a lone surrogate is stored as U+FFFD, 3 bytes of UTF-8
+    const body = (filler: number) => ({ text: '\uD800'.repeat(21838) + 'a'.repeat(filler), chars: 1 });
+    assert.equal(new TextEncoder().encode(JSON.stringify(wellFormedBody(body(1)))).length, MAX_FRAME_BODY_BYTES);
     const inside = await log.appendFrame(run.id, { kind: 'delta', body: body(1) });
     assert.equal(inside.ok, true, JSON.stringify(inside));
     const over = await log.appendFrame(run.id, { kind: 'delta', body: body(2) });

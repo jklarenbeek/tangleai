@@ -66,11 +66,9 @@ Tangle, the shared product suite, then the products.
   test files unchanged on PostgreSQL 17: the store (memory, documents, MAS runs,
   run frames, ledger, places, temporal state), the outcomes and the desktop state.
   *Constraint:* the experiential, forecast and research stores are not measured
-  there yet, and their fixtures run in a child process. On PostgreSQL a page ordered by a number sorts instead of
-  reading an index, a `@jarenjs/db` matter Jaren has taken. PostgreSQL's json
-  refuses a lone surrogate, which SQLite keeps: a run frame carrying one fails to
-  write there instead of answering as a value, so the run log has to decide what
-  such text becomes on every store. The graph-vector column migration plans in
+  there yet, and their fixtures run in a child process. The outcome history's
+  index declares `doubleOrder`, so a scope's outcomes in sequence order can be read
+  from an index on PostgreSQL; that no plan sorts them is not measured yet. The graph-vector column migration plans in
   SQLite's dialect only (`planGraphVectorMigration`), so PostgreSQL refuses its
   DDL. CI runs no leg.
   *Closes on:* every test that opens a store passing in the leg, the leg in CI, and

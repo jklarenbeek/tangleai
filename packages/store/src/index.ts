@@ -8,7 +8,7 @@ export { createDbMemoryStore, asRows } from './memory-store.ts';
 export { createOutcomeStore } from './outcome-store.ts';
 export type { OutcomeStoreOptions } from './outcome-store.ts';
 export type { DbMemoryStoreOptions } from './memory-store.ts';
-export { createRunLog, frameIdOf, FRAME_KINDS, FRAME_BODIES, MAX_FRAME_BODY_BYTES } from './runs.ts';
+export { createRunLog, frameIdOf, FRAME_KINDS, FRAME_BODIES, MAX_FRAME_BODY_BYTES, wellFormedBody } from './runs.ts';
 export type {
   RunLog, RunLogStore, RunRecord, RunEvent, RunLogOptions, RunIdentityStatus, RunView,
   RunFrame, FrameKind, FrameRefusalCode, AppendFrameOutcome, FrameReplayPage, RunSubscription,

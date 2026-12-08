@@ -173,6 +173,34 @@ export const FRAME_BODIES: Record<FrameKind, Record<string, unknown>> = {
  */
 export const MAX_FRAME_BODY_BYTES = 65_536;
 
+/**
+ * A frame's text as every store can keep it: a lone surrogate (half of a pair, which no encoding can carry) becomes
+ * U+FFFD, as `String.prototype.toWellFormed` writes it. PostgreSQL's json refuses one and SQLite would keep it, so
+ * without this the same run would read back differently, or not be written at all, depending on the store. A whole
+ * pair is kept. A producer that splits a pair across two frames gets two U+FFFD: split text by code point.
+ */
+// with the u flag a whole pair is one code point, so only a lone surrogate matches
+const LONE_SURROGATE = /\p{Surrogate}/u, LONE_SURROGATES = /\p{Surrogate}/gu;
+const wellFormed = (text: string) => LONE_SURROGATE.test(text) ? text.replace(LONE_SURROGATES, '\uFFFD') : text;
+export function wellFormedBody<T>(value: T): T {
+  if (typeof value === 'string') return wellFormed(value) as T;
+  if (Array.isArray(value)) {
+    let copy: unknown[] | null = null;
+    value.forEach((item, i) => { const next = wellFormedBody(item); if (next !== item) (copy ??= [...value])[i] = next; });
+    return (copy ?? value) as T;
+  }
+  if (value === null || typeof value !== 'object') return value;
+  let copy: Record<string, unknown> | null = null;
+  for (const [key, item] of Object.entries(value)) {
+    const next = wellFormedBody(item), name = wellFormed(key);
+    if (next === item && name === key) continue;
+    copy ??= { ...(value as Record<string, unknown>) };
+    if (name !== key) delete copy[key];
+    copy[name] = next;
+  }
+  return (copy ?? value) as T;
+}
+
 /** Why an append was refused, as a value. */
 export type FrameRefusalCode = 'TDSK1001' | 'TDSK1002' | 'TDSK1003';
 
@@ -314,7 +342,8 @@ export function createRunLog(db: RunLogStore, options: RunLogOptions = {}): RunL
     if (body === null || typeof body !== 'object' || Array.isArray(body)) return `a ${kind} frame body must be an object`;
     const outcome = validate(body);
     if (outcome.valid !== true) return `a ${kind} frame body does not validate: ${JSON.stringify(outcome.errors ?? [])}`;
-    const bytes = utf8ByteLength(JSON.stringify(body));
+    // measured as it is stored: a lone surrogate counts as the 3 bytes of U+FFFD
+    const bytes = utf8ByteLength(JSON.stringify(wellFormedBody(body)));
     if (bytes > MAX_FRAME_BODY_BYTES) return `a ${kind} frame body is ${bytes} bytes, over the ${MAX_FRAME_BODY_BYTES} one frame may carry`;
     return null;
   }
@@ -325,7 +354,8 @@ export function createRunLog(db: RunLogStore, options: RunLogOptions = {}): RunL
    * point, so two concurrent appends for one run cannot share an
    * address.
    */
-  async function appendWithin(tx: { collection: <T>(name: string) => any }, runId: string, kind: FrameKind, body: Record<string, unknown>): Promise<RunFrame> {
+  async function appendWithin(tx: { collection: <T>(name: string) => any }, runId: string, kind: FrameKind, given: Record<string, unknown>): Promise<RunFrame> {
+    const body = wellFormedBody(given);
     const collection = tx.collection<RunFrame>('run_frames');
     const top = asRows<RunFrame>(await collection.execute({ $subsequence: [framesDescending(runId), 0, 1] }));
     const seq = (top[0]?.seq ?? 0) + 1;
@@ -404,13 +434,14 @@ export function createRunLog(db: RunLogStore, options: RunLogOptions = {}): RunL
         if (run.status !== 'running') return { ok: false as const, reason: `run '${runId}' already finished as '${run.status}'` };
         if (status === 'ok' && configAware.has(run.kind) && run.identityId === undefined) {
           const reason = 'the run carries no config identity; a config-aware run cannot complete without saying what stack produced it';
-          const refused = { ...(summary ?? {}), refused: reason };
+          const refused = wellFormedBody({ ...(summary ?? {}), refused: reason });
           await collection.put({ ...run, finishedAt: now(), status: 'error', summary: refused });
           await appendWithin(tx, runId, 'status', { status: 'error', summary: refused });
           return { ok: false as const, reason };
         }
-        await collection.put({ ...run, finishedAt: now(), status, summary });
-        await appendWithin(tx, runId, 'status', { status, summary });
+        const kept = wellFormedBody(summary);
+        await collection.put({ ...run, finishedAt: now(), status, summary: kept });
+        await appendWithin(tx, runId, 'status', { status, summary: kept });
         return { ok: true as const };
       }, { mode: 'immediate' });
     },
