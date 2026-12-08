@@ -1,5 +1,26 @@
 # @tangleai/store
 
+## 0.95.0
+
+### Patch Changes
+
+- bb03798: `subscribeRun` sends every appended frame as its own emission under its own seq, also on a host whose live queries re-read: PostgreSQL, or a worker driver with `asyncLive()`. There, frames appended close together arrived as one emission under the last frame's seq, and a pass that found nothing new reached the subscriber as an error. A consumer resuming by `Last-Event-ID` therefore lost its place. Measured on the PostgreSQL leg and on Node's SQLite worker driver. **What a host does:** a host that opens Tangle's store on PostgreSQL passes `capture: { log: true }` and `live: asyncLive()` (from `@jarenjs/db/async-live`), as Jaren requires for live queries there. No text keys added, changed or removed.
+- @tangleai/config@0.95.0
+  - @tangleai/core@0.95.0
+  - @tangleai/documents@0.95.0
+  - @tangleai/evolve@0.95.0
+  - @tangleai/experiential@0.95.0
+  - @tangleai/forecast@0.95.0
+  - @tangleai/grounding@0.95.0
+  - @tangleai/hera@0.95.0
+  - @tangleai/lightrag@0.95.0
+  - @tangleai/mas@0.95.0
+  - @tangleai/memory@0.95.0
+  - @tangleai/outcomes@0.95.0
+  - @tangleai/research@0.95.0
+  - @tangleai/trace2skill@0.95.0
+  - @tangleai/trading@0.95.0
+
 ## 0.94.0
 
 ### Patch Changes

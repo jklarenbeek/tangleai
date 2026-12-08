@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "summary": "A host on 0.94.0 has a reason to move: source changed in @tangleai/os, @tangleai/store; store desktop_state 1 → 2 (one way). 2 host actions below. It stands on Jaren 0.264.0.",
+  "version": "0.95.0",
+  "base": "0.94.0",
+  "sourceChanged": true,
+  "jaren": {
+    "from": "0.264.0",
+    "to": "0.264.0"
+  },
+  "packages": {
+    "@tangleai/models": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/context": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/agents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/linq": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/jaren": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/assistant": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/os": {
+      "sourceChanged": true,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/core": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/config": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/mas": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/documents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/memory": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/search": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/pipeline": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/outcomes": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trace2skill": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/evolve": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/gmpl": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/hera": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/forecast": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/grounding": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/lightrag": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trading": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/research": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/experiential": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/store": {
+      "sourceChanged": true,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/ops": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    }
+  },
+  "options": {
+    "createKernel": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "mountDesktop": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "DesktopHandle": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "ShippedContext": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "connectToOs": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "OsConnection": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    }
+  },
+  "messages": {
+    "@tangleai/os": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    },
+    "@tangleai/assistant": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    }
+  },
+  "tokens": {
+    "added": [],
+    "removed": []
+  },
+  "stores": [
+    {
+      "store": "desktop_state",
+      "from": "1",
+      "to": "2",
+      "oneWay": true
+    }
+  ],
+  "pack": {
+    "node": ">=24.14",
+    "npm": "11.x",
+    "releaseBuild": {
+      "node": "24.20.0",
+      "npm": "11.12.1"
+    }
+  },
+  "actions": [
+    {
+      "changeset": "os-state-db",
+      "packages": [
+        "@tangleai/os"
+      ],
+      "text": "a host that keeps the desktop state on its server passes `dbStateRepository(await openStore(DESKTOP_STATE_MODEL, { driver }))` to `serveDesktopState` instead of writing its own repository; a host that already stored rows with `stateRowId` rewrites their ids, replacing each NUL with U+001F."
+    },
+    {
+      "changeset": "run-frames-async",
+      "packages": [
+        "@tangleai/store"
+      ],
+      "text": "a host that opens Tangle's store on PostgreSQL passes `capture: { log: true }` and `live: asyncLive()` (from `@jarenjs/db/async-live`), as Jaren requires for live queries there."
+    }
+  ]
+}

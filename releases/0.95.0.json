@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "version": "0.95.0",
+  "baseVersion": "0.94.0",
+  "baseCommit": "5f260c1b5f9c81fc1c8f2cc584b678172ec0da95",
+  "preparationCommit": "bb03798c15b38dbb33b220d7883ad100f28bf556",
+  "initial": false,
+  "inputHash": "0f442aaa46178188d8bdedee158579a81c0b80af58cd08436580d02ca3b8c033",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "`dbStateRepository(store)` in `@tangleai/os/state-server` keeps the desktop state in the application's own database: a `@jarenjs/db` store the host opened from `DESKTOP_STATE_MODEL`, on SQLite or PostgreSQL, with its own driver and file or database. A save compares and sets in one transaction that holds the store's writer lock, so two saves from the same revision never both win, and a busy store is tried again. Measured on SQLite and on PostgreSQL 17, two saves at once included. The repository imports no driver: it takes the store by shape (`StateStore`). Measuring it found that the row ids joined owner, scope and key with NUL, which PostgreSQL's text refuses. They are now joined with the unit separator (U+001F). **Store:** `desktop_state` 1 → 2 (one way: its row ids change, and rows saved under the NUL ids are not found until their ids are rewritten). **What a host does:** a host that keeps the desktop state on its server passes `dbStateRepository(await openStore(DESKTOP_STATE_MODEL, { driver }))` to `serveDesktopState` instead of writing its own repository; a host that already stored rows with `stateRowId` rewrites their ids, replacing each NUL with U+001F. No text keys added, changed or removed.",
+      "id": "os-state-db"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/store",
+          "type": "patch"
+        }
+      ],
+      "summary": "`subscribeRun` sends every appended frame as its own emission under its own seq, also on a host whose live queries re-read: PostgreSQL, or a worker driver with `asyncLive()`. There, frames appended close together arrived as one emission under the last frame's seq, and a pass that found nothing new reached the subscriber as an error. A consumer resuming by `Last-Event-ID` therefore lost its place. Measured on the PostgreSQL leg and on Node's SQLite worker driver. **What a host does:** a host that opens Tangle's store on PostgreSQL passes `capture: { log: true }` and `live: asyncLive()` (from `@jarenjs/db/async-live`), as Jaren requires for live queries there. No text keys added, changed or removed.",
+      "id": "run-frames-async"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.95.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.95.0"
+    }
+  ]
+}

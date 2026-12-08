@@ -1,5 +1,14 @@
 # @tangleai/trace2skill
 
+## 0.95.0
+
+### Patch Changes
+
+- @tangleai/agents@0.95.0
+  - @tangleai/mas@0.95.0
+  - @tangleai/models@0.95.0
+  - @tangleai/outcomes@0.95.0
+
 ## 0.94.0
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @tangleai/ops
 
+## 0.95.0
+
+### Patch Changes
+
+- Updated dependencies [93370e5]
+  - @tangleai/os@0.95.0
+
 ## 0.94.0
 
 ### Patch Changes
