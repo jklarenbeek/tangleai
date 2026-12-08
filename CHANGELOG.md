@@ -1,5 +1,55 @@
 # Tangle releases
 
+## 0.96.0
+
+Build on Jaren 0.267.0. The outcome index `by_scope_sequence` (a scope's outcomes in sequence order) now declares `doubleOrder`, so on PostgreSQL a page of one scope's outcomes reads its order from an index instead of sorting them. On SQLite the stored schema is unchanged.
+
+`graphVectorMigrationOptions` is typed with Jaren's new `BorrowedMigrateOptions`, which says the same thing as before: the options set no migration owner, so they pass to a borrowed connection too. Jaren 0.267.0 also lets a PostgreSQL store move into a namespace and drop one. Tangle uses neither.
+
+With this release's desktop-state changes, a host's whole desktop is 502,521 bytes (155,214 gzip) and its first load 598,701 bytes (186,943 gzip), up from 501,206 (154,758) and 597,261 (186,434).
+
+**Store:** on PostgreSQL, an outcome store this release creates carries a second index beside `by_scope_sequence` (Jaren names it `<index>$double`). An earlier Tangle release refuses such a store (`JD0002`). The way back is the SQL in Jaren's POSTGRESQL.md (drop the `$double` index and key the plain one again). A PostgreSQL store an earlier release created opens as before and sorts as before, until a host runs Jaren's `planColumnUpgrade` on it. SQLite stores are unchanged in both directions.
+
+**What a host does:** nothing. A host on PostgreSQL that wants the index on a store it already has runs `planColumnUpgrade`. No text keys added, changed or removed.
+
+A desktop that is closing now hands its store every unsaved change at once, through the store's new optional `saveNow(saves)`. Before, a second change to a document made while its first save was still on its way was not sent as the page went: it waited for that save's answer, which the closing page does not stay for.
+
+What the stores do with it:
+- `webStorageStore` writes each save before the page goes.
+- `contractStore(client, { send })` sends each one without waiting, through `send(op, input)`. Over HTTP, `send` is a `fetch` with `keepalive: true` to `<base>/state.save` with the JSON input, which the browser completes after the page is gone.
+
+A save still on its way is sent again, since the page may take its request with it. The newer value behind it is sent twice, each copy compare-and-set:
+- on the revision that earlier save started from: kept when that save never lands, or lands after it;
+- on the revision that save makes: kept when it landed first.
+
+Of the orders in which the three can land, one still loses the newer value: the second copy, then the earlier save, then the first copy. A copy that comes too late is refused as moved, and at most one extra revision stores the same value again. A page the browser keeps and shows again (`pageshow` with `persisted`) sends whatever is still waiting.
+
+The shell calls the new `kernel.leaveState()` on `pagehide` in place of `flushState()`. Without `saveNow`, `leaveState()` only starts the saves, as `flushState()` did.
+
+**What a host does:** a host whose desktop keeps its state on its server passes `send` to `contractStore`, for example:
+
+```ts
+contractStore(client, { send: (op, input) => { fetch(base + '/' + op, {
+  method: 'POST', keepalive: true, credentials: 'include',
+  headers: { 'content-type': 'application/json' }, body: JSON.stringify(input),
+}).catch(() => {}); } });
+```
+
+A browser sends a page's `keepalive` requests only while their bodies stay under 64 KiB together (the Fetch standard), so a large document is not covered as the page goes. The copies go in the order they are most likely to be kept: the newer value on the revision the earlier save makes first, then on the revision it started from, then the saves still on their way.
+
+Nothing changes for a host on the browser's storage. No text keys added, changed or removed.
+
+`tangle_os_state` declares what a state server may refuse: `signed-out` (401), `forbidden` (403), `too-large` (413) and `full` (409, the person keeps as many documents as the server allows). Before, a server had no declared answer for these. A thrown error became a server failure (500), which a desktop tried again twice a minute for as long as the page was open. Only `conflict` stopped it, and `conflict` says the document moved, not that it will never be kept.
+
+`serveDesktopState` answers each of these refusals as its declared code when `owner` or the repository throws `stateRefusal(code)`. That helper is exported from `@tangleai/os/state-server`, together with `STATE_CONTRACT` and `STATE_REFUSALS`, so a server imports the contract it serves without the desktop. A desktop whose save is refused with `retryable: false` (every declared refusal, and any answer the server marks so) keeps the value. It does not ask again by itself: the person's next change to that document, or their retry from the dock's notice, asks once. `stateStatus()` carries `refused`, the refusal's code, and `saving` no longer counts a refused save.
+
+**What a host does:**
+- A host that serves the state over HTTP throws `stateRefusal('signed-out')` from `owner` instead of answering 401 itself.
+- It throws `forbidden`, `too-large` or `full` from a wrapper around its repository, instead of answering `conflict`.
+- A host that reads `stateStatus()` with an exact shape adds `refused`.
+
+No text keys added, changed or removed.
+
 ## 0.95.1
 
 Build on Jaren 0.266.0. On PostgreSQL an index member that is a number may now declare `doubleOrder`, so a page of one group ordered by that number reads the index instead of sorting; Tangle's outcome index does not declare it yet, because SQLite refuses the option on an integer member. A PostgreSQL connection that fails no longer names the server's address in its error. `graphVectorMigrationOptions` now says in its type that it sets no migration owner, so its options pass to a borrowed connection too. Nothing Tangle stores changes, and the desktop's size is unchanged (a host's whole desktop 501,206 bytes, 154,758 gzip; its first load 597,261 bytes, 186,434 gzip). **What a host does:** nothing. No text keys added, changed or removed.

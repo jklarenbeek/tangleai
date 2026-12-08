@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/agents",
-  "version": "0.95.1",
+  "version": "0.96.0",
   "description": "Validated tools, bounded agents, action programs, recursive execution and guarded refinement.",
   "license": "MIT",
   "type": "module",
@@ -25,8 +25,8 @@
   "dependencies": {
     "@jarenjs/core": "0.267.0",
     "@jarenjs/validate": "0.267.0",
-    "@tangleai/models": "0.95.1",
-    "@tangleai/context": "0.95.1",
+    "@tangleai/models": "0.96.0",
+    "@tangleai/context": "0.96.0",
     "@jarenjs/contract": "0.267.0",
     "@jarenjs/json": "0.267.0"
   },

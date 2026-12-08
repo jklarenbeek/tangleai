@@ -1,5 +1,13 @@
 # @tangleai/pipeline
 
+## 0.96.0
+
+### Patch Changes
+
+- @tangleai/core@0.96.0
+  - @tangleai/memory@0.96.0
+  - @tangleai/models@0.96.0
+
 ## 0.95.1
 
 ### Patch Changes
