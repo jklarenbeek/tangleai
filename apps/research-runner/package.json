@@ -12,9 +12,9 @@
     "bun": ">=1.4.4"
   },
   "dependencies": {
-    "@jarenjs/core": "0.266.0",
-    "@jarenjs/flow": "0.266.0",
-    "@jarenjs/json": "0.266.0",
+    "@jarenjs/core": "0.267.0",
+    "@jarenjs/flow": "0.267.0",
+    "@jarenjs/json": "0.267.0",
     "@tangleai/research": "0.95.1",
     "@tangleai/evolve": "0.95.1",
     "@tangleai/store": "0.95.1",

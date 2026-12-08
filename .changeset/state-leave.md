@@ -16,8 +16,6 @@ Of the orders in which the three can land, one still loses the newer value: the 
 
 The shell calls the new `kernel.leaveState()` on `pagehide` in place of `flushState()`. Without `saveNow`, `leaveState()` only starts the saves, as `flushState()` did.
 
-Together with the declared state refusals, a host's whole desktop is 502,491 bytes (155,207 gzip) and its first load 598,671 bytes (186,927 gzip), up from 501,206 (154,758) and 597,261 (186,434).
-
 **What a host does:** a host whose desktop keeps its state on its server passes `send` to `contractStore`, for example:
 
 ```ts

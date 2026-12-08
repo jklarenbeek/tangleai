@@ -1,6 +1,6 @@
 /** Native model diffs and shadow validation own physical graph column changes. */
 import { planModelMigration, sqliteDialect, checkMigrationDocument, migrate, migrationStatus,
-  type Driver, type MigrationTarget, type BorrowedMigrationTarget, type MigrateOptions } from '@jarenjs/db';
+  type Driver, type MigrationTarget, type BorrowedMigrationTarget, type MigrateOptions, type BorrowedMigrateOptions } from '@jarenjs/db';
 import { JarenValidator } from '@jarenjs/validate';
 import { equalsJson } from '@jarenjs/core/object';
 import { immutableLightRagJson } from '@tangleai/lightrag';
@@ -65,7 +65,7 @@ export function planGraphVectorMigration(before: GraphVectorDeclaration | null, 
   } catch (cause) { throw new GraphVectorRefusal('TVEC1004', 'The native graph column migration could not be planned.', { cause }); }
 }
 export function graphVectorMigrationOptions(baseline: GraphVectorDeclaration | null, after: GraphVectorDeclaration, driver: Driver,
-  options: Pick<MigrateOptions, 'dryRun' | 'shadowFixture' | 'onProgress'> = {}): MigrateOptions & { owner?: never } {
+  options: Pick<MigrateOptions, 'dryRun' | 'shadowFixture' | 'onProgress'> = {}): BorrowedMigrateOptions {
   return { baseline: createTangleDbModel({ graphVectors: baseline ?? undefined }), model: createTangleDbModel({ graphVectors: after }),
     shadowDriver: driver, dryRun: options.dryRun, shadowFixture: options.shadowFixture, onProgress: options.onProgress,
     compileSchema: schema => new JarenValidator({ skipErrors: false, collectErrors: true }).compile(schema as Record<string, unknown>) };

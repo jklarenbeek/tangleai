@@ -23,15 +23,15 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.266.0",
-    "@jarenjs/json": "0.266.0",
-    "@jarenjs/validate": "0.266.0",
+    "@jarenjs/core": "0.267.0",
+    "@jarenjs/json": "0.267.0",
+    "@jarenjs/validate": "0.267.0",
     "@tangleai/core": "0.95.1",
     "@tangleai/memory": "0.95.1",
     "@tangleai/models": "0.95.1",
     "@tangleai/agents": "0.95.1",
     "@tangleai/config": "0.95.1",
-    "@jarenjs/contract": "0.266.0"
+    "@jarenjs/contract": "0.267.0"
   },
   "private": false,
   "types": "./src/index.ts",
