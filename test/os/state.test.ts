@@ -10,7 +10,11 @@ import assert from 'node:assert/strict';
 import { createKernel, memoryStore, webStorageStore, contractStore, STATE_CONTRACT, systemContracts, type DesktopStore, type StateDocument } from '@tangleai/os';
 import { openLocalClient } from '@jarenjs/contract/local';
 import { compileContract } from '@jarenjs/contract';
-import { serveDesktopState, memoryStateRepository, DESKTOP_STATE_MODEL } from '@tangleai/os/state-server';
+import { serveDesktopState, memoryStateRepository, stateRefusal, DESKTOP_STATE_MODEL, STATE_CONTRACT as SERVED_CONTRACT, STATE_REFUSALS, type StateRepository } from '@tangleai/os/state-server';
+import { createServer } from 'node:http';
+import { serveHttp } from '@jarenjs/contract/http';
+import { toNodeHandler } from '@jarenjs/contract/node';
+import { openHttpClient } from '@jarenjs/contract/client';
 
 const app = (id: string, extra: object = {}) => ({ $module: '0.1', id, version: '1.0.0', title: { en: id }, host: { kind: 'shipped', mount: id }, ...extra });
 const formApp = app('notes', { host: { kind: 'document', app: { $app: '0.1', state: {}, view: [] } }, settings: { kind: 'form', schema: { type: 'object', properties: { greeting: { type: 'string' } } } } });
@@ -71,6 +75,36 @@ describe('the desktop state in the kernel', () => {
     // the first value was saved, then only the latest: two revisions, never the one in between
     assert.deepEqual((await inner.load()).map(d => [d.key, d.value, d.revision]), [['prefs', { theme: 'three' }, 2]]);
     assert.equal(kernel.stateStatus().failed, null);
+  });
+
+  it('does not ask again by itself for a save the store refused for good; the next change or a retry asks once', async () => {
+    const inner = memoryStore();
+    let saves = 0, refuse = true;
+    const store: DesktopStore = {
+      load: () => inner.load(),
+      async save(doc, ifRevision) {
+        saves++;
+        if (refuse) throw Object.assign(new Error('operation state.save failed with too-large'), { code: 'too-large', retryable: false });
+        return inner.save(doc, ifRevision);
+      },
+    };
+    const kernel = createKernel({ state: store });
+    await kernel.ready();
+    kernel.setState('prefs', { big: 'x' });
+    await kernel.flushState();
+    assert.equal(saves, 1);
+    assert.deepEqual(kernel.stateStatus(), { status: 'ready', saving: 0, failed: 'operation state.save failed with too-large', refused: 'too-large' });
+    // a failure that may pass is tried again after a second; a refusal is not
+    await new Promise(resolve => setTimeout(resolve, 1200));
+    assert.equal(saves, 1, 'not asked again by itself');
+    kernel.setState('prefs', { big: 'y' });
+    await kernel.flushState();
+    assert.equal(saves, 2, "the person's next change asks once");
+    refuse = false;
+    await kernel.flushState();
+    assert.equal(saves, 3, 'a retry asks once');
+    assert.deepEqual(kernel.stateStatus(), { status: 'ready', saving: 0, failed: null, refused: null });
+    assert.deepEqual((await inner.load()).map(d => d.value), [{ big: 'y' }]);
   });
 
   it('takes a document another device changed instead of overwriting it, and a suggestion made before goes stale', async () => {
@@ -170,6 +204,40 @@ describe('a server keeps the desktop state', () => {
     assert.deepEqual((await ann.load()).map((d: StateDocument) => d.key), ['tiles']);
     assert.equal(DESKTOP_STATE_MODEL.$model, '0.1');
     assert.ok(DESKTOP_STATE_MODEL.collections.desktop_state.indexes.some((i: any) => i.name === 'by_owner'));
+  });
+
+  it('answers its declared refusals over HTTP, and a desktop on that server hears them as final', async () => {
+    assert.equal(SERVED_CONTRACT, STATE_CONTRACT, 'the server entry carries the same contract');
+    const repository = memoryStateRepository();
+    // a host's limits around the repository: application documents are not a person's to write, values stay small
+    const limited: StateRepository = {
+      ...repository,
+      list: owner => repository.list(owner),
+      swap: (owner, document, ifRevision) => {
+        if (document.scope === 'application') throw stateRefusal('forbidden');
+        if (JSON.stringify(document.value).length > 64) throw stateRefusal('too-large');
+        return repository.swap(owner, document, ifRevision);
+      },
+    };
+    let signedIn = true;
+    const dispatcher = serveHttp(compileContract(STATE_CONTRACT as any), serveDesktopState(limited, () => {
+      if (!signedIn) throw stateRefusal('signed-out');
+      return { person: 'ann', application: 'acme' };
+    }) as any, { validateOutput: 'always' });
+    const server = createServer(toNodeHandler(dispatcher));
+    await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+    const base = `http://127.0.0.1:${(server.address() as any).port}/`;
+    try {
+      const store = contractStore(openHttpClient(compileContract(STATE_CONTRACT as any), { baseUrl: base.replace(/\/$/, '') }) as any);
+      assert.deepEqual(await store.save({ scope: 'person', key: 'dock', value: { a: 1 } }, 0), { revision: 1 });
+      await assert.rejects(store.save({ scope: 'application', key: 'tiles', value: {} }, 0), { code: 'forbidden', retryable: false });
+      await assert.rejects(store.save({ scope: 'person', key: 'notes', value: 'x'.repeat(100) }, 0), { code: 'too-large', retryable: false });
+      signedIn = false;
+      await assert.rejects(store.load(), { code: 'signed-out', retryable: false });
+      const answer = await fetch(base + 'state.save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scope: 'person', key: 'dock', value: 1, ifRevision: 1 }) });
+      assert.equal(answer.status, STATE_REFUSALS['signed-out'].status);
+      assert.throws(() => stateRefusal('nope' as any), TypeError);
+    } finally { server.close(); await dispatcher.close(); }
   });
 
   it('the signed-in application serves the state over its port; the desktop loads it once it connects', async () => {

@@ -666,6 +666,15 @@ const store = await openStore(DESKTOP_STATE_MODEL, { driver });   // nodeDriver(
 const handlers = serveDesktopState(dbStateRepository(store), (ctx) => ({ person: ctx.session.userId, application: ctx.session.tenantId }));
 ```
 
+A server says no with the contract's declared refusals: `owner` throws
+`stateRefusal('signed-out')` when nobody is signed in, and a wrapper around the
+repository throws `forbidden`, `too-large` or `full` (the person keeps as many
+documents as the server allows). The caller hears that code, never a server
+failure, and the desktop keeps the value without asking again by itself: the
+person's next change to that document, or their retry, asks once
+(`stateStatus().refused` names the code). `STATE_CONTRACT` comes from this
+entry too, so a server imports the contract it serves without the desktop.
+
 The owner always comes from the server's own session, never from the
 request: a person reads their own documents and the application's, never
 another person's. A desktop on its own origin that is not signed in itself

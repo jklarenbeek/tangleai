@@ -20,6 +20,8 @@ export type StateDocument = { scope: StateScope, key: string, value: unknown, re
  * desktop may read; `save` stores one when its revision is still `ifRevision`
  * (0 for a document that does not exist yet) and answers the new revision, or
  * the stored document when it moved. A `value` of null deletes the document.
+ * A save that throws is tried again later, unless its error carries
+ * `retryable: false`: then the desktop waits for the person.
  */
 export type DesktopStore = {
   load(): Promise<StateDocument[]>,
@@ -33,6 +35,20 @@ const DOCUMENT = {
   properties: { scope: SCOPE, key: KEY, value: {}, revision: { type: 'integer', minimum: 0 } },
 };
 
+/**
+ * What a state server may refuse, and the status each answers over HTTP: nobody is signed in, this caller may not
+ * read or write this document, the document is larger than the server keeps, or the person keeps as many documents
+ * as the server allows. A desktop does not try a refused save again by itself: the person's next change to that
+ * document, or their retry, does.
+ */
+export const STATE_REFUSALS = {
+  'signed-out': { status: 401 },
+  forbidden: { status: 403 },
+  'too-large': { status: 413 },
+  full: { status: 409 },
+} as const;
+export type StateRefusal = keyof typeof STATE_REFUSALS;
+
 /** `tangle_os_state`: the desktop's state, served by the host's backend (or by the application that is signed in). */
 export const STATE_CONTRACT = {
   $contract: '0.1',
@@ -43,6 +59,7 @@ export const STATE_CONTRACT = {
       doc: 'Every desktop document the signed-in person may read: their own (scope person) and the application\'s (scope application).',
       input: { type: 'object', additionalProperties: false, properties: {} },
       output: { type: 'object', required: ['documents'], properties: { documents: { type: 'array', maxItems: 2000, items: DOCUMENT } } },
+      errors: { 'signed-out': STATE_REFUSALS['signed-out'], forbidden: STATE_REFUSALS.forbidden },
     },
     'state.save': {
       kind: 'command',
@@ -52,6 +69,7 @@ export const STATE_CONTRACT = {
         properties: { scope: SCOPE, key: KEY, value: {}, ifRevision: { type: 'integer', minimum: 0 } },
       },
       output: { type: 'object', properties: { revision: { type: 'integer' }, conflict: DOCUMENT } },
+      errors: STATE_REFUSALS,
     },
   },
 } as const;
@@ -100,7 +118,10 @@ export function webStorageStore(storage: { getItem(key: string): string | null, 
 /** The store as a `tangle_os_state` client: over HTTP to the host's server, or over a port to the application that serves it. */
 export function contractStore(client: { invoke(op: string, input: unknown): Promise<any> }): DesktopStore {
   const value = (outcome: any, op: string) => {
-    if (outcome?.ok === false) throw Object.assign(new Error(outcome.error?.message ?? `${op} failed`), { code: outcome.error?.code });
+    // a refusal the server meant (a declared one, or a status it will answer again) carries retryable: false
+    if (outcome?.ok === false) throw Object.assign(new Error(outcome.error?.message ?? `${op} failed`), {
+      code: outcome.error?.code, ...(typeof outcome.error?.retryable === 'boolean' ? { retryable: outcome.error.retryable } : {}),
+    });
     return outcome?.ok === true ? outcome.value : outcome;
   };
   return {

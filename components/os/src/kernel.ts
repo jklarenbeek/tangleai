@@ -81,7 +81,8 @@ export type SettingsStore = { read(module: string): unknown, write(module: strin
  */
 export type StateOption = DesktopStore | { module: string };
 /** Whether the desktop's state can be read and changed: `loading` and `unavailable` change nothing. */
-export type StateStatus = { status: 'loading' | 'ready' | 'unavailable', saving: number, failed: string | null };
+/** `refused`: the code of a save the store refused for good (`retryable: false`); it waits for the person's next change or retry. */
+export type StateStatus = { status: 'loading' | 'ready' | 'unavailable', saving: number, failed: string | null, refused: string | null };
 /** The ids no module may take: the shell's own hand, the person, and the desktop that files its own proposals. */
 export const RESERVED_IDS = ['shell', 'person', 'desktop'] as const;
 
@@ -415,7 +416,8 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   // ── the desktop's state: a cache of documents, loaded once, saved through ──
   const cache = new Map<string, StateDocument>();
   const idOf = (scope: StateScope, key: string) => `${scope}\u0000${key}`;
-  const queue = new Map<string, { scope: StateScope, key: string, value: unknown, attempt: number, timer?: any }>();
+  const queue = new Map<string, { scope: StateScope, key: string, value: unknown, attempt: number, timer?: any, refused?: string }>();
+  const refusedSave = () => [...queue.values()].find(q => q.refused)?.refused ?? null;
   const inflight = new Set<string>();
   let stateStatus: StateStatus['status'] = options.state ? 'loading' : 'ready';
   let failed: string | null = null;
@@ -462,15 +464,23 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       const current = cache.get(id);
       if (current) current.revision = answer.revision;
       else if (pending.value !== null) cache.set(id, { scope: pending.scope, key: pending.key, value: pending.value, revision: answer.revision });
-      if (failed !== null && inflight.size === 0) failed = null;
+      if (failed !== null && inflight.size === 0 && refusedSave() === null) failed = null;
       stateEvent(pending.key);
       flushKey(id);
     }, (error: any) => {
       inflight.delete(id);
-      // kept to try again, a little later each time; a newer value set meanwhile replaces it
-      if (!queue.has(id)) queue.set(id, { ...pending, attempt: pending.attempt + 1 });
-      const next = queue.get(id)!;
       failed = String(error?.message ?? error);
+      const newer = queue.has(id);
+      // refused for good (signed out, not allowed, too large, too many): kept, and not asked again until the person changes it or retries
+      if (error?.retryable === false) {
+        if (!newer) { queue.set(id, { ...pending, attempt: pending.attempt + 1, refused: String(error?.code ?? 'refused') }); stateEvent(pending.key); return; }
+        stateEvent(pending.key);
+        flushKey(id);
+        return;
+      }
+      // kept to try again, a little later each time; a newer value set meanwhile replaces it
+      if (!newer) queue.set(id, { ...pending, attempt: pending.attempt + 1, refused: undefined });
+      const next = queue.get(id)!;
       stateEvent(pending.key);
       clearTimeout(next.timer);
       next.timer = setTimeout(() => flushKey(id), Math.min(30_000, 1000 * 2 ** Math.min(next.attempt - 1, 5)));
@@ -1343,7 +1353,10 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     ready(): Promise<void> { return loading; },
 
     /** Whether the state is loaded, how many saves are on their way, and the last save failure. */
-    stateStatus(): StateStatus { return { status: stateStatus, saving: queue.size + inflight.size, failed }; },
+    stateStatus(): StateStatus {
+      const refused = refusedSave();
+      return { status: stateStatus, saving: [...queue.values()].filter(q => !q.refused).length + inflight.size, failed, refused };
+    },
 
     /** Load the state again (after it could not be loaded, or to take what another device changed). */
     reloadState(): Promise<void> { return activeStore ? loadState(activeStore) : Promise.resolve(); },

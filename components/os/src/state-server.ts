@@ -13,9 +13,17 @@
  * application's (`scope: application`) to the tenant, and the caller never
  * names an owner. Nothing here imports a database driver.
  */
-import type { StateDocument, StateScope } from './state.ts';
+import { STATE_REFUSALS, type StateDocument, type StateRefusal, type StateScope } from './state.ts';
 
-export type { StateDocument, StateScope } from './state.ts';
+export type { StateDocument, StateRefusal, StateScope } from './state.ts';
+// the contract these handlers answer, importable without the desktop
+export { STATE_CONTRACT, STATE_REFUSALS } from './state.ts';
+
+/** A refusal the contract declares, for `owner` or a repository to throw: the caller hears its code, and its desktop does not ask again by itself. */
+export function stateRefusal(code: StateRefusal, message: string = code): Error & { code: StateRefusal } {
+  if (!Object.hasOwn(STATE_REFUSALS, code)) throw new TypeError(`'${code}' is not a refusal tangle_os_state declares`);
+  return Object.assign(new Error(message), { code });
+}
 /** Who is asking, as the server's session knows it. */
 export type StateOwner = { person: string, application: string };
 /** One kept row: the owner it belongs to (the person, or the application), and the document. */
@@ -134,13 +142,22 @@ export function dbStateRepository(store: StateStore, now: () => string = () => n
 
 /**
  * The `tangle_os_state` handlers over a repository. `owner` answers who is
- * signed in for a call (from the request's session); it throws to refuse a
- * caller that is not.
+ * signed in for a call (from the request's session); it throws
+ * `stateRefusal('signed-out')` for a caller that is not. A repository (or a
+ * wrapper around one) throws `forbidden`, `too-large` or `full` the same way,
+ * and the caller hears that declared code, not a server failure.
  */
 export function serveDesktopState(repository: StateRepository, owner: (context?: unknown) => StateOwner) {
+  // a declared refusal answers as itself through the binding's ctx.fail; anything else stays the binding's own failure
+  const refusing = async <T>(context: any, run: () => Promise<T>) => {
+    try { return await run(); } catch (error: any) {
+      if (typeof error?.code === 'string' && Object.hasOwn(STATE_REFUSALS, error.code) && typeof context?.fail === 'function') return context.fail(error.code);
+      throw error;
+    }
+  };
   return {
-    'state.load': async (_input: unknown, context?: unknown) => ({ documents: await repository.list(owner(context)) }),
-    'state.save': async ({ scope, key, value, ifRevision }: { scope: StateScope, key: string, value: unknown, ifRevision: number }, context?: unknown) =>
-      repository.swap(owner(context), { scope, key, value }, ifRevision),
+    'state.load': (_input: unknown, context?: unknown) => refusing(context, async () => ({ documents: await repository.list(owner(context)) })),
+    'state.save': ({ scope, key, value, ifRevision }: { scope: StateScope, key: string, value: unknown, ifRevision: number }, context?: unknown) =>
+      refusing(context, async () => repository.swap(owner(context), { scope, key, value }, ifRevision)),
   };
 }
