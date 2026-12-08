@@ -44,7 +44,7 @@ retain ties, losses and refused comparisons; lesson writeback stays off.
 
 ```sh
 # Use .nvmrc (Node 24.20.0), npm 11.12.1 and Bun 1.4.4:
-git submodule update --init vendor/jarenjs
+git submodule update --init --depth 1 vendor/jarenjs   # the pinned commit only
 node scripts/jaren-artifacts.ts --bootstrap   # Jaren tarballs from the pinned source
 npm ci --ignore-scripts
 npm run check      # strict typecheck + complete offline test suite
