@@ -11,6 +11,8 @@ import { createInterruptedProposer } from '../../benchmark/lib/outcome-model-fix
 import { resultId, resultValue } from '../../benchmark/lib/outcome-runtime.ts';
 import { code } from './fixtures.ts';
 import type { HistoryPage } from '@tangleai/outcomes';
+/** SQLite's pragmas; the PostgreSQL leg (`npm run test:postgres`) opens the same handles without them. */
+const SQLITE_ONLY = process.env.TANGLE_TEST_POSTGRES ? {} : { busyTimeout: 0 };
 
 for (const stage of ['dispatch', 'score', 'promotion']) it(`new process recovers persisted ${stage} interruption without repeating a committed effect`, async () => {
   const dir = await mkdtemp(join(tmpdir(), 'outcome-interrupt-')), path = join(dir, 'db');
@@ -52,7 +54,7 @@ for (const stage of ['dispatch', 'score', 'promotion']) it(`new process recovers
 });
 it('two independent SQLite handles execute one public promotion and retain its checked head after reopening', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'outcome-public-cas-')), path = join(dir, 'db');
-  let a = await openTangleDb({ path, busyTimeout: 0 }), b = await openTangleDb({ path, busyTimeout: 0 });
+  let a = await openTangleDb({ path, ...SQLITE_ONLY }), b = await openTangleDb({ path, ...SQLITE_ONLY });
   try {
     const f = await safetyFixture(false, createOutcomeStore(a));
     const versionId = resultId(await f.stage('root', { fallbackLabel: 'unknown', rules: [{ prefix: 'accept:', label: 'yes' }] }), 'versionId');
@@ -64,7 +66,7 @@ it('two independent SQLite handles execute one public promotion and retain its c
     // A driver's busy refusal is known rollback; explicitly retry that request after contention settles.
     for (let i = 0; i < results.length; i++) { const result = results[i]; if (!result.ok && result.issues.some(e => e.retryable)) results[i] = await (i ? other : f.service).promote(commands[i]); }
     assert.equal(results.filter(r => r.ok).length, 1); results.filter(r => !r.ok).forEach(r => code(r, 'OUTC1013'));
-    await a.close(); a = await openTangleDb({ path, busyTimeout: 0 });
+    await a.close(); a = await openTangleDb({ path, ...SQLITE_ONLY });
     const reopened = await createOutcomeService({ ...f.host, store: createOutcomeStore(a) });
     assert.deepEqual(resultValue(await reopened.injectChecked(f.query({}))).head, { versionId, revision: 1 });
   } finally { await a.close(); await b.close(); await rm(dir, { recursive: true, force: true }); }

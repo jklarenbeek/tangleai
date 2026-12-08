@@ -30,7 +30,8 @@ export const EVERY_TEST = ['.nvmrc', 'package.json', 'package-lock.json', 'tscon
  */
 export const LONG = ['test/benchmark/**/*.test.ts', 'test/trading/recovery.test.ts'];
 /** Read by no test: the order the runner starts files in, and editor state (a directory ends in `/`). */
-export const NO_TEST = ['scripts/test-durations.json', '.vscode/'];
+/** Files no test of the default suite reads: the timings, editor settings, and the PostgreSQL leg (`npm run test:postgres`, run by the release gate). */
+export const NO_TEST = ['scripts/test-durations.json', '.vscode/', 'scripts/test-postgres.ts', 'test/postgres/'];
 /** What the packed-consumer stage builds from or copies, besides the tests it copies. */
 const PACKED = [/^package(-lock)?\.json$/, /^(packages|components|apps)\/[^/]+\/package\.json$/, /^scripts\/release\/(build|consumers)\.ts$/, /^test\/release\/fixtures\//];
 /**

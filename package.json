@@ -19,6 +19,7 @@
   "scripts": {
     "test": "node scripts/test.ts",
     "test:long": "node scripts/test.ts --long",
+    "test:postgres": "node scripts/test-postgres.ts",
     "test:all": "node scripts/test.ts --all",
     "test:core": "node --test \"test/core/*.test.ts\"",
     "test:memory": "node --test \"test/memory/*.test.ts\"",

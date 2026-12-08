@@ -60,6 +60,16 @@ Tangle, the shared product suite, then the products.
 
 ### Storage behind the host
 
+- [ ] **Every store on PostgreSQL.** A host may keep everything in the suite's one
+  SQLite file or, for a tenant, in PostgreSQL, so every store Tangle opens runs on
+  both. *Stands on:* the PostgreSQL leg (`npm run test:postgres`), which runs the
+  store, outcome and desktop-state tests unchanged on PostgreSQL 17. *Constraint:*
+  the other stores (memory, documents, MAS runs, the background jobs and ledger)
+  are not in the leg yet. On PostgreSQL a page ordered by a number sorts instead of
+  reading an index, a `@jarenjs/db` matter Jaren has taken. CI runs no leg.
+  *Closes on:* every test that opens a store passing in the leg, the leg in CI, and
+  a history page on PostgreSQL served by an index.
+
 - [ ] **WebKit multi-writer storage.** Web Locks still lose updates in WebKit, so
   the site elects one writer tab there (Safari, and every browser on iOS and
   iPadOS); Chromium and Firefox write from every tab. *Closes on:* a storage host
