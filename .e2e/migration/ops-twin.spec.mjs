@@ -72,10 +72,12 @@ test('reloads lose and double nothing: no single-send task is called twice and e
   }
   await sleep(3000);
   const tally = await page.evaluate(() => window.tally());
-  info.annotations.push({ type: 'reloads', description: JSON.stringify({ pings: tally.pings, reads: tally.reads, pingCalls: tally.pingCalls, pingsCalledTwice: tally.pingsCalledTwice, states: tally.pingStates, history: tally.sampledWithHistory }) });
+  info.annotations.push({ type: 'reloads', description: JSON.stringify({ pings: tally.pings, reads: tally.reads, pingCalls: tally.pingCalls, pingsCalledTwice: tally.pingsCalledTwice, states: tally.pingStates, history: tally.sampledWithHistory, recoveries: tally.recoveries, callsWithoutJob: tally.callsWithoutJob.length }) });
   expect(tally.pings).toBeGreaterThan(10);
   expect(tally.pingIdsDistinct).toBe(tally.pings);
   expect(tally.pingsCalledTwice).toBe(0);
+  // a call without its job row would be a lost record: `recoveries` says whether a damaged store was discarded
+  expect(tally.callsWithoutJob, JSON.stringify({ recoveries: tally.recoveries, states: tally.pingStates })).toEqual([]);
   expect(tally.pingCalls).toBeLessThanOrEqual(tally.pings);
   const [withHistory, sampled] = tally.sampledWithHistory.split('/').map(Number);
   expect(withHistory).toBe(sampled);

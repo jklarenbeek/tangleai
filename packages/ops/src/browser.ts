@@ -34,7 +34,7 @@ export type TwinStorage = 'opfs-sahpool' | 'indexeddb-snapshot' | 'memory';
 /** What a worker tells its page. */
 export type TwinState =
   | { ops: 'waiting', tab?: string }
-  | { ops: 'owner', storage: TwinStorage, failures: { storage: TwinStorage, reason: string }[], tab?: string }
+  | { ops: 'owner', storage: TwinStorage, failures: { storage: TwinStorage, reason: string }[], tab?: string, recovered?: string }
   | { ops: 'error', message: string, tab?: string }
   | { ops: 'stopped', tab?: string };
 
@@ -213,7 +213,8 @@ export function startBrowserOps(options: BrowserOpsOptions): { stop(): Promise<v
       server = servePort(compileContract(JOB_QUEUE_CONTRACT as any), jobQueueHandlers(jobQueueProvider(store, { runtime })) as any, {
         channel, onError: (error: unknown, ctx: any) => scope.console?.error?.('[tangle ops] the job queue failed to answer', ctx?.op ?? '', error),
       });
-      post({ ops: 'owner', storage: opened.storage, failures: opened.failures });
+      // a store found damaged was discarded and booted fresh: its history is gone, and the page hears when
+      post({ ops: 'owner', storage: opened.storage, failures: opened.failures, ...(booted.recovered ? { recovered: booted.recovered } : {}) });
     } catch (error: any) {
       post({ ops: 'error', message: String(error?.message ?? error).slice(0, 500) });
     }
