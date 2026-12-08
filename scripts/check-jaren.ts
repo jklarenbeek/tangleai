@@ -8,8 +8,8 @@ import { readFoundationArtifacts, verifyFoundationArtifacts, verifyFoundationSou
 const root = fileURLToPath(new URL('../', import.meta.url));
 const candidate = readFoundationArtifacts(root);
 if (candidate) { verifyFoundationSourcePin(root, candidate); verifyFoundationArtifacts(root, true); }
-const version = candidate?.source.version ?? '0.263.0';
-const commit = candidate?.source.commit ?? 'a8a3c6f2aedec98d8191005e371c7b4aa123e807';
+const version = candidate?.source.version ?? '0.264.0';
+const commit = candidate?.source.commit ?? 'f9b9f85106e3e0f518772bb9864f2ac349862775';
 const artifacts = new Map(candidate?.packages.map(pkg => [pkg.name, pkg]) ?? []);
 const read = async (path: string) => JSON.parse(await readFile(root + path, 'utf8'));
 const manifests = ['package.json', 'benchmark/package.json'];
