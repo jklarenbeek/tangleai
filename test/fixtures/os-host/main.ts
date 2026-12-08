@@ -108,7 +108,7 @@ const httpClient = { invoke: async (op: string, input: unknown) => {
   return { ok: true, value: await response.json() };
 } };
 // as the page goes, a save is a request the browser finishes after it (keepalive)
-const sendKept = (op: string, input: unknown) => { void fetch(`/state/${op}`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }); };
+const sendKept = (op: string, input: unknown) => { fetch(`/state/${op}`, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) }).catch(() => {}); };
 const state = serverState ? contractStore(httpClient, { send: sendKept }) : withDock ? webStorageStore(sessionStorage) : undefined;
 // the kernel's job queue is the scripted one below once `?jobs=` sets it up (its decisions, Run again, call it)
 let fixtureJobs: JobQueue = unconfiguredJobQueue();

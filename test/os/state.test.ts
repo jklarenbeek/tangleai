@@ -121,10 +121,10 @@ describe('the desktop state in the kernel', () => {
     // 'two' is on its way on revision 1, 'three' waits behind it, 'layout' is on its way on revision 0
     kernel.leaveState();
     assert.deepEqual(sent, [[
-      { key: 'layout', value: { cols: 2 }, ifRevision: 0 },
-      { key: 'prefs', value: { theme: 'three' }, ifRevision: 1 },
       { key: 'prefs', value: { theme: 'three' }, ifRevision: 2 },
-    ]], 'the save on its way again, and the newest value behind one on the revision it started from and on the one it makes');
+      { key: 'prefs', value: { theme: 'three' }, ifRevision: 1 },
+      { key: 'layout', value: { cols: 2 }, ifRevision: 0 },
+    ]], 'the copy most likely kept first: the newest value on the revision the save on its way makes, then on the one it started from, then the save on its way again');
     // whichever lands first, the newest value is what stays (compare-and-set refuses the copies that came too late)
     for (const order of [['first', 'r', 'r+1'], ['r', 'first', 'r+1'], ['r', 'r+1', 'first'], ['first', 'r+1', 'r'], ['r+1', 'r', 'first']]) {
       const server = memoryStore([{ scope: 'person', key: 'prefs', value: { theme: 'one' }, revision: 1 }]);

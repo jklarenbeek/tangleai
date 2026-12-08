@@ -1371,14 +1371,17 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     leaveState(): void {
       const store = activeStore;
       if (!store?.saveNow || stateStatus !== 'ready') { for (const id of [...queue.keys()]) flushKey(id); return; }
-      const saves: { scope: StateScope, key: string, value: unknown, ifRevision: number }[] = [];
-      for (const [id, sent] of inflight) if (!queue.has(id) || queue.get(id)!.refused) saves.push(sent);
+      // the copy most likely kept goes first: a browser sends only so many bytes after a page (64 KiB in all over HTTP)
+      const saves: { scope: StateScope, key: string, value: unknown, ifRevision: number }[] = [], fallbacks: typeof saves = [];
       for (const [id, q] of queue) {
         if (q.refused) continue;
         const sent = inflight.get(id), document = { scope: q.scope, key: q.key, value: q.value };
-        if (sent) saves.push({ ...document, ifRevision: sent.ifRevision }, { ...document, ifRevision: sent.ifRevision + 1 });
+        if (sent) { saves.push({ ...document, ifRevision: sent.ifRevision + 1 }); fallbacks.push({ ...document, ifRevision: sent.ifRevision }); }
         else saves.push({ ...document, ifRevision: cache.get(id)?.revision ?? 0 });
       }
+      // then the newer values for an earlier save that never landed, then the saves on their way again (most did land)
+      saves.push(...fallbacks);
+      for (const [id, sent] of inflight) if (!queue.has(id) || queue.get(id)!.refused) saves.push(sent);
       if (saves.length) store.saveNow(saves.map(save => ({ ...save, value: cloneJson(save.value) })));
     },
 

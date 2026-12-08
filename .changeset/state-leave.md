@@ -21,10 +21,12 @@ Together with the declared state refusals, a host's whole desktop is 502,491 byt
 **What a host does:** a host whose desktop keeps its state on its server passes `send` to `contractStore`, for example:
 
 ```ts
-contractStore(client, { send: (op, input) => void fetch(base + '/' + op, {
+contractStore(client, { send: (op, input) => { fetch(base + '/' + op, {
   method: 'POST', keepalive: true, credentials: 'include',
   headers: { 'content-type': 'application/json' }, body: JSON.stringify(input),
-}) });
+}).catch(() => {}); } });
 ```
+
+A browser sends a page's `keepalive` requests only while their bodies stay under 64 KiB together (the Fetch standard), so a large document is not covered as the page goes. The copies go in the order they are most likely to be kept: the newer value on the revision the earlier save makes first, then on the revision it started from, then the saves still on their way.
 
 Nothing changes for a host on the browser's storage. No text keys added, changed or removed.

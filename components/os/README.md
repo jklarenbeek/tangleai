@@ -649,8 +649,10 @@ client sends them with requests the browser keeps after the page
 still on its way is sent again, and the newer value behind it goes on both the
 revision that save started from and the one it makes, so it is kept whether that
 save lands first, later or never (save the one order in which the second copy
-lands, then that save, then the first). A store without `saveNow` only starts
-the saves, which the page may take with it.
+lands, then that save, then the first). A browser sends a page's `keepalive`
+requests only while their bodies stay under 64 KiB together, so a large document
+is not covered; the copy most likely kept goes first. A store without `saveNow`
+only starts the saves, which the page may take with it.
 
 A host keeps its own preferences there too, so they follow the person:
 `kernel.setState('preferences', { scheme: 'dark' })`, `kernel.state('preferences')`,
