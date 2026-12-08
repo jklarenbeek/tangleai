@@ -87,7 +87,9 @@ async function main() {
       // on the host's network, listening on loopback only: a container on a bridge adds and removes an interface,
       // and every browser on the machine then fails the requests it has in flight
       const port = await freePort();
-      docker('run', '--rm', '-d', '--name', container, '--network', 'host', '-e', 'POSTGRES_PASSWORD=tangle', POSTGRES_IMAGE,
+      // and with a password even from 127.0.0.1, which the image would otherwise trust: a refused password stays refused
+      docker('run', '--rm', '-d', '--name', container, '--network', 'host', '-e', 'POSTGRES_PASSWORD=tangle',
+        '-e', 'POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256', POSTGRES_IMAGE,
         '-c', 'listen_addresses=127.0.0.1', '-c', `port=${port}`);
       server = `postgres://postgres:tangle@127.0.0.1:${port}/postgres`;
       for (let attempt = 0; ; attempt++) {
