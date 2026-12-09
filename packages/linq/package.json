@@ -15,7 +15,7 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/linq": "0.269.0"
+    "@jarenjs/linq": "0.270.0"
   },
   "private": false,
   "types": "./src/index.ts",
