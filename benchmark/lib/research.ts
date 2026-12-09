@@ -323,6 +323,12 @@ export async function buildReport(options: { context?: ResearchContext; rows?: r
   if (!validated.valid) throw new Error('Research report shape refused: ' + describeErrors(validated, 12).join('; '));
   return structuredClone(report);
 }
+/**
+ * Validation's re-execution, made once per process for one loaded fixture, source,
+ * suite and row set; every later check of the same inputs (a forgery, a committed
+ * report, a CLI check) compares with that first re-execution.
+ */
+const reexecutions = new WeakMap<ResearchContext['loaded'], Map<string, Promise<string>>>();
 /** Re-execute the registered inputs; a rehashed forged score or gate cannot validate. */
 export async function validateResearchReport(value: unknown, context?: ResearchContext): Promise<boolean> {
   if (!validateResearchReportShape(value).valid) return false;
@@ -330,9 +336,15 @@ export async function validateResearchReport(value: unknown, context?: ResearchC
   const { reportId, ...payload } = report;
   if (reportId !== await canonicalSha256(payload) || !same(report.source.files, current.source.files) || !sameFoundation(report.suite, current.suite)
     || report.source.sha256 !== await canonicalSha256({ head: report.source.head, files: report.source.files })) return false;
-  const rebuilt = await buildReport({ context: { ...current, source: report.source, suite: report.suite },
-    rows: report.rows.filter(row => row.state !== 'not-run').map(row => row.id) });
-  return same(rebuilt, report);
+  const rows = report.rows.filter(row => row.state !== 'not-run').map(row => row.id);
+  const kept = reexecutions.get(current.loaded) ?? new Map<string, Promise<string>>(), key = canonicalizeJson({ source: report.source, suite: report.suite, rows });
+  reexecutions.set(current.loaded, kept);
+  let rebuilt = kept.get(key);
+  if (!rebuilt) {
+    rebuilt = buildReport({ context: { ...current, source: report.source, suite: report.suite }, rows }).then(value => canonicalizeJson(value));
+    kept.set(key, rebuilt); rebuilt.catch(() => kept.delete(key));
+  }
+  return await rebuilt === canonicalizeJson(report);
 }
 export function renderReport(report: ResearchReport): string { return JSON.stringify(report, null, 2) + '\n'; }
 const table = (head: string[], rows: Array<Array<string | number>>) => markdownTable({ head, rows });

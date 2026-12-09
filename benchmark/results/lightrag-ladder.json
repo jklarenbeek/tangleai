@@ -154,7 +154,7 @@
       },
       {
         "path": "packages/lightrag/package.json",
-        "sha256": "112220fd7d003d7a8efbb3f064a459cca4e7e67c92333727e7d145f2623c7377"
+        "sha256": "c341f9c500015bab8227ff3d8e5c0ce99595e71ea2aadc3787369532e49a6f8d"
       },
       {
         "path": "packages/lightrag/schemas/lightrag.schema.json",
@@ -317,9 +317,9 @@
         "sha256": "031e226aae56e101353378f0f5aa7f0fbb2a0c1c6301afe3065c50465c04a5c3"
       }
     ],
-    "sha256": "e6922bfcdf46efea7784d0602b88fb6484be2d5786a98910de2f1b926faaa118"
+    "sha256": "a41ca5aee8fcb6837f9fd3ed15f813e3f20cadce0ad0499f1d274a88af7f3410"
   },
-  "at": "2026-11-18T19:39:03.064Z",
+  "at": "2026-12-08T22:26:48.405Z",
   "sizes": [
     100,
     1000,
@@ -340,9 +340,9 @@
       "embeddingCalls": 15,
       "embeddingTexts": 400,
       "budgetTokens": 2228,
-      "indexingMs": 757.09015,
-      "promotionMs": 4306.711004000001,
-      "peakRssBytes": 518955008,
+      "indexingMs": 994.2830740000002,
+      "promotionMs": 4998.374572999999,
+      "peakRssBytes": 555585536,
       "corpusSha256": "838b264949d9a9aeb8b3300a25078cff2e1590f84d0c0ebce0d150a9b43160c2",
       "rowsRead": {
         "graph": 6603,
@@ -359,12 +359,12 @@
         "ratio": 1
       },
       "retrieval": {
-        "p50Ms": 19.933592999999746,
-        "p95Ms": 32.68558200000007,
+        "p50Ms": 27.975029000000177,
+        "p95Ms": 35.78643900000043,
         "samples": [
           {
             "questionId": "specific-equipment",
-            "ms": 31.016609999999673,
+            "ms": 35.78643900000043,
             "graphRows": 367,
             "documentRows": 104,
             "skipped": 0,
@@ -374,7 +374,7 @@
           },
           {
             "questionId": "specific-funding",
-            "ms": 32.515660999999454,
+            "ms": 27.975029000000177,
             "graphRows": 382,
             "documentRows": 104,
             "skipped": 0,
@@ -384,7 +384,7 @@
           },
           {
             "questionId": "specific-launch",
-            "ms": 32.68558200000007,
+            "ms": 25.61408300000039,
             "graphRows": 358,
             "documentRows": 104,
             "skipped": 0,
@@ -394,7 +394,7 @@
           },
           {
             "questionId": "specific-archive-host",
-            "ms": 22.90438599999925,
+            "ms": 28.326046000000133,
             "graphRows": 373,
             "documentRows": 104,
             "skipped": 0,
@@ -404,7 +404,7 @@
           },
           {
             "questionId": "specific-timber",
-            "ms": 22.820997999999236,
+            "ms": 33.930717999999615,
             "graphRows": 376,
             "documentRows": 104,
             "skipped": 0,
@@ -414,7 +414,7 @@
           },
           {
             "questionId": "specific-produce",
-            "ms": 20.679975000000013,
+            "ms": 25.354208000000654,
             "graphRows": 364,
             "documentRows": 104,
             "skipped": 0,
@@ -424,7 +424,7 @@
           },
           {
             "questionId": "abstract-training",
-            "ms": 22.855986999999914,
+            "ms": 27.352125000000342,
             "graphRows": 373,
             "documentRows": 104,
             "skipped": 0,
@@ -434,7 +434,7 @@
           },
           {
             "questionId": "abstract-grant-admin",
-            "ms": 19.933592999999746,
+            "ms": 28.871217999999317,
             "graphRows": 364,
             "documentRows": 104,
             "skipped": 0,
@@ -444,7 +444,7 @@
           },
           {
             "questionId": "abstract-cargo",
-            "ms": 18.358694999999898,
+            "ms": 34.69854000000032,
             "graphRows": 358,
             "documentRows": 104,
             "skipped": 0,
@@ -454,7 +454,7 @@
           },
           {
             "questionId": "abstract-festival-host",
-            "ms": 19.8930849999997,
+            "ms": 29.347807000000103,
             "graphRows": 361,
             "documentRows": 104,
             "skipped": 0,
@@ -464,7 +464,7 @@
           },
           {
             "questionId": "abstract-restoration",
-            "ms": 20.92148300000008,
+            "ms": 30.23722099999941,
             "graphRows": 364,
             "documentRows": 104,
             "skipped": 0,
@@ -474,7 +474,7 @@
           },
           {
             "questionId": "abstract-school-funding",
-            "ms": 19.333314999999857,
+            "ms": 30.38779699999941,
             "graphRows": 364,
             "documentRows": 104,
             "skipped": 0,
@@ -484,7 +484,7 @@
           },
           {
             "questionId": "hop-shelves",
-            "ms": 19.72414099999969,
+            "ms": 32.42601100000138,
             "graphRows": 361,
             "documentRows": 104,
             "skipped": 0,
@@ -494,7 +494,7 @@
           },
           {
             "questionId": "hop-launch",
-            "ms": 16.92375699999957,
+            "ms": 22.75168399999893,
             "graphRows": 358,
             "documentRows": 104,
             "skipped": 0,
@@ -504,7 +504,7 @@
           },
           {
             "questionId": "hop-archive-host",
-            "ms": 18.91909299999952,
+            "ms": 20.841346999999587,
             "graphRows": 373,
             "documentRows": 104,
             "skipped": 0,
@@ -514,7 +514,7 @@
           },
           {
             "questionId": "hop-timber",
-            "ms": 20.03311399999984,
+            "ms": 19.832226000000446,
             "graphRows": 376,
             "documentRows": 104,
             "skipped": 0,
@@ -524,7 +524,7 @@
           },
           {
             "questionId": "hop-grant-admin",
-            "ms": 17.45132999999987,
+            "ms": 19.003783000000112,
             "graphRows": 364,
             "documentRows": 104,
             "skipped": 0,
@@ -534,7 +534,7 @@
           },
           {
             "questionId": "hop-opening",
-            "ms": 19.171426000000793,
+            "ms": 24.920360999998593,
             "graphRows": 367,
             "documentRows": 104,
             "skipped": 0,
@@ -559,9 +559,9 @@
       "embeddingCalls": 127,
       "embeddingTexts": 4000,
       "budgetTokens": 22330,
-      "indexingMs": 8672.412848,
-      "promotionMs": 59863.15549,
-      "peakRssBytes": 1842429952,
+      "indexingMs": 9720.604493000003,
+      "promotionMs": 64365.023464000005,
+      "peakRssBytes": 1888432128,
       "corpusSha256": "fdc888f3036885d0f32a3c3d50505dd65b6926cebb1b7d8a0f5305e79c2351d6",
       "rowsRead": {
         "graph": 55446,
@@ -578,12 +578,12 @@
         "ratio": 1
       },
       "retrieval": {
-        "p50Ms": 169.6323790000024,
-        "p95Ms": 196.61180400000012,
+        "p50Ms": 172.94578100000217,
+        "p95Ms": 187.04189699998824,
         "samples": [
           {
             "questionId": "specific-equipment",
-            "ms": 173.5180110000074,
+            "ms": 177.4032589999988,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -593,7 +593,7 @@
           },
           {
             "questionId": "specific-funding",
-            "ms": 170.22539300000062,
+            "ms": 176.4407910000009,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -603,7 +603,7 @@
           },
           {
             "questionId": "specific-launch",
-            "ms": 168.19367000000784,
+            "ms": 176.9973469999968,
             "graphRows": 3079,
             "documentRows": 1004,
             "skipped": 0,
@@ -613,7 +613,7 @@
           },
           {
             "questionId": "specific-archive-host",
-            "ms": 158.94200300000375,
+            "ms": 164.20326200001,
             "graphRows": 3079,
             "documentRows": 1004,
             "skipped": 0,
@@ -623,7 +623,7 @@
           },
           {
             "questionId": "specific-timber",
-            "ms": 166.13757299999997,
+            "ms": 172.94578100000217,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -633,7 +633,7 @@
           },
           {
             "questionId": "specific-produce",
-            "ms": 167.58529100001033,
+            "ms": 173.46601999999257,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -643,7 +643,7 @@
           },
           {
             "questionId": "abstract-training",
-            "ms": 192.58614300000772,
+            "ms": 184.5020899999945,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -653,7 +653,7 @@
           },
           {
             "questionId": "abstract-grant-admin",
-            "ms": 171.86628899999778,
+            "ms": 173.82793200000015,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -663,7 +663,7 @@
           },
           {
             "questionId": "abstract-cargo",
-            "ms": 161.10851700000057,
+            "ms": 167.11168500001077,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -673,7 +673,7 @@
           },
           {
             "questionId": "abstract-festival-host",
-            "ms": 176.91776400001254,
+            "ms": 174.39943399999174,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -683,7 +683,7 @@
           },
           {
             "questionId": "abstract-restoration",
-            "ms": 169.6323790000024,
+            "ms": 187.04189699998824,
             "graphRows": 3079,
             "documentRows": 1004,
             "skipped": 0,
@@ -693,7 +693,7 @@
           },
           {
             "questionId": "abstract-school-funding",
-            "ms": 175.2299350000103,
+            "ms": 167.53463599999668,
             "graphRows": 3076,
             "documentRows": 1004,
             "skipped": 0,
@@ -703,7 +703,7 @@
           },
           {
             "questionId": "hop-shelves",
-            "ms": 165.57808300000033,
+            "ms": 171.66163000000233,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -713,7 +713,7 @@
           },
           {
             "questionId": "hop-launch",
-            "ms": 161.62519500000053,
+            "ms": 166.31411000000662,
             "graphRows": 3079,
             "documentRows": 1004,
             "skipped": 0,
@@ -723,7 +723,7 @@
           },
           {
             "questionId": "hop-archive-host",
-            "ms": 173.50767399999313,
+            "ms": 160.09735999999975,
             "graphRows": 3076,
             "documentRows": 1004,
             "skipped": 0,
@@ -733,7 +733,7 @@
           },
           {
             "questionId": "hop-timber",
-            "ms": 161.8785050000006,
+            "ms": 164.29007300001103,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -743,7 +743,7 @@
           },
           {
             "questionId": "hop-grant-admin",
-            "ms": 196.61180400000012,
+            "ms": 181.91870299998845,
             "graphRows": 3082,
             "documentRows": 1004,
             "skipped": 0,
@@ -753,7 +753,7 @@
           },
           {
             "questionId": "hop-opening",
-            "ms": 187.01645300000382,
+            "ms": 160.6638329999987,
             "graphRows": 3076,
             "documentRows": 1004,
             "skipped": 0,
@@ -778,9 +778,9 @@
       "embeddingCalls": 1251,
       "embeddingTexts": 40000,
       "budgetTokens": 223564,
-      "indexingMs": 415572.464192,
-      "promotionMs": 983465.2289409998,
-      "peakRssBytes": 8218071040,
+      "indexingMs": 306599.351195,
+      "promotionMs": 728871.7490700001,
+      "peakRssBytes": 8222445568,
       "corpusSha256": "103ca03b58669f3096ca4d6c9eed8c759c79b907e529221c745d711a009510b4",
       "rowsRead": {
         "graph": 541470,
@@ -797,12 +797,12 @@
         "ratio": 1
       },
       "retrieval": {
-        "p50Ms": 3014.4868609998375,
-        "p95Ms": 3600.0731019999366,
+        "p50Ms": 2263.4874790001195,
+        "p95Ms": 2639.5258329999633,
         "samples": [
           {
             "questionId": "specific-equipment",
-            "ms": 3600.0731019999366,
+            "ms": 2355.6595930000767,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -812,7 +812,7 @@
           },
           {
             "questionId": "specific-funding",
-            "ms": 3054.842781000072,
+            "ms": 2336.493596999906,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -822,7 +822,7 @@
           },
           {
             "questionId": "specific-launch",
-            "ms": 3014.4868609998375,
+            "ms": 2539.55719400011,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -832,7 +832,7 @@
           },
           {
             "questionId": "specific-archive-host",
-            "ms": 3296.850635000039,
+            "ms": 2243.922067000065,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -842,7 +842,7 @@
           },
           {
             "questionId": "specific-timber",
-            "ms": 2906.4451409999747,
+            "ms": 2253.114136000164,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -852,7 +852,7 @@
           },
           {
             "questionId": "specific-produce",
-            "ms": 2805.876605000114,
+            "ms": 2639.5258329999633,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -862,7 +862,7 @@
           },
           {
             "questionId": "abstract-training",
-            "ms": 2918.462899000151,
+            "ms": 2251.0414230001625,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -872,7 +872,7 @@
           },
           {
             "questionId": "abstract-grant-admin",
-            "ms": 3102.7981559999753,
+            "ms": 2261.0379099999554,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -882,7 +882,7 @@
           },
           {
             "questionId": "abstract-cargo",
-            "ms": 2993.441834000172,
+            "ms": 2541.710920999991,
             "graphRows": 30076,
             "documentRows": 10004,
             "skipped": 0,
@@ -892,7 +892,7 @@
           },
           {
             "questionId": "abstract-festival-host",
-            "ms": 3091.5020590000786,
+            "ms": 2263.4874790001195,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -902,7 +902,7 @@
           },
           {
             "questionId": "abstract-restoration",
-            "ms": 3062.456833000062,
+            "ms": 2268.821024999954,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -912,7 +912,7 @@
           },
           {
             "questionId": "abstract-school-funding",
-            "ms": 2991.7589650000446,
+            "ms": 2533.956509999931,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -922,7 +922,7 @@
           },
           {
             "questionId": "hop-shelves",
-            "ms": 3115.5369460000657,
+            "ms": 2183.7761590001173,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -932,7 +932,7 @@
           },
           {
             "questionId": "hop-launch",
-            "ms": 2903.2991189998575,
+            "ms": 2198.1820670000743,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -942,7 +942,7 @@
           },
           {
             "questionId": "hop-archive-host",
-            "ms": 3106.903854999924,
+            "ms": 2551.838078999892,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -952,7 +952,7 @@
           },
           {
             "questionId": "hop-timber",
-            "ms": 3089.5874580000527,
+            "ms": 2204.187055000104,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -962,7 +962,7 @@
           },
           {
             "questionId": "hop-grant-admin",
-            "ms": 2879.2432790000457,
+            "ms": 2230.6797640000004,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -972,7 +972,7 @@
           },
           {
             "questionId": "hop-opening",
-            "ms": 2774.6999970001634,
+            "ms": 2486.1860509999096,
             "graphRows": 30082,
             "documentRows": 10004,
             "skipped": 0,
@@ -991,14 +991,14 @@
     "arch": "x64",
     "cpu": "AMD Ryzen 9 5900HX with Radeon Graphics",
     "logicalCpus": 16,
-    "totalMemoryBytes": 33009233920,
+    "totalMemoryBytes": 33009123328,
     "runtime": "node 24.20.0; V8 heap limit 8791261184 bytes",
     "driver": "node:sqlite",
     "loadAverage": [
-      7.45,
-      7.65,
-      8.24
+      2.38,
+      2.99,
+      4.33
     ]
   },
-  "receiptId": "bb84d5dd82704c27fab94fb65e3afcb1ba11e733c307749dc99b6265fcd5ae68"
+  "receiptId": "206f09f5c602e5e131e2f230a985c449bf46cca327986a56506c3d3a804d8776"
 }

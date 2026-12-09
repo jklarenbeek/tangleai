@@ -92,6 +92,22 @@ export async function buildTradingReport(options: { source?: Source, suite?: Tra
   if (!valid.valid) throw new Error(valid.errors.join('\n'));
   return report;
 }
+/**
+ * Validation's own measurement of a fixture, made once per process: a build still
+ * measures and is checked against this independent run, and every later check of
+ * the same fixture (a forgery, a committed report) compares with the same bytes.
+ */
+const reproductions = new Map<string, Promise<{ rows: Trading['rows']; poison: Trading['poison']; mechanisms: Trading['mechanisms']; paper: Trading['paper']; ablations: Trading['ablations']; executionDiagnostics: Trading['executionDiagnostics'] }>>();
+function reproduceTrading(loaded: TradingFixture) {
+  let found = reproductions.get(loaded.sha256);
+  if (!found) {
+    found = (async () => ({ rows: await tradingControlRows(loaded), poison: await auditTradingPoison(loaded), mechanisms: await measureTradingMechanisms(loaded),
+      paper: await measureTradingPaperProfile(), ablations: await measureTradingAblations(loaded), executionDiagnostics: await measureTradingExecutionDiagnostics(loaded) }))();
+    reproductions.set(loaded.sha256, found);
+    found.catch(() => reproductions.delete(loaded.sha256));
+  }
+  return found;
+}
 export async function validateTradingReport(value: unknown, fixture?: TradingFixture): Promise<{ valid: boolean; errors: string[] }> {
   const shape = validateShape(value);
   if (!shape.valid) return { valid: false, errors: (shape.errors ?? []).map(e => JSON.stringify(e)) };
@@ -105,17 +121,18 @@ export async function validateTradingReport(value: unknown, fixture?: TradingFix
   same(report.fixture, { id: loaded.manifest.id, sha256: loaded.sha256, licence: loaded.manifest.licence }, 'fixture identity');
   same(report.registration, loaded.strategies, 'registered strategy coverage');
   same(report.conventions, tradingConventions(loaded.manifest), 'metric conventions');
-  same(report.rows, await tradingControlRows(loaded), 'row metrics, controls, costs or eligibility');
-  same(report.poison, await auditTradingPoison(loaded), 'point-in-time poison audit');
-  same(report.mechanisms, await measureTradingMechanisms(loaded), 'independent indicators, signals and scripted analyst measurements');
+  const measured = await reproduceTrading(loaded);
+  same(report.rows, measured.rows, 'row metrics, controls, costs or eligibility');
+  same(report.poison, measured.poison, 'point-in-time poison audit');
+  same(report.mechanisms, measured.mechanisms, 'independent indicators, signals and scripted analyst measurements');
   same(report.counts, tradingCounts(report.rows), 'count reconciliation');
   same(report.capabilities, tradingCapabilities(report.rows, report.poison, report.mechanisms), 'capability reconciliation');
   same(report.identity, analyticEnvelope(report.rows.map(r => r.id)), 'analytic identity');
   same(report.limitations, LIMITATIONS, 'registered limitations');
-  same(report.paper, await measureTradingPaperProfile(), 'licensed paper profile registration and row coverage');
+  same(report.paper, measured.paper, 'licensed paper profile registration and row coverage');
   same(report.live, { status: 'not-run', reason: 'no spend approval', fresh: 0, replayed: 0 }, 'keyless live exclusion');
-  same(report.ablations, await measureTradingAblations(loaded), 'paired native ablation measurements and signed deltas');
-  same(report.executionDiagnostics, await measureTradingExecutionDiagnostics(loaded), 'turnover, exposure and retained session diagnostics');
+  same(report.ablations, measured.ablations, 'paired native ablation measurements and signed deltas');
+  same(report.executionDiagnostics, measured.executionDiagnostics, 'turnover, exposure and retained session diagnostics');
   return { valid: errors.length === 0, errors };
 }
 export function requireCapability(report: Trading, capability: string): void {

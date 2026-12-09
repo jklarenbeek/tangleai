@@ -1,5 +1,31 @@
 # @tangleai/store
 
+## 0.96.1
+
+### Patch Changes
+
+- Build on Jaren 0.269.0, by way of 0.268.0. On PostgreSQL a store that lost its database session takes a new one on its next call, and entity grouping runs in the database. Jaren 0.269.0 adds `transferStore` (a store moved between SQLite and PostgreSQL in one snapshot and one target transaction), migrations that join a held lease, and upgrade plans inside a store namespace. Tangle calls none of these yet. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+  **Store:** nothing on disk changes shape, on SQLite or PostgreSQL. On PostgreSQL with row-level security, Jaren's database rule refuses an unlockable row (`JD2099`) only after a host runs Jaren's reviewed program upgrade; nothing applies it for you.
+
+  **What a host does:** nothing. No text keys added, changed or removed.
+- 14e5c89: The run log keeps a lone surrogate as U+FFFD on every store, as `String.prototype.toWellFormed` writes it. A lone surrogate is half of a UTF-16 pair, which no encoding can carry. Before, SQLite kept one and PostgreSQL refused the frame, so the same run was written on one store and not on the other. This applies to frames and to a finished run's summary. A whole pair is kept. A frame's byte bound is measured on the stored text, where a lone surrogate counts as the 3 bytes of U+FFFD and no longer as the 6 bytes of its JSON escape. `wellFormedBody(value)` is exported. **What a host does:** a producer that cuts text into frames cuts it by code point; a pair split across two frames becomes two U+FFFD. No text keys added, changed or removed.
+- @tangleai/config@0.96.1
+  - @tangleai/core@0.96.1
+  - @tangleai/documents@0.96.1
+  - @tangleai/evolve@0.96.1
+  - @tangleai/experiential@0.96.1
+  - @tangleai/forecast@0.96.1
+  - @tangleai/grounding@0.96.1
+  - @tangleai/hera@0.96.1
+  - @tangleai/lightrag@0.96.1
+  - @tangleai/mas@0.96.1
+  - @tangleai/memory@0.96.1
+  - @tangleai/outcomes@0.96.1
+  - @tangleai/research@0.96.1
+  - @tangleai/trace2skill@0.96.1
+  - @tangleai/trading@0.96.1
+
 ## 0.96.0
 
 ### Patch Changes

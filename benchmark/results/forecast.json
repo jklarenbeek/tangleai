@@ -2,7 +2,7 @@
   "instrument": "forecast",
   "schemaVersion": 1,
   "source": {
-    "head": "dc7e8c8ace8fe03160c98493d3542a8e5939e418",
+    "head": "14e5c89ee4b3d908cf2889d6c9854ca3dfeee2c3",
     "clean": false,
     "files": [
       {
@@ -603,7 +603,7 @@
       },
       {
         "path": "benchmark/lib/place-scale-receipt.ts",
-        "sha256": "73f234deba99490e1f49368900e6693a11874559ab8ec70bdae6004455c6cb02"
+        "sha256": "d0e83a117d159816f6318a91ffcd6fcce4906e5078b0753e3a7e7f52bb400617"
       },
       {
         "path": "benchmark/lib/place-scale.ts",
@@ -899,7 +899,7 @@
       },
       {
         "path": "benchmark/lib/research.ts",
-        "sha256": "1429cc98d2a9aa9acb51f469bc9877da6f99fd654e4a83684f75c1370f4fec15"
+        "sha256": "e93e2730b3099373905722e27622d86fa20338a757fbd4ccc3b28704ce0d047b"
       },
       {
         "path": "benchmark/lib/research.types.ts",
@@ -1079,7 +1079,7 @@
       },
       {
         "path": "benchmark/lib/trading-report.ts",
-        "sha256": "4dbaa90b318a29349410e90c651e84a2fe49e7250bf84a9f4ee3fcd9d2df2697"
+        "sha256": "5888761a6313b661272a9ccabef28cb7aec03083cef3e6a7374ca0ad31ddaf75"
       },
       {
         "path": "benchmark/lib/trading-research-runner.ts",
@@ -1167,15 +1167,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "5957a18cdd0361d25714dd2b477bba94f0ac9e7e7692c5cdde156f6d456262ed"
+        "sha256": "7ccd1546d60ff64260d83ad640f317040c4afae1297228a0f0f567dae95cd781"
       },
       {
         "path": "package.json",
-        "sha256": "a8bb410de9d185fe816dd7a3cba94ed6cfe915c9bca10725b65dbde8e55b66e0"
+        "sha256": "b3d604aded63f73a16aa47bc5645a9da5104673cddc7b9cc76944cec5b1b987c"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "92da9563087497880902f928436397d5fecdfab1121994bb599314f25cfba098"
+        "sha256": "77887e09a74b5ac1bc0a7fa8150f5cbaff84dd802e0037ec0e5518902b688a3f"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -1223,7 +1223,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "0a7ee0ecd65a2b497edbb555ab094d3cb37e0baf6b0ddeff3ba17d28a367d64a"
+        "sha256": "bc776028612f46f453dc7d5defaa31ab48f24dbc377d405af949e8c786ca3653"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -1279,7 +1279,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "0e777d79db78c2847946eb919c537b81314bb1f988b21fd69d3ebf40578f1186"
+        "sha256": "a9beef756967a27b88b2de10d19823d4daebfc56c439711058fe1493a57dfffe"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -1331,7 +1331,7 @@
       },
       {
         "path": "packages/forecast/package.json",
-        "sha256": "f8ea5c7236c25fd0d023debe507e781817eab4cfcc0d47785e2ca012ef1b0327"
+        "sha256": "17c10af9808ca877d5ee5a1f1caeb179d6e013813c5d1821b71b55dbb0728bda"
       },
       {
         "path": "packages/forecast/schemas/forecast.contract.json",
@@ -1503,7 +1503,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "a273048bab1d1d183680845da0a43529fcdba49b84e0d3f30f2c11bc66d1192a"
+        "sha256": "762b0df1d9c6b2af3302a01de9f09db6706c85e2da17313d3254b731f23ffc2c"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -1635,7 +1635,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "48795bcd744a05c865b64e9ca039a2fe1abd29f65effba6cbc58cce1b4a6f55b"
+        "sha256": "ab35ea3d8c94fe1c5d59489944a303a248afcda4cf048fbff4c2333135d20d06"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -1715,7 +1715,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "8bb5df5abcc6161c830c0af265d2f9073c06d608e49e1f855f8af59e8ba8e0bf"
+        "sha256": "d6d29e30ff304d9a2b2edb9e2f9f8d2f81df39d3e6b80f230ff0c8d506ce0151"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -1779,7 +1779,7 @@
       },
       {
         "path": "packages/store/src/graph-vector-migration.ts",
-        "sha256": "ba0555da89c09d7287b56e096719385f1a200bd2cfd535761b028d127c366137"
+        "sha256": "c662e8c24e0e00bbb1a3b1625dfd8da6721f5f91888489b2460a73b0987112b2"
       },
       {
         "path": "packages/store/src/graph-vector-model.ts",
@@ -1831,7 +1831,7 @@
       },
       {
         "path": "packages/store/src/index.ts",
-        "sha256": "89f369bd0d7e8d15e952de054ea877a4315cecff24424843c4df3b3f11c9ae89"
+        "sha256": "b4786cfeb90f4669424ebcc773e11182a7fe661562c1429ebbc286ffb476e898"
       },
       {
         "path": "packages/store/src/ledger-storage.ts",
@@ -1863,7 +1863,7 @@
       },
       {
         "path": "packages/store/src/model.ts",
-        "sha256": "3a371e0187d084d6c514fcd2fee61b315fb7e95b56f056b8ecfdb5b09caa97c5"
+        "sha256": "1155736a9975aa86bf2c5f60ce9e56e0306070bed26a7d9769bd83c41b669924"
       },
       {
         "path": "packages/store/src/namespace.ts",
@@ -1891,7 +1891,7 @@
       },
       {
         "path": "packages/store/src/runs.ts",
-        "sha256": "ff4903b1c6b08aab1c09bc29fdb900ce56b3ef3ad5ca14505923027ba5c27464"
+        "sha256": "8d3fbd3c0c615a2a0dea9c359ad38a90907f60a205221a081b18ae512bb628a0"
       },
       {
         "path": "packages/store/src/temporal-backfill.ts",
@@ -1930,7 +1930,7 @@
         "sha256": "f0a13346c1fdf713a10982507b06b2890afc177169e3ab8d1d2a821949f31d6c"
       }
     ],
-    "sha256": "4e78a38adec643eafeaac7893e025bdb908fe7e060f0b86e67307bceee97d939"
+    "sha256": "c8a2979d31c0ca1fb1bfd111be5e1a2b985ef8a3c0f14776bd15689386c0d0a7"
   },
   "registrationId": "f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3",
   "fixture": {
@@ -45395,5 +45395,5 @@
     "No provider stack executes; the provider identity envelope stays not-run. Runtime rows bind actual configuration, role prompts, toolset, artifacts and request digests. All four runtime identities are retained.",
     "Live forecasting quality is unmeasured. The credential-free live registration is not a provider execution receipt."
   ],
-  "reportId": "0d9d825f278ce1697a817b98c6911e7f963f80de895d0e68637812cfbc1a3d7d"
+  "reportId": "27e35533d4a04b50ffd2a345b99df3c7e016fd74f50b62a1f0f5fcff576eedf5"
 }

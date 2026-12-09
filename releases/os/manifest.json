@@ -1,20 +1,20 @@
 {
   "$osRelease": "0.1",
-  "version": "0.96.0",
+  "version": "0.96.1",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.96.0.tgz",
-    "size": 404741,
-    "sha256": "fb0357947a1a5c6336589e239be0aacd8bbb07383d703e995b5089ed562d989a",
-    "integrity": "sha512-FNJQl8eOAmfx1m5CiTYjPxe6Xt8tvWbgdf7z4CrrAdo7a3A8UxV/je7BCoLaVP0IssgTu8yL7+fdzRBE8SEHxw==",
+    "file": "tangleai-os-0.96.1.tgz",
+    "size": 405029,
+    "sha256": "8c721fa42f461afb106291361b95c0de7e29b0e2a221e403f22085d637f089cc",
+    "integrity": "sha512-0fpm8hWCYf3MHU4un0VpAjj6/r20iuPf0RyhOeVh/yPeBbW+SPS4LutZe8GydPIpAijsv7ZN005ZecWNAuXAwQ==",
     "dependencies": {
-      "@jarenjs/core": "0.267.0",
-      "@jarenjs/json": "0.267.0",
-      "@jarenjs/validate": "0.267.0",
-      "@jarenjs/contract": "0.267.0",
-      "@jarenjs/app": "0.267.0",
-      "@jarenjs/forms": "0.267.0"
+      "@jarenjs/core": "0.269.0",
+      "@jarenjs/json": "0.269.0",
+      "@jarenjs/validate": "0.269.0",
+      "@jarenjs/contract": "0.269.0",
+      "@jarenjs/app": "0.269.0",
+      "@jarenjs/forms": "0.269.0"
     },
     "exports": [
       ".",
@@ -70,8 +70,8 @@
   },
   "foundation": {
     "name": "jarenjs",
-    "version": "0.267.0",
-    "commit": "f45c00b65fbb37544f0dc5e76ed728b3565ffbf3"
+    "version": "0.269.0",
+    "commit": "0d782be9a7f68315d16e85488adac1825fb2fc65"
   },
   "toolchain": {
     "bun": "1.4.4"

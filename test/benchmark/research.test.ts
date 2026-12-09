@@ -1,27 +1,27 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, writeFile, mkdtemp, rm, readdir } from 'node:fs/promises';
+import { mkdtemp, rm, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { researchArtifactIdOf } from '@tangleai/research';
-import { canonicalSha256 } from '@jarenjs/json/canonical';
 import { compileJSONPointer, JSONPOINTER_NOTHING } from '@jarenjs/json/pointer';
-import { researchContext, buildReport, renderReport, renderDocument, validateResearchReport } from '../../benchmark/lib/research.ts';
+import { researchContext, buildReport, renderReport, renderDocument } from '../../benchmark/lib/research.ts';
 import { validateResearchReportShape } from '../../benchmark/lib/research-validation.ts';
 import { RESEARCH_DIMENSIONS, RESEARCH_ROW_IDS, RESEARCH_DISCLOSURES } from '../../benchmark/lib/research-schema.ts';
-import { runResearchCli, requireResearchGate } from '../../benchmark/research.ts';
+import { requireResearchGate } from '../../benchmark/research.ts';
 import { runResearchFixture } from '../../benchmark/lib/research-runner.ts';
 import type { ResearchReport, ResearchMeasuredRow } from '../../benchmark/lib/research.types.ts';
 
+// One build, with the network trapped while it runs. That a second run reproduces it byte for byte is
+// research-reproduction's re-execution of the committed report; research-faults and research-cli hold the other builds.
 const context = await researchContext();
-const report = await buildReport({ context });
+const fetchBefore = globalThis.fetch; let requests = 0;
+globalThis.fetch = async () => { requests++; throw new Error('Forbidden research network call.'); };
+const report = await buildReport({ context }).finally(() => { globalThis.fetch = fetchBefore; });
 function measured(value: ResearchReport, index: number): ResearchMeasuredRow {
   const row = value.rows[index]; assert.equal(row.state, 'measured');
   if (row.state !== 'measured' || row.scope !== 'full-lifecycle') throw new Error('expected a measured full-lifecycle row'); return row;
-}
-async function rehash(value: ResearchReport): Promise<void> {
-  const { reportId: _id, ...body } = value; value.reportId = await canonicalSha256(body);
 }
 async function temporary(work: (directory: string) => Promise<void>): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'tangle-research-report-'));
@@ -29,14 +29,9 @@ async function temporary(work: (directory: string) => Promise<void>): Promise<vo
 }
 
 describe('research instrument', () => {
-  it('two runs are byte-identical with zero network requests', async () => {
-    const before = globalThis.fetch; let requests = 0;
-    globalThis.fetch = async () => { requests++; throw new Error('Forbidden research network call.'); };
-    try {
-      const first = await buildReport({ context }), second = await buildReport({ context });
-      assert.equal(renderReport(first), renderReport(second)); assert.equal(renderDocument(first), renderDocument(second));
-      assert.equal(requests, 0); assert.equal(first.gate.networkCalls, 0);
-    } finally { globalThis.fetch = before; }
+  it('the measurement makes zero network requests and renders deterministically', () => {
+    assert.equal(requests, 0); assert.equal(report.gate.networkCalls, 0);
+    assert.equal(renderReport(structuredClone(report)), renderReport(report)); assert.equal(renderDocument(structuredClone(report)), renderDocument(report));
   });
   it('the oracle reaches every dimension ceiling while the no-model floor omits half the claims', () => {
     assert.equal(report.decision, 'conformant'); assert.deepEqual(report.gate, { registration: true, oracle: true, bundles: true, analysis: true, writing: true, networkCalls: 0 });
@@ -226,23 +221,6 @@ describe('research instrument', () => {
     await assert.rejects(buildReport({ context, rows: ['invented'] }), /subset/);
     await assert.rejects(buildReport({ context, rows: ['artifact-oracle', 'artifact-oracle'] }), /subset/);
   });
-  it('dropping a required supported proposition lowers the oracle and refuses the required gate', async () => {
-    const oracles = new Map(context.loaded.oracles), bundle = structuredClone(oracles.get('kmeans-seeding')!);
-    bundle.claims.shift(); bundle.claimLedger.claims.shift(); oracles.set(bundle.topicId, bundle);
-    const degraded = await buildReport({ context: { ...context, loaded: { ...context.loaded, oracles } } });
-    assert.equal(measured(degraded, 0).topics[0].claimSupport.total, 4);
-    assert.equal(measured(degraded, 0).topics[0].claimSupport.passed, 3);
-    assert.equal(degraded.gate.oracle, false); assert.equal(degraded.decision, 'drift');
-    assert.throws(() => requireResearchGate(degraded, 'oracle'), /gate failed/);
-  });
-  it('an incorrectly accepted adversarial bundle records no invented refusal code', async () => {
-    const invalid = [...context.loaded.invalid];
-    invalid[0] = { ...invalid[0], bundle: context.loaded.oracles.get('kmeans-seeding')! };
-    const broken = await buildReport({ context: { ...context, loaded: { ...context.loaded, invalid } } });
-    assert.equal(broken.decision, 'drift'); assert.equal(broken.gate.bundles, false);
-    assert.equal(broken.bundles[0].refusedAsRegistered, false); assert.equal(broken.bundles[0].observed, null);
-    assert.throws(() => requireResearchGate(broken, 'bundles'), /gate failed/);
-  });
   it('schema queries reject count, ordered inventory, denominator and gate forgeries', () => {
     const mutations: Array<(value: ResearchReport) => void> = [
       value => { [value.rows[1], value.rows[2]] = [value.rows[2], value.rows[1]]; },
@@ -274,15 +252,6 @@ describe('research instrument', () => {
       assert.equal(validateResearchReportShape(forged).valid, false, 'mutation ' + index);
     }
   });
-  it('a fully rehashed and internally reconciled forged quality score fails re-execution', async () => {
-    const forged = structuredClone(report), row = measured(forged, 1), topic = row.topics[0];
-    topic.claimSupport.passed++; topic.claimSupport.value = topic.claimSupport.passed / topic.claimSupport.total;
-    row.claimSupport.passed++; row.claimSupport.value = row.claimSupport.passed / row.claimSupport.total;
-    await rehash(forged); assert.equal(validateResearchReportShape(forged).valid, true);
-    assert.equal(await validateResearchReport(forged, context), false);
-    const registration = structuredClone(report); registration.registration.revision = '0'.repeat(64); await rehash(registration);
-    assert.equal(await validateResearchReport(registration, context), false);
-  });
   it('satisfied disclosure pointers resolve to retained artifacts, including every topic', () => {
     for (const row of report.disclosure) {
       assert.deepEqual(row.items.map(item => item.item), RESEARCH_DISCLOSURES);
@@ -291,19 +260,6 @@ describe('research instrument', () => {
         for (const pointer of item.evidence) assert.notEqual(compileJSONPointer(pointer)(report), JSONPOINTER_NOTHING, pointer);
       } else assert.deepEqual(item.evidence, []);
     }
-  });
-  it('CLI checks write nothing, reproduce both files, reject drift and restore fetch', async () => {
-    await temporary(async directory => {
-      const out = join(directory, 'report.json'), before = globalThis.fetch;
-      await runResearchCli(['--out', out, '--require', 'oracle']); assert.equal(globalThis.fetch, before);
-      const original = await readFile(out, 'utf8'), markdown = await readFile(out + '.md', 'utf8');
-      await runResearchCli(['--out', out, '--check', '--require', 'bundles']);
-      assert.equal(await readFile(out, 'utf8'), original); assert.equal(await readFile(out + '.md', 'utf8'), markdown);
-      await writeFile(out + '.md', 'drift');
-      await assert.rejects(runResearchCli(['--out', out, '--check']), /output drift/);
-      assert.equal(globalThis.fetch, before); assert.equal(await readFile(out, 'utf8'), original);
-      assert.equal(await readFile(out + '.md', 'utf8'), 'drift');
-    });
   });
   it('malformed CLI requests and unmet gates exit nonzero before any output is written', async () => {
     await temporary(async directory => {

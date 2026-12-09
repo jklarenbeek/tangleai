@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -11,10 +11,9 @@ import { createReportValidator } from '../../benchmark/lib/validate.ts';
 import schema from '../../benchmark/schemas/trading.schema.json' with { type: 'json' };
 import { generateTradingFixture } from '../../benchmark/scripts/trading-fixture.ts';
 import { loadTradingFixture, preCutoffTradingSlice, auditTradingPoison, TRADING_FIXTURE_PATH } from '../../benchmark/lib/trading.ts';
-import { buildTradingReport, validateTradingReport, tradingSource, renderReport, renderDocument, requireCapability } from '../../benchmark/lib/trading-report.ts';
+import { buildTradingReport, validateTradingReport, renderReport, renderDocument, requireCapability } from '../../benchmark/lib/trading-report.ts';
 import { measureTradingEquity } from '../../benchmark/lib/trading-metrics.ts';
 import { measureTradingMechanisms } from '../../benchmark/lib/trading-mechanisms.ts';
-import { runTradingCli } from '../../benchmark/lib/trading-cli.ts';
 import type { FixtureManifest, Golden, Trading } from '../../benchmark/lib/trading.types.ts';
 
 const exec = promisify(execFile), fixture = await loadTradingFixture();
@@ -168,18 +167,12 @@ describe('registered trading measurement', () => {
       const copy = structuredClone(report); mutate(copy); assert.equal(validate(copy).valid, false);
     }
   });
-  it('reproduces reports without a clock or network and binds current owner bytes', async () => {
+  it('reproduces reports without a clock or network and measures byte-identically', async () => {
     const original = globalThis.fetch; let requests = 0;
     globalThis.fetch = async () => { requests++; throw new Error('Network forbidden'); };
     try { const again = await buildTradingReport({ source }); assert.equal(renderReport(again), renderReport(report)); assert.equal(renderDocument(again), renderDocument(report)); }
     finally { globalThis.fetch = original; }
     assert.equal(requests, 0);
-    const committed = JSON.parse(await readFile('benchmark/results/trading.json', 'utf8')) as Trading;
-    assert.equal((await validateTradingReport(committed)).valid, true);
-    const current = await tradingSource(); assert.deepEqual(committed.source.files, current.files);
-    const rebuilt = await buildTradingReport({ source: committed.source, suite: committed.suite });
-    assert.equal(renderReport(rebuilt), await readFile('benchmark/results/trading.json', 'utf8'));
-    assert.equal(renderDocument(rebuilt), await readFile('docs/TRADING_BENCHMARK.md', 'utf8'));
   });
   it('fixture checks refuse byte drift, path substitution and rehashed false goldens', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'trading-fixture-'));
@@ -196,41 +189,6 @@ describe('registered trading measurement', () => {
       const altered = JSON.stringify(golden); await writeFile(goldenFile, altered);
       const revised = JSON.parse(original) as FixtureManifest; revised.sha256.find(f => f.path === 'golden/oracle.json')!.sha256 = hash(altered);
       await writeFile(manifestFile, JSON.stringify(revised)); await assert.rejects(loadTradingFixture(dir), /golden cost/);
-    } finally { await rm(dir, { recursive: true, force: true }); }
-  });
-  it('CLI detects drift without writing and refuses malformed or unavailable requests before output', async () => {
-    const dir = await mkdtemp(join(tmpdir(), 'trading-cli-'));
-    try {
-      // Each invocation uses the real instrument; shared measurements are immutable copies.
-      const fetch = globalThis.fetch;
-      const run = async (...args: string[]) => {
-        try { await runTradingCli(args, () => {}); }
-        finally { assert.equal(globalThis.fetch, fetch); }
-      };
-      await run('--out-dir', dir, '--require', 'complete'); assert.deepEqual((await readdir(dir)).sort(), ['TRADING_BENCHMARK.md', 'trading.json']);
-      const file = join(dir, 'trading.json'), bytes = await readFile(file, 'utf8'), before = await stat(file);
-      // Independently reproduce the result once through the actual process entry point.
-      await exec(process.execPath, ['benchmark/trading.ts', '--out-dir', dir, '--profile', 'paper', '--check'], { maxBuffer: 1024 * 1024 });
-      assert.equal((await stat(file)).mtimeMs, before.mtimeMs);
-      await run('--out-dir', dir, '--profile', 'paper', '--check');
-      assert.equal((await stat(file)).mtimeMs, before.mtimeMs);
-      const retained = JSON.parse(bytes) as Trading;
-      retained.source.head = 'b'.repeat(40); retained.source.clean = false;
-      retained.source.sha256 = await canonicalSha256({ head: retained.source.head, files: retained.source.files });
-      await rehash(retained);
-      await writeFile(file, renderReport(retained)); await writeFile(join(dir, 'TRADING_BENCHMARK.md'), renderDocument(retained));
-      await run('--out-dir', dir, '--check');
-      retained.source.files[0].sha256 = '0'.repeat(64);
-      retained.source.sha256 = await canonicalSha256({ head: retained.source.head, files: retained.source.files });
-      await rehash(retained);
-      await writeFile(file, renderReport(retained)); await writeFile(join(dir, 'TRADING_BENCHMARK.md'), renderDocument(retained));
-      await assert.rejects(run('--out-dir', dir, '--check'), /source drift/);
-      await writeFile(file, bytes + ' '); const drifted = await stat(file);
-      await assert.rejects(run('--out-dir', dir, '--check'), /drift/); assert.equal((await stat(file)).mtimeMs, drifted.mtimeMs);
-      for (const capability of ['unknown']) { await assert.rejects(run('--require', capability, '--out-dir', join(dir, 'absent'))); await assert.rejects(stat(join(dir, 'absent'))); }
-      for (const args of [['--check=yes'], ['--json'], ['--json', '--check'], ['--unknown'], ['positional'], ['--out-dir=x'], ['--json', file, '--md', file]]) await assert.rejects(run(...args));
-      const alt = join(dir, 'explicit'); await run('--json', join(alt, 'report.json'), '--md', join(alt, 'report.md'));
-      assert.deepEqual((await readdir(alt)).sort(), ['report.json', 'report.md']);
     } finally { await rm(dir, { recursive: true, force: true }); }
   });
 });

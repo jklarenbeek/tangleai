@@ -1,5 +1,11 @@
 # @tangleai/config
 
+## 0.96.1
+
+### Patch Changes
+
+- @tangleai/context@0.96.1
+
 ## 0.96.0
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @tangleai/os
 
+## 0.96.1
+
+### Patch Changes
+
+- Build on Jaren 0.269.0, by way of 0.268.0. On PostgreSQL a store that lost its database session takes a new one on its next call, and entity grouping runs in the database. Jaren 0.269.0 adds `transferStore` (a store moved between SQLite and PostgreSQL in one snapshot and one target transaction), migrations that join a held lease, and upgrade plans inside a store namespace. Tangle calls none of these yet. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+  **Store:** nothing on disk changes shape, on SQLite or PostgreSQL. On PostgreSQL with row-level security, Jaren's database rule refuses an unlockable row (`JD2099`) only after a host runs Jaren's reviewed program upgrade; nothing applies it for you.
+
+  **What a host does:** nothing. No text keys added, changed or removed.
+
 ## 0.96.0
 
 ### Minor Changes

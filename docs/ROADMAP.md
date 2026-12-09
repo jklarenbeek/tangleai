@@ -476,8 +476,16 @@ it helps.
   gated in 45 to 66 minutes (0.90.0 to 0.93.0). What is left is the long set
   (`npm run test:long`: the measurements' reproductions and the crash-recovery
   qualification), outside the release suite since 0.50.0: its files take
-  receipts too, but a first run still takes about an hour because the trading
-  reproduction runs in one file, and a release's regeneration re-runs it. CI
+  receipts too, and a release's regeneration re-runs it. The PriHA
+  reproduction is five files of at most two report builds (the longest 621 s,
+  from one file of 1834 s), the crash-recovery qualification four files of
+  every fourth probe (about 930 s each beside the vector ladder, so six are
+  next), and the research and trading reproductions are split, with
+  validation re-executing a fixture once per process instead of once per check.
+  The research file now builds once (with two it took 975 s beside the vector
+  ladder). The trading files still bound a run past 15 minutes: one trading
+  report build took 35 minutes on 2026-12-08, so its measurement itself has to
+  be split. CI
   runs `release:verify`, which runs every file by design. *Constraint:* a skipped test must never hide a change it would
   have caught. Selection over-approximates (static imports plus declared inputs,
   audited by the tracer), a file is skipped only on a receipt for exactly the

@@ -1,5 +1,15 @@
 # Tangle releases
 
+## 0.96.1
+
+Build on Jaren 0.269.0, by way of 0.268.0. On PostgreSQL a store that lost its database session takes a new one on its next call, and entity grouping runs in the database. Jaren 0.269.0 adds `transferStore` (a store moved between SQLite and PostgreSQL in one snapshot and one target transaction), migrations that join a held lease, and upgrade plans inside a store namespace. Tangle calls none of these yet. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+**Store:** nothing on disk changes shape, on SQLite or PostgreSQL. On PostgreSQL with row-level security, Jaren's database rule refuses an unlockable row (`JD2099`) only after a host runs Jaren's reviewed program upgrade; nothing applies it for you.
+
+**What a host does:** nothing. No text keys added, changed or removed.
+
+The run log keeps a lone surrogate as U+FFFD on every store, as `String.prototype.toWellFormed` writes it. A lone surrogate is half of a UTF-16 pair, which no encoding can carry. Before, SQLite kept one and PostgreSQL refused the frame, so the same run was written on one store and not on the other. This applies to frames and to a finished run's summary. A whole pair is kept. A frame's byte bound is measured on the stored text, where a lone surrogate counts as the 3 bytes of U+FFFD and no longer as the 6 bytes of its JSON escape. `wellFormedBody(value)` is exported. **What a host does:** a producer that cuts text into frames cuts it by code point; a pair split across two frames becomes two U+FFFD. No text keys added, changed or removed.
+
 ## 0.96.0
 
 Build on Jaren 0.267.0. The outcome index `by_scope_sequence` (a scope's outcomes in sequence order) now declares `doubleOrder`, so on PostgreSQL a page of one scope's outcomes reads its order from an index instead of sorting them. On SQLite the stored schema is unchanged.

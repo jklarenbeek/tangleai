@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/linq",
-  "version": "0.96.0",
+  "version": "0.96.1",
   "description": "Typed, immutable document pens for Tangle AI, using the shared Jaren authoring primitives.",
   "license": "MIT",
   "type": "module",
@@ -15,7 +15,7 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/linq": "0.267.0"
+    "@jarenjs/linq": "0.269.0"
   },
   "private": false,
   "types": "./src/index.ts",

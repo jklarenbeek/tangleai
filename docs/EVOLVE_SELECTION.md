@@ -34,4 +34,4 @@ Candidate confidence after the final ranked round: S-partial-select=0.9500000000
 
 This fixture compares selection mechanics. It establishes neither model quality nor improvement on Tangle or Jaren source. A live host must print its frozen model, attempt and token plan, then explicitly authorize its injected client.
 
-Registration: `772b071835420303f5086a08ec73cc2265fd685b2c8883dd544f89cb13196288`. Source: `b80b0b3b81cbaeaf3efb5aee3cb57f6e7502d049a661cde25ae614ca3042c6ef`. Report: `7a1cd6db7d789bedd7025a92f819ad6100e82cde8ed3a7b4688f4851baab228a`.
+Registration: `772b071835420303f5086a08ec73cc2265fd685b2c8883dd544f89cb13196288`. Source: `4d67fa4a5b70f95758f44434718da9cc12abfcd4be2cf7b66a77e82fdb1c8d59`. Report: `de2183d415543961c41ffc20c6de44cf41a53affeb276f2de2ba410dc04e0e1f`.
