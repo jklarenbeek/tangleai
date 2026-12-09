@@ -189,7 +189,7 @@ checks, package build, packed consumers and Pages build.
 **The release suite and the long-running set.** `npm test` runs every test file
 except the long-running set: `test/benchmark/**`, which reproduces committed
 measurements, and `test/trading/recovery*.test.ts`, which qualifies crash
-recovery in four files of every fourth probe each. A measurement records the source it measured, so it goes stale
+recovery in six files of every sixth probe each. A measurement records the source it measured, so it goes stale
 whenever that source moves (every Jaren pin and version bump) until the long
 regeneration measures it again; it reports evidence, it does not decide a
 release. `npm run test:long` runs that set alone and `npm run test:all` runs

@@ -478,9 +478,9 @@ it helps.
   qualification), outside the release suite since 0.50.0: its files take
   receipts too, and a release's regeneration re-runs it. The PriHA
   reproduction is five files of at most two report builds (the longest 621 s,
-  from one file of 1834 s), the crash-recovery qualification four files of
-  every fourth probe (about 930 s each beside the vector ladder, so six are
-  next), and the research and trading reproductions are split, with
+  from one file of 1834 s), the crash-recovery qualification six files of
+  every sixth probe (four files took 1,007 to 1,044 s each in the 0.97.0 long
+  set; six are not measured yet), and the research and trading reproductions are split, with
   validation re-executing a fixture once per process instead of once per check.
   The research file now builds once (with two it took 975 s beside the vector
   ladder). The trading files still bound a run past 15 minutes: one trading

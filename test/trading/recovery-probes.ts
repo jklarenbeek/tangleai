@@ -1,7 +1,7 @@
 /**
  * The trading crash-recovery qualification: one baseline run, then one test per
- * registered crash point. recovery.test.ts and recovery-1..3.test.ts each take every
- * fourth probe, so no one file runs them all.
+ * registered crash point. recovery.test.ts and recovery-1..5.test.ts each take every
+ * sixth probe, so no one file runs them all.
  */
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
