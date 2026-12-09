@@ -2,7 +2,7 @@
 import {gmplRefuse,type GmplOutcome} from './errors.ts';
 import {gmplRevisionOf,gmplVersionOf,immutableJson} from './identity.ts';
 import {validateGmplShape,compileGmplSchema} from './schema.ts';
-import {validateGmplPromptArtifact} from './prompts.ts';
+import {validateGmplPromptArtifact,rememberGmplPrompt} from './prompts.ts';
 import type {GmplCatalogDocument,GmplPromptArtifact,GmplDomainBinding,GmplPatternRecipe,GmplPatternParameters} from './contracts.gen.ts';
 export interface GmplCatalog {
   document:GmplCatalogDocument;
@@ -24,7 +24,10 @@ export async function createGmplRecipe(document:Omit<GmplPatternRecipe,'revision
   try{return validateGmplShape<GmplPatternRecipe>('gmplPatternRecipe',{...document,revision:await gmplRevisionOf(document)});}
   catch(error){return gmplRefuse('TGMPL1001','/recipe','invalid recipe',error);}
 }
+/** Catalogs this module admitted, by their deep-frozen document: hosts pass `catalog.document` back on every step. */
+const admittedCatalogs=new WeakMap<object,GmplCatalog>();
 export async function createGmplCatalog(document:unknown):Promise<GmplOutcome<GmplCatalog>>{
+  if(document!==null&&typeof document==='object'){const known=admittedCatalogs.get(document);if(known)return {valid:true,value:known};}
   const shape=validateGmplShape<GmplCatalogDocument>('gmplCatalogDocument',document);if(!shape.valid)return shape;
   const value=shape.value;
   if(await gmplVersionOf(value)!==value.revision)return gmplRefuse('TGMPL1002','/revision','catalog revision is stale');
@@ -39,7 +42,9 @@ export async function createGmplCatalog(document:unknown):Promise<GmplOutcome<Gm
   }
   for(const recipe of value.recipes)for(const stage of recipe.stages)if(!value.prompts.some(p=>p.id===stage))return gmplRefuse('TGMPL1003','/recipes/stages',`unknown stage '${stage}'`);
   const prompts=new Map(value.prompts.map(p=>[p.id,p])),domains=new Map(value.domains.map(d=>[d.id,d])),recipes=new Map(value.recipes.map(r=>[r.id,r]));
-  return {valid:true,value:Object.freeze({document:value,prompt:(id:string)=>prompts.get(id),domain:(id:string)=>domains.get(id),recipe:(id:string)=>recipes.get(id)})};
+  const catalog:GmplCatalog=Object.freeze({document:value,prompt:(id:string)=>prompts.get(id),domain:(id:string)=>domains.get(id),recipe:(id:string)=>recipes.get(id)});
+  admittedCatalogs.set(value,catalog);for(const prompt of value.prompts)rememberGmplPrompt(prompt);
+  return {valid:true,value:catalog};
 }
 export async function gmplCatalogDocument(document:Omit<GmplCatalogDocument,'revision'>):Promise<GmplCatalogDocument>{return immutableJson({...document,revision:await gmplRevisionOf(document)});}
 export const GMPL_LIMITS=Object.freeze({calls:128,tokens:131072,ms:120000,toolRounds:1,fanOut:20,concurrency:4,iterations:10,contextChars:65536,traceBytes:1048576});

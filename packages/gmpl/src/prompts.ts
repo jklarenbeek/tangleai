@@ -65,7 +65,12 @@ export async function compileGmplPromptPack(sourceText:string,options:CompileGmp
     return {valid:true,value:immutableJson({...payload,revision:await gmplRevisionOf(payload)})};
   }catch(error){return gmplRefuse('TGMPL1004','/prompt','prompt compilation failed',error);}
 }
+/** Prompt artifacts this module admitted: deep-frozen JSON, so the admission holds for the object's lifetime. */
+const admittedPrompts=new WeakSet<object>();
+/** Remember a deep-frozen prompt artifact admitted here or inside an admitted catalog document. */
+export function rememberGmplPrompt(artifact:GmplPromptArtifact):void{admittedPrompts.add(artifact);}
 export async function validateGmplPromptArtifact(value:unknown):Promise<GmplOutcome<GmplPromptArtifact>>{
+  if(value!==null&&typeof value==='object'&&admittedPrompts.has(value))return {valid:true,value:value as GmplPromptArtifact};
   const shape=validateGmplShape<GmplPromptArtifact>('gmplPromptArtifact',value);if(!shape.valid)return shape;
   const a=shape.value;
   if(await gmplVersionOf(a)!==a.revision||await gmplVersionOf(a.role)!==a.role.revision)return gmplRefuse('TGMPL1002','/revision','artifact or role revision is stale');
@@ -74,6 +79,7 @@ export async function validateGmplPromptArtifact(value:unknown):Promise<GmplOutc
     const variableSchema={type:'object',properties:Object.fromEntries(Object.entries(a.variables).map(([k,v])=>[k,v.schema])),required:compiled.required,additionalProperties:false};
     if(canonicalizeJson(compiled.stylesheet)!==canonicalizeJson(a.userStylesheet)||canonicalizeJson(variableSchema)!==canonicalizeJson(a.variableSchema)||a.role.id!==a.pack.meta.role||a.role.instructions!==a.pack.system.content||a.id!==a.pack.meta.id)throw Error('compiled contract disagrees with source pack');
     compileText(a.userStylesheet);compileGmplSchema(a.variableSchema);compileGmplSchema(a.outputSchema);
+    admittedPrompts.add(a);
     return shape;
   }catch(error){return gmplRefuse('TGMPL1004','/prompt','artifact compilation contract is invalid',error);}
 }
