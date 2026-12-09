@@ -101,24 +101,33 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
     }
   }
 
-  async function readTraceFrom(reader: Pick<TransactionStore, 'collection'>, runId: string): Promise<TraceView | undefined> {
+  /** The run's trace as stored; `detached` clones every row for a caller that may keep or change it. */
+  async function readTraceFrom(reader: Pick<TransactionStore, 'collection'>, runId: string, detached = true): Promise<TraceView | undefined> {
     const run = await reader.collection<MasRun>('mas_runs').get(runId);
     if (run === undefined) return undefined;
+    const own = <T>(row: T): T => detached ? structuredClone(row) : row;
     const view: TraceView = {
-      run: structuredClone(run),
-      attempts: asRows(await reader.collection<MasNodeAttempt>('mas_node_attempts').execute<MasNodeAttempt>(matching({ runId }))).map((row) => structuredClone(row)),
-      messages: asRows(await reader.collection<MasMessage>('mas_messages').execute<MasMessage>(matching({ runId }))).map((row) => structuredClone(row)),
-      stateRevisions: asRows(await reader.collection<MasStateRevision>('mas_state_revisions').execute<MasStateRevision>(matching({ runId }))).map((row) => structuredClone(row)),
-      interactions: asRows(await reader.collection<MasInteraction>('mas_interactions').execute<MasInteraction>(matching({ runId }))).map((row) => structuredClone(row)),
-      artifacts: asRows(await reader.collection<MasTraceArtifact>('mas_trace_artifacts').execute<MasTraceArtifact>(matching({ runId }))).map((row) => structuredClone(row)),
+      run: own(run),
+      attempts: asRows(await reader.collection<MasNodeAttempt>('mas_node_attempts').execute<MasNodeAttempt>(matching({ runId }))).map(own),
+      messages: asRows(await reader.collection<MasMessage>('mas_messages').execute<MasMessage>(matching({ runId }))).map(own),
+      stateRevisions: asRows(await reader.collection<MasStateRevision>('mas_state_revisions').execute<MasStateRevision>(matching({ runId }))).map(own),
+      interactions: asRows(await reader.collection<MasInteraction>('mas_interactions').execute<MasInteraction>(matching({ runId }))).map(own),
+      artifacts: asRows(await reader.collection<MasTraceArtifact>('mas_trace_artifacts').execute<MasTraceArtifact>(matching({ runId }))).map(own),
     };
     return view;
   }
 
+  /**
+   * Refuse a write that takes the retained trace past its byte budget. The size is read inside the
+   * write's own transaction, so every writer to the file counts; it only serializes the rows, so it
+   * reads them without the clones a returned trace needs.
+   */
   async function enforceTraceLimit(txn: TransactionStore, runId: string): Promise<void> {
-    const trace = await readTraceFrom(txn, runId);
-    const limit = (trace?.run.budget.limits as { traceBytes?: number } | undefined)?.traceBytes;
-    if (limit !== undefined && utf8ByteLength(JSON.stringify(trace)) > limit) {
+    const run = await txn.collection<MasRun>('mas_runs').get(runId);
+    const limit = (run?.budget.limits as { traceBytes?: number } | undefined)?.traceBytes;
+    if (limit === undefined) return;
+    const trace = await readTraceFrom(txn, runId, false);
+    if (utf8ByteLength(JSON.stringify(trace)) > limit) {
       throw new MasRollback(refuse('TMAS2009', '/limits/traceBytes', 'the retained trace byte budget is spent; the completion was rolled back'));
     }
   }
