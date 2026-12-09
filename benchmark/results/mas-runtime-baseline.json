@@ -2,7 +2,7 @@
   "benchmark": "mas-runtime-baseline",
   "query": "queries/mas/runtime-baseline.json",
   "queryRevision": "4e68896842dc8d5eb886254bb19096c38924b36d50ba27b54cf4b1adf8eac52e",
-  "reportId": "f534ffa8f33f258ea4284836c84960f73640bd5b27bf56a64ad7d159243798ac",
+  "reportId": "f82547f27afbfe2a1001dfbbe6629ca17c82ff6c59ff184912b6bb34d742c691",
   "rows": {
     "rows": [
       {
@@ -161,5 +161,5 @@
       }
     ]
   },
-  "artifactId": "3b029a33a7de85cb33fb6d3d74994455bf0f42c2843c3d99fc2b122d16e4be8c"
+  "artifactId": "87dfe8903e53fad66b92343a69974d84e6d27ff031c36fe41c9cbe3c2140fa18"
 }

@@ -2,7 +2,7 @@
   "instrument": "trading",
   "version": 1,
   "source": {
-    "head": "14e5c89ee4b3d908cf2889d6c9854ca3dfeee2c3",
+    "head": "86390a3014ab3f97c0be6eba28f619baa36015f6",
     "clean": false,
     "files": [
       {
@@ -211,15 +211,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "7ccd1546d60ff64260d83ad640f317040c4afae1297228a0f0f567dae95cd781"
+        "sha256": "a3b4d8c97c709a1f1b1506abaa0fbe96bda3d543fdf28dfefdb08fb18e242f47"
       },
       {
         "path": "package.json",
-        "sha256": "b3d604aded63f73a16aa47bc5645a9da5104673cddc7b9cc76944cec5b1b987c"
+        "sha256": "64aeeec310d6efe6fdf00d31491f07bee9bc403e5e684ed9828f3ae6ec757e42"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "77887e09a74b5ac1bc0a7fa8150f5cbaff84dd802e0037ec0e5518902b688a3f"
+        "sha256": "61e1e9656611fbaac6925c13f3304a088e6d304a76cdcf4762a294663dc6760b"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -267,7 +267,7 @@
       },
       {
         "path": "packages/config/package.json",
-        "sha256": "cffd94884c5b16b0784616f161d38cd777995ff1bfd375795a8948d547123fa0"
+        "sha256": "5b496b2b723103d0a250ce8953c7bd13d37463ddc2fb0635dd97c43ee9a645b1"
       },
       {
         "path": "packages/config/schemas/profile-registry.schema.json",
@@ -303,7 +303,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "bc776028612f46f453dc7d5defaa31ab48f24dbc377d405af949e8c786ca3653"
+        "sha256": "962aa9b3685771ea693e117ab2b97319fa7706d131c78cd257ab2ee8fa5f2a10"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -359,7 +359,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "2494d5f5f0f883990961eecf697d61cc255ff439cf6bbec2ff6a2ef7412f7a3f"
+        "sha256": "d49f025566580d4955aa54a9a588b37740d82885917705b2f6a771debd107421"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -439,7 +439,7 @@
       },
       {
         "path": "packages/gmpl/package.json",
-        "sha256": "5597d69a13c5b8c0019d1e783ada4b1275134f8b4632d75a74bbba07aaafc240"
+        "sha256": "e0aab7c5f289d6b8055b05c9e56f826438fe52f772932992688c7083dd76ce66"
       },
       {
         "path": "packages/gmpl/schemas/gmpl.schema.json",
@@ -555,7 +555,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "762b0df1d9c6b2af3302a01de9f09db6706c85e2da17313d3254b731f23ffc2c"
+        "sha256": "a0bdd8f262ac24f4053fef177c0de720ac1af4b2adeefbfa246ca873ac8f6071"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -687,7 +687,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "ab35ea3d8c94fe1c5d59489944a303a248afcda4cf048fbff4c2333135d20d06"
+        "sha256": "11d26ff88a8e476b50c67a74397abf2ee852f1f6ee3dc57c5682c94168e25527"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -755,7 +755,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "d6d29e30ff304d9a2b2edb9e2f9f8d2f81df39d3e6b80f230ff0c8d506ce0151"
+        "sha256": "fbe143941a174980efbbcc72f5462008a2203d884ecc6628c88739039be6ace9"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -967,7 +967,7 @@
       },
       {
         "path": "packages/trading/package.json",
-        "sha256": "61257c95a97adfa3e31520ab4df2cdec1737d94a82c3601dea237c85f10e223e"
+        "sha256": "cb92f912c1cdc281f67f52940bc317d97ffa7aa8d7db0a0818a4a443a8c9cda6"
       },
       {
         "path": "packages/trading/schemas/trading.schema.json",
@@ -1314,11 +1314,11 @@
         "sha256": "6eabc4d6f96e06871b631bc8cf91cdd991fd49f8e7f0267ffefae3119d95517d"
       }
     ],
-    "sha256": "36a8b2fdac668cacb087b3ae26f21e09477a74ad165936568411377c635284ac"
+    "sha256": "9f4881bdeb29539a603bf31a4fc1aaf37ff5cb3f9ba708033445aefc66d5e00c"
   },
   "suite": {
-    "tangle": "0.96.0",
-    "jaren": "0.269.0"
+    "tangle": "0.96.1",
+    "jaren": "0.270.0"
   },
   "fixture": {
     "id": "trading-synthetic-v1",
@@ -26115,5 +26115,5 @@
       "peakGrossExposure": 0.004040271631753056
     }
   ],
-  "reportId": "81305737fd2c6659af2d0f12df6a45721746808c8b427561930d753c6feec29c"
+  "reportId": "b9119f0d65e277c740ac5d571a8367d178109950ca0d4f3d6d77bcf9cd3909ab"
 }

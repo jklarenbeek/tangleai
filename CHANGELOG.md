@@ -1,5 +1,17 @@
 # Tangle releases
 
+## 0.97.0
+
+A confirmed contradiction whose older record already stands superseded is counted in a new `alreadyResolved` count, no longer in `applicationSkips`. This covers a record superseded by the same winner in a replayed pass, or by another winner earlier in the same pass or in a concurrent one. `ResolveOutcome` and `PipelineReport.contradiction` carry `alreadyResolved`, and every confirmed verdict reconciles as `confirmed = contradictions + applicationSkips + alreadyResolved`. Nothing written changes: such a record was never written again, and still is not. `applicationSkips` now counts only a confirmed contradiction whose older record was gone at write time.
+
+Since 0.61.1 a record two newer records contradicted in one pass was counted as a skip. The LoCoMo policy benchmark read any skip as a failure to apply the policy, so its keyless rebuild marked the shipped row ineligible. Its census now carries `contradictionsAlreadyResolved`, optional in the LoCoMo recall and policy schemas, so the registered live pair, measured before the count existed, still validates. **What a host does:** code that reads `applicationSkips` as "confirmed contradictions not applied" adds `alreadyResolved` where it wants every confirmed verdict that wrote nothing; `applicationSkips` alone now means the older record was gone. No text keys added, changed or removed.
+
+Build on Jaren 0.270.0. Jaren 0.270.0 adds an opt-in owner lease per store namespace (`owner: { id, scope: 'namespace' }`, with `liveLeases`), and `transferStore` between namespaces (`namespace: { from, to }`). Tangle calls none of these yet and takes no namespace lease. On PostgreSQL a list holding both strings and numbers over a member of one type now seeks the member's index. On SQLite a typed member compared with a value of the other kind now answers as the engine does, on a store opened without a schema check, which is how Tangle opens its database; Tangle's own layers check what they write, and every store test answers as on 0.269.0. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+**Store:** nothing on disk changes shape, on SQLite or PostgreSQL. A namespace lease table appears only when a store opens with `scope: 'namespace'`, which Tangle does not do.
+
+**What a host does:** nothing; a host that opens the same file from several processes moves every one of them to 0.270.0 before any takes a namespace lease. No text keys added, changed or removed.
+
 ## 0.96.1
 
 Build on Jaren 0.269.0, by way of 0.268.0. On PostgreSQL a store that lost its database session takes a new one on its next call, and entity grouping runs in the database. Jaren 0.269.0 adds `transferStore` (a store moved between SQLite and PostgreSQL in one snapshot and one target transaction), migrations that join a held lease, and upgrade plans inside a store namespace. Tangle calls none of these yet. A host's first desktop load stays 598,701 bytes (186,943 gzip).
