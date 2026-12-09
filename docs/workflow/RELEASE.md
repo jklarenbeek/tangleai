@@ -195,7 +195,11 @@ regeneration measures it again; it reports evidence, it does not decide a
 release. `npm run test:long` runs that set alone and `npm run test:all` runs
 both; CI runs it as the `long-running` job, which never blocks `release-ready`.
 Read its failures before a regeneration: a stale receipt names its source,
-anything else is a defect. `release:build` emits ESM JavaScript and
+anything else is a defect. A report that embeds another report's SHA-256 must be
+regenerated after that report. The place and configuration conformance reports
+embed the LoCoMo recall and QA reports' hashes, and the place report's source list
+does not name them, so run `benchmark:place` and `benchmark:config` after the
+LoCoMo reports. `release:build` emits ESM JavaScript and
 TypeScript declarations into a staging directory, preserves public subpaths,
 copies JSON schemas and compiled content artifacts, and creates the configured tarballs with package documentation,
 license and changelog. Every package-owned Markdown guide must appear in npm's
