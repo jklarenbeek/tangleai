@@ -53,9 +53,9 @@ function assertStory(report: any): void {
   assert.equal(report.contradiction.contradictions, 1, 'the rate-limit conflict is caught');
   assert.equal(report.crystallize.merged, 1, 'the paraphrase pair crystallizes');
   // every fork reconciles: an attempt was judged or failed, a confirmed
-  // verdict was applied or skipped, a planned merge was written or skipped
+  // verdict was applied, already resolved or skipped, a planned merge was written or skipped
   assert.equal(report.contradiction.attempted, report.contradiction.judged + report.contradiction.judgeFailures);
-  assert.equal(report.contradiction.confirmed, report.contradiction.contradictions + report.contradiction.applicationSkips);
+  assert.equal(report.contradiction.confirmed, report.contradiction.contradictions + report.contradiction.applicationSkips + report.contradiction.alreadyResolved);
   assert.equal(report.crystallize.planned, report.crystallize.merged + report.crystallize.applicationSkips);
   assert.equal(report.contradiction.judgeFailures, 0, 'the stand-in judge is a pure function; nothing failed');
   assert.equal(report.crystallize.applicationSkips, 0);

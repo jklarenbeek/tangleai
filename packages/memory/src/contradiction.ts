@@ -138,12 +138,17 @@ export interface ResolveOutcome {
   judged: number;
   /** Judge calls that threw: the pair is skipped, the pass continues. */
   judgeFailures: number;
-  /** Verdicts that confirmed a contradiction — applied or skipped. */
+  /** Verdicts that confirmed a contradiction: applied, already resolved, or skipped. */
   confirmed: number;
   /** Confirmed contradictions written: the older record marked superseded. */
   contradictions: number;
   /** Confirmed contradictions whose older record was gone at write time. */
   applicationSkips: number;
+  /**
+   * Confirmed contradictions whose older record was already superseded, by this winner in a replayed pass or by
+   * another winner earlier in the same pass: the record already stands resolved, so nothing is written.
+   */
+  alreadyResolved: number;
   resolutions: MemoryUnit[];
 }
 
@@ -158,6 +163,7 @@ export async function resolveContradictions(
   let judgeFailures = 0;
   let confirmed = 0;
   let applicationSkips = 0;
+  let alreadyResolved = 0;
   const resolutions: MemoryUnit[] = [];
 
   for (const pair of pairs) {
@@ -180,7 +186,7 @@ export async function resolveContradictions(
     const loser = await store.get(older.id);
     if (!loser) { applicationSkips++; continue; } // a prior pass or a host raced us
     // already resolved: by this winner (a replayed pass) or by another (a concurrent winner); neither writes again
-    if (loser.supersededBy !== undefined) { applicationSkips++; continue; }
+    if (loser.supersededBy !== undefined) { alreadyResolved++; continue; }
     loser.supersededBy = newer.id;
     loser.supersededAt = supersededAt;
     loser.supersededReason = verdict.reason ?? 'contradiction detected';
@@ -210,5 +216,5 @@ export async function resolveContradictions(
     contradictions++;
   }
 
-  return { attempted: pairs.length, judged, judgeFailures, confirmed, contradictions, applicationSkips, resolutions };
+  return { attempted: pairs.length, judged, judgeFailures, confirmed, contradictions, applicationSkips, alreadyResolved, resolutions };
 }

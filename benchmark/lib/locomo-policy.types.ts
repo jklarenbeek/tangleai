@@ -381,6 +381,11 @@ export interface Operations {
    */
   contradictionSkips: number;
   /**
+   * Confirmed contradictions whose older record an earlier winner had already superseded, so nothing was written. Optional: a census written before the count existed has none.
+   * Schema constraints this type cannot express: type="integer", minimum=0
+   */
+  contradictionsAlreadyResolved?: number;
+  /**
    * Schema constraints this type cannot express: type="integer", minimum=0
    */
   resolutions: number;
@@ -699,7 +704,7 @@ export interface AttemptCostOneOf2 {
 
 /**
  * One cell measured once, in one phase, under one run identity. Failures stay in the row and make it ineligible; they are never dropped so a mean can look complete.
- * Schema constraints this type cannot express: $query={"$and":[{"$eq":["$.denominators.planned",{"$add":[{"$add":["$.denominators.answered","$.denominators.invalid"]},{"$add":["$.denominators.unanswered.wire","$.denominators.unanswered.budget"]}]}]},{"$eq":["$.denominators.answered",{"$count":"$.results[*]"}]},{"$eq":["$.operations.observations",{"$add":["$.operations.admitted","$.operations.filtered"]}]},{"$eq":["$.operations.judgeAttempts",{"$add":["$.operations.judged","$.operations.judgeFailures"]}]},{"$eq":["$.operations.confirmed",{"$add":["$.operations.contradictions","$.operations.contradictionSkips"]}]},{"$eq":["$.operations.crystallizePlanned",{"$add":["$.operations.merged","$.operations.mergeSkips"]}]},{"$eq":["$.operations.total",{"$add":["$.operations.live","$.operations.superseded"]}]},{"$eq":["$.denominators.questionSet","$.run.questionSet"]},{"$or":[{"$not":"$.eligibility.eligible"},{"$and":[{"$eq":["$.denominators.planned","$.denominators.answered"]},{"$eq":[0,"$.denominators.invalid"]},{"$eq":[0,"$.denominators.unanswered.wire"]},{"$eq":[0,"$.denominators.unanswered.budget"]},{"$eq":[0,"$.operations.judgeFailures"]},{"$eq":[0,"$.operations.contradictionSkips"]},{"$eq":[0,"$.operations.mergeSkips"]},{"$empty":"$.eligibility.reasons[*]"}]}]},{"$or":[{"$eq":["$.run.tier","keyless"]},{"$exists":"$.run.answerModel"}]},{"$eq":["$.denominators.answered",{"$add":["$.prompts.unchanged","$.prompts.changed"]}]}]}
+ * Schema constraints this type cannot express: $query={"$and":[{"$eq":["$.denominators.planned",{"$add":[{"$add":["$.denominators.answered","$.denominators.invalid"]},{"$add":["$.denominators.unanswered.wire","$.denominators.unanswered.budget"]}]}]},{"$eq":["$.denominators.answered",{"$count":"$.results[*]"}]},{"$eq":["$.operations.observations",{"$add":["$.operations.admitted","$.operations.filtered"]}]},{"$eq":["$.operations.judgeAttempts",{"$add":["$.operations.judged","$.operations.judgeFailures"]}]},{"$or":[{"$and":[{"$not":{"$exists":"$.operations.contradictionsAlreadyResolved"}},{"$eq":["$.operations.confirmed",{"$add":["$.operations.contradictions","$.operations.contradictionSkips"]}]}]},{"$eq":["$.operations.confirmed",{"$add":[{"$add":["$.operations.contradictions","$.operations.contradictionSkips"]},"$.operations.contradictionsAlreadyResolved"]}]}]},{"$eq":["$.operations.crystallizePlanned",{"$add":["$.operations.merged","$.operations.mergeSkips"]}]},{"$eq":["$.operations.total",{"$add":["$.operations.live","$.operations.superseded"]}]},{"$eq":["$.denominators.questionSet","$.run.questionSet"]},{"$or":[{"$not":"$.eligibility.eligible"},{"$and":[{"$eq":["$.denominators.planned","$.denominators.answered"]},{"$eq":[0,"$.denominators.invalid"]},{"$eq":[0,"$.denominators.unanswered.wire"]},{"$eq":[0,"$.denominators.unanswered.budget"]},{"$eq":[0,"$.operations.judgeFailures"]},{"$eq":[0,"$.operations.contradictionSkips"]},{"$eq":[0,"$.operations.mergeSkips"]},{"$empty":"$.eligibility.reasons[*]"}]}]},{"$or":[{"$eq":["$.run.tier","keyless"]},{"$exists":"$.run.answerModel"}]},{"$eq":["$.denominators.answered",{"$add":["$.prompts.unchanged","$.prompts.changed"]}]}]}
  */
 export interface Attempt {
   cellId: Sha256;

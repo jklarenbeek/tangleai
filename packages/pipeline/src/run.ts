@@ -64,7 +64,7 @@ export interface PipelineReport {
   embedded: number;
   model: string;
   novelty: { admitted: number, filtered: number };
-  /** Every attempt is judged or failed; every confirmed verdict is applied or skipped. */
+  /** Every attempt is judged or failed; every confirmed verdict is applied, already resolved, or skipped. */
   contradiction: {
     attempted: number,
     judged: number,
@@ -72,6 +72,7 @@ export interface PipelineReport {
     confirmed: number,
     contradictions: number,
     applicationSkips: number,
+    alreadyResolved: number,
     resolutions: string[],
   };
   /** Every planned merge is written or skipped. */
@@ -134,6 +135,7 @@ export function createPipeline(options: PipelineOptions): Pipeline {
         confirmed: outcome.confirmed,
         contradictions: outcome.contradictions,
         applicationSkips: outcome.applicationSkips,
+        alreadyResolved: outcome.alreadyResolved,
         resolutions: outcome.resolutions.map((r) => r.text),
       };
     },

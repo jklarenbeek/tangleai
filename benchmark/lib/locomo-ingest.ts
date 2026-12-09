@@ -64,6 +64,8 @@ export interface IngestCensus {
   contradictions: number;
   /** Confirmed contradictions whose older record was gone at write time. */
   contradictionSkips: number;
+  /** Confirmed contradictions whose older record an earlier winner had already superseded: nothing to write. */
+  contradictionsAlreadyResolved: number;
   resolutions: number;
   /** Merges the crystallizer planned. */
   crystallizePlanned: number;
@@ -79,7 +81,7 @@ export function emptyCensus(): IngestCensus {
   return {
     runs: 0, observations: 0, embedded: 0, admitted: 0, filtered: 0,
     judgeAttempts: 0, judged: 0, judgeFailures: 0, confirmed: 0, contradictions: 0,
-    contradictionSkips: 0, resolutions: 0, crystallizePlanned: 0, merged: 0, mergeSkips: 0,
+    contradictionSkips: 0, contradictionsAlreadyResolved: 0, resolutions: 0, crystallizePlanned: 0, merged: 0, mergeSkips: 0,
     live: 0, total: 0, superseded: 0,
   };
 }
@@ -96,6 +98,7 @@ function addReport(census: IngestCensus, report: PipelineReport): void {
   census.confirmed += report.contradiction.confirmed;
   census.contradictions += report.contradiction.contradictions;
   census.contradictionSkips += report.contradiction.applicationSkips;
+  census.contradictionsAlreadyResolved += report.contradiction.alreadyResolved;
   census.resolutions += report.contradiction.resolutions.length;
   census.crystallizePlanned += report.crystallize.planned;
   census.merged += report.crystallize.merged;

@@ -54,8 +54,9 @@ synthesized resolution as one operation. A store that offers the optional
 `mutate({ put, delete })` (the in-memory `createMemoryUnitStore` does) writes
 both or neither; on any other store the resolution is written first and taken
 back if the loser cannot be written. A loser already superseded, by this winner
-in a replayed pass or by another in a concurrent one, is counted in
-`applicationSkips` and never written again.
+in a replayed pass or by another earlier in the same pass or in a concurrent
+one, is counted in `alreadyResolved` and never written again; `applicationSkips`
+counts only a loser that was gone.
 
 ## Temporal memory
 

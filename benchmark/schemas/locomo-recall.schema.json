@@ -493,6 +493,11 @@
           "type": "integer",
           "minimum": 0
         },
+        "contradictionsAlreadyResolved": {
+          "description": "Confirmed contradictions whose older record an earlier winner had already superseded, so nothing was written. Optional: a census written before the count existed has none.",
+          "type": "integer",
+          "minimum": 0
+        },
         "resolutions": {
           "type": "integer",
           "minimum": 0

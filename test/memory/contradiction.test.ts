@@ -120,7 +120,7 @@ describe('resolveContradictions', () => {
     });
     assert.deepEqual(
       { ...noVerdict, resolutions: noVerdict.resolutions.length },
-      { attempted: 1, judged: 1, judgeFailures: 0, confirmed: 0, contradictions: 0, applicationSkips: 0, resolutions: 0 },
+      { attempted: 1, judged: 1, judgeFailures: 0, confirmed: 0, contradictions: 0, applicationSkips: 0, alreadyResolved: 0, resolutions: 0 },
     );
 
     const thrown = await resolveContradictions(store, pairs, {
@@ -128,7 +128,7 @@ describe('resolveContradictions', () => {
     });
     assert.deepEqual(
       { ...thrown, resolutions: thrown.resolutions.length },
-      { attempted: 1, judged: 0, judgeFailures: 1, confirmed: 0, contradictions: 0, applicationSkips: 0, resolutions: 0 },
+      { attempted: 1, judged: 0, judgeFailures: 1, confirmed: 0, contradictions: 0, applicationSkips: 0, alreadyResolved: 0, resolutions: 0 },
       'a pass that could not reach the judge is not a pass that found nothing',
     );
     // and the pass survives the failure: the pair after it is still judged
@@ -159,9 +159,9 @@ describe('resolveContradictions', () => {
     });
     assert.deepEqual(
       { ...outcome, resolutions: outcome.resolutions.length },
-      { attempted: 1, judged: 1, judgeFailures: 0, confirmed: 1, contradictions: 0, applicationSkips: 1, resolutions: 0 },
+      { attempted: 1, judged: 1, judgeFailures: 0, confirmed: 1, contradictions: 0, applicationSkips: 1, alreadyResolved: 0, resolutions: 0 },
     );
-    assert.equal(outcome.confirmed, outcome.contradictions + outcome.applicationSkips);
+    assert.equal(outcome.confirmed, outcome.contradictions + outcome.applicationSkips + outcome.alreadyResolved);
   });
 });
 
@@ -221,7 +221,8 @@ describe('resolving a contradiction as one operation', () => {
     await resolveContradictions(store, pairs, { judge, now });
     const replay = await resolveContradictions(store, pairs, { judge, now });
     assert.equal(replay.contradictions, 0);
-    assert.equal(replay.applicationSkips, 1);
+    assert.equal(replay.alreadyResolved, 1, 'a loser already superseded stands resolved; it is not a skip');
+    assert.equal(replay.applicationSkips, 0);
     assert.equal((await store.list()).filter(u => u.tags.includes('resolution')).length, 1, 'one resolution, not two');
 
     const raced = await seeded();
@@ -229,6 +230,21 @@ describe('resolving a contradiction as one operation', () => {
     await raced.store.put({ ...loser, supersededBy: 'c', supersededAt: NOW, supersededReason: 'another pass' });
     const outcome = await resolveContradictions(raced.store, raced.pairs, { judge, now });
     assert.equal(outcome.contradictions, 0);
+    assert.equal(outcome.alreadyResolved, 1);
     assert.equal((await raced.store.get('a'))?.supersededBy, 'c', 'the first winner keeps it');
+  });
+
+  it('counts a loser an earlier winner of the same pass took as already resolved, not as a skip', async () => {
+    const store = createMemoryUnitStore();
+    const a = unit('a', 'office in Arnhem', EARLY, [1, 0]);
+    const b = unit('b', 'office in Nijmegen', LATE, [1, 0]);
+    const c = unit('c', 'office in Zwolle', LATE, [1, 0]);
+    await store.put(a); await store.put(b); await store.put(c);
+    const outcome = await resolveContradictions(store, [{ a, b, similarity: 1 }, { a, b: c, similarity: 1 }] as any, { judge, now });
+    assert.deepEqual(
+      { ...outcome, resolutions: outcome.resolutions.length },
+      { attempted: 2, judged: 2, judgeFailures: 0, confirmed: 2, contradictions: 1, applicationSkips: 0, alreadyResolved: 1, resolutions: 1 },
+    );
+    assert.equal((await store.get('a'))?.supersededBy, 'b', 'the first winner of the pass keeps it');
   });
 });

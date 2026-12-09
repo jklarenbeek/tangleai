@@ -219,6 +219,7 @@ describe('validation refuses a report that does not reconcile', { skip: missing 
     for (const mutate of [
       (d: LocomoPolicy) => { d.attempts[0].operations.judgeFailures += 1; },
       (d: LocomoPolicy) => { d.attempts[0].operations.contradictionSkips += 1; },
+      (d: LocomoPolicy) => { const o = d.attempts[0].operations; o.contradictionsAlreadyResolved = (o.contradictionsAlreadyResolved ?? 0) + 1; },
       (d: LocomoPolicy) => { d.attempts[0].operations.mergeSkips += 1; },
       (d: LocomoPolicy) => { d.attempts[0].operations.filtered += 1; },
       (d: LocomoPolicy) => { d.attempts[0].operations.superseded += 1; },
