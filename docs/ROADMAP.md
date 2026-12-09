@@ -484,8 +484,14 @@ it helps.
   validation re-executing a fixture once per process instead of once per check.
   The research file now builds once (with two it took 975 s beside the vector
   ladder). The trading files still bound a run past 15 minutes: one trading
-  report build took 35 minutes on 2026-12-08, so its measurement itself has to
-  be split. CI
+  report build took 35 minutes on 2026-12-08. A profile of one build (1,602 s,
+  2026-12-09) put under 1 % in the measurement and the rest in work the engine
+  repeats on every step: canonical JSON hashing and cloning, the run's whole
+  trace re-read after each write for its byte budget, and the same frozen GMPL
+  catalog validated again for every decision. So the engine stops repeating
+  that work first, without moving a stored byte or a reported number; the
+  measurement is then profiled again and only what still bounds a run past
+  15 minutes is split. CI
   runs `release:verify`, which runs every file by design. *Constraint:* a skipped test must never hide a change it would
   have caught. Selection over-approximates (static imports plus declared inputs,
   audited by the tracer), a file is skipped only on a receipt for exactly the
