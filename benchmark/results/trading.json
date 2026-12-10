@@ -2,7 +2,7 @@
   "instrument": "trading",
   "version": 1,
   "source": {
-    "head": "86390a3014ab3f97c0be6eba28f619baa36015f6",
+    "head": "1c3439c303a3faf9912bcd628714e3654a3418e2",
     "clean": false,
     "files": [
       {
@@ -211,15 +211,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "a3b4d8c97c709a1f1b1506abaa0fbe96bda3d543fdf28dfefdb08fb18e242f47"
+        "sha256": "899b45f4444efba10a7de20a3bf3575a5c2859a23f6ff1737dd700bbfbf07044"
       },
       {
         "path": "package.json",
-        "sha256": "64aeeec310d6efe6fdf00d31491f07bee9bc403e5e684ed9828f3ae6ec757e42"
+        "sha256": "759943e845875c9c92dd379cf5ef192da15b2a5b613b0a13b2f730488fd9a86a"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "61e1e9656611fbaac6925c13f3304a088e6d304a76cdcf4762a294663dc6760b"
+        "sha256": "749d11251d6eb3c6cbdb18c1e1d9c04403758efdae1f3c48be52421a420fc9d7"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -267,7 +267,7 @@
       },
       {
         "path": "packages/config/package.json",
-        "sha256": "5b496b2b723103d0a250ce8953c7bd13d37463ddc2fb0635dd97c43ee9a645b1"
+        "sha256": "9e3b73f3a433668386371dd99490cad8daab8ba78ae48a94dd2ab3245b91e5ce"
       },
       {
         "path": "packages/config/schemas/profile-registry.schema.json",
@@ -303,7 +303,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "962aa9b3685771ea693e117ab2b97319fa7706d131c78cd257ab2ee8fa5f2a10"
+        "sha256": "1ae8a5a1667bc2eb67178290016c2f58298ed91f2ca2007acf20db8555b5b215"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -359,7 +359,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "d49f025566580d4955aa54a9a588b37740d82885917705b2f6a771debd107421"
+        "sha256": "8225cf6f2110a68a29216dabc5ff0b9f590d4395bfb63a88cd4ec10cd243af62"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -439,7 +439,7 @@
       },
       {
         "path": "packages/gmpl/package.json",
-        "sha256": "e0aab7c5f289d6b8055b05c9e56f826438fe52f772932992688c7083dd76ce66"
+        "sha256": "a645c3da2a13132cf090be418b7ea29e66a2875d891015293dc517e4e6ad4683"
       },
       {
         "path": "packages/gmpl/schemas/gmpl.schema.json",
@@ -447,7 +447,7 @@
       },
       {
         "path": "packages/gmpl/src/catalog.ts",
-        "sha256": "ad6a29b646dd6be5022e5288596a394ffa03ddd35167b84450c368ae3c8508c5"
+        "sha256": "785f5b662010c5bbba177cde5309fb537081739e655b86c1afe7038ce584873b"
       },
       {
         "path": "packages/gmpl/src/clarification-tasks.ts",
@@ -531,7 +531,7 @@
       },
       {
         "path": "packages/gmpl/src/prompts.ts",
-        "sha256": "c7b785b1ee8f0de187514c801deb4758ead955bf832408c10668b3a52b9fb975"
+        "sha256": "3eacbe9ce93d3804548b932157ccb46f23e73ffa24b79ece87a4ec6046298413"
       },
       {
         "path": "packages/gmpl/src/round-tasks.ts",
@@ -555,7 +555,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "a0bdd8f262ac24f4053fef177c0de720ac1af4b2adeefbfa246ca873ac8f6071"
+        "sha256": "67e0eb8167fefc2ad8e58089df39854b9186bc834b165d446336324fb04f0af7"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -687,7 +687,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "11d26ff88a8e476b50c67a74397abf2ee852f1f6ee3dc57c5682c94168e25527"
+        "sha256": "c2ee222956acc6e8310b1209f6180ac29ce00c48e331d80a126df48525f0455f"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -755,7 +755,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "fbe143941a174980efbbcc72f5462008a2203d884ecc6628c88739039be6ace9"
+        "sha256": "6025a6f0daf6b8867c82c82e73b60df85863d37a6e58c3301ac86ff4b5066600"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -895,7 +895,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "c90aa701989758c98f1dd81bc5f84fe72507ed0c96095f75bded01aba2ffae70"
+        "sha256": "ed88c8e99390e70eef8eeaa77ce10c1f7bf1aa452991a5b4d5277591ef2d73bd"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -967,7 +967,7 @@
       },
       {
         "path": "packages/trading/package.json",
-        "sha256": "cb92f912c1cdc281f67f52940bc317d97ffa7aa8d7db0a0818a4a443a8c9cda6"
+        "sha256": "40b6cb362319933ae91753d4ba4f2be55cfb3e7ca034fdea8f23d5873062b52c"
       },
       {
         "path": "packages/trading/schemas/trading.schema.json",
@@ -1223,23 +1223,31 @@
       },
       {
         "path": "test/trading/recovery-1.test.ts",
-        "sha256": "844985c729f8c27aa2ee634794f1295e70593183c94d84d4ffe0ad3449b52186"
+        "sha256": "0a321790f02d22e4df5744c83be104f1c29e7025240b576a1590165b41ececdb"
       },
       {
         "path": "test/trading/recovery-2.test.ts",
-        "sha256": "283e78975a5391a1ee44be19f8657a753f762a85449683721556ccd17edfc41d"
+        "sha256": "cd641ebf1d4fa1d18f2c5636ad4cd402106cbc406f02d4f10433893aefbc08ab"
       },
       {
         "path": "test/trading/recovery-3.test.ts",
-        "sha256": "52bf165570462f8b0a716f15e70adaab1d596a3fe3b68dd8cae4e6651efd9260"
+        "sha256": "530da981f4a59250777ca25edc388bcad511d2f588ceec696c45a62bdfe16b68"
+      },
+      {
+        "path": "test/trading/recovery-4.test.ts",
+        "sha256": "557038c71fb6debab254259954edb5119586bc70f030941b983942761fd9b8d5"
+      },
+      {
+        "path": "test/trading/recovery-5.test.ts",
+        "sha256": "8f30ba5e6ab055bd177531b7e500982583629b746f8a6e361bfa20fff76fb865"
       },
       {
         "path": "test/trading/recovery-probes.ts",
-        "sha256": "48fc0705d8fa19a112ebe32d5a9d119607d0732b7c35144f60ee20946aeaff0c"
+        "sha256": "b9c606d57a696d37a3eae191b1a61b7c73ee9d68aa1de708c4a5edc4cd583cb8"
       },
       {
         "path": "test/trading/recovery.test.ts",
-        "sha256": "695d34576de95509a42ad456ca0c325ec796824c9ff7f88c81db297548c5e9c4"
+        "sha256": "f3352e28006c99961f6d12a8126ca182b9e861d60bb9293b5c6695d1e8cc3e70"
       },
       {
         "path": "test/trading/research-fixture.ts",
@@ -1314,11 +1322,11 @@
         "sha256": "6eabc4d6f96e06871b631bc8cf91cdd991fd49f8e7f0267ffefae3119d95517d"
       }
     ],
-    "sha256": "9f4881bdeb29539a603bf31a4fc1aaf37ff5cb3f9ba708033445aefc66d5e00c"
+    "sha256": "7c3a5d5701ffe51753a9b04ae3719c022931456bc88e8ffcb88f47c762d3513a"
   },
   "suite": {
-    "tangle": "0.96.1",
-    "jaren": "0.270.0"
+    "tangle": "0.97.0",
+    "jaren": "0.272.0"
   },
   "fixture": {
     "id": "trading-synthetic-v1",
@@ -26115,5 +26123,5 @@
       "peakGrossExposure": 0.004040271631753056
     }
   ],
-  "reportId": "b9119f0d65e277c740ac5d571a8367d178109950ca0d4f3d6d77bcf9cd3909ab"
+  "reportId": "4efa45c4c443f75a5805d1d50910856580e7d8ec00858df48b2c9c5d63e64490"
 }

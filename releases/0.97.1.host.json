@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "summary": "A host on 0.97.0 has a reason to move: source changed in @tangleai/gmpl, @tangleai/store; Jaren 0.270.0 → 0.272.0. It needs to do nothing. It stands on Jaren 0.272.0.",
+  "version": "0.97.1",
+  "base": "0.97.0",
+  "sourceChanged": true,
+  "jaren": {
+    "from": "0.270.0",
+    "to": "0.272.0"
+  },
+  "packages": {
+    "@tangleai/models": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/context": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/agents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/linq": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/jaren": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/assistant": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/os": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/core": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/config": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/mas": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/documents": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/memory": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/search": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/pipeline": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/outcomes": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trace2skill": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/evolve": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/gmpl": {
+      "sourceChanged": true,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/hera": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/forecast": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/grounding": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/lightrag": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/trading": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/research": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/experiential": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/store": {
+      "sourceChanged": true,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    },
+    "@tangleai/ops": {
+      "sourceChanged": false,
+      "exportsAdded": [],
+      "exportsRemoved": []
+    }
+  },
+  "options": {
+    "createKernel": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "mountDesktop": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "DesktopHandle": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "ShippedContext": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "connectToOs": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    },
+    "OsConnection": {
+      "added": [],
+      "changed": [],
+      "removed": []
+    }
+  },
+  "messages": {
+    "@tangleai/os": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    },
+    "@tangleai/assistant": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "complete": true,
+      "missing": {}
+    }
+  },
+  "tokens": {
+    "added": [],
+    "removed": []
+  },
+  "stores": [],
+  "pack": {
+    "node": ">=24.14",
+    "npm": "11.x",
+    "releaseBuild": {
+      "node": "24.20.0",
+      "npm": "11.12.1"
+    }
+  },
+  "actions": [
+    {
+      "changeset": "gmpl-admitted-once",
+      "packages": [
+        "@tangleai/gmpl"
+      ],
+      "text": "nothing; code that compared the returned catalog or prompt to its input by identity now finds them the same object."
+    },
+    {
+      "changeset": "jaren-0272",
+      "packages": [
+        "@tangleai/os",
+        "@tangleai/store"
+      ],
+      "text": "nothing."
+    },
+    {
+      "changeset": "mas-trace-budget-read",
+      "packages": [
+        "@tangleai/store"
+      ],
+      "text": "nothing."
+    }
+  ]
+}

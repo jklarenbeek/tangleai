@@ -1,5 +1,5 @@
 {
-  "jaren": "0.270.0",
+  "jaren": "0.272.0",
   "measuredAt": "2026-12-09",
   "history": [
     {
@@ -7,18 +7,18 @@
       "version": "24.20.0",
       "rows": 5000,
       "limit": 50,
-      "previousP95Ms": 13.182549999999992,
-      "boundedP95Ms": 8.77737900000011,
-      "p95Speedup": 1.5018777245462258
+      "previousP95Ms": 12.778724999999895,
+      "boundedP95Ms": 9.401883999999882,
+      "p95Speedup": 1.3591664181349243
     },
     {
       "runtime": "bun",
       "version": "1.4.4",
       "rows": 5000,
       "limit": 50,
-      "previousP95Ms": 17.92651699999999,
-      "boundedP95Ms": 12.893621000000167,
-      "p95Speedup": 1.3903399983604108
+      "previousP95Ms": 11.774703000000045,
+      "boundedP95Ms": 11.47550799999999,
+      "p95Speedup": 1.0260724841113835
     }
   ],
   "mas": {

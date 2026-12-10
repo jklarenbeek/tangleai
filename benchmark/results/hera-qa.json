@@ -1,6 +1,6 @@
 {
   "instrument": "hera-qa",
-  "sourceId": "0bb34230034e04478ce224751e6d095b15719a3549ffecd9fb684fb79f1142b4",
+  "sourceId": "dab8935e893c43aa4f5397e518f5c848f728bd40f5fbf91373ffea701403a183",
   "fixture": {
     "revision": "0771f7eeab247868ee093a64d9e94910d589fe3c0e5f01824f0da53915227203",
     "licence": "MIT",
@@ -12542,5 +12542,5 @@
     "All runtime rows share the registered budget-policy identity and resolved CONFIG budget. Actual allocations remain explicit: fixed runs have six-invocation caps; generated groups have separate structural caps; learning additionally receives one bounded refinement allowance. The budget census checks each observed event, including failed and rejected purchases, against its registered allocation.",
     "Evaluated operational failures receive zero score and success false before answer scoring; an empty failure placeholder cannot earn correct-abstention credit. Completed answers remain under the declared host scorer. Unlabelled inference remains unscored."
   ],
-  "reportId": "99c4a7858a11b95798f3ff2804e032a6226297d9bd4b36c590eb66f217cfda1f"
+  "reportId": "3a515d3a2e1a67787918049a2198546ad3840f5b8c87fa3995af191d248be715"
 }

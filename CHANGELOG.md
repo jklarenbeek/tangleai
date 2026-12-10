@@ -1,5 +1,17 @@
 # Tangle releases
 
+## 0.97.1
+
+`createGmplCatalog` answers again with the same catalog when it is given a catalog document it admitted itself, which is what a host passes back as `catalog.document` on every step. `validateGmplPromptArtifact` likewise answers again for a prompt artifact it admitted, or one inside an admitted catalog, without re-validating it. Such documents are deep-frozen JSON, so their admission cannot change. Any other value, including an equal copy, is validated in full as before, and every refusal is unchanged. The returned value is now that same frozen object rather than a fresh frozen copy of it. A profiled trading report build spent about 15 % of its time re-validating one catalog. **What a host does:** nothing; code that compared the returned catalog or prompt to its input by identity now finds them the same object. No text keys added, changed or removed.
+
+Build on Jaren 0.272.0. Outside a transaction, Jaren's Node driver now waits out a busy database file itself, including a statement's preparation and a cursor's first step; a checkpoint, a script and a cursor over SQL that may write keep SQLite's own wait. The wait still holds the thread, as before. A new store test opens, reads and writes a database file while another process holds its write lock: every call answers, and the write waits about as long as the other process holds the lock (506 to 555 ms behind a 500 ms hold, 531 to 532 ms on 0.270.0). Every other store test answers as on 0.270.0. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+**Store:** nothing on disk changes shape, on SQLite or PostgreSQL, and nothing migrates.
+
+**What a host does:** nothing. A host that opens one database file twice in one Node process, and lets a transaction on one handle overlap a write on the other, stops that process for the busy wait and is then refused (`JD2005`); Tangle itself never does this. Such a host opens the second handle with Jaren's worker driver. No text keys added, changed or removed.
+
+The MAS store's trace byte budget reads the run's trace without cloning every row, and it reads nothing more for a run without a `traceBytes` limit. The check still reads the trace inside the write's own transaction and measures the same serialization. So it refuses at exactly the same byte, and it still counts rows another program wrote to the same file. `readTrace` still returns a detached copy. A profiled trading report build spent about 7 % of its time in this check, much of it cloning rows it only measured. **What a host does:** nothing. No text keys added, changed or removed.
+
 ## 0.97.0
 
 A confirmed contradiction whose older record already stands superseded is counted in a new `alreadyResolved` count, no longer in `applicationSkips`. This covers a record superseded by the same winner in a replayed pass, or by another winner earlier in the same pass or in a concurrent one. `ResolveOutcome` and `PipelineReport.contradiction` carry `alreadyResolved`, and every confirmed verdict reconciles as `confirmed = contradictions + applicationSkips + alreadyResolved`. Nothing written changes: such a record was never written again, and still is not. `applicationSkips` now counts only a confirmed contradiction whose older record was gone at write time.

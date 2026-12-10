@@ -19756,7 +19756,7 @@
     "decision": "sweep",
     "targetMet": true,
     "targetP95Ms": 50,
-    "receiptSha256": "b746bcebbbfed94780fa43455c284cfe7fc512bf64130b24275e461d29451289",
+    "receiptSha256": "c258898fa87924141f5d6cf2c8fbaee39e7fd5fbef39bf2b3e02573c39f1457e",
     "measured": {
       "sweep": [
         "node",
@@ -19850,7 +19850,7 @@
     ]
   },
   "source": {
-    "head": "86390a3014ab3f97c0be6eba28f619baa36015f6",
+    "head": "1c3439c303a3faf9912bcd628714e3654a3418e2",
     "clean": false,
     "files": [
       {
@@ -19935,7 +19935,7 @@
       },
       {
         "path": "benchmark/lib/place-scale-receipt.ts",
-        "sha256": "85550d394516e97331607efaef8c2b0f8c1d95b5db5856793c00d80d844c5525"
+        "sha256": "9dfc36a2d3b39d9bf979ecd4c2c782317369a7e725b86c647bbe377a100e5be8"
       },
       {
         "path": "benchmark/lib/place-scale.ts",
@@ -19966,8 +19966,8 @@
         "sha256": "c19dde3be171b9195456241e7a2db88ffade0322cc3f67dbf0ac372cd40c96e7"
       },
       {
-        "path": "benchmark/receipts/place-scale-2026-12-09.json",
-        "sha256": "702770fbd212644e07ebc73c29e0fd39f88d143bba4a65905503763ef8f43c9e"
+        "path": "benchmark/receipts/place-scale-2026-12-09b.json",
+        "sha256": "caa8b210af96b682bf7ddded967b73473e7ffaa3d4b108fe72b294d4ec5c2304"
       },
       {
         "path": "benchmark/schemas/place.schema.json",
@@ -19979,15 +19979,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "a3b4d8c97c709a1f1b1506abaa0fbe96bda3d543fdf28dfefdb08fb18e242f47"
+        "sha256": "899b45f4444efba10a7de20a3bf3575a5c2859a23f6ff1737dd700bbfbf07044"
       },
       {
         "path": "package.json",
-        "sha256": "64aeeec310d6efe6fdf00d31491f07bee9bc403e5e684ed9828f3ae6ec757e42"
+        "sha256": "759943e845875c9c92dd379cf5ef192da15b2a5b613b0a13b2f730488fd9a86a"
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "d49f025566580d4955aa54a9a588b37740d82885917705b2f6a771debd107421"
+        "sha256": "8225cf6f2110a68a29216dabc5ff0b9f590d4395bfb63a88cd4ec10cd243af62"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -20063,7 +20063,7 @@
       },
       {
         "path": "packages/jaren/package.json",
-        "sha256": "f9719e82929bb4aeb303385267de543b33af5469baf616c0258445bb3946a53d"
+        "sha256": "b0cfcb2bf3f41349a9150eb92e2811e6e1b2e28832805b624ff169a24f9bb6b2"
       },
       {
         "path": "packages/jaren/src/data.ts",
@@ -20099,7 +20099,7 @@
       },
       {
         "path": "packages/memory/package.json",
-        "sha256": "7e0b6bf4a0f1eaba4e947769d38fa34cf6de8dcd8d24048defc006f8688f2405"
+        "sha256": "ae9eb6556bc144b401766665f01aaadf78d267d149d8b013c441b6236b7ad247"
       },
       {
         "path": "packages/memory/schemas/policy.contract.json",
@@ -20319,7 +20319,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "11d26ff88a8e476b50c67a74397abf2ee852f1f6ee3dc57c5682c94168e25527"
+        "sha256": "c2ee222956acc6e8310b1209f6180ac29ce00c48e331d80a126df48525f0455f"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -20387,7 +20387,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "fbe143941a174980efbbcc72f5462008a2203d884ecc6628c88739039be6ace9"
+        "sha256": "6025a6f0daf6b8867c82c82e73b60df85863d37a6e58c3301ac86ff4b5066600"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -20527,7 +20527,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "c90aa701989758c98f1dd81bc5f84fe72507ed0c96095f75bded01aba2ffae70"
+        "sha256": "ed88c8e99390e70eef8eeaa77ce10c1f7bf1aa452991a5b4d5277591ef2d73bd"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -20598,9 +20598,9 @@
         "sha256": "f391ac3537f46ab2f62fde45660b6458586e5f0e46f2fa283c8bac6e8f561edf"
       }
     ],
-    "sha256": "cd334feb138bb6dc8ef92cc513ebe05ef9d057276223fae4dd2c21da36dd945b"
+    "sha256": "44a21c57ef39e5133f1a3144938aa14ed0f80b43f8122c4e54370d5db5264a8d"
   },
   "liveRequests": 0,
   "default": "off",
-  "sha256": "0a71481ea47bdb0449d202822a818f6d7dbd4353cb9459ae4b042c71a78a0185"
+  "sha256": "27201f1f925ead709f05000aeb43d1f0a72e857e097acc4a9ec4dbea2913dab0"
 }

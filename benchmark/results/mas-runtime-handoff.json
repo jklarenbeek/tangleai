@@ -2,7 +2,7 @@
   "benchmark": "mas-runtime-handoff",
   "query": "queries/mas/runtime-handoff.json",
   "queryRevision": "7221519bef5fb34f99e2bdaa375c0233455701f4e99f6283fa9dc41d36ca0e62",
-  "reportId": "f82547f27afbfe2a1001dfbbe6629ca17c82ff6c59ff184912b6bb34d742c691",
+  "reportId": "ac6fc2a96b95249fb909e8296155d2319e9aa0549d8568ae23c943eee18189a6",
   "handoff": {
     "decision": "runtime-conformant",
     "clauses": {
@@ -14,7 +14,7 @@
       "persistenceIdentity": true,
       "hygiene": true
     },
-    "reportId": "f82547f27afbfe2a1001dfbbe6629ca17c82ff6c59ff184912b6bb34d742c691",
+    "reportId": "ac6fc2a96b95249fb909e8296155d2319e9aa0549d8568ae23c943eee18189a6",
     "registration": {
       "manifestRevision": "ceee5f7eefd6dc1ad74a8c776a0a62d5e38325f1a34ad2f6aaa9b185694d5702",
       "registryRevision": "197bf5f77c4df4319a0810b153ef262ecd66a7ffc8f9aa20792998360576d735",
@@ -32,7 +32,7 @@
     },
     "weeklyReport": {
       "workflowVersionId": "8f835f3a240bb51b8266fa7fd96d9c201f6341fe204f21398c1905b22ff42486",
-      "executableRevision": "6571c726ef8ee1d1b3c177f60cfe734023bcc24f00eeca4395041b30587d7e93",
+      "executableRevision": "a0751f5b4fc05dccf6e8b41f484575daec42865f266ad1d2f2a84572504ee884",
       "maxObservedConcurrency": 3,
       "calls": 11,
       "state": "runtime-pass"
@@ -112,5 +112,5 @@
       "nested graph, switch and loop interactions require host-supplied typed responses and resumed segments; waiting holds no worker and does not consume active time"
     ]
   },
-  "artifactId": "49839f289f67049e8acbc7a54c08a8cae275bcb958b7d8f3baf9b8e56481d38b"
+  "artifactId": "72083242997c1402e184a1668490af6d882d2d13b6261ca7f01f9384d8e24051"
 }

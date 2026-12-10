@@ -307,8 +307,8 @@
     "sha256": "8c5130289180e0310cfb6bdedcce3b9bca2359fab9a48a2b08ce277c9c09701b"
   },
   "suite": {
-    "tangle": "0.96.1",
-    "jaren": "0.270.0"
+    "tangle": "0.97.0",
+    "jaren": "0.272.0"
   },
   "fixtureId": "013a26091313deed32f532891a95b28b48f752621127df1c11c18211e1233f8e",
   "registrationId": "340bd65b1ec43b9aa277e2938f65042e3e01ce3d3d5397d03146af90a25f544a",
@@ -2380,5 +2380,5 @@
       }
     ]
   },
-  "reportId": "d03b2d01e670d946da459838a058943e6dca48f2bf4070cdaba1f269fb30af47"
+  "reportId": "03f2d2278f82e814281511fa6ec845d1e85fd888327c8194118231edeb44d469"
 }

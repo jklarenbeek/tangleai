@@ -1,5 +1,31 @@
 # @tangleai/store
 
+## 0.97.1
+
+### Patch Changes
+
+- Build on Jaren 0.272.0. Outside a transaction, Jaren's Node driver now waits out a busy database file itself, including a statement's preparation and a cursor's first step; a checkpoint, a script and a cursor over SQL that may write keep SQLite's own wait. The wait still holds the thread, as before. A new store test opens, reads and writes a database file while another process holds its write lock: every call answers, and the write waits about as long as the other process holds the lock (506 to 555 ms behind a 500 ms hold, 531 to 532 ms on 0.270.0). Every other store test answers as on 0.270.0. A host's first desktop load stays 598,701 bytes (186,943 gzip).
+
+  **Store:** nothing on disk changes shape, on SQLite or PostgreSQL, and nothing migrates.
+
+  **What a host does:** nothing. A host that opens one database file twice in one Node process, and lets a transaction on one handle overlap a write on the other, stops that process for the busy wait and is then refused (`JD2005`); Tangle itself never does this. Such a host opens the second handle with Jaren's worker driver. No text keys added, changed or removed.
+- 22e767c: The MAS store's trace byte budget reads the run's trace without cloning every row, and it reads nothing more for a run without a `traceBytes` limit. The check still reads the trace inside the write's own transaction and measures the same serialization. So it refuses at exactly the same byte, and it still counts rows another program wrote to the same file. `readTrace` still returns a detached copy. A profiled trading report build spent about 7 % of its time in this check, much of it cloning rows it only measured. **What a host does:** nothing. No text keys added, changed or removed.
+- @tangleai/grounding@0.97.1
+  - @tangleai/hera@0.97.1
+  - @tangleai/research@0.97.1
+  - @tangleai/trading@0.97.1
+  - @tangleai/config@0.97.1
+  - @tangleai/core@0.97.1
+  - @tangleai/documents@0.97.1
+  - @tangleai/evolve@0.97.1
+  - @tangleai/experiential@0.97.1
+  - @tangleai/forecast@0.97.1
+  - @tangleai/lightrag@0.97.1
+  - @tangleai/mas@0.97.1
+  - @tangleai/memory@0.97.1
+  - @tangleai/outcomes@0.97.1
+  - @tangleai/trace2skill@0.97.1
+
 ## 0.97.0
 
 ### Patch Changes
