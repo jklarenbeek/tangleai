@@ -1,5 +1,19 @@
 # Tangle releases
 
+## 0.98.0
+
+Let windows use the entire desktop. The dock now yields to overlapping windows by default. Settings also offers an on-demand dock and a floating dock that can be folded temporarily. Existing explicit preferences remain readable.
+
+**What a host does:** add the four new dock strings to custom catalogues and allow the new `overlap` preference.
+
+Build on Jaren 0.274.0. On PostgreSQL a store now queues every waiting call, each for at most `queueTimeout`, where it refused the 65th with `JD2091`; a busy open still refuses `JD2091`. A row larger than the read window (1 MiB) is read on PostgreSQL and on the worker, pool and process drivers, and a read by key on PostgreSQL is one statement. A migration on PostgreSQL may prove its chain inside the store's own schema without a `shadowDriver`; Tangle's graph-vector migration names one, so it runs as before. Jaren 0.273.0's migration notice (`notice: { everyMs }`) is opt-in: Tangle neither gives nor heeds it, and `openTangleDb` passes it through for a host that does. Every store test answers as on 0.272.0, on SQLite and PostgreSQL.
+
+**Store:** nothing on disk changes shape. A migration fence table appears only when a host runs a migration with `notice`.
+
+**What a host does:** nothing; a host that relied on PostgreSQL refusing a store's 65th waiting call with `JD2091` bounds the wait with `queueTimeout` instead, and a host that runs migrations with `notice` opens Tangle's store with the same `notice`. No text keys added, changed or removed.
+
+A MAS run with a trace byte budget (`limits.traceBytes`) keeps its trace's size in a new collection, `mas_trace_totals`, written in the same transaction as each write to its trace. The budget check reads that total instead of reading and serializing the whole trace again, and refuses at exactly the byte it did before: the stored total equals the old measure after every kind of write a run takes, a rolled-back one and two programs on one file included, on SQLite and PostgreSQL. A run without a byte budget keeps no total. A store written by 0.97.2 or earlier needs no migration: a budgeted run's total is counted from its trace once, at its first write under this release, and again at each segment claim. **Store:** `tangle` 0.97.2 → 0.98.0 (a new collection; an older release still opens and writes the file). **What a host does:** a host that opens a store file read-only (`openTangleDb({ readOnly: true })`) opens it writable once with this release first, because until the new table exists the read-only open is refused with JD0002 (none of Tangle's own entry points opens read-only); and a host does not run a Tangle older than this release on the same database file at the same time, because two writes an older release makes there are not counted in that run's trace budget — an interaction request (the bytes of its row) and an attempt failure without a receipt (the bytes the failure adds to the attempt's row) — until that run's next segment claim, or until an older release writes that run's row; a host that does it anyway sees no error, only a run whose retained trace (`readTrace`) may pass `traceBytes` by those rows' bytes without `TMAS2009` until that claim, after which the next write over the budget is refused as before.
+
 ## 0.97.2
 
 Keep unchanged window chrome and dock nodes during desktop interactions. Moving or resizing one window no longer rewrites its neighbours, and changing focus does not rebuild a dock whose contents are unchanged. Window events and mounted module lifetimes retain their existing behavior.

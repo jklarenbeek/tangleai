@@ -2,7 +2,7 @@
   "benchmark": "outcome-conformance",
   "schemaVersion": 1,
   "source": {
-    "head": "1c3439c303a3faf9912bcd628714e3654a3418e2",
+    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
     "clean": false,
     "files": [
       {
@@ -107,15 +107,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "899b45f4444efba10a7de20a3bf3575a5c2859a23f6ff1737dd700bbfbf07044"
+        "sha256": "724b69140607ff241a35855f0202698a3685e2cd6ceb053bf6486db7ac296ea1"
       },
       {
         "path": "package.json",
-        "sha256": "759943e845875c9c92dd379cf5ef192da15b2a5b613b0a13b2f730488fd9a86a"
+        "sha256": "3d5ff30624756bd11dd0de50b5a5c5405b7b5f1ba19ad5cb0b3b324e16694b82"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "749d11251d6eb3c6cbdb18c1e1d9c04403758efdae1f3c48be52421a420fc9d7"
+        "sha256": "01932fe489d2e9a9152c9034f7bd1c448b4dab38da687b12c46df294acc8e7b2"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -163,7 +163,7 @@
       },
       {
         "path": "packages/config/package.json",
-        "sha256": "9e3b73f3a433668386371dd99490cad8daab8ba78ae48a94dd2ab3245b91e5ce"
+        "sha256": "fee66653541b900038e96907ab4b15c49ca6d4f182aa562650c1da85a9b40e1b"
       },
       {
         "path": "packages/config/schemas/profile-registry.schema.json",
@@ -199,7 +199,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "1ae8a5a1667bc2eb67178290016c2f58298ed91f2ca2007acf20db8555b5b215"
+        "sha256": "70282150a773717b0d674ac455e2716a702693ec5241205239552ac1a659b2a5"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -255,7 +255,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "8225cf6f2110a68a29216dabc5ff0b9f590d4395bfb63a88cd4ec10cd243af62"
+        "sha256": "693d9c0a565a54d75c1dd24dd7558ee711a7e107ab52cd4a8fd83bced059550a"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -331,7 +331,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "a9a5d018422e254edb95c711aed4f0813b69e7279c84fe183cf0efd875486301"
+        "sha256": "4b5528e6d27c4883e5d320ecb78e1df6c0b457cc1b59a006d75581856494e6f9"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -383,7 +383,7 @@
       },
       {
         "path": "packages/evolve/package.json",
-        "sha256": "55a98ef1da21bf848373e326f29cc9b8daaa56e4f0598b48ee58f6c9b54d8088"
+        "sha256": "1141c4bdd494c485679199a81ac508ab9c127d0fdb01c3180db0e38e82bece57"
       },
       {
         "path": "packages/evolve/schemas/evolve.contract.json",
@@ -571,7 +571,7 @@
       },
       {
         "path": "packages/experiential/package.json",
-        "sha256": "8e29974dbcd249033f22f7e649b732e312e301f9395b6f3edce21a4616bc280a"
+        "sha256": "93c65f8fbcf96c1e4b5187ebbe8bdd91d04f26c7f40832d97eca193e1c6c4b25"
       },
       {
         "path": "packages/experiential/schemas/experiential.contract.json",
@@ -715,7 +715,7 @@
       },
       {
         "path": "packages/forecast/package.json",
-        "sha256": "cd8a49b692167811f003d694e12c2104057c4e738feca8619637a149b4e652bc"
+        "sha256": "3308bd78192414daeb9c5a070c7e7bed9b2383d19148e0d11921f28e71658572"
       },
       {
         "path": "packages/forecast/schemas/forecast.contract.json",
@@ -891,7 +891,7 @@
       },
       {
         "path": "packages/gmpl/package.json",
-        "sha256": "a645c3da2a13132cf090be418b7ea29e66a2875d891015293dc517e4e6ad4683"
+        "sha256": "83b5ef49f0148b4c44f01d44b64c09f2ac3e0abd2baf5fef05f71268d5480a86"
       },
       {
         "path": "packages/gmpl/schemas/gmpl.schema.json",
@@ -1011,7 +1011,7 @@
       },
       {
         "path": "packages/grounding/package.json",
-        "sha256": "4225518bd6cd196aa2eb2de82c61432be4627dadc5aba2eb4eef6d92a78bc207"
+        "sha256": "62b8354d1d8aeb89a16e78bed617a15762bb31659b0b8bc2efd7086ef3454076"
       },
       {
         "path": "packages/grounding/profiles/priha-hk.json",
@@ -1163,7 +1163,7 @@
       },
       {
         "path": "packages/hera/package.json",
-        "sha256": "70510f2cc2da0079e9d7f0f9043401f420a2fdfdbc72ab11852fda0177a0790f"
+        "sha256": "82231a6a0f264ad71d33ffb89db5ee7e98e345dad0fe9ade09cfaf3f94ab5e69"
       },
       {
         "path": "packages/hera/schemas/hera-definition.json",
@@ -1335,7 +1335,7 @@
       },
       {
         "path": "packages/jaren/package.json",
-        "sha256": "b0cfcb2bf3f41349a9150eb92e2811e6e1b2e28832805b624ff169a24f9bb6b2"
+        "sha256": "1b14bb486e6cede0b9730a4d9d0d7212a8b5c1fe9ed2cd7549c886809d9c7a73"
       },
       {
         "path": "packages/jaren/src/data.ts",
@@ -1375,7 +1375,7 @@
       },
       {
         "path": "packages/lightrag/package.json",
-        "sha256": "ed4ce4dfa2dbca549058876b5a7607d23ca738e19ba1be58b80c0408d6bf11f5"
+        "sha256": "dfc6d24f3c0dc6900d455e93e84f63fffb89cb3d457d56d347f0fbfe40bc8a07"
       },
       {
         "path": "packages/lightrag/schemas/lightrag.schema.json",
@@ -1507,7 +1507,7 @@
       },
       {
         "path": "packages/linq/package.json",
-        "sha256": "8fa7c90c00d1670751d5f4d254f890e741afc10827305dcffa0c188cb371ec97"
+        "sha256": "ce8168286ea245e3346f35e3052081b10c5c00e475c8734dc021f8dbf26950e5"
       },
       {
         "path": "packages/linq/src/errors.ts",
@@ -1523,7 +1523,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "67e0eb8167fefc2ad8e58089df39854b9186bc834b165d446336324fb04f0af7"
+        "sha256": "6f28707794dabc747c58c2a12e2011c7d86a722b3f812f38ea00ca9241f0b2d5"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -1655,7 +1655,7 @@
       },
       {
         "path": "packages/memory/package.json",
-        "sha256": "ae9eb6556bc144b401766665f01aaadf78d267d149d8b013c441b6236b7ad247"
+        "sha256": "408e363985eec7b9bd0ea50a6caa72bbfa474282af2f78c88c036aefb4ab2600"
       },
       {
         "path": "packages/memory/schemas/policy.contract.json",
@@ -1875,7 +1875,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "c2ee222956acc6e8310b1209f6180ac29ce00c48e331d80a126df48525f0455f"
+        "sha256": "fd09be457d7d5ff16f2ca878ae7770b8fda683b4a9ae803d2a9d2a9f56dcfc2e"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -1943,7 +1943,7 @@
       },
       {
         "path": "packages/ops/package.json",
-        "sha256": "5cc300f7033a54143b526e578bce5fd5f821e300dd8371f57e4f04a8b49ca38f"
+        "sha256": "f49077621475c824d5ba8b889626d0e9363349bd688385320c0f282dc456fed5"
       },
       {
         "path": "packages/ops/src/browser.ts",
@@ -1987,7 +1987,7 @@
       },
       {
         "path": "packages/outcomes/package.json",
-        "sha256": "da941b466048d80d039f7b897734fa3777e7cfb934083d42d8308f76a2c0209c"
+        "sha256": "d2e52deff9a0aae40282377e9b0095403e9ae841e931d6c44ca74b253bce582c"
       },
       {
         "path": "packages/outcomes/schemas/direction-delta.schema.json",
@@ -2119,7 +2119,7 @@
       },
       {
         "path": "packages/pipeline/package.json",
-        "sha256": "e6832592ec3843cbace6848438c58cf37a822c428a7c61eb4ffdbe9ae9ec8bca"
+        "sha256": "dd4a2b951d6a871f98e75d6fd03d1e32833b3345f99709491d44b2ac43a18e20"
       },
       {
         "path": "packages/pipeline/src/dag.ts",
@@ -2155,7 +2155,7 @@
       },
       {
         "path": "packages/research/package.json",
-        "sha256": "02602eac7da9fb5f6f8f19286b81914a185b6747b5bec18b0aca4237996f9e94"
+        "sha256": "7e53cdf4dc515c57efadfb1410bf642e78bd4b1202512f092ffc42396f0f9bdb"
       },
       {
         "path": "packages/research/schemas/decay-hypothesis.schema.json",
@@ -2607,7 +2607,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "6025a6f0daf6b8867c82c82e73b60df85863d37a6e58c3301ac86ff4b5066600"
+        "sha256": "dd216db89f531d65b2eefa8fc86a34d35e546409b36962558bb8064be9aae6e1"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -2747,7 +2747,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "ed88c8e99390e70eef8eeaa77ce10c1f7bf1aa452991a5b4d5277591ef2d73bd"
+        "sha256": "25a381b6bac61e0b1dc5aaeff5369c70a8312c48b1efe94636635b6500dac6b1"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -2755,7 +2755,7 @@
       },
       {
         "path": "packages/store/src/model.ts",
-        "sha256": "1155736a9975aa86bf2c5f60ce9e56e0306070bed26a7d9769bd83c41b669924"
+        "sha256": "1fac6ec9ee5ef3953a13a88a0a3a847b4edff0295cf2479345b894176a41451e"
       },
       {
         "path": "packages/store/src/namespace.ts",
@@ -2819,7 +2819,7 @@
       },
       {
         "path": "packages/trace2skill/package.json",
-        "sha256": "2d6d495cfe1a997b3524ddaad1501b10408b819f74a58255244177ee73a62f15"
+        "sha256": "e2156dc126b00cfa25b2813fa11abf4cf911cb787836fbb8f05f60b38bf0b5a6"
       },
       {
         "path": "packages/trace2skill/schemas/trace2skill.schema.json",
@@ -2951,7 +2951,7 @@
       },
       {
         "path": "packages/trading/package.json",
-        "sha256": "40b6cb362319933ae91753d4ba4f2be55cfb3e7ca034fdea8f23d5873062b52c"
+        "sha256": "a5b752dd80623c53377b291c7fe5e7f149bd777dfd70f92b0a9c632083a0b27b"
       },
       {
         "path": "packages/trading/schemas/trading.schema.json",
@@ -3086,7 +3086,7 @@
         "sha256": "7fe49d004e1c573b50e00c734e1c3376fc94ee1096d62b373f55c1d60d9b3fc3"
       }
     ],
-    "sha256": "bd00174ce29a817fcff3f652ad9d1a2b52bf885c99f36c73570822e822d9f270"
+    "sha256": "d97c4e0afd1175007d767f545ab832c1af45eb5b40a28ca7a56281d49c25dc3f"
   },
   "registration": {
     "schemaVersion": 1,
@@ -3134,8 +3134,8 @@
   "runtime": {
     "node": "24.20.0",
     "bun": null,
-    "tangle": "0.97.0",
-    "jaren": "0.272.0"
+    "tangle": "0.97.1",
+    "jaren": "0.274.0"
   },
   "rows": [
     {
@@ -86272,5 +86272,5 @@
     "Legacy confidence projection is not atomic or replay-safe.",
     "Scripted calls count registered candidate submissions; deterministic interpreter and scorer calls are separate computations."
   ],
-  "reportId": "ad76bce7ccbbb7abf750bd0f2aa33e8bba114ff07b020a5a0a1612e426cf82fb"
+  "reportId": "7e0875c5de9fa6edb412e833bbd3644777495679abf0edf4df63ec96e61e08cd"
 }

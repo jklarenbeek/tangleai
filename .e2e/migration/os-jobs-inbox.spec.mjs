@@ -15,6 +15,17 @@ import { join, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = fileURLToPath(new URL('../..', import.meta.url));
+
+/**
+ * A click on the dock. A window that overlaps the dock sends it away by default, and its handle calls it back; a
+ * window still opening may overlap a moment after a check, so the recall and the click are tried together until they land.
+ */
+async function dockClick(page, selector, options = {}) {
+  await expect(async () => {
+    if (await page.locator('.tos.is-dock-away:not(.is-dock-called)').count()) await page.locator('.tos-dock-handle').click({ timeout: 2000 });
+    await page.locator(selector).click({ ...options, timeout: 2000 });
+  }).toPass({ timeout: 20000 });
+}
 let server, origin;
 test.describe.configure({ mode: 'serial' });
 
@@ -41,7 +52,7 @@ async function openInbox(page, query) {
   await page.goto(`${origin}/?modules=1&jobs=1&watch=1${query}`);
   await page.waitForFunction(() => window.harness);
   await expect(page.locator('.tos-dock-mail.has-attention')).toBeVisible();
-  await page.locator('.tos-dock-mail').click();
+  await dockClick(page, '.tos-dock-mail');
   return page.locator('.tos-mail');
 }
 
@@ -81,7 +92,7 @@ test('a host running two products: a dead job of the second reaches the inbox na
   await page.goto(`${origin}/?modules=1&jobs=2&watch=1`);
   await page.waitForFunction(() => window.harness);
   await expect(page.locator('.tos-dock-mail.has-attention')).toBeVisible();
-  await page.locator('.tos-dock-mail').click();
+  await dockClick(page, '.tos-dock-mail');
   const mail = page.locator('.tos-mail');
   const printing = mail.locator('.tos-proposal[data-proposal="job-failed-printing-print-0001"]');
   await expect(printing).toContainText('From the background work of Printing');

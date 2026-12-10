@@ -2,7 +2,7 @@
   "instrument": "forecast",
   "schemaVersion": 1,
   "source": {
-    "head": "1c3439c303a3faf9912bcd628714e3654a3418e2",
+    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
     "clean": false,
     "files": [
       {
@@ -603,7 +603,7 @@
       },
       {
         "path": "benchmark/lib/place-scale-receipt.ts",
-        "sha256": "9dfc36a2d3b39d9bf979ecd4c2c782317369a7e725b86c647bbe377a100e5be8"
+        "sha256": "9ca54ef471286ecf3b6ad5d792ff70f8d5c102303b22bc7c74b2cf64d38be1df"
       },
       {
         "path": "benchmark/lib/place-scale.ts",
@@ -1167,15 +1167,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "899b45f4444efba10a7de20a3bf3575a5c2859a23f6ff1737dd700bbfbf07044"
+        "sha256": "724b69140607ff241a35855f0202698a3685e2cd6ceb053bf6486db7ac296ea1"
       },
       {
         "path": "package.json",
-        "sha256": "759943e845875c9c92dd379cf5ef192da15b2a5b613b0a13b2f730488fd9a86a"
+        "sha256": "3d5ff30624756bd11dd0de50b5a5c5405b7b5f1ba19ad5cb0b3b324e16694b82"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "749d11251d6eb3c6cbdb18c1e1d9c04403758efdae1f3c48be52421a420fc9d7"
+        "sha256": "01932fe489d2e9a9152c9034f7bd1c448b4dab38da687b12c46df294acc8e7b2"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -1223,7 +1223,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "1ae8a5a1667bc2eb67178290016c2f58298ed91f2ca2007acf20db8555b5b215"
+        "sha256": "70282150a773717b0d674ac455e2716a702693ec5241205239552ac1a659b2a5"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -1279,7 +1279,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "a9a5d018422e254edb95c711aed4f0813b69e7279c84fe183cf0efd875486301"
+        "sha256": "4b5528e6d27c4883e5d320ecb78e1df6c0b457cc1b59a006d75581856494e6f9"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -1331,7 +1331,7 @@
       },
       {
         "path": "packages/forecast/package.json",
-        "sha256": "cd8a49b692167811f003d694e12c2104057c4e738feca8619637a149b4e652bc"
+        "sha256": "3308bd78192414daeb9c5a070c7e7bed9b2383d19148e0d11921f28e71658572"
       },
       {
         "path": "packages/forecast/schemas/forecast.contract.json",
@@ -1503,7 +1503,7 @@
       },
       {
         "path": "packages/mas/package.json",
-        "sha256": "67e0eb8167fefc2ad8e58089df39854b9186bc834b165d446336324fb04f0af7"
+        "sha256": "6f28707794dabc747c58c2a12e2011c7d86a722b3f812f38ea00ca9241f0b2d5"
       },
       {
         "path": "packages/mas/schemas/mas-registry.schema.json",
@@ -1635,7 +1635,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "c2ee222956acc6e8310b1209f6180ac29ce00c48e331d80a126df48525f0455f"
+        "sha256": "fd09be457d7d5ff16f2ca878ae7770b8fda683b4a9ae803d2a9d2a9f56dcfc2e"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -1715,7 +1715,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "6025a6f0daf6b8867c82c82e73b60df85863d37a6e58c3301ac86ff4b5066600"
+        "sha256": "dd216db89f531d65b2eefa8fc86a34d35e546409b36962558bb8064be9aae6e1"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -1855,7 +1855,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "ed88c8e99390e70eef8eeaa77ce10c1f7bf1aa452991a5b4d5277591ef2d73bd"
+        "sha256": "25a381b6bac61e0b1dc5aaeff5369c70a8312c48b1efe94636635b6500dac6b1"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -1863,7 +1863,7 @@
       },
       {
         "path": "packages/store/src/model.ts",
-        "sha256": "1155736a9975aa86bf2c5f60ce9e56e0306070bed26a7d9769bd83c41b669924"
+        "sha256": "1fac6ec9ee5ef3953a13a88a0a3a847b4edff0295cf2479345b894176a41451e"
       },
       {
         "path": "packages/store/src/namespace.ts",
@@ -1930,7 +1930,7 @@
         "sha256": "f0a13346c1fdf713a10982507b06b2890afc177169e3ab8d1d2a821949f31d6c"
       }
     ],
-    "sha256": "88ca012c1fec7f403cda5744f1f6d94c4c2e5ce2ad08918d4c1474c2117e205a"
+    "sha256": "fe3c390c6db59f2c6f2796e50503b30e6aec393fcdecaa03ffe136ed976f67f4"
   },
   "registrationId": "f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3",
   "fixture": {
@@ -45395,5 +45395,5 @@
     "No provider stack executes; the provider identity envelope stays not-run. Runtime rows bind actual configuration, role prompts, toolset, artifacts and request digests. All four runtime identities are retained.",
     "Live forecasting quality is unmeasured. The credential-free live registration is not a provider execution receipt."
   ],
-  "reportId": "23796a16b0d721ef265072f748b74332449dd7a46bf79357de7b1a493ef746be"
+  "reportId": "90d05943538b0f721ab2beba20d1a3ea5bacefb9b93f4ccd06382db479d990bc"
 }

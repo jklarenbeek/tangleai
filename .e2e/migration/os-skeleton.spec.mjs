@@ -25,6 +25,17 @@ test.beforeAll(async ({}, info) => {
 });
 test.afterAll(() => server?.kill());
 
+/**
+ * A click on the dock. A window that overlaps the dock sends it away by default, and its handle calls it back; a
+ * window still opening may overlap a moment after a check, so the recall and the click are tried together until they land.
+ */
+async function dockClick(page, selector, options = {}) {
+  await expect(async () => {
+    if (await page.locator('.tos.is-dock-away:not(.is-dock-called)').count()) await page.locator('.tos-dock-handle').click({ timeout: 2000 });
+    await page.locator(selector).click({ ...options, timeout: 2000 });
+  }).toPass({ timeout: 20000 });
+}
+
 async function desktop(page) {
   // a returning visitor: Welcome greets only on a first visit
   await page.addInitScript(() => localStorage.setItem('tangle-os-welcomed', '1'));
@@ -71,7 +82,7 @@ test('three host kinds join one desktop and talk only through contracts', async 
   await page.waitForFunction(() => window.tangleOs.kernel.mail().length === 2);
   expect(await page.evaluate(() => window.tangleOs.kernel.mail().map(m => [m.from, m.subject]))).toEqual([['catalogue', '1 out of stock'], ['todo', 'Open tasks: 1']]);
   await expect(page.locator('.tos-dock-mail .tos-badge')).toHaveText('2');
-  await page.locator('.tos-dock-mail').click();
+  await dockClick(page, '.tos-dock-mail');
   await expect(page.locator('.tos-mail li')).toHaveCount(2);
   await expect(page.locator('.tos-dock-mail .tos-badge')).toHaveCount(0);
 });
@@ -90,7 +101,7 @@ test('the theme reaches both frames, and a switch reaches them again', async ({ 
   });
   const before = await tokens();
   expect([before.catalogue, before.todo]).toEqual([before.shell, before.shell]);
-  await page.locator('.tos-dock-theme').click();
+  await dockClick(page, '.tos-dock-theme');
   await expect.poll(async () => (await tokens()).todo).not.toBe(before.todo);
   const after = await tokens();
   expect(after.shell).not.toBe(before.shell);
@@ -228,17 +239,17 @@ test('a right click opens the shell\'s menu on the desktop, a title bar and a do
   await expect(page.locator('.tos-window[data-module="todo"]')).toBeHidden();
 
   // the dock: the module's windows, a new one, and closing them
-  await page.locator('.tos-dock-item[data-module="todo"]').click({ button: 'right' });
+  await dockClick(page, '.tos-dock-item[data-module="todo"]', { button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText(['To do', 'New window', 'Close', 'Edit the dock']);
   await menu.getByRole('menuitem', { name: 'New window' }).click();
   await expect(page.locator('.tos-window[data-module="todo"]')).toHaveCount(2);
-  await page.locator('.tos-dock-item[data-module="todo"]').click({ button: 'right' });
+  await dockClick(page, '.tos-dock-item[data-module="todo"]', { button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText(['To do', 'To do', 'New window', 'Close all windows', 'Edit the dock']);
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   // a singleton offers no second window (Settings stands in the dock itself; About sits in a folder)
   await page.evaluate(() => window.tangleOs.desktop.open('settings'));
-  await page.locator('.tos-dock-item[data-module="settings"]').click({ button: 'right' });
+  await dockClick(page, '.tos-dock-item[data-module="settings"]', { button: 'right' });
   await expect(menu.getByRole('menuitem')).toHaveText(['Settings', 'Close', 'Edit the dock']);
   await menu.getByRole('menuitem', { name: 'Close' }).click();
   await expect(menu).toHaveCount(0);
@@ -391,7 +402,7 @@ test('appearance: a theme kit, an accent and a pattern apply at once, survive a 
   await settings.locator('.tos-pattern', { hasText: 'Moiré' }).click();
   expect(await token('--os-desktop')).toBe('moire');
   const light = await wallpaper();
-  await page.locator('.tos-dock-theme').click();
+  await dockClick(page, '.tos-dock-theme');
   // the chosen swatch carries over to dark, lightened only as far as it takes to read there
   const darkAccent = composeTheme('topograph', 'dark', { accent: '#b81c5c' }).tokens['--accent'];
   expect(darkAccent).not.toBe('#b81c5c');
@@ -415,7 +426,7 @@ test('the assistant offers an application it wrote; the person adds it from the 
   const offered = await page.evaluate((doc) => window.tangleOs.kernel.call('assistant', 'tangle_os_apps', 'apps.suggest', { title: 'Bill splitter', summary: 'Splits a bill between friends.', doc }), BILL);
   expect(offered.ok).toBe(true);
   expect(await page.evaluate(() => window.tangleOs.kernel.modules().some(m => m.id === 'my-bill-splitter'))).toBe(false);
-  await page.locator('.tos-dock-mail').click();
+  await dockClick(page, '.tos-dock-mail');
   const offer = page.locator('.tos-proposal').filter({ hasText: 'Add the application Bill splitter' });
   await expect(offer).toContainText('Splits a bill between friends.');
   await expect(offer).toContainText('asks for nothing');
@@ -436,7 +447,7 @@ test('the assistant offers an application it wrote; the person adds it from the 
     return kernel.call('assistant', 'tangle_os_apps', 'apps.revise', { module: 'my-bill-splitter', revision: read.value.revision, summary: 'Says "Sum".', doc });
   });
   expect(revised.ok).toBe(true);
-  if (!(await page.locator('.tos-mail').isVisible())) await page.locator('.tos-dock-mail').click();
+  if (!(await page.locator('.tos-mail').isVisible())) await dockClick(page, '.tos-dock-mail');
   const change = page.locator('.tos-proposal').filter({ hasText: 'Change the application Bill splitter' });
   await change.getByRole('button', { name: 'Accept' }).click();
   const again = page.frameLocator('.tos-window[data-module="my-bill-splitter"] iframe');

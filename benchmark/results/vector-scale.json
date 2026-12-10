@@ -134,15 +134,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "899b45f4444efba10a7de20a3bf3575a5c2859a23f6ff1737dd700bbfbf07044"
+        "sha256": "724b69140607ff241a35855f0202698a3685e2cd6ceb053bf6486db7ac296ea1"
       },
       {
         "path": "package.json",
-        "sha256": "759943e845875c9c92dd379cf5ef192da15b2a5b613b0a13b2f730488fd9a86a"
+        "sha256": "3d5ff30624756bd11dd0de50b5a5c5405b7b5f1ba19ad5cb0b3b324e16694b82"
       },
       {
         "path": "packages/agents/package.json",
-        "sha256": "749d11251d6eb3c6cbdb18c1e1d9c04403758efdae1f3c48be52421a420fc9d7"
+        "sha256": "01932fe489d2e9a9152c9034f7bd1c448b4dab38da687b12c46df294acc8e7b2"
       },
       {
         "path": "packages/agents/src/agent.ts",
@@ -190,7 +190,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "1ae8a5a1667bc2eb67178290016c2f58298ed91f2ca2007acf20db8555b5b215"
+        "sha256": "70282150a773717b0d674ac455e2716a702693ec5241205239552ac1a659b2a5"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -246,7 +246,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "8225cf6f2110a68a29216dabc5ff0b9f590d4395bfb63a88cd4ec10cd243af62"
+        "sha256": "693d9c0a565a54d75c1dd24dd7558ee711a7e107ab52cd4a8fd83bced059550a"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -322,7 +322,7 @@
       },
       {
         "path": "packages/documents/package.json",
-        "sha256": "a9a5d018422e254edb95c711aed4f0813b69e7279c84fe183cf0efd875486301"
+        "sha256": "4b5528e6d27c4883e5d320ecb78e1df6c0b457cc1b59a006d75581856494e6f9"
       },
       {
         "path": "packages/documents/src/browser.ts",
@@ -378,7 +378,7 @@
       },
       {
         "path": "packages/lightrag/package.json",
-        "sha256": "ed4ce4dfa2dbca549058876b5a7607d23ca738e19ba1be58b80c0408d6bf11f5"
+        "sha256": "dfc6d24f3c0dc6900d455e93e84f63fffb89cb3d457d56d347f0fbfe40bc8a07"
       },
       {
         "path": "packages/lightrag/schemas/lightrag.schema.json",
@@ -510,7 +510,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "c2ee222956acc6e8310b1209f6180ac29ce00c48e331d80a126df48525f0455f"
+        "sha256": "fd09be457d7d5ff16f2ca878ae7770b8fda683b4a9ae803d2a9d2a9f56dcfc2e"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -578,7 +578,7 @@
       },
       {
         "path": "packages/outcomes/package.json",
-        "sha256": "da941b466048d80d039f7b897734fa3777e7cfb934083d42d8308f76a2c0209c"
+        "sha256": "d2e52deff9a0aae40282377e9b0095403e9ae841e931d6c44ca74b253bce582c"
       },
       {
         "path": "packages/outcomes/schemas/direction-delta.schema.json",
@@ -710,7 +710,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "6025a6f0daf6b8867c82c82e73b60df85863d37a6e58c3301ac86ff4b5066600"
+        "sha256": "dd216db89f531d65b2eefa8fc86a34d35e546409b36962558bb8064be9aae6e1"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -850,7 +850,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "ed88c8e99390e70eef8eeaa77ce10c1f7bf1aa452991a5b4d5277591ef2d73bd"
+        "sha256": "25a381b6bac61e0b1dc5aaeff5369c70a8312c48b1efe94636635b6500dac6b1"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -858,7 +858,7 @@
       },
       {
         "path": "packages/store/src/model.ts",
-        "sha256": "1155736a9975aa86bf2c5f60ce9e56e0306070bed26a7d9769bd83c41b669924"
+        "sha256": "1fac6ec9ee5ef3953a13a88a0a3a847b4edff0295cf2479345b894176a41451e"
       },
       {
         "path": "packages/store/src/namespace.ts",
@@ -917,7 +917,7 @@
         "sha256": "18a4d4b871a813d91db94ecfc7db308ab5588ae89af5a3786f36469d778da94a"
       }
     ],
-    "sha256": "3e14007359c93f642a76b2e91999d4a52911e8767b80a05ab3229df7aa7b54cf"
+    "sha256": "89953d8528b1bfa1fd85c1a5a2139dee2d4fff0d50425ffd662246364f38e779"
   },
   "controls": {
     "golden": {
@@ -3018,5 +3018,5 @@
   ],
   "physicalRequests": 0,
   "nativeQualification": "parity-passed",
-  "reportId": "64a20a26b6fa4471dd4ebf6d1d25f3e1a15371b1b0c59994aa3e91c7f25fdb8e"
+  "reportId": "4bfe28b5eed6a3a69371fcf7f7ae291997956f1aa6362fdbdfa669a7f1f0a13a"
 }

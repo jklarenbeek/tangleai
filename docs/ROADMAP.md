@@ -492,9 +492,10 @@ it helps.
   that work first, without moving a stored byte or a reported number. Answering
   a catalog GMPL already admitted, and sizing the trace without cloning it, took
   the profiled build to 1,196 s and the report build to 1,231 s (2026-12-09),
-  with the same report. A stored running total for the trace budget and GMPL
-  remembering the documents it froze itself come next; only what still bounds a
-  run past 15 minutes is then split. CI
+  with the same report. A stored running total for the trace budget took the
+  budget check from 120 s to 15 s and the profiled build to 1,094 s, with the
+  same report (2026-12-10). GMPL remembering the documents it froze itself comes
+  next; only what still bounds a run past 15 minutes is then split. CI
   runs `release:verify`, which runs every file by design. *Constraint:* a skipped test must never hide a change it would
   have caught. Selection over-approximates (static imports plus declared inputs,
   audited by the tracer), a file is skipped only on a receipt for exactly the

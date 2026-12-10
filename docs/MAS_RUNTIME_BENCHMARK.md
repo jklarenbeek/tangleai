@@ -74,4 +74,4 @@ Scripted totals across integrated rows: 12 model calls, 3 tool calls, 1 context 
 
 Live weekly-report row: **not-run** — no authorized live plan. Runtime conformance does not depend on a live model: the claims are scheduler/contract/durability semantics and the scripted clients exercise the exact AI/tool/context seams.
 
-Report `ac6fc2a96b95…` at suite @jarenjs/flow@0.272.0; flat baseline projected by `queries/mas/runtime-baseline.json`.
+Report `aa72b35c317d…` at suite @jarenjs/flow@0.274.0; flat baseline projected by `queries/mas/runtime-baseline.json`.

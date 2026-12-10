@@ -1,5 +1,14 @@
 # @tangleai/memory
 
+## 0.98.0
+
+### Patch Changes
+
+- @tangleai/context@0.98.0
+  - @tangleai/core@0.98.0
+  - @tangleai/jaren@0.98.0
+  - @tangleai/models@0.98.0
+
 ## 0.97.2
 
 ### Patch Changes

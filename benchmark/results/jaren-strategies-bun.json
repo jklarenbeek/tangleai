@@ -1,7 +1,7 @@
 {
   "instrument": "tangle-jaren-strategies/1",
-  "jaren": "0.272.0",
-  "generatedAt": "2026-12-09T20:52:42.497Z",
+  "jaren": "0.274.0",
+  "generatedAt": "2026-12-10T05:04:29.973Z",
   "runtime": "bun",
   "runtimeVersion": "1.4.4",
   "platform": "linux/x64",
@@ -13,15 +13,15 @@
   "equivalence": true,
   "streaming": "row",
   "previous": {
-    "p50Ms": 8.613456999999926,
-    "p95Ms": 11.774703000000045,
+    "p50Ms": 8.177588000000014,
+    "p95Ms": 10.541678000000047,
     "hostRowsPerRead": 5000
   },
   "bounded": {
-    "p50Ms": 9.762886999999978,
-    "p95Ms": 11.47550799999999,
+    "p50Ms": 8.614646999999877,
+    "p95Ms": 11.967114999999922,
     "hostRowsPerRead": 50
   },
-  "p95Speedup": 1.0260724841113835,
+  "p95Speedup": 0.8808871645338175,
   "limits": "Synthetic warm in-memory SQLite history, unique timestamps, fixed order of strategies. Host row counts exclude SQLite scanning and sorting. No claim about production disk latency, vector recall or model quality."
 }
