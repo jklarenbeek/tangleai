@@ -51,16 +51,16 @@ export type MailEnvelope = { id: string, at: number, from: string, to: string, s
 export type Decider = (decision: { id: string, kind: string, decision: 'accept' | 'reject' | 'answer', revision?: string, payload?: unknown, response?: unknown, roles?: string[] }) => Promise<{ refused?: string } | void> | { refused?: string } | void;
 export type Outcome = { ok: true, value: unknown } | { ok: false, error: { code: string, message: string } };
 /**
- * When the dock hides, the person's choice: `app` behind a window whose module asks for the whole screen
- * (`window.fullscreen`, the default), `maximized` behind every maximized window in front, `always`, or `never`.
+ * The dock appears on request, yields to overlapping windows (the default), or floats until maximized.
+ * Keep the original wire values, including explicit legacy preferences for a reserved dock strip.
  */
-export type DockHiding = 'app' | 'maximized' | 'always' | 'never';
+export type DockHiding = 'always' | 'overlap' | 'maximized' | 'app' | 'never';
 /** A module's count on its dock tile: a whole number, or a dot for "something new". */
 export type Badge = number | 'dot';
 /** A module's standing notice: one per module, replaced by the next, kept until the person opens or dismisses it. */
 /** A module's standing notice; `screen`, where Open takes the person (the module's own address, as `desktop.open(module, screen)`). */
 export type Notice = { module: string, title: string, body?: string, screen?: string, at: number };
-export const DOCK_HIDING: readonly DockHiding[] = ['app', 'maximized', 'always', 'never'];
+export const DOCK_HIDING: readonly DockHiding[] = ['always', 'overlap', 'maximized', 'app', 'never'];
 /**
  * `header`: a window's header bar changed (`window`), or one of its items was
  * used (`item`, and `by`: `shell` for the person, else the caller).
@@ -1391,13 +1391,13 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
       while (inflight.size) await new Promise(resolve => setTimeout(resolve, 10));
     },
 
-    /** When the person's dock hides (`app` when they have not chosen; a recovery boot ignores their choice). */
+    /** A new desktop and a recovery boot both use overlap without writing a preference. */
     dockHiding(): DockHiding {
       const chosen = recovery ? null : readState('person', 'dock-hiding');
-      return DOCK_HIDING.includes(chosen as DockHiding) ? chosen as DockHiding : 'app';
+      return DOCK_HIDING.includes(chosen as DockHiding) ? chosen as DockHiding : 'overlap';
     },
 
-    /** Keep when the person's dock hides (`OS0119` for a value that is not one of the four). */
+    /** Keep when the person's dock hides (`OS0119` for an unknown value). */
     setDockHiding(mode: unknown): Outcome {
       if (!DOCK_HIDING.includes(mode as DockHiding)) return refusal('OS0119', `'${String(mode)}' is not a way the dock hides: ${DOCK_HIDING.join(', ')}`);
       const written = writeState('person', 'dock-hiding', mode);

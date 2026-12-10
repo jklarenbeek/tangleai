@@ -588,18 +588,27 @@ then if the dock changed meanwhile; a caller has one suggestion pending at a
 time. The ids `shell`, `person` and `desktop` belong to the desktop: no module
 takes them (`OS0012`).
 
-**Hiding the dock.** A screen that needs the whole screen (a cash register, a
-kiosk) asks for it in its manifest:
+**Dock behaviour.** Settings → Dock offers three modes. Each uses the full
+desktop, so dragging, resizing and recalling the dock leave window coordinates
+and the maximized area unchanged. A desktop with no visible windows shows
+the launcher. A maximized window hides it in all three modes.
+
+| Choice | Stored value | With restored windows |
+| --- | --- | --- |
+| On demand | `always` | Recall the dock when needed. |
+| On overlap (default) | `overlap` | Move the dock away while any visible window intersects its resting bounds, including a window behind the focused one. Return as soon as those bounds are clear. |
+| Floating | `maximized` | Keep the dock above the windows. The down arrow folds it temporarily. Recalling the dock or switching windows unfolds it. |
+
+A screen that should start maximized (for example a cash register) can
+request it in its manifest.
 
 ```json
 "window": { "singleton": true, "fullscreen": true }
 ```
 
 The window opens maximized (`desktop.maximize` toggles, so a host does not call it
-after opening one). While it is maximized and in front, the dock slides away and
-the window reaches the screen's bottom. A window that does not ask keeps the dock, exactly
-as before. The person calls a hidden dock back with a swipe up from the bottom
-edge (a handle shows where), with the pointer resting on that edge, or with the
+after opening one). The person calls a hidden dock back with a tap or a swipe
+up from the bottom handle, by resting the pointer on it, or with the
 window's icon at the start of its title bar, which is a button while the dock is
 away (Enter puts the focus on the first tile). Called back, the dock lies over
 the window; it goes again when something opens or comes to the front, after a
@@ -611,11 +620,13 @@ dock is then inert and `aria-disabled`, a hidden dock is not called back, and
 nothing the dock's hiding draws turns it on. It is the host's session state, not
 the person's, and is not kept.
 
-The person decides in Settings → Dock when it hides: behind an application that
-asks (`app`, the default), behind every maximized window in front (`maximized`),
-`always` or `never`. The choice is their document `dock-hiding` in the desktop
-state (`kernel.dockHiding()`, `kernel.setDockHiding(mode)`; `OS0119` for any
-other value), so it lasts as long as the store the host passes keeps it.
+The choice is the person's `dock-hiding` document in the desktop state. It lasts
+as long as the host's store keeps it. `kernel.dockHiding()` returns `overlap`
+for an absent or unrecognized value and during recovery. An explicitly saved
+`app` (reserve space except for a maximized fullscreen application) or `never`
+(always reserve space) remains active and visible in Settings until replaced.
+`kernel.setDockHiding(mode)` accepts all five wire values and returns `OS0119`
+for an unknown mode. Preferences apply to every module on that desktop.
 
 ## Desktop state: in the browser, or in the application's database
 

@@ -169,6 +169,17 @@ const covered = (d: Desktop, w: WindowState) => d.windows.some(o => o.id !== w.i
  */
 export const isVisible = (d: Desktop, w: WindowState) => !w.minimized && (!d.compact || d.focus === w.id) && !covered(d, w);
 
+/** Intersect the dock's resting footprint in desktop coordinates, even while it is sliding off screen.
+ * A shared edge is clear. A window beside the dock may reach the bottom without displacing it. */
+export function overlapsDock(d: Desktop, dock: Rect): boolean {
+  if (dock.w <= 0 || dock.h <= 0) return false;
+  return d.windows.some(w => {
+    const r = w.rect;
+    return r.x < dock.x + dock.w && r.x + r.w > dock.x &&
+      r.y < dock.y + dock.h && r.y + r.h > dock.y && isVisible(d, w);
+  });
+}
+
 export function minimizeWindow(d: Desktop, id: string): Desktop {
   const windows = d.windows.map(w => w.id === id ? { ...w, minimized: true } : w);
   const next = windows.filter(w => !w.minimized).sort((a, b) => b.z - a.z)[0];

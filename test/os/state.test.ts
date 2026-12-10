@@ -195,7 +195,8 @@ describe('the desktop state in the kernel', () => {
     const store = memoryStore();
     const kernel = createKernel({ state: store });
     await kernel.ready();
-    assert.equal(kernel.dockHiding(), 'app', 'a person who has not chosen: behind an application that asks');
+    assert.equal(kernel.dockHiding(), 'overlap');
+    assert.deepEqual(store.documents(), [], 'the default needs no stored preference');
     assert.equal(kernel.setDockHiding('always').ok, true);
     assert.equal(kernel.dockHiding(), 'always');
     await kernel.flushState();
@@ -209,7 +210,13 @@ describe('the desktop state in the kernel', () => {
     const again = createKernel({ state: store }); await again.ready();
     assert.equal(again.dockHiding(), 'always');
     const recovery = createKernel({ state: store, recovery: true }); await recovery.ready();
-    assert.equal(recovery.dockHiding(), 'app');
+    assert.equal(recovery.dockHiding(), 'overlap');
+    for (const mode of ['maximized', 'app', 'never', 'overlap']) {
+      assert.equal(again.setDockHiding(mode).ok, true);
+      await again.flushState();
+      const fresh = createKernel({ state: store }); await fresh.ready();
+      assert.equal(fresh.dockHiding(), mode);
+    }
   });
 
   it("turns the dock off for the host and on again, as session state that is never the person's or kept", async () => {

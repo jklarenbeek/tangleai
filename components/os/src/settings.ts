@@ -103,7 +103,7 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
   const entries = (): Entry[] => [
     ...(options.sections ?? []).map(section => ({ id: section.id, title: localized(section.title, locale), keywords: section.keywords ?? [], kind: 'host' as const, section })),
     // the desktop's own: what every application may use, and the ones the person added
-    { id: 'dock', title: t('dockhide/title'), keywords: [t('dockhide/legend'), t('dock/reveal')], kind: 'dock' as const },
+    { id: 'dock', title: t('dockhide/title'), keywords: [t('dockhide/legend'), t('dock/reveal'), t('dockhide/always'), t('dockhide/overlap'), t('dockhide/maximized')], kind: 'dock' as const },
     { id: 'access', title: t('access/title'), keywords: [t('access/remove'), t('join/assistant')], kind: 'access' as const },
     ...kernel.modules().filter(m => m.settings && m.id !== context.module.id).map(m => ({
       id: `module:${m.id}`, title: localized(m.settings!.title ?? m.title, locale), keywords: m.settings!.keywords ?? [], kind: m.settings!.kind, manifest: m,
@@ -155,25 +155,41 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     else dispose = formSection(entry.manifest!);
   }
 
-  /** When the person's dock hides: four choices, kept in their desktop state. */
+  /** Three choices. If an older host selected a reserved strip, show that choice until it is changed. */
   function dockSection() {
     const root = el('section', { class: 'tos-access tos-dock-hiding' });
     const title = el('h2', { class: 'tos-access-title' }); title.textContent = t('dockhide/title');
     const set = el('fieldset', {}); const legend = el('legend', {}); legend.textContent = t('dockhide/legend'); set.append(legend);
     const status = el('p', { class: 'tos-muted', role: 'status' });
-    const labels = { app: t('dockhide/app'), maximized: t('dockhide/maximized'), always: t('dockhide/always'), never: t('dockhide/never') };
+    const labels = { always: t('dockhide/always'), overlap: t('dockhide/overlap'), maximized: t('dockhide/maximized'), app: t('dockhide/app'), never: t('dockhide/never') };
+    const details = { always: t('dockhide/request-note'), overlap: t('dockhide/overlap-note'), maximized: t('dockhide/floating-note') };
     const inputs = DOCK_HIDING.map(mode => {
       const label = el('label', {}), input = el('input', { type: 'radio', name: 'tos-dock-hiding', value: mode }) as HTMLInputElement;
+      const text = el('span'), name = el('strong');
+      name.textContent = labels[mode];
+      text.append(name);
+      const legacy = mode === 'app' || mode === 'never';
+      if (!legacy) {
+        const detail = el('small'); detail.textContent = details[mode]; text.append(detail);
+      }
       input.addEventListener('change', () => {
         const outcome = kernel.setDockHiding(mode);
+        if (!outcome.ok) sync();
         status.textContent = outcome.ok ? t('settings/saved') : t('settings/refused', { detail: outcome.error.message });
       });
-      label.append(input, ` ${labels[mode]}`);
-      set.append(label);
-      return input;
+      label.append(input, text);
+      if (!legacy) set.append(label);
+      return { label, input, legacy };
     });
     const hint = el('p', { class: 'tos-muted' }); hint.textContent = t('dockhide/hint');
-    const sync = () => { const mode = kernel.dockHiding(); for (const input of inputs) input.checked = input.value === mode; };
+    const sync = () => {
+      const mode = kernel.dockHiding();
+      for (const { input, label, legacy } of inputs) {
+        input.checked = input.value === mode;
+        if (legacy && !input.checked) label.remove();
+        else if (!label.parentElement) set.append(label);
+      }
+    };
     sync();
     root.append(title, set, hint, status);
     pane.append(root);

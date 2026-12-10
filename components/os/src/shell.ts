@@ -19,7 +19,7 @@ import { patternBackground } from './wallpaper.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
 import { applyTheme, applyLocale } from './apply.ts';
 import {
-  closeWindow, emptyDesktop, focusWindow, isVisible, keepWhole, minimizeWindow, moveWindow, openWindow, resizeDesktop, resizeWindow, resizeWindowFrom, setMaximized, setTitle, stacked, toggleMaximize,
+  closeWindow, emptyDesktop, focusWindow, isVisible, keepWhole, minimizeWindow, moveWindow, openWindow, overlapsDock, resizeDesktop, resizeWindow, resizeWindowFrom, setMaximized, setTitle, stacked, toggleMaximize,
   type Desktop, type WindowState,
 } from './windows.ts';
 import type { Kernel, Decider, Notice } from './kernel.ts';
@@ -120,8 +120,8 @@ export type DesktopOptions = {
   messages?: Partial<OsCatalogue>;
   /**
    * A desktop narrower than `below` pixels is compact (a phone): every
-   * window opens maximized and only the focused one is shown. The dock never
-   * leaves the desktop at any width: its tiles shrink to fit, then it scrolls.
+   * window opens maximized and only the focused one is shown. When recalled
+   * the dock's tiles shrink to fit, then it scrolls.
    */
   compact?: { below: number };
   /**
@@ -202,7 +202,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   // notices from the modules, on arrival: a polite live region, shown over the windows whether the dock is there or not
   const toasts = doc.createElement('section'); toasts.className = 'tos-toasts'; toasts.setAttribute('aria-live', 'polite'); toasts.setAttribute('aria-label', t('notice/title'));
   node.replaceChildren(wallpaper, layer, shield, mailPanel, toasts, edge, dock);
-  /** The window layer's size: it stops above the dock, or reaches the bottom while the dock is away. */
+  /** Floating and hidden docks share one fixed, full-height work area. */
   const layerArea = () => ({ w: layer.clientWidth || node.clientWidth, h: layer.clientHeight || node.clientHeight });
 
   // ── events ────────────────────────────────────────────────────────────────
@@ -244,8 +244,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const prev = desktop;
     desktop = tidy(next);
     // a called dock has done its work once another window is in front or one opened or closed
-    if (next.focus !== prev.focus || next.windows.length !== prev.windows.length) dockCalled = false;
-    // the dock leaving or coming back moves the window layer's bottom: lay the windows out in it before drawing
+    if (next.focus !== prev.focus || next.windows.length !== prev.windows.length) dockCalled = dockFolded = false;
+    // Only a reserved strip from a legacy preference can change the work area.
     if (applyDockAway()) { desktop = tidy(resized(desktop, layerArea())); relayoutSoon = true; }
     render();
     for (const [id, entry] of visibility) {
@@ -575,7 +575,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       inner.addEventListener('pointerdown', raise, true);
       inner.addEventListener('focusin', raise);
       inner.addEventListener('keydown', (key: KeyboardEvent) => {
-        if ((key.ctrlKey || key.metaKey) && key.key.toLowerCase() === 'k') { key.preventDefault(); (dock.querySelector('.tos-dock-item') as HTMLElement | null)?.focus(); }
+        if ((key.ctrlKey || key.metaKey) && key.key.toLowerCase() === 'k') { key.preventDefault(); focusDock(); }
       });
     }, true);
     controls.addEventListener('click', (event) => {
@@ -623,7 +623,10 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
         if (mode === 'move') setDesktop(moveWindow(desktop, id, start.rect.x + dx, start.rect.y + dy));
         else setDesktop(resizeWindowFrom(desktop, id, edge, start.rect, dx, dy));
       };
-      const up = () => { shield.hidden = true; shield.removeEventListener('pointermove', move); shield.removeEventListener('pointerup', up); shield.removeEventListener('pointercancel', up); };
+      const up = () => { shield.hidden = true; shield.removeEventListener('pointermove', move); shield.removeEventListener('pointerup', up); shield.removeEventListener('pointercancel', up); shield.removeEventListener('lostpointercapture', up); };
+      // Touch implicitly captures the title bar or grip. Transfer it so a drag crossing the dock keeps going.
+      try { shield.setPointerCapture(event.pointerId); } catch { /* a synthetic pointer */ }
+      shield.addEventListener('lostpointercapture', up);
       shield.addEventListener('pointermove', move);
       shield.addEventListener('pointerup', up);
       shield.addEventListener('pointercancel', up);
@@ -722,6 +725,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function launch(icon: DockIcon) {
     const running = desktop.windows.filter(w => w.module === icon.module).sort((a, c) => c.z - a.z)[0];
     if (!running) { open(icon.module, icon.screen); return; }
+    // Picking the current tile is still a selection. Its focus id will not change in setDesktop.
+    if (running.id === desktop.focus) dismissDock();
     setDesktop(focusWindow(desktop, running.id));
     if (icon.screen !== undefined) showScreen(running.id, icon.screen);
   }
@@ -781,26 +786,37 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   }
 
   // ── the hidden dock ───────────────────────────────────────────────────────
-  // The dock hides behind a window that asks for the whole screen (`window.fullscreen`), or as the person
-  // chose in Settings (`kernel.dockHiding()`). Called back, it lies over the window until it is used, the
-  // person taps back into the window, presses Escape, or leaves it alone for a few seconds.
-  let dockAway = false, dockCalled = false, dockTimer: any = 0, dwell: any = 0;
-  /**
-   * Whether the dock is away: decided by the topmost maximized window, not by the focus, so a small window
-   * over a full-screen one (an assistant) leaves the screen as it is.
-   */
-  function wantsDockAway(): boolean {
-    const mode = kernel.dockHiding();
-    if (mode === 'never' || mode === 'always') return mode === 'always';
-    const top = desktop.windows.filter(w => w.maximized && isVisible(desktop, w)).sort((a, b) => b.z - a.z)[0];
-    if (!top) return false;
-    return mode === 'maximized' || kernel.effective(top.module)?.window?.fullscreen === true;
+  let dockAway = false, dockCalled = false, dockFolded = false, dockTimer: any = 0, dwell: any = 0;
+  let dockMode = kernel.dockHiding();
+  let footprint = { x: 0, y: 0, w: 0, h: 0 };
+  // The horizontal anchor is centered in both writing directions. Offset geometry excludes the
+  // slide transform. Measure on layout changes, never force a reflow for each pointer movement.
+  function measureDock() {
+    const w = dock.offsetWidth;
+    footprint = { x: (node.clientWidth - w) / 2, y: dock.offsetTop, w, h: dock.offsetHeight };
   }
-  /** Draw the dock away or back (classes, edge, the windows' icons); true when it went away or came back. */
+  function wantsDockAway(): boolean {
+    if (dockMode === 'never') return false;
+    if (dockMode === 'always' || dockFolded) return desktop.windows.some(w => isVisible(desktop, w));
+    // A small window in front of a maximized one leaves the dock away.
+    const top = desktop.windows.find(w => w.maximized && isVisible(desktop, w));
+    if (top) return dockMode !== 'app' || kernel.effective(top.module)?.window?.fullscreen === true;
+    return dockMode === 'overlap' && overlapsDock(desktop, footprint);
+  }
+  /** True only if the window layer itself changed size. */
   function applyDockAway(): boolean {
+    const mode = kernel.dockHiding();
+    if (mode !== dockMode) {
+      dockMode = mode;
+      dockCalled = dockFolded = false;
+    }
     const away = wantsDockAway();
-    if (!away) { dockCalled = false; win.clearTimeout(dockTimer); }
-    const changed = away !== dockAway;
+    if (!away) dockCalled = false;
+    if (!dockCalled) win.clearTimeout(dockTimer);
+    if (!away || dockCalled) win.clearTimeout(dwell);
+    const strip = !away && (mode === 'app' || mode === 'never');
+    const changed = node.classList.contains('has-dock-strip') !== strip;
+    node.classList.toggle('has-dock-strip', strip);
     dockAway = away;
     node.classList.toggle('is-dock-away', away);
     node.classList.toggle('is-dock-called', away && dockCalled);
@@ -818,13 +834,18 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     return changed;
   }
   /** Call the hidden dock back; from the keyboard, its first tile takes the focus. */
+  function focusDock() {
+    if (dockAway) callDock(true);
+    else dock.querySelector<HTMLElement>('.tos-dock-item')?.focus();
+  }
   function callDock(keyboard: boolean) {
     win.clearTimeout(dwell);
-    if (!dockAway || !kernel.dockEnabled()) return;   // a dock the host turned off is not called back
+    if (!dockAway || !kernel.dockEnabled() || !shield.hidden) return;
+    dockFolded = false;
     dockCalled = true;
     applyDockAway();
     if (keyboard) dock.querySelector<HTMLElement>('.tos-dock-item')?.focus();
-    restartDockTimer();
+    if (dockCalled) restartDockTimer();
   }
   function dismissDock() {
     win.clearTimeout(dwell);
@@ -852,11 +873,31 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   edge.addEventListener('pointermove', (event) => { if (swipe?.id === event.pointerId && swipe.y - event.clientY > 16) { swipe = null; callDock(false); } });
   edge.addEventListener('pointerup', (event) => { if (swipe?.id === event.pointerId) { swipe = null; callDock(false); } });
   edge.addEventListener('pointercancel', () => { swipe = null; });
-  edge.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') dwell = win.setTimeout(() => callDock(false), 300); });
+  edge.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse' && !event.buttons) dwell = win.setTimeout(() => callDock(false), 300); });
   edge.addEventListener('pointerleave', () => win.clearTimeout(dwell));
   handle.addEventListener('click', (event) => callDock(event.detail === 0));
+  const fold = doc.createElement('button');
+  fold.type = 'button'; fold.className = 'tos-dock-item tos-dock-fold';
+  fold.title = t('dock/hide', { title: t('dockhide/title') }); fold.setAttribute('aria-label', fold.title);
+  fold.innerHTML = svg('M3 6l5 5 5-5');
+  fold.addEventListener('click', () => {
+    dockCalled = false;
+    dockFolded = true;
+    applyDockAway();
+    if (!edge.hidden) handle.focus({ preventScroll: true });
+  });
   dock.addEventListener('pointerleave', () => { if (dockCalled) restartDockTimer(); });
-  dock.addEventListener('keydown', (event) => { if (dockCalled && event.key === 'Escape') dismissDock(); });
+  function dockKey(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.isComposing || !kernel.dockEnabled()) return;
+    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      focusDock();
+    } else if (event.key === 'Escape' && dockCalled && !editing && !menu && folderPanel.hidden && mailPanel.hidden) {
+      event.preventDefault();
+      dismissDock();
+    }
+  }
+  node.addEventListener('keydown', dockKey);
   // a tap back into the windows sends a called dock away
   layer.addEventListener('pointerdown', () => dismissDock(), true);
 
@@ -990,7 +1031,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function renderDock(force = false) {
     // a drag in progress holds the dock still; it draws again when the drop lands
     if (dragging) return;
-    const signature = JSON.stringify([kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, kernel.modules().map(m => kernel.badge(m.id)), kernel.notices().map(n => [n.module, n.at])]);
+    const canFold = kernel.dockHiding() === 'maximized' && !editing && desktop.windows.some(w => isVisible(desktop, w)) && !desktop.windows.some(w => w.maximized && isVisible(desktop, w));
+    const signature = JSON.stringify([canFold, kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, kernel.modules().map(m => kernel.badge(m.id)), kernel.notices().map(n => [n.module, n.at])]);
     if (!force && signature === dockSignature) return;
     dockSignature = signature;
     const { view } = dockState();
@@ -1036,6 +1078,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     themeButton.innerHTML = `<span class="tos-glyph" data-glyph="${theme.scheme === 'dark' ? 'sun' : 'moon'}"></span>`;
     themeButton.addEventListener('click', toggleScheme);
     const tray = [...(options.tray?.mail === false ? [] : [mailButton]), ...(options.tray?.theme === false ? [] : [themeButton])];
+    if (canFold) tray.push(fold);
     // the person's state could not be read, or a change could not be saved: said, with a way to try again
     const state = kernel.stateStatus();
     if (state.status === 'unavailable' || state.failed) {
@@ -1059,6 +1102,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const trayGroup = doc.createElement('span'); trayGroup.className = 'tos-dock-tray'; trayGroup.append(separator, ...tray);
     dock.replaceChildren(...(brand ? [brand] : []), ...items, ...(tray.length ? [trayGroup] : []));
     syncDockScroll();
+    measureDock();
     if (had) dock.querySelector<HTMLElement>(had)?.focus({ preventScroll: true });
     if (openFolderId !== null) { if (view.items.some(i => i.kind === 'folder' && i.id === openFolderId)) openFolder(openFolderId, null, false); else closeFolder(); }
   }
@@ -1961,7 +2005,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       || [...m.el.querySelectorAll('iframe')].some(frame => frame.contentWindow === event.source));
     if (!source) return;
     if (type === FOCUS) { if (desktop.focus !== source[0]) setDesktop(focusWindow(desktop, source[0])); return; }
-    if ((event.data as any).key?.endsWith('+k')) (dock.querySelector('.tos-dock-item') as HTMLElement | null)?.focus();
+    if ((event.data as any).key?.endsWith('+k')) focusDock();
   };
   win.addEventListener('message', onKey);
   // leaving the page sends what is still unsaved; a page the browser kept and shows again sends what is left
@@ -1978,10 +2022,15 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     for (const [id, entry] of mounted) if ((entry.frame === active || entry.el.contains(active)) && desktop.focus !== id) setDesktop(focusWindow(desktop, id));
   }, 0);
   win.addEventListener('blur', onBlur);
-  // windows live in the window layer, which stops above the dock: lay them out in its area
+  // A resize of the desktop refits windows. A change of the dock alone only updates overlap.
   const area = layerArea;
-  const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(() => { setDesktop(resized(desktop, area())); relayout(); }) : null;
+  const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver((entries: ResizeObserverEntry[]) => {
+    measureDock();
+    if (entries.some(entry => entry.target === node)) { setDesktop(resized(desktop, area())); relayout(); }
+    else if (dockMode === 'overlap') applyDockAway();
+  }) : null;
   observer?.observe(node);
+  observer?.observe(dock, { box: 'border-box' });
 
   let joining: Promise<unknown> = Promise.resolve();
   // the person's yes before the assistant changes something (createKernel({ assistantConfirm: 'commands' }))
@@ -1989,6 +2038,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   desktop = tidy(resized(desktop, area()));
   applyShellTheme(theme);
   applyShellLocale(locale);
+  setDesktop(desktop);
 
   return {
     open,
@@ -2035,11 +2085,12 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     dispose() {
       unsubscribe(); releaseConfirmer(); observer?.disconnect(); win.removeEventListener('message', onKey); win.removeEventListener('blur', onBlur); win.removeEventListener('pagehide', onPageHide); win.removeEventListener('pageshow', onPageShow);
       closeMenu(); node.removeEventListener('contextmenu', onContextMenu); doc.removeEventListener('pointerdown', onOutside, true);
+      node.removeEventListener('keydown', dockKey);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
       win.clearTimeout(dockTimer); win.clearTimeout(dwell); for (const timer of toastTimers) win.clearTimeout(timer);
       for (const id of [...mounted.keys()]) close(id);
       listeners.clear(); visibility.clear();
-      node.replaceChildren(); node.classList.remove('tos', 'is-compact', 'is-dock-away', 'is-dock-called');
+      node.replaceChildren(); node.classList.remove('tos', 'is-compact', 'is-dock-away', 'is-dock-called', 'has-dock-strip');
     },
   };
 }

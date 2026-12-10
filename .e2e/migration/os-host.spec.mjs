@@ -1,6 +1,6 @@
 /**
  * A host application that is itself the desktop, in a real browser: on a
- * phone the desktop is compact and the dock stays on screen with every screen
+ * phone the desktop is compact and the dock stays within reach with every screen
  * reachable by pointer and keyboard; the host decides the dock's tray and may
  * add a brand mark; the host and its screens hear what happens to windows;
  * host glyphs render wherever a module's icon does; a minified stylesheet keeps
@@ -82,7 +82,7 @@ async function desktopWorks(page) {
 const dockBox = (page) => page.locator('.tos-dock').evaluate(el => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, width: innerWidth }; });
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 760, height: 640 }]) {
-  test(`at ${viewport.width}×${viewport.height} the dock stays on screen and every screen opens from it by pointer and keyboard`, async ({ page }) => {
+  test(`at ${viewport.width}×${viewport.height} the dock fits and every screen opens from it by pointer and keyboard`, async ({ page }) => {
     await host(page, 'modules=16&compact=760', viewport);
     const box = await dockBox(page);
     expect(box.left).toBeGreaterThanOrEqual(0);
@@ -93,10 +93,17 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 760, height: 640 }
     await tiles.last().scrollIntoViewIfNeeded();
     await tiles.last().click();
     await expect(page.locator('.tos-window[data-module="screen-16"]')).toBeVisible();
-    await tiles.first().focus();
+    const reachFirst = async () => {
+      const handle = page.locator('.tos-dock-handle');
+      if (await handle.isVisible()) { await handle.focus(); await page.keyboard.press('Enter'); }
+      else await tiles.first().focus();
+      await expect(tiles.first()).toBeFocused();
+    };
+    await reachFirst();
     await page.keyboard.press('Enter');
     const first = page.locator('.tos-window[data-module="screen-1"]');
     await expect(first).toBeVisible();
+    await reachFirst();
     for (let i = 0; i < 15; i++) await page.keyboard.press('Tab');
     await expect(page.locator('.tos-dock-item[data-module="screen-16"]')).toBeFocused();
     const compact = viewport.width < 760;
@@ -106,8 +113,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 760, height: 640 }
     expect(rect.left).toBeGreaterThanOrEqual(0);
     expect(rect.right).toBeLessThanOrEqual(viewport.width);
     if (compact) {
-      // compact: maximized above the dock, and only the focused window shown
+      // compact: maximized to the bottom, with the dock recalled above it
       await expect(first).toHaveClass(/is-maximized/);
+      expect(await first.evaluate(el => el.offsetHeight)).toBe(viewport.height);
       await expect(page.locator('.tos-window:visible')).toHaveCount(1);
       await expect(first.locator('.tos-maximize')).toBeHidden();
     } else {
@@ -456,10 +464,153 @@ test('each window hears when it takes the focus and when another does, a shipped
   expect(await page.evaluate((id) => window.harness.contexts['screen-1'].focused === (window.harness.desktop.state().focus === id), screen)).toBe(true);
 });
 
-test('a window that asks for the whole screen hides the dock until the person calls it back', async ({ page }) => {
+test('dock overlap follows both axes, dragging, resizing, minimization and a changing dock without moving a window', async ({ page }) => {
+  await host(page, 'modules=2&rules=1400', { width: 1280, height: 800 });
+  const dock = page.locator('.tos-dock'), handle = page.locator('.tos-dock-handle');
+  const win = page.locator('.tos-window[data-module="screen-1"]');
+  const id = await page.evaluate(() => window.harness.desktop.open('screen-1', undefined, { x: 0, y: 500, width: 360, height: 300 }));
+  await expect(win).not.toHaveClass(/is-opening/);
+  await expect(handle).toBeHidden();
+  const rect = () => win.evaluate(el => [el.offsetLeft, el.offsetTop, el.offsetWidth, el.offsetHeight]);
+  expect(await rect()).toEqual([0, 500, 360, 300]);
+  const drag = async (locator, dx, dy) => {
+    const b = await locator.boundingBox(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y + dy, { steps: 7 });
+    await page.mouse.up();
+  };
+  await drag(win.locator('.tos-titlebar'), 460, 0);
+  await expect(handle).toBeVisible();
+  await expect(dock).toHaveCSS('opacity', '0');
+  expect(await rect()).toEqual([460, 500, 360, 300]);
+  await handle.click();
+  await expect(dock).toHaveCSS('opacity', '1');
+  expect(await rect()).toEqual([460, 500, 360, 300]);
+  await drag(win.locator('.tos-titlebar'), 0, -100);
+  await expect(handle).toBeHidden();
+  await expect(dock).not.toHaveAttribute('inert', '');
+  await drag(win.locator('[data-edge="s"]'), 0, 65);
+  await expect(dock).toHaveAttribute('inert', '');
+  expect(await rect()).toEqual([460, 400, 360, 365]);
+  const other = await page.evaluate(() => window.harness.desktop.open('screen-2', undefined, { x: 30, y: 30, width: 350, height: 260 }));
+  await expect(handle).toBeVisible();
+  await page.evaluate(id => window.harness.desktop.minimize(id), id);
+  await expect(handle).toBeHidden();
+  await page.evaluate(id => window.harness.desktop.focus(id), id);
+  await expect(handle).toBeVisible();
+  await page.evaluate(id => window.harness.desktop.move(id, 0, 435), id);
+  await expect(handle).toBeHidden();
+  await dock.evaluate(el => { el.style.width = '900px'; });
+  await expect(handle).toBeVisible();
+  await dock.evaluate(el => el.style.removeProperty('width'));
+  await expect(handle).toBeHidden();
+  await page.evaluate(id => window.harness.desktop.maximize(id), other);
+  await expect(handle).toBeVisible();
+  await page.evaluate(id => window.harness.desktop.close(id), other);
+  await expect(handle).toBeHidden();
+});
+
+test('the Dutch dock settings offer three modes, remember choices, and allow temporarily folding a floating dock', async ({ page }) => {
+  await host(page, 'modules=2&settings=1&dock=1&lang=nl', { width: 1366, height: 860 });
+  const dock = page.locator('.tos-dock'), handle = page.locator('.tos-dock-handle');
+  const win = page.locator('.tos-window[data-module="settings"]');
+  const choose = async () => {
+    await page.evaluate(() => window.harness.desktop.open('settings', undefined, { x: 30, y: 24, width: 900, height: 600 }));
+    await win.getByRole('button', { name: 'Hoofdmenu', exact: true }).click();
+  };
+  await choose();
+  const options = win.locator('.tos-dock-hiding label');
+  await expect(options.locator('strong')).toHaveText(['Op verzoek', 'Bij overlap (standaard)', 'Zwevend']);
+  await expect(options.nth(1).locator('input')).toBeChecked();
+  const area = () => page.locator('.tos-windows').evaluate(el => el.clientHeight);
+  await options.first().click();
+  await expect(handle).toBeVisible();
+  expect(await area()).toBe(860);
+  await page.evaluate(() => window.harness.kernel.flushState());
+  await page.reload();
+  await page.waitForFunction(() => window.harness);
+  await expect(handle).toBeHidden(); // an empty desktop always has a launcher
+  await choose();
+  await expect(options.first().locator('input')).toBeChecked();
+  await expect(handle).toBeVisible();
+  await options.last().click();
+  await expect(dock).not.toHaveAttribute('inert', '');
+  await page.evaluate(() => { const d = window.harness.desktop; d.move(d.state().focus, 230, 260); });
+  await expect(dock).toHaveCSS('opacity', '1');
+  expect(await area()).toBe(860);
+  expect(await win.evaluate(el => el.offsetTop + el.offsetHeight)).toBe(860);
+  await dock.locator('.tos-dock-fold').click();
+  await expect(handle).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dock.locator('.tos-dock-item').first()).toBeFocused();
+  await expect(handle).toBeHidden();
+  await win.locator('.tos-maximize').click();
+  await expect(handle).toBeVisible();
+  await win.locator('.tos-maximize').click();
+  await expect(handle).toBeHidden();
+  await options.nth(1).click();
+  await expect(handle).toBeVisible();
+  await page.evaluate(() => window.harness.kernel.flushState());
+  await page.reload();
+  await page.waitForFunction(() => window.harness);
+  await choose();
+  await expect(options.nth(1).locator('input')).toBeChecked();
+  await expect(handle).toBeHidden();
+});
+
+test('the hidden dock responds to touch and reduced motion without covering a bottom corner', async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await host(page, 'modules=2&dir=rtl&rules=760', { width: 1024, height: 600 });
+    await page.evaluate(() => window.harness.desktop.open('screen-1'));
+    const handle = page.locator('.tos-dock-handle'), dock = page.locator('.tos-dock');
+    await expect(handle).toBeVisible();
+    await expect(dock).toHaveCSS('transition-duration', '0s');
+    expect(await page.evaluate(() => Boolean(document.elementFromPoint(10, 598)?.closest('.tos-window')))).toBe(true);
+    await handle.tap();
+    await expect(dock).not.toHaveAttribute('inert', '');
+    // Reselecting the current module consumes the recall, even with the same window id.
+    await dock.locator('[data-module="screen-1"]').tap();
+    await expect(handle).toBeVisible();
+    await handle.focus();
+    await page.keyboard.press('Control+k');
+    await expect(dock.locator('.tos-dock-item').first()).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(handle).toBeVisible();
+    await handle.tap();
+    await page.touchscreen.tap(240, 180);
+    await expect(handle).toBeVisible();
+    const box = await handle.boundingBox();
+    await handle.dispatchEvent('pointerdown', { pointerId: 82, pointerType: 'touch', clientY: box.y + 4 });
+    await handle.dispatchEvent('pointermove', { pointerId: 82, pointerType: 'touch', clientY: box.y - 24 });
+    await expect(dock).not.toHaveAttribute('inert', '');
+    const bounds = await dockBox(page);
+    expect(Math.abs(bounds.left + bounds.right - bounds.width)).toBeLessThan(1);
+  } finally { await context.close(); }
+});
+
+test('a recalled dock waits for the person to leave and slides back after four idle seconds', async ({ page }) => {
+  await host(page, 'modules=2&rules=760', { width: 1280, height: 800 });
+  await page.evaluate(() => window.harness.desktop.open('screen-1'));
+  const handle = page.locator('.tos-dock-handle'), dock = page.locator('.tos-dock');
+  await handle.hover();
+  await expect(dock).toHaveCSS('opacity', '1');
+  await dock.locator('[data-module="screen-1"]').hover();
+  await page.waitForTimeout(4200);
+  await expect(dock).not.toHaveAttribute('inert', '');
+  await page.mouse.move(55, 110);
+  await expect(handle).toBeVisible({ timeout: 6500 });
+  await expect(dock).toHaveCSS('opacity', '0');
+  expect(await page.locator('.tos-window').evaluate(el => el.offsetHeight)).toBe(800);
+});
+
+test('a saved app preference still hides the dock only for a window that asks for the whole screen', async ({ page }) => {
   await host(page, 'modules=2&till=1&settings=1', { width: 1280, height: 800 });
   const desk = page.locator('.tos'), dock = page.locator('.tos-dock'), handle = page.locator('.tos-dock-handle');
-  // a maximized window that does not ask keeps the dock, as before
+  await page.evaluate(() => window.harness.kernel.setDockHiding('app'));
+  // a maximized window that does not ask keeps the reserved strip, as before
   const screen = await page.evaluate(() => { const id = window.harness.desktop.open('screen-1'); window.harness.desktop.maximize(id); return id; });
   await expect(desk).not.toHaveClass(/is-dock-away/);
   await expect(handle).toBeHidden();
@@ -497,11 +648,12 @@ test('a window that asks for the whole screen hides the dock until the person ca
   await page.keyboard.press('Escape');
   await expect(desk).not.toHaveClass(/is-dock-called/);
   await expect(glyph).toBeFocused();
-  // the person's choice in Settings: never, then behind every maximized window
+  // A legacy setting is displayed while it is saved. A current choice replaces it.
+  await page.evaluate(() => window.harness.kernel.setDockHiding('never'));
   await page.evaluate(() => window.harness.desktop.open('settings'));
   const settings = page.locator('.tos-window[data-module="settings"]');
   await settings.locator('[data-section="dock"]').click();
-  await settings.getByLabel('Never').check();
+  await expect(settings.getByLabel('Never')).toBeChecked();
   expect(await page.evaluate(() => window.harness.kernel.dockHiding())).toBe('never');
   await page.evaluate((id) => window.harness.desktop.focus(id), till);
   await expect(desk).not.toHaveClass(/is-dock-away/);

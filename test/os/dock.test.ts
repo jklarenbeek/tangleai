@@ -5,10 +5,34 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { emptyDesktop, minimizeWindow, moveWindow, openWindow, overlapsDock, resizeWindow } from '../../components/os/src/windows.ts';
 import {
   arrangeDock, dockIcons, folderTitles, normalizeDock, moveInDock, hideInDock, showInDock, groupInDock, renameDockFolder, dockChanges, emptyDock,
   validateManifest, type DockLayout, type ModuleManifest,
 } from '@tangleai/os';
+
+describe('the resting dock footprint', () => {
+  const dock = { x: 400, y: 724, w: 480, h: 64 };
+  const first = openWindow(emptyDesktop({ w: 1280, h: 800 }), { module: 'one', title: 'One', width: 350, height: 300 });
+  it('only yields on a positive intersection in both dimensions', () => {
+    const at = (x: number, y: number) => overlapsDock(moveWindow(first, 'w1', x, y), dock);
+    assert.equal(at(50, 500), false);
+    assert.equal(at(51, 500), true);
+    assert.equal(at(880, 500), false);
+    assert.equal(at(879, 500), true);
+    assert.equal(at(400, 424), false);
+    assert.equal(at(400, 425), true);
+    assert.equal(overlapsDock(first, { x: 200, y: 100, w: 0, h: 0 }), false);
+  });
+  it('counts visible background windows, ignores minimized ones and follows resizing', () => {
+    const below = moveWindow(first, 'w1', 180, 420);
+    const both = openWindow(below, { module: 'two', title: 'Two', width: 300, height: 250 });
+    assert.equal(overlapsDock(both, dock), false);
+    const grown = resizeWindow(both, 'w1', 350, 330);
+    assert.equal(overlapsDock(grown, dock), true);
+    assert.equal(overlapsDock(minimizeWindow(grown, 'w1'), dock), false);
+  });
+});
 
 const app = (id: string, extra: Partial<ModuleManifest> = {}): ModuleManifest => ({ $module: '0.1', id, version: '1.0.0', title: { en: id }, host: { kind: 'shipped', mount: id }, ...extra });
 /** A suite of one page whose screens are launch entries, in two folders it names. */
