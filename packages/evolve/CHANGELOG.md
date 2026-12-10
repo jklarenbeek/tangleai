@@ -1,5 +1,16 @@
 # @tangleai/evolve
 
+## 0.97.2
+
+### Patch Changes
+
+- @tangleai/config@0.97.2
+  - @tangleai/context@0.97.2
+  - @tangleai/core@0.97.2
+  - @tangleai/mas@0.97.2
+  - @tangleai/models@0.97.2
+  - @tangleai/outcomes@0.97.2
+
 ## 0.97.1
 
 ### Patch Changes

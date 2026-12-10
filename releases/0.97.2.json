@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.97.2",
+  "baseVersion": "0.97.1",
+  "baseCommit": "e29848cd01ad6c9c025764ca55afc8e923d8ff77",
+  "preparationCommit": "9d33fac91a372457993393ae865f124aca8a25df",
+  "initial": false,
+  "inputHash": "99eb3a7d038d958f2cd47b5859c030ea3f20e5fbecfafb89d696188c9c5325de",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "Keep unchanged window chrome and dock nodes during desktop interactions. Moving or resizing one window no longer rewrites its neighbours, and changing focus does not rebuild a dock whose contents are unchanged. Window events and mounted module lifetimes retain their existing behavior.\n\n**What a host does:** nothing; the public desktop API is unchanged.",
+      "id": "desktop-chrome-updates"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.97.2"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.97.2"
+    }
+  ]
+}
