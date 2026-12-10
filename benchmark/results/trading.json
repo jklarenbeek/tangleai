@@ -2,7 +2,7 @@
   "instrument": "trading",
   "version": 1,
   "source": {
-    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
+    "head": "fa08d9583b5ebe38878e3deec84260a06fc22b2a",
     "clean": false,
     "files": [
       {
@@ -1047,7 +1047,7 @@
       },
       {
         "path": "packages/trading/src/research.ts",
-        "sha256": "e809538e841415cac4f779890b8429b3af676eefc07c8112f267f0ef573da999"
+        "sha256": "9c0ab46bdf330d6e584c430cbc1e5e1ef17ee1e1499decf7d92683f30e1baf9e"
       },
       {
         "path": "packages/trading/src/risk-decision.ts",
@@ -1255,7 +1255,7 @@
       },
       {
         "path": "test/trading/research.test.ts",
-        "sha256": "3efb270ade31b16de920b86e6271032638e77728d9d4491630622d4785264647"
+        "sha256": "2eaf50ff35c44be28c9f424df1c8cd8b963d5a4918567c15047f4404cfc05cd0"
       },
       {
         "path": "test/trading/risk-fixture.ts",
@@ -1322,10 +1322,10 @@
         "sha256": "6eabc4d6f96e06871b631bc8cf91cdd991fd49f8e7f0267ffefae3119d95517d"
       }
     ],
-    "sha256": "be238d5267f6167c9f22b3d7697f76c58cae1c73e4bed871c3564fb4683b019e"
+    "sha256": "efc5f7dc6e00cf9104230959302faac9f3808b241817c9075c49c38fd2e24522"
   },
   "suite": {
-    "tangle": "0.97.1",
+    "tangle": "0.98.0",
     "jaren": "0.274.0"
   },
   "fixture": {
@@ -26123,5 +26123,5 @@
       "peakGrossExposure": 0.004040271631753056
     }
   ],
-  "reportId": "36ebc3f790b2a5d81f089507dd8f34ad0dfecafca3dae6b746daa53c1ffa87de"
+  "reportId": "e872dcea28346ecb80b4db78cbbd3639fb6d252b5819a9019b7cc9720cfec4e5"
 }

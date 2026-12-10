@@ -2,8 +2,8 @@
   "benchmark": "outcome-conformance",
   "schemaVersion": 1,
   "source": {
-    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
-    "clean": false,
+    "head": "fa08d9583b5ebe38878e3deec84260a06fc22b2a",
+    "clean": true,
     "files": [
       {
         "path": "benchmark/fixtures/outcome-proposal-config.json",
@@ -3031,7 +3031,7 @@
       },
       {
         "path": "packages/trading/src/research.ts",
-        "sha256": "e809538e841415cac4f779890b8429b3af676eefc07c8112f267f0ef573da999"
+        "sha256": "9c0ab46bdf330d6e584c430cbc1e5e1ef17ee1e1499decf7d92683f30e1baf9e"
       },
       {
         "path": "packages/trading/src/risk-decision.ts",
@@ -3086,7 +3086,7 @@
         "sha256": "7fe49d004e1c573b50e00c734e1c3376fc94ee1096d62b373f55c1d60d9b3fc3"
       }
     ],
-    "sha256": "d97c4e0afd1175007d767f545ab832c1af45eb5b40a28ca7a56281d49c25dc3f"
+    "sha256": "0aeb056d6fd95f93e308d350521c699e176eb9ed2ffccf6b22268eba6d1a4061"
   },
   "registration": {
     "schemaVersion": 1,
@@ -3134,7 +3134,7 @@
   "runtime": {
     "node": "24.20.0",
     "bun": null,
-    "tangle": "0.97.1",
+    "tangle": "0.98.0",
     "jaren": "0.274.0"
   },
   "rows": [
@@ -86272,5 +86272,5 @@
     "Legacy confidence projection is not atomic or replay-safe.",
     "Scripted calls count registered candidate submissions; deterministic interpreter and scorer calls are separate computations."
   ],
-  "reportId": "7e0875c5de9fa6edb412e833bbd3644777495679abf0edf4df63ec96e61e08cd"
+  "reportId": "6140161d67df4073f71c219ac9920b4f87d716f0cef34ca5f757780d2fcaa225"
 }
