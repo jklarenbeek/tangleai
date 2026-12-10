@@ -4,7 +4,8 @@ import { mkdtemp, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { researchVerdict, tradingWorkflowIssue, createMemoryTradingStore, materializeResearch, buildResearchAndTraderRegion, createTradingResearchHostBindings } from '@tangleai/trading';
-import { compileGmplPromptPack, gmplCatalogDocument, createGmplCatalog } from '@tangleai/gmpl';
+import { cloneJson } from '@jarenjs/core/object';
+import { compileGmplPromptPack, gmplCatalogDocument, createGmplCatalog, type GmplCatalog } from '@tangleai/gmpl';
 import type { ResearchVerdict, DebateTurn, TradeProposal } from '@tangleai/trading';
 import type { MasWorkflow } from '@tangleai/mas';
 import { prepareGmplPattern } from '../../benchmark/lib/gmpl-patterns.ts';
@@ -54,6 +55,21 @@ it('host bindings refuse a native child with another round bound', async () => {
   const materialized = checked(await materializeResearch({ host: f.research.host, manifest, catalog: f.catalog }));
   const bindings = await createTradingResearchHostBindings({ ...f, materialized, trace: async () => { throw Error('No execution before binding'); }, provenance: attemptProvenance });
   assert.equal(bindings.valid, false); if (!bindings.valid) assert.equal(bindings.issues[0].code, 'TTRD1002');
+});
+it('research content is composed once per admitted catalog document and round count, and anew for any other document', async () => {
+  const content = async (manifest = f.manifest, catalog = f.catalog) => checked(await materializeResearch({ host: f.research.host, manifest, catalog })).contentCatalog;
+  const first = await content();
+  assert.equal(await content(), first);
+  const three = await content(await reidentify(f.manifest, { rounds: { ...f.manifest.rounds, research: 3 } }));
+  assert.notEqual(three, first); assert.notEqual(three.document.revision, first.document.revision);
+  const copy = checked(await createGmplCatalog(cloneJson(f.catalog.document)));
+  assert.notEqual(copy.document, f.catalog.document);
+  const copied = await content(f.manifest, copy);
+  assert.notEqual(copied, first); assert.equal(copied.document.revision, first.document.revision);
+  // a document GMPL never admitted is composed and checked in full, and still binds the same child
+  const unadmitted: GmplCatalog = { ...f.catalog, prompt: f.catalog.prompt.bind(f.catalog), document: cloneJson(f.catalog.document) };
+  const materialized = checked(await materializeResearch({ host: f.research.host, manifest: f.manifest, catalog: f.catalog }));
+  assert.equal((await buildResearchAndTraderRegion({ materialized, catalog: unadmitted, profile: 'scripted' })).valid, true);
 });
 it('turn order and visibility hold in every round and both sides retain their unique findings', async () => {
   const order: string[] = [], script = f.response();

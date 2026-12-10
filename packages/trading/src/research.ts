@@ -25,7 +25,7 @@ export async function tradingResearchDomain(catalog: GmplCatalog) {
     requiredCapabilities: [{ id: `gmpl-${position.id}`, version: position.revision }] });
 }
 
-async function researchContent(catalog: GmplCatalog, maxRounds: number) {
+async function composeResearchContent(catalog: GmplCatalog, maxRounds: number) {
   const validated = await createGmplCatalog(catalog.document); if (!validated.valid) return validated;
   const domain = await tradingResearchDomain(validated.value); if (!domain.valid) return domain;
   const recipe = await createGmplRecipe({ id: 'structured-debate', scope: 'pattern', parameters: { pattern: 'structured-debate',
@@ -34,8 +34,29 @@ async function researchContent(catalog: GmplCatalog, maxRounds: number) {
   const content = await createGmplCatalog(await gmplCatalogDocument({ id: 'trading-research',
     prompts: [...gmplArtifacts.prompts, ...validated.value.document.prompts], domains: [domain.value], recipes: [recipe.value] }));
   if (!content.valid) return content;
-  const policy = { parameters: recipe.value.parameters, domain: domain.value, catalogRevision: content.value.document.revision, recipeRevision: recipe.value.revision };
-  return { valid: true as const, value: { catalog: content.value, domain: domain.value, recipe: recipe.value, policy } };
+  const policy = Object.freeze({ parameters: recipe.value.parameters, domain: domain.value, catalogRevision: content.value.document.revision, recipeRevision: recipe.value.revision });
+  const value = Object.freeze({ catalog: content.value, domain: domain.value, recipe: recipe.value, policy });
+  // remembered only for a document GMPL admitted itself: its own deep-frozen copy, handed back unchanged
+  return { valid: true as const, value, admitted: validated.value.document === catalog.document };
+}
+type ResearchContent = Extract<Awaited<ReturnType<typeof composeResearchContent>>, { valid: true }>['value'];
+/**
+ * The research catalog, domain and recipe composed from an admitted catalog document and a round count: every research
+ * call (materialization, composition check, verdict reconstruction) composes the same ones. GMPL deep-froze the document,
+ * so the composition holds for the object's lifetime; nothing is stored. A document GMPL did not admit itself, an
+ * equal copy included, is composed and validated in full on every call.
+ */
+const researchContents = new WeakMap<object, Map<number, ResearchContent>>();
+async function researchContent(catalog: GmplCatalog, maxRounds: number) {
+  const known = researchContents.get(catalog.document)?.get(maxRounds);
+  if (known) return { valid: true as const, value: known };
+  const composed = await composeResearchContent(catalog, maxRounds); if (!composed.valid) return composed;
+  if (composed.admitted) {
+    let byRounds = researchContents.get(catalog.document);
+    if (!byRounds) researchContents.set(catalog.document, byRounds = new Map());
+    byRounds.set(maxRounds, composed.value);
+  }
+  return { valid: true as const, value: composed.value };
 }
 
 export async function materializeResearch(input: { host: GmplHostSnapshot; manifest: TradingRunManifest; catalog: GmplCatalog }) {
