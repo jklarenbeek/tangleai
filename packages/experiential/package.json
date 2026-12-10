@@ -19,11 +19,11 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.272.0",
-    "@jarenjs/json": "0.272.0",
-    "@jarenjs/validate": "0.272.0",
+    "@jarenjs/core": "0.274.0",
+    "@jarenjs/json": "0.274.0",
+    "@jarenjs/validate": "0.274.0",
     "@tangleai/outcomes": "0.97.2",
-    "@jarenjs/contract": "0.272.0",
+    "@jarenjs/contract": "0.274.0",
     "@tangleai/documents": "0.97.2",
     "@tangleai/config": "0.97.2",
     "@tangleai/models": "0.97.2"
