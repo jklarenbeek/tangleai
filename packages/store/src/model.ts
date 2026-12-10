@@ -372,6 +372,11 @@ export const TANGLE_DB_MODEL = {
       key: '/id',
       indexes: [{ name: 'by_run', path: '$.runId' }],
     },
+    // a budgeted run's trace size, kept beside the trace in each write's transaction; stamped with the run revision
+    mas_trace_totals: {
+      schema: { type: 'object', required: ['runId', 'revision'], properties: { runId: ID, revision: { type: 'integer' } } },
+      key: '/runId',
+    },
   },
 } as const;
 

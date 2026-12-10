@@ -200,6 +200,28 @@ performs zero migrations. The application still owns migration approval,
 backups and worker coordination; this package runs no DDL during normal trace
 operations, only the in-place index addition a writable open performs.
 
+### MAS trace totals
+
+A run with `traceBytes` keeps its trace's size in `mas_trace_totals`: one row
+per run, holding each trace array's row count and the UTF-8 bytes of its rows'
+JSON, stamped with the run revision it holds for. Every trace write and run
+write updates it in its own transaction, and the budget check reads it instead
+of the whole trace, refusing at exactly the byte the full measure did. A run
+without `traceBytes` keeps no total.
+
+The trace is counted again, once, when the total is missing, when its stamp
+differs from the run row's revision in either direction, and at every segment
+claim. So a store written by 0.97.1 or earlier needs no migration: a writable
+open adds the empty collection, and each budgeted run is counted at its first
+write. A read-only open of such a store refuses with `JD0002` until one
+writable open has added the table.
+
+A release older than this one still opens and writes the file, but does not
+keep the total. Its run writes are caught by the stamp. Two of its writes leave
+the run row alone: an interaction request, and an attempt failure without a
+receipt. These are counted only from that run's next segment claim, so do not
+run an older release on the same file at the same time.
+
 ## Optional graph vector storage
 
 `openTangleDb({ graphVectors: declareGraphVectors(active, retained) })` explicitly

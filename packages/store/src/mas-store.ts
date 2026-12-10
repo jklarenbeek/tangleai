@@ -75,6 +75,30 @@ const matching = (fields: Record<string, unknown>, order = 'id') => ({
   $orderby: `$r.${order}`, $return: '$r',
 });
 
+/** The trace collections as the arrays of a trace view, in the view's own order. */
+const TRACE_ARRAYS = {
+  mas_node_attempts: 'attempts', mas_messages: 'messages', mas_state_revisions: 'stateRevisions',
+  mas_interactions: 'interactions', mas_trace_artifacts: 'artifacts',
+} as const;
+type TraceCollection = keyof typeof TRACE_ARRAYS;
+type TraceArray = typeof TRACE_ARRAYS[TraceCollection];
+/**
+ * A budgeted run's stored trace size: each array's row count and the UTF-8 bytes of its rows' JSON, stamped with
+ * the run revision it holds for. The run row itself is measured when the budget is checked.
+ */
+type TraceTotal = { runId: string; revision: number } & Record<TraceArray, { count: number; bytes: number }>;
+const jsonBytes = (value: unknown): number => utf8ByteLength(JSON.stringify(value));
+/** The view's own JSON around its rows: keys, brackets and braces (`0` stands in for the one-byte run). */
+const TRACE_SHELL = jsonBytes({ run: 0, attempts: [], messages: [], stateRevisions: [], interactions: [], artifacts: [] }) - 1;
+/** Exactly `utf8ByteLength(JSON.stringify(view))` of the run's trace view, from the run row and the stored total. */
+function traceBytesOf(run: MasRun, total: TraceTotal): number {
+  let bytes = TRACE_SHELL + jsonBytes(run);
+  for (const array of Object.values(TRACE_ARRAYS)) bytes += total[array].bytes + Math.max(total[array].count - 1, 0);
+  return bytes;
+}
+const traceLimitOf = (run: MasRun | undefined): number | undefined =>
+  (run?.budget.limits as { traceBytes?: number } | undefined)?.traceBytes;
+
 /** A refusal raised after a write inside a transaction: rolls everything back, then answers as a value. */
 class MasRollback extends Error {
   outcome: unknown;
@@ -91,10 +115,22 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
   const refuse = <T>(code: MasIssue['code'], path: string, detail: string): StoreOutcome<T> =>
     ({ ok: false, issue: masIssue(code, path, detail) });
 
+  /** The trace totals one transaction holds, per run (`null`: a run without a byte budget keeps none). */
+  const totals = new WeakMap<TransactionStore, Map<string, TraceTotal | null>>();
+
   /** Run one transaction; a MasRollback aborts every write and returns its outcome. */
   async function atomically<T>(fn: (txn: TransactionStore) => Promise<T>): Promise<T> {
     try {
-      return await db.transaction(fn);
+      return await db.transaction(async (txn) => {
+        // a body run again starts from what the file holds, not from a total its earlier run moved
+        totals.delete(txn);
+        const result = await fn(txn);
+        // the trace totals this transaction moved are written in it, once each
+        for (const total of totals.get(txn)?.values() ?? []) {
+          if (total !== null) await txn.collection<TraceTotal>('mas_trace_totals').put(total);
+        }
+        return result;
+      });
     } catch (error) {
       if (error instanceof MasRollback) return error.outcome as T;
       throw error;
@@ -118,16 +154,58 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
   }
 
   /**
-   * Refuse a write that takes the retained trace past its byte budget. The size is read inside the
-   * write's own transaction, so every writer to the file counts; it only serializes the rows, so it
-   * reads them without the clones a returned trace needs.
+   * The run's trace total for this transaction, taken before its first trace or run write. A stored total stamped
+   * with another revision than the run row's (an older store, or a run row an earlier release wrote) is counted
+   * again from the trace, once; so is a missing one, and so is every total when a segment is claimed (`recount`):
+   * an earlier release's trace write that leaves the run row alone is counted from then on.
+   */
+  async function traceTotal(txn: TransactionStore, runId: string, recount = false): Promise<TraceTotal | null> {
+    let held = totals.get(txn);
+    if (held === undefined) totals.set(txn, held = new Map());
+    if (held.has(runId)) return held.get(runId)!;
+    const run = await txn.collection<MasRun>('mas_runs').get(runId);
+    let total: TraceTotal | null = null;
+    if (run !== undefined && traceLimitOf(run) !== undefined) {
+      const stored = await txn.collection<TraceTotal>('mas_trace_totals').get(runId);
+      total = { runId, revision: run.revision } as TraceTotal;
+      if (!recount && stored !== undefined && stored.revision === run.revision
+        && Object.values(TRACE_ARRAYS).every(array => Number.isSafeInteger(stored[array]?.count) && Number.isSafeInteger(stored[array]?.bytes))) {
+        for (const array of Object.values(TRACE_ARRAYS)) total[array] = { count: stored[array].count, bytes: stored[array].bytes };
+      } else {
+        const trace = (await readTraceFrom(txn, runId, false))!;
+        for (const array of Object.values(TRACE_ARRAYS)) {
+          const rows = trace[array] as unknown[];
+          total[array] = { count: rows.length, bytes: rows.reduce<number>((sum, row) => sum + jsonBytes(row), 0) };
+        }
+      }
+    }
+    held.set(runId, total);
+    return total;
+  }
+
+  /** Write one trace row; a budgeted run's total moves by the row's bytes, less those of the row it replaces. */
+  async function putTraced<T extends { id: string; runId: string }>(txn: TransactionStore, collection: TraceCollection, row: T): Promise<void> {
+    const total = await traceTotal(txn, row.runId);
+    const handle = txn.collection<T>(collection);
+    if (total !== null) {
+      const slot = total[TRACE_ARRAYS[collection]], replaced = await handle.get(row.id);
+      if (replaced !== undefined) { slot.count -= 1; slot.bytes -= jsonBytes(replaced); }
+      slot.count += 1; slot.bytes += jsonBytes(row);
+    }
+    await handle.put(row);
+  }
+
+  /**
+   * Refuse a write that takes the retained trace past its byte budget. The size is the stored total read inside
+   * the write's own transaction, so every writer of this release or later to the file counts, and no trace row is
+   * read again.
    */
   async function enforceTraceLimit(txn: TransactionStore, runId: string): Promise<void> {
     const run = await txn.collection<MasRun>('mas_runs').get(runId);
-    const limit = (run?.budget.limits as { traceBytes?: number } | undefined)?.traceBytes;
+    const limit = traceLimitOf(run);
     if (limit === undefined) return;
-    const trace = await readTraceFrom(txn, runId, false);
-    if (utf8ByteLength(JSON.stringify(trace)) > limit) {
+    const total = await traceTotal(txn, runId);
+    if (traceBytesOf(run!, total!) > limit) {
       throw new MasRollback(refuse('TMAS2009', '/limits/traceBytes', 'the retained trace byte budget is spent; the completion was rolled back'));
     }
   }
@@ -190,7 +268,10 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
     if (!outcome.valid) {
       return refuse('TMAS2004', `/run${outcome.issues[0]?.path ?? ''}`, `the run record does not validate: ${outcome.issues[0]?.detail ?? ''}`);
     }
+    // the total is taken against the revision the row had, then follows it
+    const total = await traceTotal(txn, run.id);
     await txn.collection<MasRun>('mas_runs').put(next);
+    if (total !== null) total.revision = next.revision;
     return { ok: true, value: next };
   }
 
@@ -207,7 +288,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
     const checked = validateRuntimeRecord('masInteraction', next);
     if (!checked.valid) return refuse('TMAS2004', '/interaction', checked.issues[0]?.detail ?? 'the terminal interaction does not validate');
     probe('interaction');
-    await txn.collection<MasInteraction>('mas_interactions').put(next);
+    await putTraced(txn, 'mas_interactions', next);
     probe('interaction-run');
     const written = await writeRun(txn, { ...run, status: transition.status, failure });
     if (!written.ok) throw new MasRollback(written);
@@ -331,6 +412,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         } else if (status !== 'running') {
           return refuse<MasRun>('TMAS2003', '/status', `a segment cannot be claimed while the run is '${status}'`);
         }
+        await traceTotal(txn, runId, true);
         return writeRun(txn, {
           ...run,
           status,
@@ -405,7 +487,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (latest !== undefined && latest.status === 'running') {
           // A previous incarnation crashed after beginning; its claim epoch is
           // gone, so the stale row is closed as aborted before a new attempt.
-          await handle.put({ ...latest, status: 'aborted', finishedAt: now() });
+          await putTraced(txn, 'mas_node_attempts', { ...latest, status: 'aborted', finishedAt: now() });
         }
         const seq = run.traceSeq + 1;
         const attempt: MasNodeAttempt = {
@@ -434,7 +516,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (!outcome.valid) {
           throw new MasRollback({ kind: 'refused' as const, issue: masIssue('TMAS2004', `/attempt${outcome.issues[0]?.path ?? ''}`, outcome.issues[0]?.detail ?? 'the attempt does not validate') });
         }
-        await handle.put(attempt);
+        await putTraced(txn, 'mas_node_attempts', attempt);
         const written = await writeRun(txn, { ...run, traceSeq: seq });
         if (!written.ok) throw new MasRollback({ kind: 'refused' as const, issue: written.issue });
         return { kind: 'started' as const, attempt: structuredClone(attempt) };
@@ -469,18 +551,18 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (!planned.ok) return { ok: false as const, issue: planned.issue };
 
         probe('attempt');
-        await handle.put(planned.value.attempt);
+        await putTraced(txn, 'mas_node_attempts', planned.value.attempt);
         probe('messages');
         for (const message of planned.value.messages) {
-          await txn.collection<MasMessage>('mas_messages').put(message);
+          await putTraced(txn, 'mas_messages', message);
         }
         probe('state');
         if (planned.value.stateRevision !== null) {
-          await txn.collection<MasStateRevision>('mas_state_revisions').put(planned.value.stateRevision);
+          await putTraced(txn, 'mas_state_revisions', planned.value.stateRevision);
         }
         probe('artifacts');
         for (const artifact of planned.value.artifacts) {
-          await txn.collection<MasTraceArtifact>('mas_trace_artifacts').put(artifact);
+          await putTraced(txn, 'mas_trace_artifacts', artifact);
         }
         probe('budget');
         const spent = run.budget.spent;
@@ -529,7 +611,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (!outcome.valid) {
           return refuse<MasNodeAttempt>('TMAS2004', `/attempt${outcome.issues[0]?.path ?? ''}`, outcome.issues[0]?.detail ?? '');
         }
-        await handle.put(next);
+        await putTraced(txn, 'mas_node_attempts', next);
         if (plan.receipt !== undefined) {
           const charged = plan.receipt.spend, spent = run.budget.spent;
           const written = await writeRun(txn, { ...run, budget: { limits: run.budget.limits,
@@ -571,7 +653,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (!outcome.valid) {
           return refuse<MasInteraction>('TMAS2004', `/interaction${outcome.issues[0]?.path ?? ''}`, outcome.issues[0]?.detail ?? '');
         }
-        await handle.put(interaction);
+        await putTraced(txn, 'mas_interactions', interaction);
         await enforceTraceLimit(txn, plan.runId);
         return { ok: true as const, value: structuredClone(interaction) };
       });
@@ -622,7 +704,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
         if (!outcome.valid) {
           return refuse<MasInteraction>('TMAS2004', `/interaction${outcome.issues[0]?.path ?? ''}`, outcome.issues[0]?.detail ?? '');
         }
-        await handle.put(next);
+        await putTraced(txn, 'mas_interactions', next);
         const written = await writeRun(txn, { ...run, status: runTransition.status });
         if (!written.ok) throw new MasRollback({ ok: false as const, issue: written.issue });
         return { ok: true as const, value: structuredClone(next) };

@@ -211,7 +211,8 @@ the host's responsibility, and a late final result cannot pass an exhausted time
 cap.
 
 The SQLite adapter checks the UTF-8 size of the full retained public trace inside
-completion, FSM, interaction creation and terminal-success transactions. A write
+completion, FSM, interaction creation and terminal-success transactions, from a
+total it keeps beside the trace (`@tangleai/store`, MAS trace totals). A write
 that exceeds `traceBytes` rolls back and fails with `TMAS2009`. Mandatory attempt,
 failure and budget receipts may exceed the quota so incurred work is never hidden;
 the quota is not a bound on SQLite pages, indexes, WAL or process memory. Already
