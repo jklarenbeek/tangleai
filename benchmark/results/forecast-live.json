@@ -5,8 +5,8 @@
   "plan": {
     "registrationId": "f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3",
     "source": {
-      "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
-      "sha256": "fe3c390c6db59f2c6f2796e50503b30e6aec393fcdecaa03ffe136ed976f67f4",
+      "head": "e3bca97bb136fb151d73f24555f40b8360a4eada",
+      "sha256": "1f24bc6ef6a46795b437389aee4afe5f8de2c81ab02ccbb3c3e67c73c015682c",
       "files": [
         {
           "path": "benchmark/fixtures/forecast/harness/candidates.json",
@@ -155,6 +155,10 @@
         {
           "path": "benchmark/lib/consolidate.ts",
           "sha256": "698cbe12b50893bd508258a9ff6596872dd4e8d51a5823b49226d98192cff75f"
+        },
+        {
+          "path": "benchmark/lib/desktop-browser.ts",
+          "sha256": "d94e503f1eb608274e22af8e2f6a64fb10e4ffceae3d970aaf3525a6777f473b"
         },
         {
           "path": "benchmark/lib/dns-capture.ts",
@@ -2169,7 +2173,7 @@
     "cache": "none",
     "evidence": "frozen-cutoff-replay",
     "pairedEvaluation": "executed-digests-only",
-    "planId": "a22dccea324c732c5ada3e19e184475370f3f49a0e6f99fcebd2c8b2d592ca98",
+    "planId": "db4e63e0e1de69258f3961832a11c4c74a2329159e9fcdde3ef00232abf2d02d",
     "skipped": "No live key or configured local wire; configure the shared AI environment."
   },
   "physicalRequests": 0,

@@ -2,8 +2,8 @@
   "instrument": "forecast",
   "schemaVersion": 1,
   "source": {
-    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
-    "clean": false,
+    "head": "e3bca97bb136fb151d73f24555f40b8360a4eada",
+    "clean": true,
     "files": [
       {
         "path": "benchmark/fixtures/forecast/harness/candidates.json",
@@ -152,6 +152,10 @@
       {
         "path": "benchmark/lib/consolidate.ts",
         "sha256": "698cbe12b50893bd508258a9ff6596872dd4e8d51a5823b49226d98192cff75f"
+      },
+      {
+        "path": "benchmark/lib/desktop-browser.ts",
+        "sha256": "d94e503f1eb608274e22af8e2f6a64fb10e4ffceae3d970aaf3525a6777f473b"
       },
       {
         "path": "benchmark/lib/dns-capture.ts",
@@ -1930,7 +1934,7 @@
         "sha256": "f0a13346c1fdf713a10982507b06b2890afc177169e3ab8d1d2a821949f31d6c"
       }
     ],
-    "sha256": "fe3c390c6db59f2c6f2796e50503b30e6aec393fcdecaa03ffe136ed976f67f4"
+    "sha256": "1f24bc6ef6a46795b437389aee4afe5f8de2c81ab02ccbb3c3e67c73c015682c"
   },
   "registrationId": "f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3",
   "fixture": {
@@ -45395,5 +45399,5 @@
     "No provider stack executes; the provider identity envelope stays not-run. Runtime rows bind actual configuration, role prompts, toolset, artifacts and request digests. All four runtime identities are retained.",
     "Live forecasting quality is unmeasured. The credential-free live registration is not a provider execution receipt."
   ],
-  "reportId": "90d05943538b0f721ab2beba20d1a3ea5bacefb9b93f4ccd06382db479d990bc"
+  "reportId": "965a14f0659e5e46accc0b4adfac510b66d0984ebbd5dc09bf1734658f5e1683"
 }
