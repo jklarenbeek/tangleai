@@ -1235,3 +1235,38 @@ test('a framed application\'s right-click menus are drawn by the desktop over th
   await expect(echoFrame(page).locator('body')).toHaveAttribute('data-row-menu', 'row-delete');
   await expect(echoFrame(page).locator('body')).toHaveAttribute('data-menu', 'export');
 });
+
+test('moving a window retains unrelated chrome and changing focus retains the dock', async ({ page }) => {
+  await host(page, 'modules=5', { width: 1600, height: 1000 });
+  await page.evaluate(() => { for (let i = 1; i <= 5; i++) window.harness.desktop.open(`screen-${i}`); });
+  await expect(page.locator('.tos-window.is-opening')).toHaveCount(0);
+  const result = await page.evaluate(async () => {
+    const { desktop } = window.harness;
+    const windows = desktop.state().windows, target = windows.at(-1);
+    const others = [...document.querySelectorAll('.tos-window')].filter(el => el.dataset.module !== target.module);
+    const observer = new MutationObserver(() => {});
+    for (const el of others) observer.observe(el, { attributes: true, childList: true, subtree: true, characterData: true });
+    const controls = others.map(el => el.querySelector('.tos-maximize'));
+    const glyphs = controls.map(el => el.firstChild);
+    const dock = [...document.querySelector('.tos-dock').children];
+    const events = [];
+    const off = desktop.subscribe(event => events.push(event));
+    desktop.move(target.id, target.rect.x + 25, target.rect.y + 15);
+    const unrelated = observer.takeRecords().length;
+    observer.disconnect();
+    const moved = desktop.state().windows.find(w => w.id === target.id);
+    desktop.focus(windows[0].id);
+    const dockRetained = dock.every((el, i) => document.querySelector('.tos-dock').children[i] === el);
+    const chromeRetained = controls.every((el, i) => el.firstChild === glyphs[i]);
+    off();
+    return { unrelated, dockRetained, chromeRetained, x: moved.rect.x, expectedX: target.rect.x + 25,
+      movedEvents: events.filter(event => event.type === 'moved').length,
+      focus: desktop.state().focus, expectedFocus: windows[0].id };
+  });
+  expect(result.unrelated).toBe(0);
+  expect(result.dockRetained).toBe(true);
+  expect(result.chromeRetained).toBe(true);
+  expect(result.x).toBe(result.expectedX);
+  expect(result.movedEvents).toBe(1);
+  expect(result.focus).toBe(result.expectedFocus);
+});

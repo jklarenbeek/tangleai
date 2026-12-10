@@ -39,3 +39,6 @@ benchmark/data/longmemeval/
 # Editor state is each developer's own.
 .vscode/
 .playwright-mcp/
+
+# Local desktop interaction measurements and preserved browser builds
+/benchmark/results/desktop-*/

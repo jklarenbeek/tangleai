@@ -157,7 +157,8 @@ type HeaderBar = {
   items: Map<string, HTMLElement>, overflow: string[], fitted: number, search?: any,
 };
 type PendingOpen = { file: OpenedFile, settle: (answer: { refused?: string }) => void };
-type Mounted = { contextMenu?: MenuDocument | null, menuHandlers?: Set<(id: string) => void>, el: HTMLElement, content: HTMLElement, title: HTMLElement, dispose: () => void, frame?: HTMLIFrameElement, moduleClient?: any, ports: MessagePort[], served?: { close?: () => void }, connected?: boolean, releaseDecider?: () => void, header: HeaderBar, releaseHeader?: () => void, screen?: string, screens: Set<(screen: string) => void>, opens: PendingOpen[], openHandler?: (file: OpenedFile) => unknown, focused?: boolean };
+type WindowPaint = { state: WindowState, visible: boolean, focused: boolean, locale: string, dir: string };
+type Mounted = { painted?: WindowPaint, contextMenu?: MenuDocument | null, menuHandlers?: Set<(id: string) => void>, el: HTMLElement, content: HTMLElement, title: HTMLElement, dispose: () => void, frame?: HTMLIFrameElement, moduleClient?: any, ports: MessagePort[], served?: { close?: () => void }, connected?: boolean, releaseDecider?: () => void, header: HeaderBar, releaseHeader?: () => void, screen?: string, screens: Set<(screen: string) => void>, opens: PendingOpen[], openHandler?: (file: OpenedFile) => unknown, focused?: boolean };
 
 const svg = (path: string) => `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="${path}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const ICON = { close: svg('M4 4l8 8M12 4l-8 8'), minimize: svg('M4 8h8'), maximize: svg('M4.5 4.5h7v7h-7z'), restore: svg('M6 4h6v6M4 6h6v6H4z') };
@@ -756,21 +757,25 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     for (const w of stacked(desktop)) {
       const entry = mounted.get(w.id);
       if (!entry) continue;
-      const { el } = entry;
-      el.style.insetInlineStart = '';
-      el.style.left = `${w.rect.x}px`;
-      el.style.top = `${w.rect.y}px`;
-      el.style.width = `${w.rect.w}px`;
-      el.style.height = `${w.rect.h}px`;
-      el.style.zIndex = String(w.z);
-      el.hidden = !isVisible(desktop, w);
-      el.classList.toggle('is-focused', desktop.focus === w.id);
-      el.classList.toggle('is-maximized', w.maximized);
-      el.setAttribute('aria-label', w.title);
-      entry.title.textContent = w.title;
-      if (entry.header.fitted !== w.rect.w && !el.hidden) fitSoon(w.id);
-      const max = el.querySelector<HTMLButtonElement>('.tos-maximize');
-      if (max) { const label = w.maximized ? t('window/restore') : t('window/maximize'); max.setAttribute('aria-label', label); max.title = label; max.innerHTML = w.maximized ? ICON.restore : ICON.maximize; }
+      const { el, painted } = entry, was = painted?.state;
+      const visible = isVisible(desktop, w), focused = desktop.focus === w.id;
+      // A geometry change paints this window alone; its neighbours retain their chrome and content.
+      if (!painted || painted.dir !== locale.dir) el.style.insetInlineStart = '';
+      if (was?.rect.x !== w.rect.x) el.style.left = `${w.rect.x}px`;
+      if (was?.rect.y !== w.rect.y) el.style.top = `${w.rect.y}px`;
+      if (was?.rect.w !== w.rect.w) el.style.width = `${w.rect.w}px`;
+      if (was?.rect.h !== w.rect.h) el.style.height = `${w.rect.h}px`;
+      if (was?.z !== w.z) el.style.zIndex = String(w.z);
+      if (painted?.visible !== visible) el.hidden = !visible;
+      if (painted?.focused !== focused) el.classList.toggle('is-focused', focused);
+      if (was?.maximized !== w.maximized) el.classList.toggle('is-maximized', w.maximized);
+      if (was?.title !== w.title) { el.setAttribute('aria-label', w.title); entry.title.textContent = w.title; }
+      if (entry.header.fitted !== w.rect.w && visible) fitSoon(w.id);
+      if (!painted || was?.maximized !== w.maximized || painted.locale !== locale.locale) {
+        const max = el.querySelector<HTMLButtonElement>('.tos-maximize');
+        if (max) { const label = w.maximized ? t('window/restore') : t('window/maximize'); max.setAttribute('aria-label', label); max.title = label; max.innerHTML = w.maximized ? ICON.restore : ICON.maximize; }
+      }
+      entry.painted = { state: w, visible, focused, locale: locale.locale, dir: locale.dir };
     }
     renderDock();
   }
@@ -985,7 +990,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function renderDock(force = false) {
     // a drag in progress holds the dock still; it draws again when the drop lands
     if (dragging) return;
-    const signature = JSON.stringify([kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, desktop.focus, kernel.modules().map(m => kernel.badge(m.id)), kernel.notices().map(n => [n.module, n.at])]);
+    const signature = JSON.stringify([kernel.modules().map(m => [m.id, localized(m.title, locale.locale), m.icon, m.entries, m.dock]), kernel.dock(), editing, kernel.stateStatus().status, kernel.stateStatus().failed, [...new Set(desktop.windows.map(w => w.module))].sort(), kernel.mail().filter(m => m.proposal ? m.proposal.status === 'pending' || m.proposal.status === 'deciding' : !m.read).length, theme.scheme, locale, kernel.modules().map(m => kernel.badge(m.id)), kernel.notices().map(n => [n.module, n.at])]);
     if (!force && signature === dockSignature) return;
     dockSignature = signature;
     const { view } = dockState();

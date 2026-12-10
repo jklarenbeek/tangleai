@@ -93,6 +93,7 @@ desktop.subscribe((event) => save(event));           // opened, focused, minimiz
   tile. `tray.brand` puts a mark at the dock's start, an image (`src`) or a
   node the host renders, with an accessible name; it is not a module and
   takes no keyboard stop.
+- **Interaction updates.** Moving or resizing a window updates only changed frame properties. Other windows retain their chrome and mounted content. Switching focus keeps the dock nodes when its contents have not changed; window events still arrive synchronously after each change. The [desktop benchmark](../../benchmark/README.md#desktop-interactions) measures these paths with 1, 5 and 15 windows.
 - **Events.** `desktop.subscribe(listener)` reports every window change with
   the window's state after it, so a host that subscribes before the first
   `open` can rebuild `state()` from the events alone (to reopen windows after

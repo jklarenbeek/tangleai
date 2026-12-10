@@ -552,3 +552,11 @@ local --latency-json benchmark/receipts/priha-local-latency.json` also writes a
 report-bound wall-time receipt; reproducible score documents contain null timing.
 Current local quality uses hash embeddings on the fictional fixture, with no
 provider calls, live quality claim or clinical deployment qualification.
+
+## Desktop interactions
+
+`node benchmark/desktop.ts --samples 5 --cpu-rate 4` measures window movement, resizing and focus changes with 1, 5 and 15 synthetic shipped windows. It uses a loopback-only browser fixture, retains each module and its draft through every interaction, checks the final geometry and releases every mount when the desktop closes. No provider, device or application database is involved.
+
+Before changing the shell, preserve a baseline with `node benchmark/desktop.ts --build-only --output benchmark/results/desktop-baseline`. After the change, add `--baseline benchmark/results/desktop-baseline` to alternate baseline and current builds. `--output` chooses another report directory. Set `PLAYWRIGHT_PACKAGE` to the package.json of a checkout with Playwright installed; otherwise the pinned Jaren checkout supplies it. Bun builds the fixture.
+
+Reports in ignored `benchmark/results/desktop-*/` record bundle hashes, revision, runtime, CPU, browser, raw observations, median and P95 synchronous handler times, DOM mutations and Chromium task/layout/style time. Each task interval includes the fixture's positioning and settling before 80 interaction steps; compare the same harness on both builds. A run with `--samples 1` is an exploratory check, not a stable performance claim. CPU throttling is a sensitivity experiment, not register hardware emulation. Keep builds and test gates idle during comparisons.
