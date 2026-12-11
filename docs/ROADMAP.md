@@ -483,7 +483,7 @@ it helps.
   files took 1,007 to 1,044 s each), and the research and trading reproductions are split, with
   validation re-executing a fixture once per process instead of once per check.
   The research file now builds once (with two it took 975 s beside the vector
-  ladder). The trading files still bound a run past 15 minutes: one trading
+  ladder). The trading files bounded a run past 15 minutes too: one trading
   report build took 35 minutes on 2026-12-08. A profile of one build (1,602 s,
   2026-12-09) put under 1 % in the measurement and the rest in work the engine
   repeats on every step: canonical JSON hashing and cloning, the run's whole
@@ -494,8 +494,10 @@ it helps.
   the profiled build to 1,196 s and the report build to 1,231 s (2026-12-09),
   with the same report. A stored running total for the trace budget took the
   budget check from 120 s to 15 s and the profiled build to 1,094 s, with the
-  same report (2026-12-10). GMPL remembering the documents it froze itself comes
-  next; only what still bounds a run past 15 minutes is then split. CI
+  same report (2026-12-10). Composing trading's research content once per
+  admitted prompt catalog took the profiled build to 797 s and the report build
+  to 792 s, with the same report (0.98.1). One trading file still bounds a run
+  past 15 minutes: the command test, at 1,550 s. CI
   runs `release:verify`, which runs every file by design. *Constraint:* a skipped test must never hide a change it would
   have caught. Selection over-approximates (static imports plus declared inputs,
   audited by the tracer), a file is skipped only on a receipt for exactly the
