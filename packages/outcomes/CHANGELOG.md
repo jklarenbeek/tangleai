@@ -1,5 +1,15 @@
 # @tangleai/outcomes
 
+## 0.98.1
+
+### Patch Changes
+
+- @tangleai/agents@0.98.1
+  - @tangleai/config@0.98.1
+  - @tangleai/core@0.98.1
+  - @tangleai/memory@0.98.1
+  - @tangleai/models@0.98.1
+
 ## 0.98.0
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/trading",
-  "version": "0.98.0",
+  "version": "0.98.1",
   "description": "Point-in-time trading contracts and atomic simulated portfolio persistence",
   "license": "MIT",
   "type": "module",
@@ -20,8 +20,8 @@
     "@jarenjs/core": "0.274.0",
     "@jarenjs/json": "0.274.0",
     "@jarenjs/validate": "0.274.0",
-    "@tangleai/mas": "0.98.0",
-    "@tangleai/gmpl": "0.98.0"
+    "@tangleai/mas": "0.98.1",
+    "@tangleai/gmpl": "0.98.1"
   },
   "private": false,
   "types": "./src/index.ts",

@@ -1,5 +1,13 @@
 # @tangleai/trading
 
+## 0.98.1
+
+### Patch Changes
+
+- fa08d95: Trading research composes its research catalog, domain and recipe once per admitted prompt catalog and round count, instead of composing and validating them again at every materialization, composition check and verdict. It remembers them for the catalog document GMPL admitted, which GMPL deep-froze, so they hold while that document lives; nothing is stored. A catalog document GMPL did not admit itself, an equal copy included, is composed and validated in full on every call as before. Every result is the same as before. **What a host does:** nothing.
+- @tangleai/gmpl@0.98.1
+  - @tangleai/mas@0.98.1
+
 ## 0.98.0
 
 ### Patch Changes

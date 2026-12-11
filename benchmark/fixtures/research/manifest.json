@@ -1661,7 +1661,7 @@
     },
     {
       "path": "workflows/lifecycle.json",
-      "sha256": "e8e6218ce6563523bc85d63e152b1bb56f64a90b71493b3f6f8c01ab0ebdf9cd",
+      "sha256": "ad0185ac94ae64a4714891c5296888a562f59e6e3eff238f849de803a9a0b7d8",
       "licence": {
         "spdx": "MIT",
         "provenance": "tangle-authored-synthetic",
@@ -1696,5 +1696,5 @@
       }
     }
   ],
-  "revision": "8ae9feecb36f9923cba3f353567d0ace6b27e5763fbaeed34e5ff5991f33dd4e"
+  "revision": "8434fde237d6efcf6cd9523bcd1f9e7a6e89efbf9d9a21f98f088a746d2ef957"
 }
