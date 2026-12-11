@@ -179,7 +179,7 @@ export function createFeedbackNotes(db: TangleDb): FeedbackNotes {
           await notes.put(row);
           added += 1;
         }
-      });
+      }, { mode: 'immediate' });
       return added;
     },
   };

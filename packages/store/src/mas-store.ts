@@ -130,7 +130,7 @@ export function createMasStore(db: TangleDb, options: MasStoreOptions = {}): Mas
           if (total !== null) await txn.collection<TraceTotal>('mas_trace_totals').put(total);
         }
         return result;
-      });
+      }, { mode: 'immediate' });
     } catch (error) {
       if (error instanceof MasRollback) return error.outcome as T;
       throw error;
