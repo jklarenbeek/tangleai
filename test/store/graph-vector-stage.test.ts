@@ -172,8 +172,14 @@ it('separate native connections admit one complete swap and replay its durable r
     const options = { staging, declaration, embedder: target, operationKey: 'two-connections', now: f.now };
     const first = createGraphVectorStage({ ...options, db }), other = createGraphVectorStage({ ...options, db: second });
     lightragMust(await first.initialize()); assert.equal(lightragMust(await first.stage(preparation(f))).status, 'complete');
+    // Two stores of one process on one SQLite file, writing at once: the second write does not wait its turn. SQLite's
+    // busy wait blocks the event loop the first write needs to finish, so it runs out (five seconds) and is refused.
+    // Measured on Jaren 0.274.0, three runs: the event loop stood still for about 5,010 ms in one piece. The refusal is
+    // asserted so that this test goes red the day Jaren makes the second write wait its turn; the duration is not.
     const outcomes = await Promise.all([first.promote(), other.promote()]);
-    assert.equal(outcomes.reduce((sum, result) => sum + (result.valid ? result.value.swaps : 0), 0), 1);
+    assert.deepEqual(outcomes.flatMap(result => result.valid ? [result.value.swaps] : []), [1]);
+    assert.deepEqual(outcomes.flatMap(result => result.valid ? [] : result.issues.map(issue => [issue.code, issue.cause?.code])),
+      [['TLRAG1010', 'JD2005']]);
     assert.equal(lightragMust(await first.promote()).swaps, 0); assert.equal(lightragMust(await other.promote()).swaps, 0);
     assert.equal((await readGraphVectorState(second))!.revision, 1); await f.citations();
   } finally { await staging.close(); await second.close(); await db.close(); await rm(directory, { recursive: true, force: true }); }
