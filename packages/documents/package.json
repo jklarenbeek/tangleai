@@ -25,7 +25,7 @@
   },
   "sideEffects": false,
   "dependencies": {
-    "@jarenjs/core": "0.274.0",
+    "@jarenjs/core": "0.275.0",
     "@tangleai/core": "0.98.1",
     "linkedom": "0.18.12",
     "unpdf": "1.6.2",
