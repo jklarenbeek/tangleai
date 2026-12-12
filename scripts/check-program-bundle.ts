@@ -6,11 +6,12 @@ import { resolve } from 'node:path';
 import { ROOT, config, isMain, readJson, writeJson } from './release/common.ts';
 
 /** Bundle one probe entry for the browser; `retained` lists inputs that reached the output, `all` every file the bundler parsed. */
-export function measureEntryBundle({ directory, source, forbidden, scope }: { directory: string, source: string, forbidden: RegExp, scope: 'retained' | 'all' }) {
+export function measureEntryBundle({ directory, source, forbidden, scope, externalMermaid = false }: { directory: string, source: string, forbidden: RegExp, scope: 'retained' | 'all', externalMermaid?: boolean }) {
   const temporary = mkdtempSync(resolve(directory, '.bundle-probe-'));
   try {
     writeFileSync(resolve(temporary,'entry.js'), source);
-    execFileSync('bun', ['build',resolve(temporary,'entry.js'),'--target=browser','--format=esm','--minify',`--outfile=${resolve(temporary,'bundle.js')}`,`--metafile=${resolve(temporary,'meta.json')}`], {cwd:directory,stdio:['ignore','pipe','pipe']});
+    const external = externalMermaid ? ['--external=@jarenjs/mermaid/plugin'] : [];
+    execFileSync('bun', ['build',resolve(temporary,'entry.js'),'--target=browser','--format=esm','--minify',...external,`--outfile=${resolve(temporary,'bundle.js')}`,`--metafile=${resolve(temporary,'meta.json')}`], {cwd:directory,stdio:['ignore','pipe','pipe']});
     const meta = JSON.parse(readFileSync(resolve(temporary,'meta.json'),'utf8'));
     const names = scope === 'all' ? Object.keys(meta.inputs)
       : Object.entries((Object.values(meta.outputs)[0] as {inputs:Record<string,{bytesInOutput:number}>}).inputs).filter(([,value]) => value.bytesInOutput > 0).map(([name])=>name);
@@ -33,7 +34,12 @@ const MECHANISM = /(?:@tangleai|packages)\/(models|agents|context)\//;
  * each time with about 4 %, rounded up to a whole thousand. Most of the view is Jaren's app runtime, its query engine
  * among it (through `@jarenjs/app`'s actions), Markdown and Mermaid.
  */
-const VIEW_CEILING = 652000;
+// Jaren 0.275.2 → 0.276.0 grew from 646,306 to 684,066 bytes. With the
+// Mermaid plugin external both builds were byte-identical at 471,019.
+// Apply the usual 4% to the complete entry and keep the previous margin
+// of 5,694 bytes for everything outside the diagram implementation.
+const VIEW_CEILING = 712000;
+const VIEW_WITHOUT_MERMAID_CEILING = 471019 + (652000 - 646306);
 /** Every parsed input counts for the assistant rows, so a mechanism module the bundler dropped is still reported. */
 export function measureAssistantBundles(directory: string) {
   const entries = ['.', './component', './view'].map(entry => {
@@ -43,6 +49,10 @@ export function measureAssistantBundles(directory: string) {
     if (entry === './view') {
       assert.deepEqual(forbidden, [], 'The view entry parsed a model, agent or context module');
       assert.ok(bytes <= VIEW_CEILING, `The view entry bundle is ${bytes} bytes (ceiling ${VIEW_CEILING})`);
+      const shell = measureEntryBundle({ directory, scope: 'all', forbidden: MECHANISM, externalMermaid: true,
+        source: `import * as entry from ${JSON.stringify(specifier)}; export { entry };\n` });
+      assert.ok(shell.bytes <= VIEW_WITHOUT_MERMAID_CEILING,
+        `The view without Mermaid is ${shell.bytes} bytes (ceiling ${VIEW_WITHOUT_MERMAID_CEILING})`);
     }
     return { entry, bytes, inputModules: inputs.length, mechanisms: [...new Set(forbidden.map(name => '@tangleai/' + MECHANISM.exec(name)![1]))].sort() };
   });

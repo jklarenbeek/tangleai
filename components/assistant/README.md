@@ -106,6 +106,12 @@ needed: those packages declare `"sideEffects": false`, so a bundler may skip a
 module that is imported but unused. The bundle shows that no such module is
 loaded, the graph that none is imported.
 
+The check also measures the view with the Mermaid plugin external. This
+keeps growth in the diagram renderer separate from the rest of the panel.
+With Bun 1.4.4, the change from Jaren 0.275.2 to 0.276.0 increased the full
+entry from 646,306 to 684,066 bytes. Both builds without the plugin were
+identical at 471,019 bytes. The shipped view still includes diagrams.
+
 [`examples/assistant-view.ts`](../../examples/assistant-view.ts) feeds the view
 from Jaren's `createRunObservation` or from a polled run summary
 (`GET {base}/runs/:id` answering `{ status, stage, steps, answer, proposals,
