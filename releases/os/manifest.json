@@ -1,23 +1,23 @@
 {
   "$osRelease": "0.1",
-  "version": "0.99.0",
+  "version": "0.99.1",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.99.0.tgz",
-    "size": 448023,
-    "sha256": "e916af5a36f32e2c260401686ed648e6d409e23d68cf6e80bfe74684ee6b7a71",
-    "integrity": "sha512-3+WHJfCdb/BnDG1WIAqc0c0VV81Gu403ef1+vWUIaUuuoHPTSh5/XeHG6B/cpTDnC2HQiv64eLmP6MV2iLsE4w==",
+    "file": "tangleai-os-0.99.1.tgz",
+    "size": 448207,
+    "sha256": "233957b3c90d45de5b421979cc7aef2612ee50a0ff6bfdddba4d746cfcf06694",
+    "integrity": "sha512-TwV8s9ZV3nvUXQoGj42XPlxPuMYvPFUBjpJWxhZaw3zkChV1HIW4jT1oU6GB92CGdeEl53LIbLf/03pST6YVHw==",
     "dependencies": {
-      "@jarenjs/core": "0.275.2",
-      "@jarenjs/json": "0.275.2",
-      "@jarenjs/validate": "0.275.2",
-      "@jarenjs/contract": "0.275.2",
-      "@jarenjs/app": "0.275.2",
-      "@jarenjs/forms": "0.275.2",
-      "@jarenjs/calc": "0.275.2",
-      "@jarenjs/josl": "0.275.2",
-      "@jarenjs/locales": "0.275.2"
+      "@jarenjs/core": "0.276.0",
+      "@jarenjs/json": "0.276.0",
+      "@jarenjs/validate": "0.276.0",
+      "@jarenjs/contract": "0.276.0",
+      "@jarenjs/app": "0.276.0",
+      "@jarenjs/forms": "0.276.0",
+      "@jarenjs/calc": "0.276.0",
+      "@jarenjs/josl": "0.276.0",
+      "@jarenjs/locales": "0.276.0"
     },
     "exports": [
       ".",
@@ -77,8 +77,8 @@
   },
   "foundation": {
     "name": "jarenjs",
-    "version": "0.275.2",
-    "commit": "07c878c596dc643f54c95a20dbaf7ef5d90a66ff"
+    "version": "0.276.0",
+    "commit": "d3120a411590fa9706b8861285bcf3ed1189c061"
   },
   "toolchain": {
     "bun": "1.4.4"

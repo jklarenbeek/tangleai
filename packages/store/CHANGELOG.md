@@ -1,5 +1,34 @@
 # @tangleai/store
 
+## 0.99.1
+
+### Patch Changes
+
+- 86c77e1: Use JarenJS 0.276.0 for desktop diagrams and database access. This adds Git graphs, improves nested diagram layout and preserves PostgreSQL namespace rules across migrations.
+
+  **Store changes**
+
+  No Tangle model changes. Existing PostgreSQL installations with misnamed generated database rules need a reviewed migration before adoption. Keep the prior software and an independent backup until that check passes.
+
+  **Host action**
+
+  Update the pinned JarenJS archives together with Tangle. No text keys added, changed or removed.
+- @tangleai/config@0.99.1
+  - @tangleai/core@0.99.1
+  - @tangleai/documents@0.99.1
+  - @tangleai/evolve@0.99.1
+  - @tangleai/experiential@0.99.1
+  - @tangleai/forecast@0.99.1
+  - @tangleai/grounding@0.99.1
+  - @tangleai/hera@0.99.1
+  - @tangleai/lightrag@0.99.1
+  - @tangleai/mas@0.99.1
+  - @tangleai/memory@0.99.1
+  - @tangleai/outcomes@0.99.1
+  - @tangleai/research@0.99.1
+  - @tangleai/trace2skill@0.99.1
+  - @tangleai/trading@0.99.1
+
 ## 0.99.0
 
 ### Patch Changes

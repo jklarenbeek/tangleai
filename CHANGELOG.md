@@ -1,5 +1,17 @@
 # Tangle releases
 
+## 0.99.1
+
+Use JarenJS 0.276.0 for desktop diagrams and database access. This adds Git graphs, improves nested diagram layout and preserves PostgreSQL namespace rules across migrations.
+
+**Store changes**
+
+No Tangle model changes. Existing PostgreSQL installations with misnamed generated database rules need a reviewed migration before adoption. Keep the prior software and an independent backup until that check passes.
+
+**Host action**
+
+Update the pinned JarenJS archives together with Tangle. No text keys added, changed or removed.
+
 ## 0.99.0
 
 Build on Jaren 0.275.2. Two stores sharing one SQLite file in a process can wait for each other's commit without blocking the event loop. When both promote the same graph vector corpus, the first commits and the second replays the receipt. Previously the second could block for five seconds and fail with `JD2005`. Migrations keep separate reference schemas for each namespace in the file. A host can opt into cross-process live queries with `store.refreshLive()` or `live: { pollMs }`. Tangle leaves polling off. Jaren shortens PostgreSQL index names that exceed 63 bytes.
