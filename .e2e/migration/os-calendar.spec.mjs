@@ -73,6 +73,26 @@ test('an event made in the editor repeats, skips a day, and is booked and read t
   expect(agenda.value.map(e => e.title)).toEqual(['Dentist']);
 });
 
+test('a calendar settings refresh preserves the title, notes and focus of an unsaved event', async ({ page }) => {
+  const cal = await calendar(page);
+  await cal.getByRole('button', { name: 'New event' }).click();
+  await cal.getByLabel('Title').fill('Stocktake');
+  const notes = cal.getByLabel('Notes');
+  await notes.fill('Count the front display first');
+  await page.evaluate(() => {
+    const saved = JSON.parse(localStorage.getItem('tangle-calendar'));
+    saved.hours.start = '08:30';
+    localStorage.setItem('tangle-calendar', JSON.stringify(saved));
+    window.dispatchEvent(new Event('tangle-calendar-changed'));
+  });
+  await expect(cal.getByLabel('Title')).toHaveValue('Stocktake');
+  await expect(notes).toHaveValue('Count the front display first');
+  await expect(notes).toBeFocused();
+  await cal.locator('.cal-editor').getByRole('button', { name: 'Save' }).click();
+  await expect(cal.locator('.cal-item-title')).toContainText('Stocktake');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tangle-calendar')).hours.start)).toBe('08:30');
+});
+
 test('find a time offers free hours, and a slot opens the editor filled in', async ({ page }) => {
   const cal = await calendar(page);
   await cal.locator('.cal-segment').getByRole('radio', { name: '30 min' }).click();

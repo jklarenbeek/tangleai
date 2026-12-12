@@ -224,7 +224,9 @@ if (isMain(import.meta.url)) {
     run('sh', '-c', steps.filter(step => step !== 'npm test').join(' && '));
     if (tests.length) run('npm', 'test', ...(full ? [] : ['--', ...tests]));
     for (const test of bun) {
-      const { stdout, stderr } = await runRuntimeFixture('bun', ['test', test], { cwd: ROOT, timeout: 600_000 });
+      // Bun treats a bare filter as a substring, including copies of the
+      // same tests in ignored scratch trees. Each run owns one SQLite file.
+      const { stdout, stderr } = await runRuntimeFixture('bun', ['test', './' + test], { cwd: ROOT, timeout: 600_000 });
       process.stdout.write(stdout); process.stderr.write(stderr);
     }
     if (packed) {

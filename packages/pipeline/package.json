@@ -20,9 +20,9 @@
   "dependencies": {
     "@tangleai/core": "0.98.1",
     "@tangleai/memory": "0.98.1",
-    "@jarenjs/flow": "0.275.0",
-    "@jarenjs/json": "0.275.0",
-    "@jarenjs/mermaid": "0.275.0",
+    "@jarenjs/flow": "0.275.2",
+    "@jarenjs/json": "0.275.2",
+    "@jarenjs/mermaid": "0.275.2",
     "@tangleai/models": "0.98.1"
   },
   "private": false,

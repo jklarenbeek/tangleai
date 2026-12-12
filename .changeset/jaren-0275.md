@@ -3,7 +3,7 @@
 "@tangleai/store": patch
 ---
 
-Build on Jaren 0.275.0. Two stores of one process on one SQLite file now wait for each other's commit without holding up the program: promoting a graph vector corpus from both at once commits on the first and replays its receipt on the second, where the second froze the program for five seconds and was refused with `JD2005`. A live query can see another process's commits, which a host turns on (`store.refreshLive()`, or `live: { pollMs }`); Tangle does not. On PostgreSQL an index name past 63 bytes is shortened instead of refused. Every store test answers as on 0.274.0 apart from the one that held the five-second refusal.
+Build on Jaren 0.275.2. Two stores sharing one SQLite file in a process can wait for each other's commit without blocking the event loop. When both promote the same graph vector corpus, the first commits and the second replays the receipt. Previously the second could block for five seconds and fail with `JD2005`. Migrations keep separate reference schemas for each namespace in the file. A host can opt into cross-process live queries with `store.refreshLive()` or `live: { pollMs }`. Tangle leaves polling off. Jaren shortens PostgreSQL index names that exceed 63 bytes.
 
 **Store:** nothing on disk changes shape.
 

@@ -12,15 +12,21 @@ import { localizedKeywords, localizedText, pagesLanguage, sentinelMessages, setP
 
 const dir = new URL('../../apps/pages/src/os/', import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, dir), 'utf8');
+// These sections render the same Pages catalogue through their host translator.
+const sections = [
+  readFileSync(new URL('../../components/os/src/appearance.ts', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../components/os/src/calendar.ts', import.meta.url), 'utf8'),
+  readFileSync(new URL('../../components/os/src/calendar-app.ts', import.meta.url), 'utf8'),
+].join('\n');
 // every key the desktop's files render, wherever it is rendered
 // the authoring surfaces' own controls (Studio's saved-project bar, Move data) draw from the same catalogue
 const demos = ['../demos/host.ts', '../demos/transfer-controls.ts', '../demos/storage-transfer.ts', '../demos/game/views.ts', '../demos/game/runtime.ts'];
-const everything = [...readdirSync(dir).filter(file => file.endsWith('.ts') && file !== 'messages.ts' && file !== 'i18n.ts'), ...demos].map(read).join('\n');
+const everything = [...readdirSync(dir).filter(file => file.endsWith('.ts') && file !== 'messages.ts' && file !== 'i18n.ts'), ...demos].map(read).concat(sections).join('\n');
 // the applications whose sentences live in the catalogue (the classic page, an English test target, keeps its own headings and assistant in host.ts)
 const source = ['settings-app.ts', 'welcome-app.ts', 'calendar-app.ts', 'calendar-model.ts', 'loop-app.ts', 'assistant-app.ts', 'surfaces.ts', 'modules.ts', 'reader-app.ts',
   '../demos/transfer-controls.ts', '../demos/storage-transfer.ts',
   // the Adventure game's controls and messages; its script (`gameContent.ts`) is the story, and stays English
-  '../demos/game/views.ts', '../demos/game/runtime.ts'].map(read).join('\n');
+  '../demos/game/views.ts', '../demos/game/runtime.ts'].map(read).concat(sections).join('\n');
 
 /** What a literal says once its `${…}` expressions are gone; a JSLT path (`$.draft`) says nothing. */
 const words = (text: string) => text.startsWith('$') ? '' : text.replace(/\$\{[^}]*\}/g, '');

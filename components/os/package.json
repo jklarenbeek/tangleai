@@ -12,6 +12,10 @@
     "./shell": "./src/shell.ts",
     "./module": "./src/module.ts",
     "./module-host": "./src/module-host.ts",
+    "./appearance": "./src/appearance.ts",
+    "./calendar": "./src/calendar.ts",
+    "./calendar-app": "./src/calendar-app.ts",
+    "./calculator": "./src/calculator.ts",
     "./settings": "./src/settings.ts",
     "./files": "./src/files-app.ts",
     "./web": "./src/web-app.ts",
@@ -52,12 +56,15 @@
     "./src/module-host.ts"
   ],
   "dependencies": {
-    "@jarenjs/core": "0.275.0",
-    "@jarenjs/json": "0.275.0",
-    "@jarenjs/validate": "0.275.0",
-    "@jarenjs/contract": "0.275.0",
-    "@jarenjs/app": "0.275.0",
-    "@jarenjs/forms": "0.275.0"
+    "@jarenjs/core": "0.275.2",
+    "@jarenjs/json": "0.275.2",
+    "@jarenjs/validate": "0.275.2",
+    "@jarenjs/contract": "0.275.2",
+    "@jarenjs/app": "0.275.2",
+    "@jarenjs/forms": "0.275.2",
+    "@jarenjs/calc": "0.275.2",
+    "@jarenjs/josl": "0.275.2",
+    "@jarenjs/locales": "0.275.2"
   },
   "private": false,
   "files": [

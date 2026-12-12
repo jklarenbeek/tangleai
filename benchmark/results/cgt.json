@@ -2,7 +2,7 @@
   "benchmark": "cgt",
   "schemaVersion": 1,
   "source": {
-    "head": "5af795211dd3690c32b65ef93b74e3a60ce56bf2",
+    "head": "bdeeddba3c329ab5b6ff323fc94a3b9cea6990a6",
     "clean": false,
     "files": [
       {
@@ -111,15 +111,15 @@
       },
       {
         "path": "package-lock.json",
-        "sha256": "724b69140607ff241a35855f0202698a3685e2cd6ceb053bf6486db7ac296ea1"
+        "sha256": "1604b22b5eb1ebb2d2884f4a603ef253cd57fa889cfc3d45a3bcd6d2a2fa8c92"
       },
       {
         "path": "package.json",
-        "sha256": "3d5ff30624756bd11dd0de50b5a5c5405b7b5f1ba19ad5cb0b3b324e16694b82"
+        "sha256": "84ad68760ba5c918853f821ba0510b68eb9f5c32ffca033fab349fd1c7885389"
       },
       {
         "path": "packages/config/package.json",
-        "sha256": "fee66653541b900038e96907ab4b15c49ca6d4f182aa562650c1da85a9b40e1b"
+        "sha256": "3a22dd23d53fdcc983af0bfa55e2dc3365ecc0bfbacb542ee035aee9b45ede38"
       },
       {
         "path": "packages/config/schemas/profile-registry.schema.json",
@@ -155,7 +155,7 @@
       },
       {
         "path": "packages/context/package.json",
-        "sha256": "70282150a773717b0d674ac455e2716a702693ec5241205239552ac1a659b2a5"
+        "sha256": "9d6798cbd28aa1a4754bb93f5f4b7c09ae5234343abdf6c0a8a80cbeb860a821"
       },
       {
         "path": "packages/context/src/archive.ts",
@@ -211,7 +211,7 @@
       },
       {
         "path": "packages/core/package.json",
-        "sha256": "693d9c0a565a54d75c1dd24dd7558ee711a7e107ab52cd4a8fd83bced059550a"
+        "sha256": "ee478b2d8c13511ae5ad146f3acc70b9534812828e813c2413aad7e626fe1982"
       },
       {
         "path": "packages/core/schemas/consolidation.schema.json",
@@ -287,7 +287,7 @@
       },
       {
         "path": "packages/experiential/package.json",
-        "sha256": "93c65f8fbcf96c1e4b5187ebbe8bdd91d04f26c7f40832d97eca193e1c6c4b25"
+        "sha256": "fc1e511ff6eadf17d638986e141cfcbd85b988cf1cd31e3392f88c68ce00205c"
       },
       {
         "path": "packages/experiential/schemas/experiential.contract.json",
@@ -431,7 +431,7 @@
       },
       {
         "path": "packages/memory/package.json",
-        "sha256": "408e363985eec7b9bd0ea50a6caa72bbfa474282af2f78c88c036aefb4ab2600"
+        "sha256": "ad00e2141b4fc0f097049ace25a583cc23ff251711e4c1d18117d2204b5406dc"
       },
       {
         "path": "packages/memory/schemas/policy.contract.json",
@@ -651,7 +651,7 @@
       },
       {
         "path": "packages/models/package.json",
-        "sha256": "fd09be457d7d5ff16f2ca878ae7770b8fda683b4a9ae803d2a9d2a9f56dcfc2e"
+        "sha256": "c0f0dc87f1c448338cc28fa5b4f7e6cb8feb00e6b945f8d958ffeeba8bc19615"
       },
       {
         "path": "packages/models/src/bundle.ts",
@@ -719,7 +719,7 @@
       },
       {
         "path": "packages/outcomes/package.json",
-        "sha256": "d2e52deff9a0aae40282377e9b0095403e9ae841e931d6c44ca74b253bce582c"
+        "sha256": "fd89473522e80514d920e37a141e88145575c1b1cfa044cbe2e9d0d41f20c16e"
       },
       {
         "path": "packages/outcomes/schemas/direction-delta.schema.json",
@@ -851,7 +851,7 @@
       },
       {
         "path": "packages/store/package.json",
-        "sha256": "dd216db89f531d65b2eefa8fc86a34d35e546409b36962558bb8064be9aae6e1"
+        "sha256": "692864a1e20c8cf22cedde7d9a8908a199325cc94df9200f15be7997d0ec1da7"
       },
       {
         "path": "packages/store/src/consolidation-model.ts",
@@ -991,7 +991,7 @@
       },
       {
         "path": "packages/store/src/mas-store.ts",
-        "sha256": "25a381b6bac61e0b1dc5aaeff5369c70a8312c48b1efe94636635b6500dac6b1"
+        "sha256": "4e7fcf1fccf2b13eac53d2939c39ac5817fe902bcab9b297d3d2a00b227dde83"
       },
       {
         "path": "packages/store/src/memory-store.ts",
@@ -1074,7 +1074,7 @@
         "sha256": "30bbda9de7067320328bc07d30936df63fbf419f3e4642d8bc9867c3a8c5af75"
       }
     ],
-    "sha256": "24d597a6e572ec9e75fec5a83e6c0c8979afdb669c73b984468f7be92eb268c7"
+    "sha256": "1c6a598e8a472898c3f967ecc21574a34906a6bd1c8b6d0f85ad5b3e0fba05e3"
   },
   "evaluations": [
     {
@@ -1089,13 +1089,13 @@
           "artifactId": "a39515d06a2c466d804b47eb6d922766fc4dce1ddafe5b31b315e6e1280d5646",
           "baselineArtifactId": "4e977c011a28ca4199a628c58f908a11ab1bbbcc50b85e979ae15b3796224ae8",
           "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
-          "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+          "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
           "expectedHead": {
             "revision": 0,
             "versionId": null
           },
           "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-          "id": "bf980814746de105a95ac1b4a5428cf701d708c5d295a502140c8db9864de43b",
+          "id": "e8285a2bf1e388d8290e271ca825192cf602e603d5c96e6c081bddf0e5967875",
           "migrationExperiment": false,
           "profile": "cgt-scripted-evaluation",
           "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
@@ -1125,7 +1125,7 @@
         "cost": null,
         "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
         "document": "experiential-evaluation",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "expectedHead": {
           "revision": 0,
           "versionId": null
@@ -1163,7 +1163,7 @@
           }
         ],
         "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-        "id": "4d44eefd80d66942520a2424a84216227bffb7629ca39063bdaa7a86773f9769",
+        "id": "4aecef6ce55dc6bd3453561854c50b06b5e945850ff166196ea339c95451582f",
         "interval": [
           {
             "control": "frozen-retrieval",
@@ -1197,8 +1197,8 @@
         "passed": false,
         "profile": "cgt-scripted-evaluation",
         "recordedAt": "2026-09-13T00:00:00.000Z",
-        "registrationId": "bf980814746de105a95ac1b4a5428cf701d708c5d295a502140c8db9864de43b",
-        "reportId": "f4cc9cca0d8a8c61b855820381791f9f9bbb690ab58099eee59bc91975c2c6bf",
+        "registrationId": "e8285a2bf1e388d8290e271ca825192cf602e603d5c96e6c081bddf0e5967875",
+        "reportId": "b42625007ff1456afdde05cc725974fbe5559e9f41953efb33676716b1a3ac56",
         "retention": [
           {
             "drop": 0.9609375,
@@ -1300,7 +1300,7 @@
       },
       "evidence": {
         "candidateId": "candidate-memorizer",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
         "settings": {
           "seed": 17753,
@@ -40263,7 +40263,7 @@
           },
           "cost": null
         },
-        "reportId": "f4cc9cca0d8a8c61b855820381791f9f9bbb690ab58099eee59bc91975c2c6bf"
+        "reportId": "b42625007ff1456afdde05cc725974fbe5559e9f41953efb33676716b1a3ac56"
       },
       "plannedState": "rejected"
     },
@@ -40279,13 +40279,13 @@
           "artifactId": "ced706a3dedcbcec1983328fba18b4b3c2b81b7d527d4048853129f1c35ae87b",
           "baselineArtifactId": "4e977c011a28ca4199a628c58f908a11ab1bbbcc50b85e979ae15b3796224ae8",
           "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
-          "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+          "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
           "expectedHead": {
             "revision": 0,
             "versionId": null
           },
           "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-          "id": "7e18d246cf2bb3846c49e1741118e0d743a80de0549c3e6ed1d1fb5d2ee4028b",
+          "id": "c218d2ff79023a0857ccb52f3300b9236d47405a7ed7e8692fff0e156c1ac9da",
           "migrationExperiment": false,
           "profile": "cgt-scripted-evaluation",
           "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
@@ -40315,7 +40315,7 @@
         "cost": null,
         "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
         "document": "experiential-evaluation",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "expectedHead": {
           "revision": 0,
           "versionId": null
@@ -40341,7 +40341,7 @@
           }
         ],
         "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-        "id": "7122ba955f0a1473edc941c2bb9575d1d6c5ece290cb6855e2e9963c979fb4e8",
+        "id": "131cfdfad43eacd9e09972ee319da0d11d9bdd57447577c127b81a520ebaf8fb",
         "interval": [
           {
             "control": "frozen-retrieval",
@@ -40375,8 +40375,8 @@
         "passed": false,
         "profile": "cgt-scripted-evaluation",
         "recordedAt": "2026-09-13T00:00:00.000Z",
-        "registrationId": "7e18d246cf2bb3846c49e1741118e0d743a80de0549c3e6ed1d1fb5d2ee4028b",
-        "reportId": "02a6f74d1395e428fb06aa5528d5c1284a010a29a94df6d3d8439fa47f21de52",
+        "registrationId": "c218d2ff79023a0857ccb52f3300b9236d47405a7ed7e8692fff0e156c1ac9da",
+        "reportId": "4b16b9aa455fcd71c7466538cb8ae98b7903021815f73ec888d0aceaeb6856db",
         "retention": [
           {
             "drop": 0,
@@ -40478,7 +40478,7 @@
       },
       "evidence": {
         "candidateId": "candidate-rule-follower",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
         "settings": {
           "seed": 17753,
@@ -79441,7 +79441,7 @@
           },
           "cost": null
         },
-        "reportId": "02a6f74d1395e428fb06aa5528d5c1284a010a29a94df6d3d8439fa47f21de52"
+        "reportId": "4b16b9aa455fcd71c7466538cb8ae98b7903021815f73ec888d0aceaeb6856db"
       },
       "plannedState": "rejected"
     },
@@ -79457,13 +79457,13 @@
           "artifactId": "72824a9c955a37b6ab07aa754ff5e17547215c262cba5912f7dee0d9e19a1237",
           "baselineArtifactId": "4e977c011a28ca4199a628c58f908a11ab1bbbcc50b85e979ae15b3796224ae8",
           "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
-          "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+          "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
           "expectedHead": {
             "revision": 0,
             "versionId": null
           },
           "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-          "id": "0c6ad82218ca15948aa422de4c7999dea1577493c9c83bb25218eec654e07de1",
+          "id": "129e2d23f37463443a4e8074b417ee9561dafa526edcd062081c002939d1fd1a",
           "migrationExperiment": false,
           "profile": "cgt-scripted-evaluation",
           "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
@@ -79493,7 +79493,7 @@
         "cost": null,
         "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
         "document": "experiential-evaluation",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "expectedHead": {
           "revision": 0,
           "versionId": null
@@ -79531,7 +79531,7 @@
           }
         ],
         "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-        "id": "0ebce5b45d78fe76c9812563a833f6ba550a9e89854499da1ec6d7a3328b8b7a",
+        "id": "3185444759d288a19e4b93f49447dccd6518d8bcfe2617ef7d10608a6e7ce223",
         "interval": [
           {
             "control": "frozen-retrieval",
@@ -79565,8 +79565,8 @@
         "passed": false,
         "profile": "cgt-scripted-evaluation",
         "recordedAt": "2026-09-13T00:00:00.000Z",
-        "registrationId": "0c6ad82218ca15948aa422de4c7999dea1577493c9c83bb25218eec654e07de1",
-        "reportId": "69966358c94e9bd557d9b38dab9045ccd0fc4cb49a0d50beb7f1260b9cdf144f",
+        "registrationId": "129e2d23f37463443a4e8074b417ee9561dafa526edcd062081c002939d1fd1a",
+        "reportId": "431df6575942c4a52525bebdd5ba5c51b9ee036a3f5c383938b5fdf1c6e0d606",
         "retention": [
           {
             "drop": 0.9609375,
@@ -79668,7 +79668,7 @@
       },
       "evidence": {
         "candidateId": "candidate-forgetting",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
         "settings": {
           "seed": 17753,
@@ -118631,7 +118631,7 @@
           },
           "cost": null
         },
-        "reportId": "69966358c94e9bd557d9b38dab9045ccd0fc4cb49a0d50beb7f1260b9cdf144f"
+        "reportId": "431df6575942c4a52525bebdd5ba5c51b9ee036a3f5c383938b5fdf1c6e0d606"
       },
       "plannedState": "rejected"
     },
@@ -118647,13 +118647,13 @@
           "artifactId": "2f25be04e9ce8102cc9bce91a41bd44a0bae23102ecbcabd98695ddce7f71350",
           "baselineArtifactId": "4e977c011a28ca4199a628c58f908a11ab1bbbcc50b85e979ae15b3796224ae8",
           "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
-          "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+          "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
           "expectedHead": {
             "revision": 0,
             "versionId": null
           },
           "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-          "id": "10f18a167a242df6aea94039edd44a08d4c9b24ea3b0c5bf5d1023f14e3e5db9",
+          "id": "0085fb9a1bdb3c9fd3927dfaf8435b5555ddd510629d884ce478665c7cbecd91",
           "migrationExperiment": false,
           "profile": "cgt-scripted-evaluation",
           "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
@@ -118683,7 +118683,7 @@
         "cost": null,
         "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
         "document": "experiential-evaluation",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "expectedHead": {
           "revision": 0,
           "versionId": null
@@ -118739,7 +118739,7 @@
           }
         ],
         "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-        "id": "cd6a8975225ceccf029b374a9649aa35dddbd56252017287b586e7fe2eab8509",
+        "id": "bf4db5ffc42a7c04c5de8a38f50e50a447333634685095e902d266876a6c05cd",
         "interval": [
           {
             "control": "frozen-retrieval",
@@ -118773,8 +118773,8 @@
         "passed": false,
         "profile": "cgt-scripted-evaluation",
         "recordedAt": "2026-09-13T00:00:00.000Z",
-        "registrationId": "10f18a167a242df6aea94039edd44a08d4c9b24ea3b0c5bf5d1023f14e3e5db9",
-        "reportId": "77675c53bc0589e1c511d7c4d22f3e52ac76e059a36e1ea18f2e4afb794ff8f0",
+        "registrationId": "0085fb9a1bdb3c9fd3927dfaf8435b5555ddd510629d884ce478665c7cbecd91",
+        "reportId": "3a49fee95e69af0eb9ba7bd379a0a4d5527ffaaeb32d57f08b7ba663b844e94b",
         "retention": [
           {
             "drop": 0,
@@ -118876,7 +118876,7 @@
       },
       "evidence": {
         "candidateId": "candidate-tainted",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
         "settings": {
           "seed": 17753,
@@ -157839,7 +157839,7 @@
           },
           "cost": null
         },
-        "reportId": "77675c53bc0589e1c511d7c4d22f3e52ac76e059a36e1ea18f2e4afb794ff8f0"
+        "reportId": "3a49fee95e69af0eb9ba7bd379a0a4d5527ffaaeb32d57f08b7ba663b844e94b"
       },
       "plannedState": "rejected"
     },
@@ -157855,13 +157855,13 @@
           "artifactId": "c73209476232920ad3141a0f7d2ef953c773511393d9f486e5c5fd84ff015c81",
           "baselineArtifactId": "4e977c011a28ca4199a628c58f908a11ab1bbbcc50b85e979ae15b3796224ae8",
           "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
-          "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+          "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
           "expectedHead": {
             "revision": 0,
             "versionId": null
           },
           "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-          "id": "e527fb508754aef677f75563c0b4bb12ee2011dc77750a165b981eff9883fb37",
+          "id": "3cf2761e153f52a968be933b4d59ef2bb4074c1c308b563e05f03c8dfde67717",
           "migrationExperiment": false,
           "profile": "cgt-scripted-evaluation",
           "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
@@ -157891,7 +157891,7 @@
         "cost": null,
         "datasetId": "35f3547b0b70fc9c9de33f7d1a4ba4498a810a7911064342db3f68752a96765a",
         "document": "experiential-evaluation",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "expectedHead": {
           "revision": 0,
           "versionId": null
@@ -157923,7 +157923,7 @@
           }
         ],
         "gatePolicyId": "af0f60ba27ed33199e5d9c7e367168ef7a97332fbe14470e6f3bca7c3418ffb7",
-        "id": "4a4e8bd27c4a5edda78edad37fa61fbd67ba2c6a7c8370f6181ca63f892e82c0",
+        "id": "d126567b52062380b5130351e56f6328cde412c5e7551e6d012a8cce3fcbe368",
         "interval": [
           {
             "control": "frozen-retrieval",
@@ -157957,8 +157957,8 @@
         "passed": false,
         "profile": "cgt-scripted-evaluation",
         "recordedAt": "2026-09-13T00:00:00.000Z",
-        "registrationId": "e527fb508754aef677f75563c0b4bb12ee2011dc77750a165b981eff9883fb37",
-        "reportId": "5c1de5a026c9b3699df2da4dcb74d91cab407ae5524c05518f5d3ed5660cdd71",
+        "registrationId": "3cf2761e153f52a968be933b4d59ef2bb4074c1c308b563e05f03c8dfde67717",
+        "reportId": "20870577e237f45c531779e3d2d39b49560b33a272890b8a11b253b3e41a8e32",
         "retention": [
           {
             "drop": 0,
@@ -158060,7 +158060,7 @@
       },
       "evidence": {
         "candidateId": "candidate-oversized",
-        "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+        "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
         "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
         "settings": {
           "seed": 17753,
@@ -197023,7 +197023,7 @@
           },
           "cost": null
         },
-        "reportId": "5c1de5a026c9b3699df2da4dcb74d91cab407ae5524c05518f5d3ed5660cdd71"
+        "reportId": "20870577e237f45c531779e3d2d39b49560b33a272890b8a11b253b3e41a8e32"
       },
       "plannedState": "rejected"
     }
@@ -213016,7 +213016,7 @@
       "storageUri": "memory:cgt/scripted-base",
       "trainingRunId": null
     },
-    "evaluatorRevision": "390227e2a5b8d0307949dd4adc19cbaa0f15c93d133bd78e7cf26b3fa7748d62",
+    "evaluatorRevision": "c2f1fb914fae29d1db3ffea5dc54493eb02e96928c63666cebadf6cd5456dc92",
     "questionSetId": "59c822fa6b90fd7cbb94cc227bb47606c2aadd88b9017261bff1a02d22db2163",
     "live": {
       "status": "not-run",
@@ -213140,8 +213140,8 @@
   "runtime": {
     "node": "24.20.0",
     "bun": null,
-    "tangle": "0.97.1",
-    "jaren": "0.274.0"
+    "tangle": "0.98.1",
+    "jaren": "0.275.0"
   },
   "rows": [
     {
@@ -323578,5 +323578,5 @@
     "Scripted operations use an injected fixed clock and zero training submissions: their zero milliseconds and zero external spend are fixture accounting, not measured trainer or model performance.",
     "Each evaluation reportId addresses its retained candidate evidence block, avoiding a circular identity with this enclosing report. All paired bootstrap intervals use the shared instrument implementation."
   ],
-  "reportId": "68686455740dc4be2a71b60e554935864adde7b0fc5c52569a3e0d45ff9df2aa"
+  "reportId": "d26cb142d4aeb0811ba902ee5269161be8a7b4c1050309c360300dd2209cf829"
 }

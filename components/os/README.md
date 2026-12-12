@@ -409,6 +409,66 @@ added, each scope it asked for and the assistant's access are switches they
 change at any time, and they can remove it; what the host installed is shown
 as the host granted it.
 
+### Appearance
+
+Pass this section to `settingsModule` alongside the host's other sections.
+Its controls use `@tangleai/os/styles/os.css`. The host reads and saves the
+person's preferences, applies the theme, and reports changes from the dock.
+
+```ts
+import { composeTheme } from '@tangleai/os';
+import { appearanceMount, cleanAppearance } from '@tangleai/os/appearance';
+
+let choice = cleanAppearance(savedAppearance);
+const appearance = {
+  id: 'appearance', title: { en: 'Appearance', nl: 'Weergave' },
+  mount: appearanceMount({
+    locale, read: () => choice, subscribe: watchAppearance,
+    write(patch) {
+      choice = cleanAppearance({ ...choice, ...patch });
+      const scheme = choice.scheme === 'system' ? systemScheme() : choice.scheme;
+      desktop.setTheme(composeTheme(choice.kit, scheme, choice.custom));
+      saveAppearance(choice);
+    },
+  }),
+};
+```
+
+Update the in-memory choice synchronously. A `custom` patch replaces the
+whole set of customisations so reset can clear them. For the dock switch,
+use the same kit and customisations in `themeFor`, save the scheme in
+`onSchemeSwitch`, then notify the listener registered with `subscribe`.
+That callback returns a function to unsubscribe. English and Dutch are
+included. Hosts can supply `translate`, a `languagePicker` or `resetDock`.
+
+### Calendar and calculator
+
+The calendar can be a desktop module or a view inside another application.
+The host can mount an employee's published shifts as a read-only calendar,
+or give the person a separate, editable calendar. Supply a source per
+account and workspace. Revoke the old source and dispose the view when
+access ends. A memory source starts empty unless given a document.
+
+```ts
+import { emptyCalendar, isoDate, weekRange } from '@tangleai/os/calendar';
+import { mountCalendar, memoryCalendar } from '@tangleai/os/calendar-app';
+import { mountCalculator } from '@tangleai/os/calculator';
+import '@tangleai/os/styles/os.css';
+import '@jarenjs/calc/styles/calc.css';
+
+const source = memoryCalendar(emptyCalendar());
+const week = weekRange(isoDate(new Date()));
+const closeAgenda = mountCalendar(agenda, { source, readOnly: true, locale: 'nl' });
+const closeUnits = mountCalculator(units, 'converter', { offline: true, locale: 'nl' });
+```
+
+Use the week bounds to load authorised events and replace the document
+with `source.write?.(next)`. The read-only view omits editing, import, export,
+free-time search and contract operations. Call both close functions when
+the host closes. Use `'calculator'` for the standard calculator with its
+mode selector. Offline mode uses bundled conversion rates. A desktop that
+owns the windows can use `calendarModule` and `calcMount` instead.
+
 ## Adding applications: the install sheet
 
 A link to a suite document installs nothing by itself. The host hands the

@@ -1,6 +1,6 @@
 # Graph vector scale
 
-Report `4bfe28b5eed6a3a69371fcf7f7ae291997956f1aa6362fdbdfa669a7f1f0a13a`; dated receipt `2281a2db6125027a38ecbc345b542f76441b32a56e7314cabf291b984c2d0eb2` (2026-12-10T07:14:11.146Z).
+Report `692fecbcbfe27a29a89c3592e66f21b35147cfb459857c491887e55440a7a04c`; dated receipt `98ab56828826adb736822f91a62085be51df86ff760432f59cfbef469a55dab2` (2026-12-11T19:54:33.569Z).
 
 Released trigger: 0.40.0 at `2be71c633567e6f1e0598fdc6543259862318013`. The registered target remains complete hybrid p95 ≤ 250 ms at 10,000 source chunks, with 64-dimensional embeddings.
 
@@ -10,15 +10,15 @@ Status: **measured**. Native qualification: **parity-passed**. Decision: **resto
 
 | Source chunks | Entities | Relations | Backend | Complete p50 ms | Complete p95 ms | Peak process RSS bytes |
 | ---: | ---: | ---: | --- | ---: | ---: | ---: |
-| 100 | 200 | 100 | resident | 9.35 | 13.59 | 602894336 |
-| 100 | 200 | 100 | sqlite-sweep | 23.51 | 28.10 | 602894336 |
-| 100 | 200 | 100 | sqlite-native | 27.18 | 31.09 | 602894336 |
-| 1000 | 2000 | 1000 | resident | 73.78 | 78.35 | 1972686848 |
-| 1000 | 2000 | 1000 | sqlite-sweep | 159.04 | 170.51 | 1985232896 |
-| 1000 | 2000 | 1000 | sqlite-native | 184.93 | 188.96 | 1985232896 |
-| 10000 | 20000 | 10000 | resident | 963.12 | 1180.33 | 8247377920 |
-| 10000 | 20000 | 10000 | sqlite-sweep | 2695.16 | 3058.63 | 8482770944 |
-| 10000 | 20000 | 10000 | sqlite-native | 2842.93 | 3726.37 | 8482770944 |
+| 100 | 200 | 100 | resident | 11.47 | 15.05 | 558919680 |
+| 100 | 200 | 100 | sqlite-sweep | 22.62 | 26.60 | 558919680 |
+| 100 | 200 | 100 | sqlite-native | 26.73 | 41.51 | 558919680 |
+| 1000 | 2000 | 1000 | resident | 72.37 | 77.83 | 1979727872 |
+| 1000 | 2000 | 1000 | sqlite-sweep | 158.93 | 172.01 | 1986199552 |
+| 1000 | 2000 | 1000 | sqlite-native | 186.88 | 197.88 | 1986199552 |
+| 10000 | 20000 | 10000 | resident | 876.78 | 1047.89 | 8312291328 |
+| 10000 | 20000 | 10000 | sqlite-sweep | 2130.49 | 2388.11 | 8606715904 |
+| 10000 | 20000 | 10000 | sqlite-native | 2509.23 | 2985.60 | 8606715904 |
 
 The resident oracle reads a detached snapshot of the exact same prepared corpus. Every result is compared, including ordered scores, all rejected candidates, context, citations and graph revision; only timing fields are excluded.
 
@@ -30,17 +30,17 @@ Every raw sample is retained in the dated receipt. Fetch time measures awaited s
 
 | Source chunks | Prepare ms | Promote ms | Resident snapshot ms | Sweep files bytes | Native files bytes | 64-D migration ms | Embedding calls | Embedded texts |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 628.15 | 4920.32 | 41.63 | 5844992 | 5844992 | 285.49 | 15 | 400 |
-| 1000 | 11413.92 | 62347.97 | 473.84 | 42647552 | 42647552 | 399.54 | 127 | 4000 |
-| 10000 | 325753.38 | 712400.86 | 6659.19 | 411869184 | 411869184 | 2427.45 | 1251 | 40000 |
+| 100 | 619.23 | 4496.11 | 51.92 | 5844992 | 5844992 | 300.45 | 15 | 400 |
+| 1000 | 8732.78 | 55996.48 | 500.92 | 42647552 | 42647552 | 410.05 | 127 | 4000 |
+| 10000 | 289943.39 | 663498.37 | 5688.86 | 411869184 | 411869184 | 2479.93 | 1251 | 40000 |
 
 Sweep and native storage are sampled with all database handles closed, before and after the 64-dimensional backfill. Sizes include any retained database, write-ahead log and shared-memory files. Native migrations include their real shadow validation, DDL and backfill; write counters and all physical samples remain in the receipt.
 
 | Source chunks | Add 128-D column ms | Initialize stage ms | Prepare full stage ms | Total stage ms | Copied rows | Stage writes | Stage embedding calls | Stage file bytes |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 100 | 294.90 | 6308.64 | 12212.25 | 18876.77 | 1003 | 2317 | 15 | 17680528 |
-| 1000 | 397.36 | 71144.83 | 148985.68 | 220614.10 | 10003 | 23017 | 127 | 158630536 |
-| 10000 | 2505.02 | 979390.36 | 2032941.80 | 3015002.65 | 100003 | 230017 | 1251 | 1568594704 |
+| 100 | 276.22 | 5671.98 | 10415.93 | 16422.37 | 1003 | 2317 | 15 | 17680528 |
+| 1000 | 543.66 | 71447.46 | 140712.27 | 212801.78 | 10003 | 23017 | 127 | 158630536 |
+| 10000 | 2191.88 | 883423.69 | 1892343.32 | 2778110.83 | 100003 | 230017 | 1251 | 1568594704 |
 
 The isolated 128-dimensional stage prepares every source through the existing document and graph owners, then explicitly abandons its primary reservation. It does not swap the live benchmark corpus. Staging file sizes are sampled before the staging handle closes and include its journal files; the receipt retains the full operation counters and journal digest. Atomic swap, exact zero-embedding rollback and disposal are separately qualified by the migration tests and disposable example.
 

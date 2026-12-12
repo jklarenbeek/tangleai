@@ -7,11 +7,12 @@
  */
 import { PROVIDERS, probeProvider } from '@tangleai/models/providers';
 import type { SettingsSection } from '@tangleai/os/settings';
-import { THEME_KITS, composeTheme, emptyDock, patternBackground, type Kernel } from '@tangleai/os';
+import { emptyDock, type Kernel } from '@tangleai/os';
+import { appearanceMount } from '@tangleai/os/appearance';
 
 import {
-  ACCENT_SWATCHES, PROVIDER_KINDS, RECOMMENDED_MODELS, VENICE_BASE, cleanCustom, toAiSettings,
-  type Preferences, type ProviderKind, type Scheme,
+  PROVIDER_KINDS, RECOMMENDED_MODELS, VENICE_BASE, toAiSettings,
+  type Preferences, type ProviderKind,
 } from './preferences.ts';
 import { englishOf, localizedKeywords, localizedText, t } from './i18n.ts';
 import { LANGUAGES, resolveLanguage } from './language.ts';
@@ -19,16 +20,6 @@ import { WEB_READER_EXAMPLE, localNetworkAccess, testWebReader, webReaderAddress
 import { background as backgroundWork } from './background.ts';
 import { JOB_QUEUE_EXAMPLE, jobQueueAddress, testJobQueue } from './job-access.ts';
 
-/** The wallpaper patterns, by what they look like. */
-/** A theme kit's name and line in the desktop's language (a kit a host adds keeps its own). */
-const kitText = (id: string): [string, string] | undefined => ({
-  loom: [t('appearance/kit-loom'), t('appearance/kit-loom-about')],
-  topograph: [t('appearance/kit-topograph'), t('appearance/kit-topograph-about')],
-  risograph: [t('appearance/kit-risograph'), t('appearance/kit-risograph-about')],
-  cyanotype: [t('appearance/kit-cyanotype'), t('appearance/kit-cyanotype-about')],
-  tide: [t('appearance/kit-tide'), t('appearance/kit-tide-about')],
-} as Record<string, [string, string]>)[id];
-const patternNames = (): Record<string, string> => ({ weave: t('appearance/pattern-weave'), contours: t('appearance/pattern-contours'), halftone: t('appearance/pattern-halftone'), sunprint: t('appearance/pattern-sunprint'), moire: t('appearance/pattern-moire') });
 /** A provider's name as the person reads it: product names as written, the generic endpoint in their language. */
 export const providerLabel = (kind: ProviderKind) => kind === 'custom' ? t('providers/custom') : PROVIDER_KINDS[kind].label;
 
@@ -107,7 +98,7 @@ export function settingsSections(prefs: Preferences, kernel?: Kernel): SettingsS
   return [
     { id: 'providers', title: localizedText(englishOf('providers/title'), t('providers/title')), keywords: localizedKeywords(englishOf('providers/keywords'), t('providers/keywords')), mount: sectionMount(prefs, 'providers') },
     { id: 'model', title: localizedText(englishOf('models/title'), t('models/title')), keywords: localizedKeywords(englishOf('models/keywords'), t('models/keywords')), mount: sectionMount(prefs, 'model') },
-    { id: 'appearance', title: localizedText(englishOf('appearance/title'), t('appearance/title')), keywords: localizedKeywords(englishOf('appearance/keywords'), t('appearance/keywords')), mount: sectionMount(prefs, 'appearance', kernel) },
+    { id: 'appearance', title: localizedText(englishOf('appearance/title'), t('appearance/title')), keywords: localizedKeywords(englishOf('appearance/keywords'), t('appearance/keywords')), mount: appearance(prefs, kernel) },
     { id: 'web', title: localizedText(englishOf('web/title'), t('web/title')), keywords: localizedKeywords(englishOf('web/keywords'), t('web/keywords')), mount: sectionMount(prefs, 'web') },
     { id: 'jobs', title: localizedText(englishOf('jobhost/title'), t('jobhost/title')), keywords: localizedKeywords(englishOf('jobhost/keywords'), t('jobhost/keywords')), mount: sectionMount(prefs, 'jobs') },
     { id: 'privacy', title: localizedText(englishOf('privacy/title'), t('privacy/title')), keywords: localizedKeywords(englishOf('privacy/keywords'), t('privacy/keywords')), mount: sectionMount(prefs, 'privacy') },
@@ -116,7 +107,52 @@ export function settingsSections(prefs: Preferences, kernel?: Kernel): SettingsS
 /** Settings opens on the models once a provider is ready, on the providers before. */
 export const initialSection = (prefs: Preferences): SectionId => keyReady(prefs) ? 'model' : 'providers';
 
-function sectionMount(prefs: Preferences, id: SectionId, kernel?: Kernel): SettingsSection['mount'] {
+// Language controls navigation on this host alone. Choosing one removes an
+// explicit language carried by the link before restarting the desktop.
+function languagePicker(doc: Document, prefs: Preferences) {
+  const { navigator, location } = doc.defaultView!;
+  const browser = LANGUAGES.find(l => l.code === resolveLanguage('system', navigator.languages ?? [navigator.language]))!;
+  const current = prefs.desktop().language;
+  const row = doc.createElement('div');
+  row.className = 'tos-field';
+  const select = doc.createElement('select');
+  select.id = 'tos-language';
+  const label = doc.createElement('label');
+  label.htmlFor = select.id;
+  label.textContent = t('appearance/language');
+  for (const language of [{ code: 'system', name: t('appearance/language-system', { language: browser.name }) }, ...LANGUAGES]) {
+    const option = doc.createElement('option');
+    option.value = language.code;
+    option.selected = current === language.code;
+    if (language.code !== 'system') option.lang = language.code;
+    option.textContent = language.name;
+    select.append(option);
+  }
+  select.addEventListener('change', () => {
+    prefs.writeDesktop({ language: select.value });
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    location.replace(url.href);
+  });
+  const note = doc.createElement('p');
+  note.className = 'tos-muted';
+  note.textContent = t('appearance/language-note');
+  row.append(label, select, note);
+  return row;
+}
+
+function appearance(prefs: Preferences, kernel?: Kernel) {
+  return appearanceMount({
+    read: prefs.desktop, write: prefs.writeDesktop, effectiveScheme: prefs.effectiveScheme, translate: t,
+    languagePicker: doc => languagePicker(doc, prefs),
+    resetDock: kernel ? () => kernel.setDock(emptyDock()).ok : undefined,
+    subscribe: refresh => prefs.subscribe((what, source) => {
+      if (source === 'reset' || (what === 'desktop' && source !== 'settings')) refresh();
+    }),
+  });
+}
+
+function sectionMount(prefs: Preferences, id: Exclude<SectionId, 'appearance'>): SettingsSection['mount'] {
   return (node) => {
     const doc = node.ownerDocument;
     const win = doc.defaultView!;
@@ -139,8 +175,8 @@ function sectionMount(prefs: Preferences, id: SectionId, kernel?: Kernel): Setti
     const pane = node;
     /** Append to the pane, skipping the `false` a conditional row leaves. */
     const put = (...items: Child[]) => { for (const item of items) if (item !== null && item !== undefined && item !== false) pane.append(item); };
-    const current: SectionId = id;
-    const renders: Record<SectionId, () => void> = { providers: () => renderProviders(), model: () => renderModel(), appearance: () => renderAppearance(), web: () => renderWeb(), jobs: () => renderJobs(), privacy: () => renderPrivacy() };
+    const current = id;
+    const renders: Record<typeof current, () => void> = { providers: () => renderProviders(), model: () => renderModel(), web: () => renderWeb(), jobs: () => renderJobs(), privacy: () => renderPrivacy() };
     /** Every change this section makes redraws this section. */
     function show(_section: SectionId) {
       pane.replaceChildren();
@@ -358,118 +394,6 @@ function sectionMount(prefs: Preferences, id: SectionId, kernel?: Kernel): Setti
       if (!listed && !entry.rows && !entry.error) void load(); else renderList();
     }
 
-    // ── appearance ─────────────────────────────────────────────────────────
-    function renderAppearance() {
-      const desk = prefs.desktop();
-      const scheme = prefs.effectiveScheme();
-      const custom = desk.custom;
-      // a click redraws this section (its marks move); a drag does not, so a slider keeps the pointer
-      const redraw = () => show('appearance');
-      const setCustom = (patch: Record<string, unknown>, again = true) => { prefs.writeDesktop({ custom: cleanCustom({ ...prefs.desktop().custom, ...patch }) }); if (again) redraw(); };
-      const composed = composeTheme(desk.kit, scheme, custom);
-      const preview = (kitId: string, extra: Record<string, unknown> = {}) => {
-        const background = patternBackground(composeTheme(kitId, scheme, { ...extra, density: 0.8 }).tokens) ?? 'none';
-        return h('span', { class: 'tos-preview', style: `background:${background}`, 'aria-hidden': 'true' });
-      };
-      const choices = <T extends string>(name: string, legend: string, options: [T, string][], value: T, onPick: (v: T) => void) =>
-        h('fieldset', { class: 'tos-choices' }, h('legend', {}, legend),
-          ...options.map(([v, label]) => h('label', { class: 'tos-choice' },
-            h('input', { type: 'radio', name, value: v, checked: v === value, onchange: () => onPick(v) }), h('span', {}, label))));
-      const slider = (label: string, min: number, max: number, step: number, value: number, onInput: (v: number) => void) => {
-        const input = h('input', { type: 'range', min: String(min), max: String(max), step: String(step), value: String(value) }) as HTMLInputElement;
-        input.addEventListener('input', () => onInput(Number(input.value)));
-        return h('label', { class: 'tos-field tos-slider' }, h('span', {}, label), input);
-      };
-
-      // one language for the whole desktop: the browser's, or the person's; it starts again in it
-      const languagePicker = () => {
-        const browser = LANGUAGES.find(l => l.code === resolveLanguage('system', navigator.languages ?? [navigator.language]))!;
-        const select = h('select', { id: 'tos-language', onchange: () => {
-          prefs.writeDesktop({ language: select.value });
-          // the person's choice outranks a language the link carried
-          const url = new URL(location.href); url.searchParams.delete('lang'); location.replace(url.href);
-        } },
-          h('option', { value: 'system', selected: desk.language === 'system' }, t('appearance/language-system', { language: browser.name })),
-          ...LANGUAGES.map(l => h('option', { value: l.code, lang: l.code, selected: desk.language === l.code }, l.name))) as HTMLSelectElement;
-        return h('div', { class: 'tos-field' }, h('label', { for: 'tos-language' }, t('appearance/language')), select, h('p', { class: 'tos-muted' }, t('appearance/language-note')));
-      };
-      // the kits, each previewed with its own wallpaper in the current scheme
-      const gallery = h('div', { class: 'tos-kits', role: 'radiogroup', 'aria-label': t('appearance/theme') },
-        ...THEME_KITS.map(kit => h('button', {
-          type: 'button', role: 'radio', class: 'tos-kit', 'aria-checked': String(kit.id === desk.kit), 'data-kit': kit.id,
-          onclick: () => { prefs.writeDesktop({ kit: kit.id, custom: {} }); redraw(); },
-        }, preview(kit.id), h('span', { class: 'tos-kit-name' }, kitText(kit.id)?.[0] ?? kit.name), h('span', { class: 'tos-kit-text' }, kitText(kit.id)?.[1] ?? kit.description))));
-
-      const accentPicker = h('input', { type: 'color', value: custom.accent ?? composed.tokens['--accent'].slice(0, 7), 'aria-label': t('appearance/accent-colour') }) as HTMLInputElement;
-      accentPicker.addEventListener('input', () => setCustom({ accent: accentPicker.value }, false));
-      const knotPicker = h('input', { type: 'color', value: custom.knot ?? composed.tokens['--os-knot'], 'aria-label': t('appearance/knot-colour') }) as HTMLInputElement;
-      knotPicker.addEventListener('input', () => setCustom({ knot: knotPicker.value }, false));
-      const accents = h('div', { class: 'tos-field' }, h('span', {}, t('appearance/accent')),
-        h('div', { class: 'tos-swatches' },
-          ...ACCENT_SWATCHES.map(colour => h('button', { type: 'button', class: 'tos-swatch-btn', style: `--swatch:${colour}`, 'aria-label': colour, 'aria-pressed': String(custom.accent === colour), onclick: () => setCustom({ accent: colour }) })),
-          accentPicker,
-          custom.accent && h('button', { type: 'button', class: 'tos-link', onclick: () => setCustom({ accent: undefined }) }, t('appearance/theme-own'))));
-      const knot = h('div', { class: 'tos-field' }, h('span', {}, t('appearance/highlights')), h('div', { class: 'tos-swatches' }, knotPicker,
-        custom.knot && h('button', { type: 'button', class: 'tos-link', onclick: () => setCustom({ knot: undefined }) }, t('appearance/theme-own'))));
-
-      const pattern = custom.pattern ?? THEME_KITS.find(k => k.id === desk.kit)!.pattern;
-      const patterns = h('div', { class: 'tos-field' }, h('span', {}, t('appearance/wallpaper')),
-        h('div', { class: 'tos-patterns', role: 'radiogroup', 'aria-label': t('appearance/wallpaper-pattern') },
-          ...Object.entries(patternNames()).map(([id, label]) => h('button', {
-            type: 'button', role: 'radio', class: 'tos-pattern', 'aria-checked': String(id === pattern),
-            onclick: () => setCustom({ pattern: id }),
-          }, preview(desk.kit, { ...custom, pattern: id }), h('span', {}, label)))),
-        h('div', { class: 'tos-row' },
-          h('button', { type: 'button', class: 'tos-btn', onclick: () => setCustom({ seed: Math.floor(Math.random() * 2 ** 31) }) }, t('appearance/shuffle')),
-          h('span', { class: 'tos-muted' }, t('appearance/pattern-number', { number: custom.seed ?? 7 }))));
-      const shape = THEME_KITS.find(k => k.id === desk.kit)!.shape;
-
-      // a theme is a document: it can leave this browser as text and come back
-      const status = h('p', { class: 'tos-muted', role: 'status' });
-      const exportTheme = () => {
-        const text = JSON.stringify({ $tangletheme: '0.1', kit: desk.kit, custom, scheme: desk.scheme }, null, 2);
-        const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-        const link = h('a', { href: url, download: `tangle-theme-${desk.kit}.json` }); doc.body.append(link); link.click(); link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 0);
-        status.textContent = t('appearance/exported');
-      };
-      const file = h('input', { type: 'file', accept: '.json,application/json', hidden: true }) as HTMLInputElement;
-      file.addEventListener('change', async () => {
-        try {
-          const value = JSON.parse(await file.files![0].text());
-          if (value?.$tangletheme !== '0.1' || !THEME_KITS.some(k => k.id === value.kit)) throw new Error(t('appearance/not-a-theme'));
-          prefs.writeDesktop({ kit: value.kit, custom: cleanCustom(value.custom), ...(['system', 'light', 'dark'].includes(value.scheme) ? { scheme: value.scheme } : {}) });
-          redraw();
-        } catch (error: any) { status.textContent = t('appearance/import-failed', { detail: String(error?.message ?? error) }); }
-      });
-
-      put(
-        h('h2', {}, t('appearance/title')),
-        choices<Scheme>('tos-scheme', t('appearance/mode'), [['system', t('appearance/mode-system')], ['light', t('appearance/mode-light')], ['dark', t('appearance/mode-dark')]], desk.scheme, (v) => { prefs.writeDesktop({ scheme: v }); redraw(); }),
-        languagePicker(),
-        h('h3', {}, t('appearance/theme')), gallery,
-        h('h3', {}, t('appearance/make-yours')),
-        accents, knot, patterns,
-        slider(t('appearance/density'), 0.3, 2, 0.1, custom.density ?? 1, (v) => setCustom({ density: v }, false)),
-        slider(t('appearance/glass'), 0, 1, 0.05, custom.glass ?? shape.glass, (v) => setCustom({ glass: v }, false)),
-        choices('tos-corners', t('appearance/corners'), [['sharp', t('appearance/corners-sharp')], ['soft', t('appearance/corners-soft')], ['round', t('appearance/corners-round')]], custom.corners ?? shape.corners, (v) => setCustom({ corners: v })),
-        choices('tos-spacing', t('appearance/spacing'), [['compact', t('appearance/spacing-compact')], ['comfortable', t('appearance/spacing-comfortable')]], custom.spacing ?? shape.spacing, (v) => setCustom({ spacing: v })),
-        h('div', { class: 'tos-row' },
-          h('button', { type: 'button', class: 'tos-btn', onclick: exportTheme }, t('appearance/export')),
-          h('button', { type: 'button', class: 'tos-btn', onclick: () => file.click() }, t('appearance/import')),
-          h('button', { type: 'button', class: 'tos-btn', onclick: () => { prefs.writeDesktop({ custom: {} }); redraw(); } }, t('appearance/reset'))),
-        file, status,
-        kernel && h('h3', {}, t('appearance/dock')),
-        kernel && h('p', { class: 'tos-muted' }, t('appearance/dock-note')),
-        // an empty layout is the default: every icon is placed again as its manifest says
-        kernel && h('div', { class: 'tos-row' }, h('button', { type: 'button', class: 'tos-btn', id: 'tos-dock-reset', onclick: () => {
-          const outcome = kernel.setDock(emptyDock());
-          status.textContent = outcome.ok ? t('appearance/dock-reset-done') : t('appearance/dock-reset-failed');
-        } }, t('appearance/dock-reset'))),
-      );
-    }
-
-    // ── privacy and data ───────────────────────────────────────────────────
     // ── web access ─────────────────────────────────────────────────────────
     function renderWeb() {
       const status = h('p', { class: 'tos-settings-status', role: 'status' });
@@ -599,7 +523,7 @@ function sectionMount(prefs: Preferences, id: SectionId, kernel?: Kernel): Setti
     const unsubscribe = prefs.subscribe((what, source) => {
       // a change made elsewhere (the dock's theme switch, the assistant window) shows here
       if (source === 'settings') return;
-      if (source === 'reset' || (what === 'desktop' ? current === 'appearance' || current === 'web' || current === 'jobs' : current === 'providers' || current === 'model')) show(current);
+      if (source === 'reset' || (what === 'desktop' ? current === 'web' || current === 'jobs' : current === 'providers' || current === 'model')) show(current);
     });
     show(current);
     return () => { unsubscribe(); lifetime.abort(); pane.replaceChildren(); };

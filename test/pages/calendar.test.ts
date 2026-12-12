@@ -27,6 +27,9 @@ describe('the calendar model', () => {
   });
   it('checks what it is given', () => {
     assert.equal(checkEvent({ title: ' ', date: '2026-11-16' }).ok, false);
+    assert.equal(checkEvent({ title: 'Impossible date', date: '2027-02-29', allDay: true }).ok, false);
+    assert.equal(checkEvent({ title: 'Leap day', date: '2028-02-29', allDay: true }).ok, true);
+    assert.equal(checkEvent({ title: 'Missing date', date: '', allDay: true }).ok, false);
     assert.match((checkEvent({ title: 'x', date: '16-11-2026', start: '09:00', end: '10:00' }) as any).error, /YYYY-MM-DD/);
     assert.match((checkEvent({ title: 'x', date: '2026-11-16', start: '10:00', end: '09:00' }) as any).error, /end after/);
     assert.match((checkEvent({ title: 'x', date: '2026-11-16', start: '9am', end: '10:00' }) as any).error, /HH:MM/);

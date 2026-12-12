@@ -19,14 +19,15 @@
  * cannot read this storage, and a key leaves the browser only in the
  * Authorization header of a request to its own provider.
  */
-import { THEME_KITS, composeTheme, type ThemeCustom, type ThemeDocument } from '@tangleai/os';
+import { composeTheme, type ThemeDocument } from '@tangleai/os';
+import { cleanAppearance, type Appearance } from '@tangleai/os/appearance';
 import { webReaderAddress } from './web-access.ts';
 import { jobQueueAddress } from './job-access.ts';
 
 export type AiSettings = { provider: string, baseUrl: string, model: string, apiKey: string };
-export type Scheme = 'system' | 'light' | 'dark';
+export type Scheme = Appearance['scheme'];
 /** The desktop's look: a theme kit and what the person changed on it, plus the scheme. */
-export type DesktopPreferences = { scheme: Scheme, kit: string, custom: ThemeCustom, rememberKey: boolean, /** `system` follows the browser; otherwise a language code. */ language: string, /** The host's web reader (`''` for none): see `web-access.ts`. */ webReader: string, /** The host's job queue (`''` for none): see `job-access.ts`. */ jobQueue: string };
+export type DesktopPreferences = Appearance & { rememberKey: boolean, /** `system` follows the browser; otherwise a language code. */ language: string, /** The host's web reader (`''` for none): see `web-access.ts`. */ webReader: string, /** The host's job queue (`''` for none): see `job-access.ts`. */ jobQueue: string };
 export type ProviderKind = 'openrouter' | 'venice' | 'ollama' | 'lmstudio' | 'custom';
 export type Connection = { apiKey: string, baseUrl: string, model: string };
 export type Favourite = { kind: ProviderKind, model: string };
@@ -70,28 +71,6 @@ export function kindOf(s: Pick<AiSettings, 'provider' | 'baseUrl'>): ProviderKin
   return isKind(s.provider) ? s.provider : 'openrouter';
 }
 
-const DEFAULT_PREFS: DesktopPreferences = { scheme: 'system', kit: 'loom', custom: {}, rememberKey: true, language: 'system', webReader: '', jobQueue: '' };
-
-/** Accent colours offered beside the colour picker. */
-export const ACCENT_SWATCHES = ['#0a6d67', '#2d6959', '#b81c5c', '#1f5fa8', '#1b6a85', '#6d28d9', '#9a4708', '#334155'];
-
-const CORNERS = ['sharp', 'soft', 'round'], SPACINGS = ['compact', 'comfortable'];
-const hex = (v: unknown) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
-/** Keep only well-formed changes: a stored or imported theme can carry nothing else. */
-export function cleanCustom(raw: any): ThemeCustom {
-  const c: ThemeCustom = {};
-  if (!raw || typeof raw !== 'object') return c;
-  if (hex(raw.accent)) c.accent = raw.accent;
-  if (hex(raw.knot)) c.knot = raw.knot;
-  if (typeof raw.pattern === 'string' && /^[a-z]{2,20}$/.test(raw.pattern)) c.pattern = raw.pattern;
-  if (Number.isInteger(raw.seed) && raw.seed >= 0 && raw.seed < 2 ** 31) c.seed = raw.seed;
-  if (typeof raw.density === 'number' && raw.density >= 0.3 && raw.density <= 2) c.density = raw.density;
-  if (typeof raw.glass === 'number' && raw.glass >= 0 && raw.glass <= 1) c.glass = raw.glass;
-  if (CORNERS.includes(raw.corners)) c.corners = raw.corners;
-  if (SPACINGS.includes(raw.spacing)) c.spacing = raw.spacing;
-  return c;
-}
-
 function readJson(storage: Storage | undefined, key: string): any {
   try { return JSON.parse(storage?.getItem(key) ?? 'null'); } catch { return null; }
 }
@@ -112,9 +91,7 @@ export function createPreferences(win: Window) {
   function desktop(): DesktopPreferences {
     const raw = readJson(local, OS_SLOT) ?? {};
     return {
-      scheme: raw.scheme === 'light' || raw.scheme === 'dark' ? raw.scheme : 'system',
-      kit: THEME_KITS.some(k => k.id === raw.kit) ? raw.kit : DEFAULT_PREFS.kit,
-      custom: cleanCustom(raw.custom),
+      ...cleanAppearance(raw),
       rememberKey: raw.rememberKey !== false,
       language: typeof raw.language === 'string' && /^[a-z]{2}(-[A-Z]{2})?$|^system$/.test(raw.language) ? raw.language : 'system',
       webReader: webReaderAddress(raw.webReader) ?? '',

@@ -230,4 +230,4 @@ Transfer to no registered successor: not-run; digest `314cf26cc10be0a2166304685e
 
 The credential-free [live registration](../benchmark/results/forecast-live.json) is `not-run`. A dry plan sends zero requests; execution needs new approval of its exact planId. Model requests on fictional replay evidence do not qualify a real forecasting domain. Missing future-candidate pairs remain ineligible, never backfilled into earlier decisions.
 
-Registration: `f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3`. Source: `1f24bc6ef6a46795b437389aee4afe5f8de2c81ab02ccbb3c3e67c73c015682c`. Report: `965a14f0659e5e46accc0b4adfac510b66d0984ebbd5dc09bf1734658f5e1683`.
+Registration: `f4116541e9d258a8638b005b7499f5064090bdd595053d5a2f81701c54d76bf3`. Source: `655a5b790d4d4ba35b763d4d0937f64b9c144d41b2e101daebed80644d39d492`. Report: `d5a3b2b15b455ecdd71a35b0b61f40ad6fa5cd732c50317ee032ac14fcce25eb`.

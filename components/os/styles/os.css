@@ -725,3 +725,168 @@
 .tos-jobs-sim-total { margin: 0; font-size: 12px; }
 .tos-jobs-sim-note { margin: 0; font-size: 12px; color: var(--muted); }
 .tos-jobs-sim-error { margin: 0; color: var(--fail, #c0392b); }
+
+/* Shared controls for the desktop applications and their settings panes. */
+.tos-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.tos-settings-pane h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+.tos-settings-pane .tos-muted { margin: 0; font-size: 12.5px; line-height: 1.5; }
+.tos-field { display: grid; gap: 6px; }
+.tos-field > span, .tos-field > label, .tos-choices legend { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.tos-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tos-row > input { flex: 1; min-inline-size: 0; }
+.tos-settings input:focus-visible, .tos-settings select:focus-visible, .tos-settings button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tos-btn {
+  min-block-size: 34px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+  /* a label longer than the window (a long sentence in Russian on a phone) wraps instead of running off it */
+  max-inline-size: 100%; overflow-wrap: anywhere;
+}
+@container (max-width: 480px) { .tos-btn { white-space: normal; } }
+.tos-btn:hover { background: var(--accent-soft); }
+.tos-check { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+.tos-check input { accent-color: var(--accent); }
+.tos-choices { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tos-choices legend { margin-block-end: 8px; padding: 0; }
+.tos-choice {
+  display: flex; gap: 8px; align-items: center; padding: 7px 12px 7px 8px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
+}
+.tos-choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.tos-choice input { accent-color: var(--accent); margin: 0; }
+
+/* ── Settings: theme kits, patterns and swatches ──────────────────────── */
+.tos-settings-pane h3 { margin: 10px 0 0; font-size: 14px; font-weight: 650; }
+.tos-kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.tos-kit { display: grid; gap: 4px; padding: 6px 6px 10px; text-align: start; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.tos-kit:hover { border-color: var(--accent); }
+.tos-kit[aria-checked="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft), inset 0 0 0 1px var(--accent); }
+.tos-kit:focus-visible, .tos-pattern:focus-visible, .tos-swatch-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tos-preview { display: block; aspect-ratio: 16 / 10; border-radius: calc(var(--radius) - 4px); background-size: cover !important; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+.tos-kit-name { font-weight: 650; font-size: 13.5px; padding-inline: 4px; }
+.tos-kit-text { color: var(--muted); font-size: 12px; line-height: 1.4; padding-inline: 4px; }
+.tos-patterns { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.tos-pattern { display: grid; gap: 4px; padding: 4px 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+.tos-pattern[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tos-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tos-swatch-btn { inline-size: 26px; block-size: 26px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+.tos-swatch-btn[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.tos-swatches input[type="color"] { inline-size: 34px; block-size: 28px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: none; cursor: pointer; }
+.tos-slider input[type="range"] { inline-size: min(320px, 100%); accent-color: var(--accent); }
+
+.tos-glyph[data-glyph="calendar"] { --hue: 350; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='5' width='18' height='16' rx='3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3Crect x='7' y='13' width='4' height='4' rx='1'/%3E%3C/svg%3E"); }
+.tos-glyph[data-glyph="calculator"] { --hue: 205; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='2.5' width='14' height='19' rx='3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Crect x='8' y='5.5' width='8' height='4' rx='1'/%3E%3Ccircle cx='9' cy='13.5' r='1.3'/%3E%3Ccircle cx='15' cy='13.5' r='1.3'/%3E%3Ccircle cx='9' cy='17.5' r='1.3'/%3E%3Ccircle cx='15' cy='17.5' r='1.3'/%3E%3C/svg%3E"); }
+.tos-glyph[data-glyph="flow"] { --hue: 260; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='5' cy='6' r='2.6'/%3E%3Ccircle cx='19' cy='6' r='2.6'/%3E%3Ccircle cx='12' cy='18' r='2.6'/%3E%3Cpath d='M7.5 7l3.5 9M16.5 7L13 16M7.6 6h8.8' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E"); }
+.tos-glyph[data-glyph="converter"] { --hue: 40; --glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4'/%3E%3C/svg%3E"); }
+
+/* ── Calendar ─────────────────────────────────────────────────────────── */
+.tos-content.tos-surface-calendar { display: flex; overflow: hidden; background: var(--surface); }
+/* one row: the month's controls are in the window's header bar, so the body fills the window */
+:where(.tos-surface-calendar) .cal { flex: 1; min-inline-size: 0; display: grid; grid-template-rows: minmax(0, 1fr); }
+:where(.tos-surface-calendar) .cal .c-teal { --chip: hsl(176 62% 38%); } :where(.tos-surface-calendar) .cal .c-blue { --chip: hsl(214 70% 52%); } :where(.tos-surface-calendar) .cal .c-violet { --chip: hsl(262 56% 58%); }
+:where(.tos-surface-calendar) .cal .c-rose { --chip: hsl(342 68% 54%); } :where(.tos-surface-calendar) .cal .c-amber { --chip: hsl(34 86% 48%); } :where(.tos-surface-calendar) .cal .c-slate { --chip: hsl(220 14% 50%); }
+:where(.tos-surface-calendar) .cal-title { flex: 1; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+/* the month's name is the window's subtitle; the heading stays for screen readers */
+:where(.tos-surface-calendar) .cal-visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:where(.tos-surface-calendar) .cal-icon { inline-size: 32px; block-size: 32px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font-size: 18px; line-height: 1; cursor: pointer; }
+:where(.tos-surface-calendar) :is(.cal-today, .cal-ghost, .cal-menu) { block-size: 32px; padding-inline: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; }
+:where(.tos-surface-calendar) .cal-primary { block-size: 32px; padding-inline: 14px; border: 0; border-radius: var(--radius-sm); background: var(--accent); color: var(--accent-fg); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+:where(.tos-surface-calendar) .cal-primary:hover { background: var(--accent-hover, var(--accent)); }
+:where(.tos-surface-calendar) :is(.cal-icon, .cal-today, .cal-ghost, .cal-menu):hover { background: var(--accent-soft); }
+:where(.tos-surface-calendar) :is(.cal, .cal-toolbar) :is(button, input, select, textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+:where(.tos-surface-calendar) .cal-body { display: grid; grid-template-columns: 1fr 300px; min-block-size: 0; }
+:where(.tos-surface-calendar) .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: auto repeat(6, minmax(0, 1fr)); min-block-size: 0; }
+:where(.tos-surface-calendar) .cal-weekday { padding: 8px 10px 6px; font-size: 12px; font-weight: 600; color: var(--muted); border-block-end: 1px solid var(--border); }
+:where(.tos-surface-calendar) .cal-day { position: relative; display: flex; flex-direction: column; gap: 3px; min-inline-size: 0; min-block-size: 0; padding: 6px 6px 4px; overflow: hidden;
+  border-block-end: 1px solid var(--border); border-inline-end: 1px solid var(--border); cursor: default; outline: none; }
+:where(.tos-surface-calendar) .cal-day:nth-child(7n + 7) { border-inline-end: 0; }
+:where(.tos-surface-calendar) .cal-day:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+:where(.tos-surface-calendar) .cal-day.is-outside { background: color-mix(in srgb, var(--bg) 60%, transparent); }
+:where(.tos-surface-calendar) .cal-day.is-outside .cal-num { color: var(--muted); font-weight: 400; }
+:where(.tos-surface-calendar) .cal-day.is-selected { box-shadow: inset 0 0 0 2px var(--accent); }
+:where(.tos-surface-calendar) .cal-day:focus-visible { box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 0 4px var(--accent-soft); }
+:where(.tos-surface-calendar) .cal-num { align-self: flex-start; min-inline-size: 26px; block-size: 26px; padding-inline: 4px; display: grid; place-items: center; border-radius: 13px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+:where(.tos-surface-calendar) .cal-day.is-today .cal-num { background: var(--accent); color: var(--accent-fg); }
+:where(.tos-surface-calendar) .cal-chip { display: block; min-inline-size: 0; padding: 2px 6px 2px 7px; border-radius: 5px; font-size: 11.5px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: color-mix(in srgb, var(--chip, var(--accent)) 15%, transparent); box-shadow: inset 3px 0 0 var(--chip, var(--accent)); color: var(--fg); }
+[dir="rtl"] :where(.tos-surface-calendar) .cal-chip { box-shadow: inset -3px 0 0 var(--chip, var(--accent)); }
+:where(.tos-surface-calendar) .cal-chip.is-allday { background: var(--chip, var(--accent)); color: var(--os-calendar-all-day-ink, #fff); box-shadow: none; font-weight: 600; }
+:where(.tos-surface-calendar) .cal-chip-time { margin-inline-end: 5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+:where(.tos-surface-calendar) .cal-more { font-size: 11px; color: var(--muted); padding-inline-start: 4px; }
+
+:where(.tos-surface-calendar) .cal-side { display: flex; flex-direction: column; gap: 14px; padding: 16px 16px 18px; border-inline-start: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 55%, var(--surface)); overflow: auto; }
+:where(.tos-surface-calendar) .cal-side-title { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+:where(.tos-surface-calendar) .cal-empty { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+:where(.tos-surface-calendar) .cal-agenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+:where(.tos-surface-calendar) .cal-item { display: grid; gap: 2px; padding: 9px 10px 8px 12px; border-radius: var(--radius-sm); background: var(--surface); box-shadow: inset 3px 0 0 var(--chip, var(--accent)), 0 1px 2px rgba(0, 0, 0, .04); }
+[dir="rtl"] :where(.tos-surface-calendar) .cal-item { box-shadow: inset -3px 0 0 var(--chip, var(--accent)), 0 1px 2px rgba(0, 0, 0, .04); }
+:where(.tos-surface-calendar) .cal-item-time { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+:where(.tos-surface-calendar) .cal-item-title { font-size: 14px; font-weight: 650; }
+:where(.tos-surface-calendar) .cal-item-repeat { font-size: 12px; color: var(--muted); }
+:where(.tos-surface-calendar) .cal-item-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 4px; }
+:where(.tos-surface-calendar) .cal-link { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; text-underline-offset: 2px; }
+:where(.tos-surface-calendar) .cal-link:hover { text-decoration: underline; }
+:where(.tos-surface-calendar) .cal-link.is-danger { color: var(--fail); }
+
+:where(.tos-surface-calendar) .cal-find { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+:where(.tos-surface-calendar) .cal-find h3 { margin: 0; font-size: 14px; font-weight: 650; }
+:where(.tos-surface-calendar) .cal-hours { margin: 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+:where(.tos-surface-calendar) .cal-segment { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; justify-self: start; }
+:where(.tos-surface-calendar) .cal-segment button { padding: 5px 10px; border: 0; border-inline-end: 1px solid var(--border); background: var(--surface); color: var(--fg); font: inherit; font-size: 12.5px; cursor: pointer; }
+:where(.tos-surface-calendar) .cal-segment button:last-child { border-inline-end: 0; }
+:where(.tos-surface-calendar) .cal-segment button[aria-checked="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+:where(.tos-surface-calendar) .cal-find > .cal-ghost { justify-self: start; }
+:where(.tos-surface-calendar) .cal-slots { display: grid; gap: 6px; }
+:where(.tos-surface-calendar) .cal-slot { padding: 7px 10px; text-align: start; border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--border)); border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--fg); font: inherit; font-size: 12.5px; font-variant-numeric: tabular-nums; cursor: pointer; }
+:where(.tos-surface-calendar) .cal-slot:hover { border-style: solid; }
+
+:where(.tos-surface-calendar) .cal-editor { display: grid; gap: 10px; }
+:where(.tos-surface-calendar) .cal-input { inline-size: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--fg); font: inherit; font-size: 13.5px; }
+:where(.tos-surface-calendar) .cal-input-title { font-size: 16px; font-weight: 600; }
+:where(.tos-surface-calendar) .cal-row { display: flex; gap: 8px; align-items: center; }
+:where(.tos-surface-calendar) .cal-row > .cal-input { flex: 1; min-inline-size: 0; }
+:where(.tos-surface-calendar) .cal-dash { color: var(--muted); }
+:where(.tos-surface-calendar) .cal-check { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; }
+:where(.tos-surface-calendar) .cal-check input { accent-color: var(--accent); }
+:where(.tos-surface-calendar) .cal-swatches { display: flex; gap: 8px; }
+:where(.tos-surface-calendar) .cal-swatch { inline-size: 24px; block-size: 24px; border-radius: 50%; border: 2px solid var(--surface); background: var(--chip, var(--accent)); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+:where(.tos-surface-calendar) .cal-swatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--chip, var(--accent)); }
+:where(.tos-surface-calendar) .cal-error { margin: 0; color: var(--fail); font-size: 12.5px; min-block-size: 0; }
+:where(.tos-surface-calendar) .cal-error:empty { display: none; }
+:where(.tos-surface-calendar) .cal-hint { margin: -4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+:where(.tos-surface-calendar) .cal-hint:empty { display: none; }
+:where(.tos-surface-calendar) .cal-form-actions { margin-block-start: 4px; }
+
+:where(.tos-surface-calendar) .cal { container-type: inline-size; }
+/* a narrow window, a phone's above all: the month in rows of a fixed height, each event a dot in its colour and
+   the background runs a mark, and the selected day's list below filling the rest of the window and scrolling */
+@container (max-width: 720px) {
+  :where(.tos-surface-calendar) .cal .cal-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  :where(.tos-surface-calendar) .cal .cal-grid { grid-template-rows: auto repeat(6, 48px); }
+  :where(.tos-surface-calendar) .cal .cal-weekday { padding-inline: 2px; text-align: center; }
+  :where(.tos-surface-calendar) .cal .cal-day { flex-flow: row wrap; justify-content: center; align-content: flex-start; gap: 4px 3px; padding: 4px 2px; }
+  :where(.tos-surface-calendar) .cal .cal-num { flex: 0 0 100%; min-inline-size: 0; block-size: 24px; padding: 0; }
+  :where(.tos-surface-calendar) .cal .cal-day.is-today .cal-num { flex-basis: 24px; inline-size: 24px; border-radius: 12px; margin-inline: calc(50% - 12px); }
+  :where(.tos-surface-calendar) .cal .cal-chip, :where(.tos-surface-calendar) .cal .cal-chip.is-allday { flex: none; inline-size: 7px; block-size: 7px; padding: 0; border-radius: 50%; font-size: 0; background: var(--chip, var(--accent)); box-shadow: none; }
+  :where(.tos-surface-calendar) .cal .cal-more, :where(.tos-surface-calendar) .cal .cal-runs { flex: none; padding: 0; border: 0; font-size: 0; line-height: 7px; color: var(--muted); }
+  :where(.tos-surface-calendar) .cal .cal-more::before { content: "+"; font-size: 10px; }
+  :where(.tos-surface-calendar) .cal .cal-runs::before { content: "↻"; font-size: 10px; }
+  :where(.tos-surface-calendar) .cal .cal-side { border-inline-start: 0; border-block-start: 1px solid var(--border); }
+}
+
+/* the background work's runs: a quiet layer under the person's own events */
+:where(.tos-surface-calendar) .cal-runs { display: block; min-inline-size: 0; padding: 1px 6px; font-size: 11px; line-height: 1.35; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-inline-start: 2px dotted var(--border); }
+:where(.tos-surface-calendar) .cal-runs-day { display: grid; gap: 6px; padding: 10px 12px; border: 1px dashed var(--border); border-radius: var(--radius-sm); }
+:where(.tos-surface-calendar) .cal-runs-day h3 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+:where(.tos-surface-calendar) .cal-runs-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12.5px; color: var(--fg); }
+:where(.tos-surface-calendar) .cal-runs-note { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+/* Without the desktop's header bar the calendar carries its own toolbar. */
+.cal-standalone.tos-surface-calendar { display: grid; grid-template-rows: auto minmax(0, 1fr); block-size: 100%; min-inline-size: 0; background: var(--surface); color: var(--fg); }
+:where(.cal-standalone.tos-surface-calendar) > .cal-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border-block-end: 1px solid var(--border); }
+:where(.cal-standalone.tos-surface-calendar) > .cal-viewport { display: flex; min-block-size: 0; min-inline-size: 0; overflow: auto; container-type: inline-size; }
+
+/* The calculator fills its window. */
+.tos-calc { block-size: 100%; overflow: auto; box-sizing: border-box; padding: 12px; }
+.tos-calc .calc { box-sizing: border-box; }
+.tos-surface-converter .calc-modes { display: none; }

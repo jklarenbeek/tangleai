@@ -4,6 +4,9 @@ Process lives here; product documentation lives one level up in `docs/`
 (`ARCHITECTURE.md`, `ROADMAP.md`, `PAPERS.md`, the benchmark
 documents).
 
+[Refactoring](REFACTOR.md) and [defect reproduction](QUIRKS.md) are the two
+entry points into the same [health pass](HEALTH.md).
+
 Each implemented, green work order receives a local commit. Versioned closeout,
 tagging and pushing wait for the complete campaign to be implemented and green;
 the authoritative sequence is [CONVENTIONS.md §5](CONVENTIONS.md#5-work-order-commits-and-campaign-close-out).

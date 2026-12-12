@@ -18,15 +18,8 @@
 .tos-assistant-host .ai-log { flex: 1; min-block-size: 0; overflow: auto; }
 .tos-assistant-footer { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 6px 10px 8px 14px; border-block-start: 1px solid var(--border); background: var(--surface); }
 .tos-model-switch { flex: 1; min-inline-size: 0; max-inline-size: 70%; min-block-size: 28px; padding: 2px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); font: 12px var(--mono); }
-.tos-link { border: 0; padding: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ── settings ───────────────────────────────────────────────────────────── */
-.tos-settings-pane h2 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
-.tos-settings-pane .tos-muted { margin: 0; font-size: 12.5px; line-height: 1.5; }
-.tos-field { display: grid; gap: 6px; }
-.tos-field > span, .tos-field > label, .tos-choices legend { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.tos-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.tos-row > input { flex: 1; min-inline-size: 0; }
 .tos-wrap { flex-wrap: wrap; }
 .tos-settings input[type="password"], .tos-settings input[type="text"], .tos-settings input[type="url"], .tos-settings input[type="search"], .tos-settings select {
   inline-size: 100%; min-block-size: 36px; padding: 6px 10px;
@@ -34,21 +27,10 @@
   background: var(--bg); color: var(--fg); font: inherit;
 }
 .tos-settings input[type="password"], .tos-settings code { font-family: var(--mono); }
-.tos-settings input:focus-visible, .tos-settings select:focus-visible, .tos-settings button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.tos-btn {
-  min-block-size: 34px; padding: 6px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
-  /* a label longer than the window (a long sentence in Russian on a phone) wraps instead of running off it */
-  max-inline-size: 100%; overflow-wrap: anywhere;
-}
-@container (max-width: 480px) { .tos-btn { white-space: normal; } }
-.tos-btn:hover { background: var(--accent-soft); }
 .tos-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .tos-btn.primary:hover { filter: brightness(1.06); }
 .tos-btn.danger { color: var(--fail); border-color: color-mix(in srgb, var(--fail) 45%, transparent); }
 .tos-btn.danger:hover { background: var(--fail-soft); }
-.tos-check { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
-.tos-check input { accent-color: var(--accent); }
 .tos-settings-status { margin: 0; min-block-size: 1.2em; font-size: 13px; color: var(--muted); }
 .tos-settings-status[data-tone="ok"] { color: var(--ok); }
 .tos-settings-status[data-tone="fail"] { color: var(--fail); }
@@ -72,14 +54,6 @@
 .tos-model code { font-size: 11.5px; color: var(--muted); }
 .tos-model .tos-muted { font-size: 11.5px; }
 .tos-badge-soft { padding: 1px 6px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); font-size: 10.5px; font-weight: 600; }
-.tos-choices { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.tos-choices legend { margin-block-end: 8px; padding: 0; }
-.tos-choice {
-  display: flex; gap: 8px; align-items: center; padding: 7px 12px 7px 8px;
-  border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 13px;
-}
-.tos-choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
-.tos-choice input { accent-color: var(--accent); margin: 0; }
 .tos-swatch { inline-size: 22px; block-size: 22px; border-radius: 6px; border: 1px solid var(--border); }
 .tos-facts { margin: 0; padding-inline-start: 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.5; }
 

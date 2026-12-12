@@ -12,6 +12,8 @@
  * The comment beside each key says where it appears and what it is.
  */
 
+import { calendarMessagesEn } from '@tangleai/os/calendar';
+import { appearanceMessagesEn } from '@tangleai/os/appearance';
 import { readerEn } from './messages/reader.ts';
 import { enginesEn } from './messages/engines.ts';
 import { webEn } from './messages/web.ts';
@@ -183,60 +185,14 @@ export const pagesMessagesEn = {
   'models/load': 'Load models', // Models section: button that loads a local or custom provider's models
 
   // ── Settings: Appearance ──
-  'appearance/title': 'Appearance', // Settings: name of the Appearance section, and its heading
+  ...appearanceMessagesEn,
   'appearance/keywords': 'theme, dark, light, wallpaper, colour, color, accent, kit', // Settings search: comma-separated words that find the Appearance section
   'appearance/language': 'Language', // Appearance section: label of the menu that picks the desktop's language
   'appearance/language-system': 'Same as this browser ({language})', // Appearance section: the first option, which follows the browser's language; {language} is that language's own name
   'appearance/language-note': 'The desktop starts again in the language you choose.', // Appearance section: hint under the language menu
-  'appearance/kit-loom': 'Loom', // Appearance section: the name of the "Loom" theme kit (a look named after a printing or drawing technique)
-  'appearance/kit-loom-about': 'Threads woven across fog, with knots where they cross.', // Appearance section: one line under the "Loom" theme kit describing its wallpaper
-  'appearance/kit-topograph': 'Topograph', // Appearance section: the name of the "Topograph" theme kit (a look named after a printing or drawing technique)
   'appearance/kit-topograph-about': 'A surveyor\'s sheet: contour lines of a landscape that is only yours.', // Appearance section: one line under the "Topograph" theme kit describing its wallpaper
-  'appearance/kit-risograph': 'Risograph', // Appearance section: the name of the "Risograph" theme kit (a look named after a printing or drawing technique)
-  'appearance/kit-risograph-about': 'Two fluorescent inks printed a hair off register.', // Appearance section: one line under the "Risograph" theme kit describing its wallpaper
-  'appearance/kit-cyanotype': 'Cyanotype', // Appearance section: the name of the "Cyanotype" theme kit (a look named after a printing or drawing technique)
-  'appearance/kit-cyanotype-about': 'Plants laid on blue paper and left in the sun.', // Appearance section: one line under the "Cyanotype" theme kit describing its wallpaper
-  'appearance/kit-tide': 'Tide', // Appearance section: the name of the "Tide" theme kit (a look named after a printing or drawing technique)
-  'appearance/kit-tide-about': 'Two swells meeting, drawn as rings that interfere.', // Appearance section: one line under the "Tide" theme kit describing its wallpaper
-  'appearance/mode': 'Mode', // Appearance section: legend of the light/dark choice
-  'appearance/mode-system': 'Follow the system', // Appearance section: mode choice that follows the device
-  'appearance/mode-light': 'Light', // Appearance section: mode choice for the light scheme
-  'appearance/mode-dark': 'Dark', // Appearance section: mode choice for the dark scheme
-  'appearance/theme': 'Theme', // Appearance section: heading of the theme gallery, and its accessible name
-  'appearance/make-yours': 'Make it yours', // Appearance section: heading of the customisations
-  'appearance/accent': 'Accent', // Appearance section: label of the accent colour swatches
-  'appearance/accent-colour': 'Accent colour', // Appearance section: accessible name of the accent colour picker
-  'appearance/highlights': 'Highlights', // Appearance section: label of the highlight (knot) colour
-  'appearance/knot-colour': 'Knot colour', // Appearance section: accessible name of the highlight colour picker
-  'appearance/theme-own': 'Use the theme\'s own', // Appearance section: link that drops a custom colour and uses the theme's
-  'appearance/wallpaper': 'Wallpaper', // Appearance section: label of the wallpaper patterns
-  'appearance/wallpaper-pattern': 'Wallpaper pattern', // Appearance section: accessible name of the pattern choices
-  'appearance/pattern-weave': 'Threads', // Appearance section: name of the woven-threads wallpaper pattern
-  'appearance/pattern-contours': 'Contours', // Appearance section: name of the contour-lines wallpaper pattern
-  'appearance/pattern-halftone': 'Halftone', // Appearance section: name of the halftone-dots wallpaper pattern
-  'appearance/pattern-sunprint': 'Sun print', // Appearance section: name of the sun-print (cyanotype) wallpaper pattern
-  'appearance/pattern-moire': 'Moiré', // Appearance section: name of the moiré wallpaper pattern
-  'appearance/shuffle': 'Shuffle the pattern', // Appearance section: button that draws the pattern from a new random number
-  'appearance/pattern-number': 'Pattern number {number}', // Appearance section: which random number the pattern is drawn from
-  'appearance/density': 'Pattern density', // Appearance section: slider for how dense the pattern is
-  'appearance/glass': 'Glass', // Appearance section: slider for how translucent windows are
-  'appearance/corners': 'Corners', // Appearance section: legend of the corner shape choice
-  'appearance/corners-sharp': 'Sharp', // Appearance section: square corners
-  'appearance/corners-soft': 'Soft', // Appearance section: slightly rounded corners
-  'appearance/corners-round': 'Round', // Appearance section: well rounded corners
-  'appearance/spacing': 'Spacing', // Appearance section: legend of the spacing choice
-  'appearance/spacing-compact': 'Compact', // Appearance section: tight spacing
-  'appearance/spacing-comfortable': 'Comfortable', // Appearance section: roomy spacing
-  'appearance/export': 'Export theme', // Appearance section: button that saves the theme as a file
-  'appearance/import': 'Import theme', // Appearance section: button that loads a theme file
-  'appearance/reset': 'Reset to the theme', // Appearance section: button that drops every customisation
-  'appearance/dock': 'Dock', // Appearance section: heading above the dock options
   'appearance/dock-note': 'A dock you have not arranged follows the menu of the Jaren website: Engines, Studios and Learn. Resetting puts every icon back in that place.', // Appearance section: what the default dock is and what resetting does
-  'appearance/dock-reset': 'Reset the dock to its default', // Appearance section: button that puts the dock back to its default arrangement
-  'appearance/dock-reset-done': 'The dock is back to its default arrangement.', // Appearance section: status after the dock was reset
   'appearance/dock-reset-failed': 'The dock could not be reset; the desktop state is not available right now.', // Appearance section: status when the dock could not be reset
-  'appearance/exported': 'Theme exported.', // Appearance section status: the theme file was saved
-  'appearance/not-a-theme': 'This file is not a Tangle theme.', // Appearance section status detail: the chosen file is not a theme
   'appearance/import-failed': 'The theme was not imported: {detail}', // Appearance section status: the import failed; {detail} says why
 
   // ── Settings: Privacy and data ──
@@ -255,80 +211,7 @@ export const pagesMessagesEn = {
   'privacy/everything-removed': 'Removed every key, the models, the conversation and the appearance from this browser.', // Privacy section status: after Forget everything
 
   // ── Calendar ──
-  'calendar/repeat-none': 'Does not repeat', // Calendar editor: repeat menu option for a single event
-  'calendar/repeat-daily': 'Every day', // Calendar editor and agenda: the event repeats daily
-  'calendar/repeat-weekdays': 'Every weekday', // Calendar editor and agenda: the event repeats Monday to Friday
-  'calendar/repeat-weekly': 'Every week', // Calendar editor and agenda: the event repeats weekly
-  'calendar/repeat-monthly': 'Every month', // Calendar editor and agenda: the event repeats monthly
-  'calendar/repeat-yearly': 'Every year', // Calendar editor and agenda: the event repeats yearly
-  // Calendar month: the last line of a day cell when it holds more events than fit
-  'calendar/more': (p: { count: number }) => `+${p.count} more`,
-  'calendar/nothing-planned': 'Nothing planned. Add an event, or find a free time below.', // Calendar day panel: the selected day has no events
-  'calendar/all-day': 'All day', // Calendar day panel and editor: an event without times
-  'calendar/edit': 'Edit', // Calendar day panel: link that opens an event in the editor
-  'calendar/skip-day': 'Skip this day', // Calendar day panel: link that skips one day of a repeating event
-  'calendar/delete-all': 'Delete all', // Calendar day panel: link that deletes every day of a repeating event
-  'calendar/delete': 'Delete', // Calendar day panel and editor: link that deletes an event
-  'calendar/find': 'Find a time', // Calendar day panel: heading of the free-time finder
-  'calendar/length': 'Length', // Calendar finder: accessible name of the meeting length choices
-  // Calendar finder: a length in minutes, on a choice button
-  'calendar/minutes': (p: { count: number }) => `${p.count} min`,
-  // Calendar finder: a length in hours (1, 1.5, 2), on a choice button
-  'calendar/hours': (p: { count: number }) => `${p.count} h`.replace('.5 h', '½ h'),
-  'calendar/within-hours': 'Within your working hours, {start}–{end} on {days}, over the next 7 days.', // Calendar finder: where it searches; {start} and {end} are times, {days} a list of weekdays
-  'calendar/search': 'Search', // Calendar finder: button that searches free time
-  'calendar/no-free-time': 'No free time of that length in your working hours this week.', // Calendar finder: nothing was found
-  'calendar/what': 'What is it?', // Calendar editor: placeholder of the event's title field
-  'calendar/title-field': 'Title', // Calendar editor: accessible name of the event's title field
-  'calendar/date': 'Date', // Calendar editor: accessible name of the date field
-  'calendar/starts': 'Starts', // Calendar editor and its Settings: the start time field
-  'calendar/ends': 'Ends', // Calendar editor and its Settings: the end time field
-  'calendar/repeat': 'Repeat', // Calendar editor: accessible name of the repeat menu
-  'calendar/colour': 'Colour', // Calendar editor: accessible name of the colour choices
-  'calendar/colour-teal': 'teal', // Calendar editor: accessible name of the teal colour swatch
-  'calendar/colour-blue': 'blue', // Calendar editor: accessible name of the blue colour swatch
-  'calendar/colour-violet': 'violet', // Calendar editor: accessible name of the violet colour swatch
-  'calendar/colour-rose': 'rose', // Calendar editor: accessible name of the rose (pink) colour swatch
-  'calendar/colour-amber': 'amber', // Calendar editor: accessible name of the amber colour swatch
-  'calendar/colour-slate': 'slate', // Calendar editor: accessible name of the slate (grey) colour swatch
-  'calendar/notes': 'Notes', // Calendar editor: placeholder and accessible name of the notes field
-  'calendar/new-event': 'New event', // Calendar header button, and the editor's heading for a new event
-  'calendar/edit-event': 'Edit event', // Calendar editor: heading while an existing event is edited
-  'calendar/save': 'Save', // Calendar editor: button that saves the event
-  'calendar/cancel': 'Cancel', // Calendar editor: button that closes the editor without saving
-  'calendar/previous-month': 'Previous month', // Calendar header: button that shows the month before
-  'calendar/next-month': 'Next month', // Calendar header: button that shows the month after
-  'calendar/today': 'Today', // Calendar header: button that returns to today
-  'calendar/menu': 'Calendar menu', // Calendar header: accessible name of the menu
-  'calendar/export': 'Export .ics', // Calendar menu: saves the calendar as an iCalendar (.ics) file
-  'calendar/export-runs': 'Export upcoming runs (.ics)', // Calendar menu: saves the background work's runs of the next 30 days as an iCalendar (.ics) file, titles and times only
-  'calendar/show-runs': 'Show background work', // Calendar menu and Calendar settings: whether the background work's upcoming runs are drawn in the Calendar
-  'calendar/runs-title': 'Background work', // Calendar: heading of the selected day's background runs
-  'calendar/run-of-product': '{product}: {title}', // Calendar: a background run named with its product when a host runs several; {product} and {title} are titles
-  'calendar/runs-cell': '{count} in the background', // Calendar month cell: several background runs on a day; {count} is how many lines
-  'calendar/run-summary': '{title}: {count} runs', // Calendar: a schedule that runs more often than daily, as one line a day; {title} is the job, {count} how many runs that day
-  'calendar/run-moved': 'moved by the clock change', // Calendar: a background run the spring clock change moved to a later time
-  'calendar/run-repeated': 'in the repeated hour', // Calendar: a background run in the hour the autumn clock change repeats
-  'calendar/runs-note': 'Planned by the background work. These runs never count as busy time.', // Calendar: under the selected day's background runs
-  'calendar/no-item': 'Calendar has no \'{item}\'', // Calendar: refusal when asked for a header control it does not have
-  'calendar/unreadable': '{name} is not a calendar this one can read: {detail}', // Calendar: refusal when a file opened from Files is not iCalendar; {name} is the file
-  'calendar/no-events': '{name} holds no event this calendar can keep', // Calendar: refusal when an opened file has no usable event; {name} is the file
-  // Calendar editor: hint under the repeat menu for a monthly event on the 29th, 30th or 31st, which months without that day skip
-  'calendar/skip-months': (p: { day: number }) => `Months without a ${p.day}${p.day === 31 ? 'st' : 'th'} are skipped.`,
-  'calendar/leap-years': 'Repeats only in leap years.', // Calendar editor: hint under the repeat menu for a yearly event on 29 February
-  'calendar/needs-title': 'An event needs a title.', // Calendar editor error: the title is empty
-  'calendar/date-format': 'The date must be YYYY-MM-DD.', // Calendar error: a date in the wrong form (keep YYYY-MM-DD)
-  'calendar/time-format': 'Times must be HH:MM.', // Calendar error: a time in the wrong form (keep HH:MM)
-  'calendar/end-after': 'The event must end after it starts.', // Calendar editor error: the end time is not after the start
-  'calendar/repeat-unavailable': 'Repeating {repeat} is not available in this calendar engine.', // Calendar error: a repeat this engine cannot expand; {repeat} is its id
-  'calendar/untitled': 'Event', // Calendar: the title of an imported event that has none
-  'calendar/seed-plan': 'Plan the week', // Calendar: the weekly example event a new calendar starts with
-  'calendar/seed-lunch': 'Lunch walk', // Calendar: the weekday example event a new calendar starts with
-  'calendar/settings-saved': 'Saved.', // Calendar's Settings section status: the working hours were saved
-  'calendar/working-hours': 'Working hours', // Calendar's Settings section: heading
-  'calendar/working-hours-lead': '"Find a time" offers free time only within these hours, and never time no hours cover.', // Calendar's Settings section: paragraph under the heading ("Find a time" names the finder)
-  'calendar/days': 'Days', // Calendar's Settings section: legend of the working days
-  'calendar/day-end-after': 'The day must end after it starts.', // Calendar's Settings section error: the end time is not after the start
+  ...calendarMessagesEn,
 
   // ── Memory loop ──
   'loop/title': 'The memory loop', // Memory loop window: the heading
