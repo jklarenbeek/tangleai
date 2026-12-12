@@ -104,6 +104,16 @@ separate manual author action.
    input fingerprint without advancing the version again. New changesets require
    a new plan; a tagged release or one accepted on main cannot be refreshed in place.
    Reviewed local fixes before the main push can retain the prepared version.
+   Check the versioned inputs before rebuilding packages. The release suite
+   reads both the evolution experiment and the research lifecycle fixture.
+   Run `npm run benchmark:evolve -- --check` and
+   `node --test test/research/replicate.test.ts` on the prepared version.
+   If only the version or foundation changed, regenerate the affected records
+   and inspect the changed hashes. For evolution run `npm run benchmark:evolve`.
+   For research run `node benchmark/scripts/research-fixtures.ts` followed by
+   `npm run benchmark:research` and `npm run benchmark:research:handoff`.
+   Investigate changes in behavior independently. Recheck the affected cases,
+   refresh the preparation and rebuild the archives before closeout.
 5. Run `npm run release:closeout -- --message "Fix the affected behavior" --push`.
    The command runs `release:verify`, checks the diff and asset stub, and commits
    the complete versioned change as Joham directly on `main`, then pushes it.

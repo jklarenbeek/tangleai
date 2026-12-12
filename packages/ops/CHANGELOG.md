@@ -1,5 +1,13 @@
 # @tangleai/ops
 
+## 0.99.0
+
+### Patch Changes
+
+- Updated dependencies [bdeeddb]
+- Updated dependencies [fec48dc]
+  - @tangleai/os@0.99.0
+
 ## 0.98.1
 
 ### Patch Changes

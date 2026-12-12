@@ -1,20 +1,23 @@
 {
   "$osRelease": "0.1",
-  "version": "0.98.1",
+  "version": "0.99.0",
   "protocol": 1,
   "package": {
     "name": "@tangleai/os",
-    "file": "tangleai-os-0.98.1.tgz",
-    "size": 411051,
-    "sha256": "e9bbe19c46bbd525c7cfe5b38d5e64f94918b51b23109068c2a81bbbeaf8a50d",
-    "integrity": "sha512-9Evv2gkkPqkGkaF1peEJeZAI9jzPKOj5WMZxCiW95QukOsePUqVS5L1SeX/UovlmrD5SXobpIYpz9iC4Tqv83w==",
+    "file": "tangleai-os-0.99.0.tgz",
+    "size": 448023,
+    "sha256": "e916af5a36f32e2c260401686ed648e6d409e23d68cf6e80bfe74684ee6b7a71",
+    "integrity": "sha512-3+WHJfCdb/BnDG1WIAqc0c0VV81Gu403ef1+vWUIaUuuoHPTSh5/XeHG6B/cpTDnC2HQiv64eLmP6MV2iLsE4w==",
     "dependencies": {
-      "@jarenjs/core": "0.274.0",
-      "@jarenjs/json": "0.274.0",
-      "@jarenjs/validate": "0.274.0",
-      "@jarenjs/contract": "0.274.0",
-      "@jarenjs/app": "0.274.0",
-      "@jarenjs/forms": "0.274.0"
+      "@jarenjs/core": "0.275.2",
+      "@jarenjs/json": "0.275.2",
+      "@jarenjs/validate": "0.275.2",
+      "@jarenjs/contract": "0.275.2",
+      "@jarenjs/app": "0.275.2",
+      "@jarenjs/forms": "0.275.2",
+      "@jarenjs/calc": "0.275.2",
+      "@jarenjs/josl": "0.275.2",
+      "@jarenjs/locales": "0.275.2"
     },
     "exports": [
       ".",
@@ -22,6 +25,10 @@
       "./shell",
       "./module",
       "./module-host",
+      "./appearance",
+      "./calendar",
+      "./calendar-app",
+      "./calculator",
       "./settings",
       "./files",
       "./web",
@@ -70,8 +77,8 @@
   },
   "foundation": {
     "name": "jarenjs",
-    "version": "0.274.0",
-    "commit": "b898a7a28cd7ee76e5f60fc38672fb1a6ebffb70"
+    "version": "0.275.2",
+    "commit": "07c878c596dc643f54c95a20dbaf7ef5d90a66ff"
   },
   "toolchain": {
     "bun": "1.4.4"

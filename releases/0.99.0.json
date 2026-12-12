@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "version": "0.99.0",
+  "baseVersion": "0.98.1",
+  "baseCommit": "a61b0d02b7093568e64143aecbe7f01d3ebd4d1a",
+  "preparationCommit": "fec48dc5a69d75823c848e89ecb81ddc6d0e5899",
+  "initial": false,
+  "inputHash": "7481fc08ade98b85940f12234bceaa7ae68693b5bc011ce3d86cc3a3e7e92135",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        },
+        {
+          "name": "@tangleai/store",
+          "type": "patch"
+        }
+      ],
+      "summary": "Build on Jaren 0.275.2. Two stores sharing one SQLite file in a process can wait for each other's commit without blocking the event loop. When both promote the same graph vector corpus, the first commits and the second replays the receipt. Previously the second could block for five seconds and fail with `JD2005`. Migrations keep separate reference schemas for each namespace in the file. A host can opt into cross-process live queries with `store.refreshLive()` or `live: { pollMs }`. Tangle leaves polling off. Jaren shortens PostgreSQL index names that exceed 63 bytes.\n\n**Store:** nothing on disk changes shape.\n\n**What a host does:** on PostgreSQL, a host that opens Tangle in a namespace of its own keeps that name within 36 bytes, since a longer one is now refused (`JD0004`) before anything is created; every other host does nothing. No text keys added, changed or removed.",
+      "id": "jaren-0275"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "minor"
+        }
+      ],
+      "summary": "Expose the desktop calendar, calculator, converter and appearance controls through public OS subpaths. Hosts can supply their own storage, translations and time source. A calendar with a read-only source can display authorized events without offering edits. The calendar model also exports local dates and Monday-based week ranges.\n\n**Store:** no migration. The host chooses how to store personal events and theme preferences.\n\n**What a host does:** import the tools it needs and load the OS stylesheet. The calculator also uses the Jaren calculator stylesheet. Existing desktop modules need no changes.",
+      "id": "shared-desktop-tools"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/store",
+          "type": "patch"
+        }
+      ],
+      "summary": "The MAS run store and the desktop's feedback notes take SQLite's write lock when their transaction begins, as every other Tangle store does. Both began as readers and asked for the lock at their first write, which two stores of one process on one file could meet by waiting on each other for five seconds and refusing one of them. **What a host does:** nothing.",
+      "id": "writers-take-the-lock"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.99.0"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.99.0"
+    }
+  ]
+}

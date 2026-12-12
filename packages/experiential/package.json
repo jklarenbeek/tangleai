@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/experiential",
-  "version": "0.98.1",
+  "version": "0.99.0",
   "description": "Closed records and validation for evidence-bound experiential learning",
   "license": "MIT",
   "type": "module",
@@ -22,11 +22,11 @@
     "@jarenjs/core": "0.275.2",
     "@jarenjs/json": "0.275.2",
     "@jarenjs/validate": "0.275.2",
-    "@tangleai/outcomes": "0.98.1",
+    "@tangleai/outcomes": "0.99.0",
     "@jarenjs/contract": "0.275.2",
-    "@tangleai/documents": "0.98.1",
-    "@tangleai/config": "0.98.1",
-    "@tangleai/models": "0.98.1"
+    "@tangleai/documents": "0.99.0",
+    "@tangleai/config": "0.99.0",
+    "@tangleai/models": "0.99.0"
   },
   "private": false,
   "types": "./src/index.ts",
