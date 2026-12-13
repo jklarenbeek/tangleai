@@ -15,12 +15,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { nodeDriver } from '@jarenjs/db/node';
-import { compileContract } from '@jarenjs/contract';
 import { openHttpClient } from '@jarenjs/contract/client';
 import { toFetchHandler } from '@jarenjs/contract/fetch';
 
 import { createDesktop, type Desktop } from '../../apps/desktop/src/server.ts';
-import { DESKTOP_CONTRACT } from '../../apps/desktop/src/contract.ts';
+import { compileDesktopContract, DESKTOP_CONTRACT } from '../../apps/desktop/src/contract.ts';
 import { negotiateBoot, type NegotiationResult, type NegotiatingClient } from '../../apps/desktop/src/ui/negotiate.ts';
 
 const stub = (result: Partial<NegotiationResult>): NegotiatingClient => ({
@@ -36,7 +35,7 @@ describe('desktop boot negotiation', () => {
     folder = await mkdtemp(join(tmpdir(), 'tangle-negotiate-'));
     desktop = await createDesktop({ driver: nodeDriver(), presetSettings: { folder } });
     const handler = toFetchHandler(desktop.dispatcher);
-    client = openHttpClient(compileContract(DESKTOP_CONTRACT), {
+    client = openHttpClient(compileDesktopContract(), {
       baseUrl: 'http://tangle.test',
       fetch: (async (url: any, init: any) => handler(new Request(url, init))) as any,
     }) as unknown as NegotiatingClient;
@@ -99,7 +98,7 @@ describe('desktop boot negotiation', () => {
   });
 
   it('a host in front of the server that asks for sign-in reaches the refusal sentence through the real client', async () => {
-    const guarded = openHttpClient(compileContract(DESKTOP_CONTRACT), {
+    const guarded = openHttpClient(compileDesktopContract(), {
       baseUrl: 'http://tangle.test',
       fetch: (async () => new Response('sign in first', { status: 401, headers: { 'content-type': 'text/plain' } })) as any,
     }) as unknown as NegotiatingClient;

@@ -165,8 +165,17 @@ export const calendarMessagesNl = {
 /** Compile the supplied pack over the requested language's built-in sentences. */
 export function createCalendarMessages(locale = 'en', messages?: CalendarCatalogue): CalendarTranslate {
   const defaults = locale.split('-')[0].toLowerCase() === 'nl' ? calendarMessagesNl : calendarMessagesEn;
-  const compiled = compileMessageCatalog({ ...defaults, ...messages } as Record<string, string | ((params: any) => string)>);
-  return (key, params) => compiled[key](params ?? {});
+  const entries = { ...defaults, ...messages };
+  const compiled = compileMessageCatalog(entries as Record<string, string | ((params: any) => string)>);
+  const number = new Intl.NumberFormat(locale).format;
+  return (key, params) => {
+    // Text templates need display values. Plural and ordinal functions use the original numbers.
+    if (typeof entries[key] === 'string' && params && typeof params === 'object') {
+      if ('count' in params && typeof params.count === 'number') return compiled[key]({ ...params, count: number(params.count) });
+      if ('day' in params && typeof params.day === 'number') return compiled[key]({ ...params, day: number(params.day) });
+    }
+    return compiled[key](params ?? {});
+  };
 }
 
 let english: CalendarTranslate | undefined;

@@ -469,6 +469,15 @@ the host closes. Use `'calculator'` for the standard calculator with its
 mode selector. Offline mode uses bundled conversion rates. A desktop that
 owns the windows can use `calendarModule` and `calcMount` instead.
 
+Inside a window with its own header, call `calendarMount(options)(node, context)`
+with `locale`, `setHeader`, `onHeader` and `fail` on the context. Keep the
+returned function to dispose the view. The optional `provide` and `onOpen`
+hooks let a writable calendar serve its contract and open files. The grid
+uses the chosen locale for day numbers and counts in string templates,
+while callable messages receive numbers for plural rules. The horizontal
+arrow keys follow the grid's direction even when it differs from the
+language. Dates in the calendar document remain in ISO format.
+
 ## Adding applications: the install sheet
 
 A link to a suite document installs nothing by itself. The host hands the

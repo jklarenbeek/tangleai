@@ -8,6 +8,44 @@
  */
 import { test, expect } from './playwright.mjs';
 import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+
+test('a calendar inside another window follows its grid direction and localizes the day and overflow', async ({ page }) => {
+  // Exercise an embedded read-only roster, independent of the Pages desktop's own language and clock.
+  const bundle = execFileSync(process.env.BUN ?? 'bun', ['build', 'components/os/src/calendar-app.ts', '--target=browser', '--format=esm'], { encoding: 'utf8' });
+  await page.setContent('<main dir="rtl" style="width: 1040px; height: 720px"></main>');
+  await page.addStyleTag({ path: 'components/os/styles/os.css' });
+  await page.evaluate(async script => {
+    const url = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }));
+    const { calendarMount, memoryCalendar } = await import(url);
+    URL.revokeObjectURL(url);
+    const source = memoryCalendar();
+    const date = '2026-03-31';
+    const events = Array.from({ length: 5 }, (_, i) => ({
+      uid: String(i), title: 'X-0' + i, date, allDay: true, repeat: 'none', colour: 'blue', start: '00:00', end: '23:59', exdates: [],
+    }));
+    source.write({ ...source.read(), events });
+    const mount = calendarMount({ source, initialDate: date, readOnly: true, messages: { 'calendar/more': '+{count}' } });
+    mount(document.querySelector('main'), { locale: 'ar-EG', fail(error) { throw error; }, setHeader() {}, onHeader() { return () => {}; } });
+  }, bundle);
+  const day = date => page.locator(`[data-date="${date}"]`);
+  const start = day('2026-03-31');
+  expect.soft(await start.locator('.cal-num').textContent()).toBe('٣١');
+  expect.soft(await start.locator('.cal-more').textContent()).toBe('+٢');
+  await start.press('ArrowLeft');
+  await expect(day('2026-04-01')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(start).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(day('2026-04-07')).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(start).toBeFocused();
+  await page.locator('main').evaluate(el => { el.dir = 'ltr'; });
+  await page.keyboard.press('ArrowLeft');
+  await expect(day('2026-03-30')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(start).toBeFocused();
+});
 
 async function calendar(page) {
   await page.addInitScript(() => { localStorage.setItem('tangle-os-welcomed', '1'); localStorage.setItem('tangle-calendar', JSON.stringify({ $calendar: '0.1', events: [], hours: { days: ['mon', 'tue', 'wed', 'thu', 'fri'], start: '09:00', end: '17:00' }, seeded: true })); });

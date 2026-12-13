@@ -4,7 +4,8 @@ import { validateManifest } from '@tangleai/os';
 import {
   addDays, checkEvent, createCalendarMessages, emptyCalendar, isoDate, parseDate, seed, weekRange,
 } from '@tangleai/os/calendar';
-import { calendarModule, memoryCalendar } from '@tangleai/os/calendar-app';
+import { calendarModule, calendarMount, memoryCalendar } from '@tangleai/os/calendar-app';
+import type { ShippedContext, ShippedMount } from '@tangleai/os/shell';
 
 describe('shared calendar dates', () => {
   it('uses inclusive Monday to Sunday windows across months, years and daylight saving changes', () => {
@@ -27,6 +28,28 @@ describe('shared calendar dates', () => {
 });
 
 describe('calendar hosts', () => {
+  it('accepts a calendar-only header context and still mounts in a desktop', () => {
+    type HeaderContext = Pick<ShippedContext, 'locale' | 'setHeader' | 'onHeader' | 'fail'>;
+    const mount: (node: HTMLElement, context: HeaderContext) => () => void = calendarMount();
+    const shipped: ShippedMount = mount;
+    assert.equal(typeof shipped, 'function');
+  });
+
+  it('formats numbers in host templates while leaving plural rules and titles to their authors', () => {
+    const arabic = createCalendarMessages('ar-EG', {
+      'calendar/more': '+{count}', 'calendar/runs-cell': '{count}', 'calendar/hours': '{count}',
+      'calendar/skip-months': '{day}', 'calendar/run-summary': '{title} · {count}',
+      'calendar/minutes': ({ count }) => typeof count === 'number' ? 'number' : 'string',
+    });
+    assert.equal(arabic('calendar/more', { count: 4 }), '+٤');
+    assert.equal(arabic('calendar/runs-cell', { count: 12 }), '١٢');
+    assert.equal(arabic('calendar/hours', { count: 1.5 }), '١٫٥');
+    assert.equal(arabic('calendar/skip-months', { day: 31 }), '٣١');
+    assert.equal(arabic('calendar/run-summary', { title: 'X-012', count: 7 }), 'X-012 · ٧');
+    assert.equal(arabic('calendar/minutes', { count: 30 }), 'number');
+    assert.equal(createCalendarMessages('de-DE', { 'calendar/hours': '{count}' })('calendar/hours', { count: 1.5 }), '1,5');
+  });
+
   it('starts empty and notifies only subscribers of the changed calendar', () => {
     const first = memoryCalendar(), other = memoryCalendar();
     assert.deepEqual(first.read().events, []);

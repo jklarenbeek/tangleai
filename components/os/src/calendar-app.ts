@@ -191,7 +191,7 @@ export function mountCalendar(node: HTMLElement, options: CalendarOptions & { on
     },
   };
   try {
-    const dispose = calendarView(options)(body, context);
+    const dispose = calendarMount(options)(body, context);
     return () => { dispose(); frame.remove(); };
   } catch (error) {
     frame.remove();
@@ -199,11 +199,8 @@ export function mountCalendar(node: HTMLElement, options: CalendarOptions & { on
   }
 }
 
-export function calendarMount(options: CalendarOptions = {}): ShippedMount {
-  return calendarView(options);
-}
-
-function calendarView(options: CalendarOptions): (node: HTMLElement, context: CalendarContext) => () => void {
+/** Use the host's window header, with optional file and assistant capabilities. */
+export function calendarMount(options: CalendarOptions = {}): (node: HTMLElement, context: CalendarContext) => () => void {
   const source = options.source ?? memoryCalendar();
   const readOnly = isReadOnly(options);
   return (node, context) => {
@@ -277,7 +274,7 @@ function calendarView(options: CalendarOptions): (node: HTMLElement, context: Ca
     const runsBetween = (from: string, to: string): ScheduledRun[] => !showRuns() || !background ? []
       // upcoming only: a planned run on a day gone by would read as history it is not
       : allRuns(Math.max(parseDate(from).getTime(), now()), parseDate(to).getTime());
-    const count = (n: number) => new Intl.NumberFormat(locale).format(n);
+    const count = new Intl.NumberFormat(locale).format;
 
     const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, options);
     const monthTitle = (ym: string) => fmt({ month: 'long', year: 'numeric' }).format(parseDate(`${ym}-01`));
@@ -331,8 +328,8 @@ function calendarView(options: CalendarOptions): (node: HTMLElement, context: Ca
           role: 'gridcell', tabindex: date === selected ? '0' : '-1', 'aria-selected': String(date === selected), 'data-date': date,
           onclick: () => { selected = date; editing = null; render(); },
           ondblclick: readOnly ? undefined : () => openEditor({ date }),
-          onkeydown: (e: KeyboardEvent) => keyNav(e, date),
-        }, h('span', { class: 'cal-num' }, String(Number(date.slice(8)))));
+          onkeydown: (e: KeyboardEvent) => keyNav(e, date, grid),
+        }, h('span', { class: 'cal-num' }, count(Number(date.slice(8)))));
         for (const o of items.slice(0, 3)) cell.append(h('span', { class: `cal-chip c-${o.colour}${o.allDay ? ' is-allday' : ''}`, title: o.title },
           o.allDay ? null : h('span', { class: 'cal-chip-time' }, chipTime(o.start)), o.title));
         if (items.length > 3) cell.append(h('span', { class: 'cal-more' }, t('calendar/more', { count: items.length - 3 })));
@@ -504,12 +501,14 @@ function calendarView(options: CalendarOptions): (node: HTMLElement, context: Ca
       const link = h('a', { href: url, download: 'tangle-background-work.ics' }); doc.body.append(link); link.click(); link.remove();
       win.setTimeout(() => URL.revokeObjectURL(url), 0);
     }
-    function keyNav(e: KeyboardEvent, date: string) {
+    function keyNav(e: KeyboardEvent, date: string, grid: HTMLElement) {
       const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
       if (!readOnly && e.key === 'Enter') { openEditor({ date }); return; }
       if (step === undefined) return;
       e.preventDefault();
-      selected = addDays(date, step); month = selected.slice(0, 7); render();
+      // The embedding window can set the grid's direction independently of its language.
+      const reverse = Math.abs(step) === 1 && win.getComputedStyle(grid).direction === 'rtl';
+      selected = addDays(date, reverse ? -step : step); month = selected.slice(0, 7); render();
       (root.querySelector(`[data-date="${selected}"]`) as HTMLElement | null)?.focus();
     }
 

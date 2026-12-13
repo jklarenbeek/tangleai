@@ -19,6 +19,7 @@
  * single-user surface.
  */
 
+import { compileContract } from '@jarenjs/contract';
 import { RESEARCH_DEFINITIONS, researchReadOperations } from './research-contract.ts';
 import { FRAME_KINDS } from '@tangleai/store';
 import {LIGHTRAG_DEFINITIONS,lightRagReadOperations} from './lightrag-contract.ts';
@@ -1190,3 +1191,8 @@ export const DESKTOP_CONTRACT = {
     },
   },
 } as const;
+
+/** Both ends need the query vocabulary used by the configuration's identity envelope. */
+export function compileDesktopContract() {
+  return compileContract(DESKTOP_CONTRACT);
+}

@@ -15,14 +15,13 @@ import { readFile } from 'node:fs/promises';
 import manifest from '../package.json' with { type: 'json' };
 import { createRuntime } from '@jarenjs/core/runtime';
 
-import { compileContract } from '@jarenjs/contract';
 import { serveHttp } from '@jarenjs/contract/http';
 import { toNodeHandler } from '@jarenjs/contract/node';
 import { createScheduler } from '@jarenjs/core/schedule';
 import { createDbMemoryStore, createDocumentStore, createLightRagStore, createIdentityRepository, createOutcomeStore, createRunLog, openTangleDb, type TangleDb } from '@tangleai/store';
 import { SafeStaticFetcher, type StaticFetchOptions } from '@tangleai/documents';
 
-import { DESKTOP_CONTRACT } from './contract.ts';
+import { compileDesktopContract } from './contract.ts';
 import type {DesktopLightRagOptions} from './lightrag.ts';
 import { ASSETS } from './assets.gen.ts';
 import { createFolderSync, createHandlers } from './handlers.ts';
@@ -182,7 +181,7 @@ export async function createDesktop(options: DesktopOptions = {}): Promise<Deskt
 
   const grounding = await createDesktopGrounding({ db, corpus: documentStore, settings, identities, now, clock: runtime.now, fetch: options.fetch, grounding: options.grounding });
   await grounding.recover();
-  const contract = compileContract(DESKTOP_CONTRACT);
+  const contract = compileDesktopContract();
   // Research snapshots share one SQLite connection. Admission queues before a
   // transaction starts, keeping concurrent reads within the native wait bound.
   const researchScheduler = createScheduler({ concurrency: 1, maxQueue: 16, now: runtime.now });

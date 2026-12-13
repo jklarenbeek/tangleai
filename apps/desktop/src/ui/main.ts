@@ -10,10 +10,9 @@
  * every operation would fail separately.
  */
 
-import { compileContract } from '@jarenjs/contract/core';
 import { openHttpClient } from '@jarenjs/contract/client';
 
-import { DESKTOP_CONTRACT } from '../contract.ts';
+import { compileDesktopContract, DESKTOP_CONTRACT } from '../contract.ts';
 import { createTangleUi } from './app.ts';
 import { negotiateBoot } from './negotiate.ts';
 import { setDesktopMessages } from './i18n.ts';
@@ -27,7 +26,7 @@ if (lang !== 'en') setDesktopMessages(DESKTOP_PACKS[lang], lang);
 document.documentElement.lang = lang;
 document.documentElement.dir = directionOf(lang);
 
-const contract = compileContract(DESKTOP_CONTRACT);
+const contract = compileDesktopContract();
 const client = openHttpClient(contract, { baseUrl: '' });
 const node = document.getElementById('app');
 
