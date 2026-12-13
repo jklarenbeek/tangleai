@@ -591,6 +591,44 @@ test('the hidden dock responds to touch and reduced motion without covering a bo
   } finally { await context.close(); }
 });
 
+for (const direction of ['ltr', 'rtl']) test('a long list scrolls without moving a maximized desktop over its hidden dock in ' + direction, async ({ page }) => {
+  await host(page, 'modules=2&till=1', { width: 1280, height: 800 });
+  await page.evaluate(() => window.harness.desktop.open('till'));
+  const desk = page.locator('.tos'), dock = page.locator('.tos-dock');
+  const win = page.locator('.tos-window[data-module="till"]');
+  await expect(desk).toHaveClass(/is-dock-away/);
+  await expect(dock).toHaveCSS('opacity', '0');
+  await desk.evaluate((el, dir) => { el.dir = dir; }, direction);
+  await win.locator('.tos-content').evaluate(el => {
+    const list = document.createElement('div');
+    list.className = 'tall-list';
+    list.style.cssText = 'block-size:100%; overflow:auto';
+    for (let i = 0; i < 80; i++) {
+      const row = document.createElement('button');
+      row.textContent = 'Row ' + i;
+      row.style.cssText = 'display:block; block-size:40px';
+      list.append(row);
+    }
+    el.replaceChildren(list);
+  });
+  const last = win.locator('.tall-list button').last();
+  await last.click();
+  await last.focus();
+  await expect(last).toBeFocused();
+  await last.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  expect(await win.locator('.tall-list').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  // Scrolling into view can move even an overflow:hidden ancestor if the folded dock extends its scroll range.
+  expect.soft(await desk.evaluate(el => el.scrollTop)).toBe(0);
+  expect(await desk.evaluate(el => { el.scrollTop = el.scrollHeight; return el.scrollTop; })).toBe(0);
+  expect(await win.locator('.tos-titlebar').evaluate(el => Math.round(el.getBoundingClientRect().top))).toBe(0);
+  await page.locator('.tos-dock-handle').hover();
+  await expect(dock).toHaveCSS('opacity', '1');
+  await expect(dock).not.toHaveAttribute('inert', '');
+  const bounds = await dock.boundingBox();
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(800);
+  expect(bounds.y).toBeGreaterThan(0);
+});
+
 test('a recalled dock waits for the person to leave and slides back after four idle seconds', async ({ page }) => {
   await host(page, 'modules=2&rules=760', { width: 1280, height: 800 });
   await page.evaluate(() => window.harness.desktop.open('screen-1'));

@@ -6,7 +6,8 @@
   /* the dock's tiles size themselves from the desktop's width */
   container-type: inline-size;
   position: relative;
-  overflow: hidden;
+  /* The folded dock extends below the desktop. Focusing a long list must only scroll the window's content. */
+  overflow: clip;
   isolation: isolate;
   inline-size: 100%;
   block-size: 100%;

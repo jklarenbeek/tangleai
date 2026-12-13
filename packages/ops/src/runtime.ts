@@ -138,14 +138,21 @@ export function createOpsRuntime(options: OpsRuntimeOptions): OpsRuntime {
    * At start every attempt in the history is checked; on every heartbeat, those of the last two hours, so an attempt
    * cut off by a takeover inside its lease is recorded once the lease runs out, without another restart. */
   async function reconcile(since?: number) {
-    for (const orphan of await events.orphans(since)) {
+    const singleSend = (kind: string) => byKind.get(kind)?.safety === 'single-send';
+    for (const orphan of await events.orphans(since, singleSend)) {
       // another registry's attempt on a shared store is that registry's to record
-      if (!orphan.jobId || orphan.attempt === undefined || !orphan.kind || !byKind.has(orphan.kind)) continue;
-      const job = await jobs.get(orphan.jobId);
-      if (job?.state === 'leased' && (job.leaseUntil ?? 0) > now()) continue;   // still running elsewhere
-      await record({ id: eventId(orphan.jobId, orphan.attempt, 'lost'), at: now(), event: 'lost', kind: orphan.kind, jobId: orphan.jobId, attempt: orphan.attempt, message: 'the process running this attempt stopped' });
-      if (orphan.kind && byKind.get(orphan.kind)?.safety === 'single-send')
-        await record({ id: eventId(orphan.jobId, orphan.attempt, 'not-repeated'), at: now(), event: 'not-repeated', kind: orphan.kind, jobId: orphan.jobId, attempt: orphan.attempt });
+      const { jobId, attempt, kind } = orphan;
+      if (!jobId || attempt === undefined || !kind || !byKind.has(kind)) continue;
+      if (orphan.event === 'started') {
+        const job = await jobs.get(jobId);
+        if (job?.state === 'leased' && (job.leaseUntil ?? 0) > now()) continue;   // still running elsewhere
+        await record({ id: eventId(jobId, attempt, 'lost'), at: now(), event: 'lost', kind, jobId, attempt, message: 'the process running this attempt stopped' });
+      }
+      if (!singleSend(kind)) continue;
+      // A worker can stop between the two writes. Repair the missing receipt at the original loss time.
+      const id = eventId(jobId, attempt, 'not-repeated');
+      if (orphan.event === 'lost' && await events.get(id)) continue;
+      await record({ id, at: orphan.event === 'lost' ? orphan.at : now(), event: 'not-repeated', kind, jobId, attempt });
     }
   }
 

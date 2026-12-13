@@ -660,7 +660,9 @@ takes them (`OS0012`).
 **Dock behaviour.** Settings → Dock offers three modes. Each uses the full
 desktop, so dragging, resizing and recalling the dock leave window coordinates
 and the maximized area unchanged. A desktop with no visible windows shows
-the launcher. A maximized window hides it in all three modes.
+the launcher. A maximized window hides it in all three modes. Scrolling
+a long list into view moves the contents of the window while its title
+bar and the dock handle stay within reach.
 
 | Choice | Stored value | With restored windows |
 | --- | --- | --- |

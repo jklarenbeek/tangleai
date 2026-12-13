@@ -24,7 +24,10 @@ const provider = jobQueueProvider(store, { leases: ops.leases });
 - **History:** `started` is committed before the operation is called (so "never sent" and "maybe sent" stay apart),
   each outcome after it with its duration; an attempt whose process died is recorded as `lost` (and `not-repeated` for a
   single-send job) at the next start, or within one heartbeat once its lease runs out when another runtime took over
-  inside the lease. Settled jobs and their history are swept after `keepDays` (30). No event carries a payload or a result.
+  inside the lease. If the worker stops after recording the loss but before recording `not-repeated`, the registry
+  restores the missing marker at the original loss time on startup or a heartbeat. This only repairs the history.
+  It never sends another job. Settled jobs and their history are swept after `keepDays` (30). No event carries a
+  payload or a result.
 - **Budgets:** a job with `budget.runsPerDay` stops calling once the day's runs are spent.
 - **Heartbeat:** the runtime writes one row with its stats every 30 s; a watcher outside it judges it.
 

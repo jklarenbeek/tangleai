@@ -69,11 +69,17 @@ export function opsEvents(store: { collection(name: string): Collection }) {
     async startedOn(kind: string, day: string): Promise<number> {
       return rows(await c().execute(where({ $eq: ['$it.kind', kind] }, { $eq: ['$it.event', 'started'] }, { $eq: ['$it.day', day] }))).length;
     },
-    /** `started` events with no outcome after them (crashed attempts the queue settled without telling anyone), from `since` when given. */
-    async orphans(since?: number): Promise<OpsEvent[]> {
+    /** Unsettled starts, optionally including losses whose single-send receipt was interrupted. */
+    async orphans(since?: number, singleSend?: (kind: string) => boolean): Promise<OpsEvent[]> {
       const all: OpsEvent[] = rows(await c().execute(since === undefined ? where({ $ne: ['$it.event', 'heartbeat'] }) : where({ $ne: ['$it.event', 'heartbeat'] }, { $ge: ['$it.at', since] })));
-      const settled = new Set(all.filter(r => r.event !== 'started').map(r => `${r.jobId}#${r.attempt}`));
-      return all.filter(r => r.event === 'started' && !settled.has(`${r.jobId}#${r.attempt}`));
+      const key = (r: OpsEvent) => `${r.jobId}#${r.attempt}`;
+      const settled = new Set<string>(), marked = new Set<string>();
+      for (const r of all) {
+        if (r.event !== 'started') settled.add(key(r));
+        if (r.event === 'not-repeated') marked.add(key(r));
+      }
+      return all.filter(r => r.event === 'started' ? !settled.has(key(r))
+        : r.event === 'lost' && r.kind && singleSend?.(r.kind) && !marked.has(key(r)));
     },
     /** Delete history older than `before` (heartbeats are kept: one row per runtime). */
     async prune(before: number): Promise<number> {

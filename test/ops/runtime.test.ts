@@ -72,6 +72,61 @@ describe('the operations runtime', () => {
     await store.close();
   });
 
+  it('repairs only the missing single-send receipts on restart and heartbeat without dispatching', async () => {
+    const clock = { t: Date.parse('2027-03-01T08:00:00Z') };
+    const store = await open('lost-write', clock), history = opsEvents(store);
+    const { calls, contract } = fakeContract();
+    const registryJobs = registry([
+      { kind: 'sales.push', title: { en: 'Push' }, handler: { contract: 'stock', operation: 'sales.post' }, safety: 'single-send' },
+      { kind: 'sales.read', title: { en: 'Read' }, handler: { contract: 'stock', operation: 'sales.get' }, safety: 'safe-read' },
+    ]);
+    const lostAt = clock.t - 3000, repaired: string[] = [];
+    let beats = 0;
+    const runtime = () => createOpsRuntime({
+      store, registry: registryJobs, contracts: { stock: contract }, now: () => clock.t, heartbeatMs: 40,
+      onEvent(e) {
+        if (e.event === 'heartbeat') beats++;
+        if (e.event === 'not-repeated') repaired.push(e.id);
+      },
+    });
+    const loss = async (jobId: string, kind: string, attempt = 1) => {
+      const row = { jobId, kind, attempt };
+      await history.write({ ...row, id: eventId(jobId, attempt, 'started'), event: 'started', at: lostAt - 1000 });
+      await history.write({ ...row, id: eventId(jobId, attempt, 'lost'), event: 'lost', at: lostAt });
+    };
+    // A worker can stop between writes of the loss and its marker. Another attempt's marker is not a substitute.
+    await loss('push', 'sales.push');
+    await history.write({ id: eventId('push', 1, 'not-repeated'), event: 'not-repeated', kind: 'sales.push',
+      jobId: 'push', attempt: 1, at: lostAt + 100 });
+    await loss('push', 'sales.push', 2);
+    await loss('read', 'sales.read');
+    await loss('foreign', 'other.push');
+    assert.deepEqual(await history.orphans(), []);
+    const originals = await history.all();
+    const first = runtime();
+    const startup = eventId('push', 2, 'not-repeated'), live = eventId('later', 1, 'not-repeated');
+    try {
+      await first.start();
+      assert.equal((await history.get(startup))?.at, lostAt);
+      // The loss arrives on a running host. Commit it as one record, with no pending work for the worker.
+      await history.write({ id: eventId('later', 1, 'lost'), event: 'lost', at: lostAt,
+        kind: 'sales.push', jobId: 'later', attempt: 1 });
+      await until(async () => !!(await history.get(live)));
+      const afterRepair = beats;
+      await until(() => beats >= afterRepair + 2);
+    } finally { await first.stop(); }
+    clock.t += 60_000;
+    const next = runtime();
+    try {
+      await next.start();
+      await idle(store);
+      assert.equal((await history.get(live)).at, lostAt);
+      assert.deepEqual(repaired, [startup, live]);
+      for (const event of originals) assert.deepEqual(await history.get(event.id), event);
+      assert.deepEqual(calls, []);
+    } finally { await next.stop(); await store.close(); }
+  });
+
   it('never calls a single-send operation twice: a crash dead-letters it, the person\'s requeue gives exactly one more', async () => {
     const clock = { t: Date.parse('2027-03-01T08:00:00Z') };
     const store = await open('single', clock);
