@@ -77,7 +77,10 @@ function ask(ctx: Context, request: ConfirmRequest): Promise<boolean> {
       const label = typeof properties[key]?.title === 'string' ? properties[key].title! : key;
       fields.append(el('dt', undefined, label), el('dd', undefined, readable(value)));
     }
-    if (entries.length > MAX_FIELDS) fields.append(el('dt', undefined, '…'), el('dd', undefined, t('confirm/more', { count: entries.length - MAX_FIELDS })));
+    if (entries.length > MAX_FIELDS) {
+      const count = new Intl.NumberFormat(locale).format(entries.length - MAX_FIELDS);
+      fields.append(el('dt', undefined, '…'), el('dd', undefined, t('confirm/more', { count })));
+    }
     sheet.append(fields);
   } else if (request.input !== undefined && (typeof request.input !== 'object' || Array.isArray(request.input))) {
     sheet.append(el('p', 'tos-confirm-value', readable(request.input)));

@@ -1,5 +1,11 @@
 # @tangleai/search
 
+## 0.99.2
+
+### Patch Changes
+
+- @tangleai/core@0.99.2
+
 ## 0.99.1
 
 ### Patch Changes

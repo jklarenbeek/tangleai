@@ -192,7 +192,8 @@ function mountWeb(node: HTMLElement, context: ShippedContext, options: WebOption
   const showResults = (query: string, results: WebResult[]) => {
     view.replaceChildren();
     if (!results.length) { say(t('web/no-results', { query })); return; }
-    say(results.length === 1 ? t('web/result-one', { query }) : t('web/results', { count: results.length, query }));
+    say(results.length === 1 ? t('web/result-one', { query })
+      : t('web/results', { count: new Intl.NumberFormat(context.locale).format(results.length), query }));
     const list = el('ol', 'tos-web-results');
     list.setAttribute('aria-label', t('web/results-label'));
     for (const result of results) {

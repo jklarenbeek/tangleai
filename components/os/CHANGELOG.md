@@ -1,5 +1,18 @@
 # @tangleai/os
 
+## 0.99.2
+
+### Patch Changes
+
+- 90af8c9: Move the calendar selection in the direction of the arrow key in right-to-left layouts. Format month days and numeric placeholders in calendar text templates in the host's locale. Keep numeric arguments for plural rules and preserve stored dates.
+
+  **What a host does:** Nothing is required. A window with its own header can call `calendarMount(options)(node, context)` with just `locale`, `setHeader`, `onHeader` and `fail`.
+- c8aa14c: Restore a missing `not-repeated` history entry when a worker stopped after recording a lost single-send attempt. Preserve the time of the loss and never dispatch a job during repair. Keep a maximized desktop's title bar visible when a long list scrolls above a folded dock.
+
+  **What a host does:** Nothing is required. The job registry repairs its own retained history when it starts or checks its heartbeat. Load the updated desktop stylesheet with the matching package.
+
+- Use the desktop locale's digits for counts in the dock, Files, Web, confirmation prompts and recent calls. Keep a tile's complete count in its accessible name even when its visible badge stops at 99+.
+
 ## 0.99.1
 
 ### Patch Changes

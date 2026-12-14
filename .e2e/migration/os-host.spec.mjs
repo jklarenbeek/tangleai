@@ -723,6 +723,83 @@ test("a host turns the dock off while it starts, and nothing the dock draws turn
   await expect(page.locator('.tos-window[data-module="screen-1"]')).toBeVisible();
 });
 
+test('dock counts follow a changed locale in mail, hidden icons and capped tiles', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await host(page, 'modules=3&dock=1', { width: 1280, height: 800 });
+  const tile = page.locator('.tos-dock [data-icon="screen-1"]');
+  const mail = page.locator('.tos-dock-mail .tos-badge');
+  const hidden = page.locator('.tos-dock-hidden .tos-badge');
+  await page.evaluate(() => {
+    const { desktop, kernel } = window.harness;
+    desktop.setLocale({ locale: 'ar-EG', dir: 'rtl' });
+    kernel.setBadge('screen-1', 99);
+    kernel.sendMail('screen-1', { subject: 'Answer arrived' });
+  });
+  const badge = tile.locator('.tos-badge');
+  await expect(badge).toHaveText('٩٩');
+  await page.evaluate(() => window.harness.kernel.setBadge('screen-1', 100));
+  await expect(badge).toHaveCSS('direction', 'ltr');
+  const capped = await badge.textContent();
+  const accessible = await tile.getAttribute('aria-label');
+  const unread = await mail.textContent();
+  await tile.click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Edit the dock' }).click();
+  await page.getByRole('button', { name: 'Hide Screen 3' }).click();
+  expect({ capped, accessible, unread, hidden: await hidden.textContent() }).toEqual({
+    capped: '٩٩+', accessible: 'Open Screen 1, ١٠٠ new', unread: '١', hidden: '١',
+  });
+  await page.evaluate(() => window.harness.desktop.setLocale({ locale: 'en-US', dir: 'ltr' }));
+  await expect(mail).toHaveText('1');
+  await expect(hidden).toHaveText('1');
+  await page.locator('.tos-dock-done').click();
+  await expect(badge).toHaveText('99+');
+  await expect(tile).toHaveAttribute('aria-label', 'Open Screen 1, 100 new');
+});
+
+test('system counts follow the regional locale while input, names and query digits stay exact', async ({ page }) => {
+  await host(page, 'modules=1&files=1&web=1&confirm=1&settings=1&lang=ar', { width: 1280, height: 800 });
+  await page.evaluate(async () => {
+    const { kernel, desktop, clearFiles } = window.harness;
+    desktop.setLocale({ locale: 'ar-EG', dir: 'rtl' });
+    await clearFiles();
+    for (const name of ['note-01.txt', 'note-02.txt']) {
+      await kernel.call('shell', 'tangle_os_files_browser', 'files.write', { name, data: btoa('hello'), type: 'text/plain' });
+    }
+    desktop.open('files');
+  });
+  const files = page.locator('.tos-window[data-module="files"]');
+  await expect(files.locator('.tos-files-entry')).toHaveCount(2);
+  await expect(files.locator('.tos-files-entry').first()).toContainText('note-01.txt');
+  const items = await files.locator('.tos-files-status').textContent();
+
+  await page.evaluate(() => window.harness.desktop.open('web'));
+  const web = page.locator('.tos-window[data-module="web"]');
+  const address = web.getByRole('textbox', { name: 'العنوان أو البحث' });
+  await address.fill('alpha 42');
+  await address.press('Enter');
+  await expect(web.locator('.tos-web-result')).toHaveCount(2);
+  const hits = await web.locator('.tos-web-status').textContent();
+
+  await page.evaluate(() => {
+    const extra = Object.fromEntries(Array.from({ length: 23 }, (_, i) => ['line' + i, 'line']));
+    window.pending = window.harness.kernel.call('assistant', 'stock', 'stock.adjust', { sku: 'oak-1', by: -2, ...extra });
+  });
+  const fields = page.locator('.tos-confirm-fields dd');
+  await expect(fields).toHaveCount(25);
+  await expect(fields.first()).toHaveText('oak-1');
+  const more = await fields.last().textContent();
+  await page.keyboard.press('Escape');
+  expect((await page.evaluate(() => window.pending)).error.code).toBe('OS0126');
+  expect(await page.evaluate(() => window.harness.adjusted)).toEqual([]);
+
+  await page.evaluate(() => window.harness.desktop.openSettings());
+  await page.locator('.tos-settings-nav [data-section="access"]').click();
+  const calls = await page.locator('.tos-access-item[data-module="stock"] .tos-access-ledger summary').textContent();
+  expect({ items, hits, more, calls }).toEqual({
+    items: 'عدد العناصر: ٢', hits: 'عدد النتائج لـ alpha 42: ٢', more: '١ أخرى', calls: 'الاستدعاءات الأخيرة (١)',
+  });
+});
+
 test('a module with no window open tells the person: a count on its tile, a toast, and a notice kept until seen', async ({ page }) => {
   await host(page, 'modules=3&till=1', { width: 1280, height: 800 });
   await page.evaluate(() => { window.harness.kernel.setBadge('screen-2', 3); window.harness.kernel.notify('screen-2', { title: 'Ann wrote', body: 'Is the order ready?', screen: 'thread/ann' }); });

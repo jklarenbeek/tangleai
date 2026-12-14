@@ -936,9 +936,16 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   function markOf(module: string): number | 'dot' | null {
     return kernel.badge(module) ?? (kernel.notices().some(n => n.module === module) ? 'dot' : null);
   }
-  function badgeEl(mark: number | 'dot'): HTMLElement {
-    const badge = doc.createElement('span'); badge.className = mark === 'dot' ? 'tos-badge is-dot' : 'tos-badge'; badge.setAttribute('aria-hidden', 'true');
-    if (mark !== 'dot') badge.textContent = mark > 99 ? '99+' : new Intl.NumberFormat(locale.locale).format(mark);
+  const badgeNumber = (count: number) => new Intl.NumberFormat(locale.locale).format(count);
+  function badgeEl(mark: number | 'dot', kind: 'tile' | 'total' = 'tile'): HTMLElement {
+    const badge = doc.createElement('span');
+    badge.className = mark === 'dot' ? 'tos-badge is-dot' : 'tos-badge';
+    if (kind === 'tile') badge.setAttribute('aria-hidden', 'true');
+    if (mark === 'dot') return badge;
+    if (kind === 'tile' && mark > 99) {
+      badge.dir = 'ltr'; // keep the trailing plus beside the digits even on a right-to-left dock
+      badge.textContent = badgeNumber(99) + '+';
+    } else badge.textContent = badgeNumber(mark);
     return badge;
   }
 
@@ -951,7 +958,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     const mark = markOf(icon.module);
     if (mark !== null && !editing) {
       b.append(badgeEl(mark));
-      b.setAttribute('aria-label', mark === 'dot' ? t('dock/open-dot', { title: icon.title }) : t('dock/open-count', { title: icon.title, count: mark }));
+      b.setAttribute('aria-label', mark === 'dot' ? t('dock/open-dot', { title: icon.title }) : t('dock/open-count', { title: icon.title, count: badgeNumber(mark) }));
     }
     if (running.has(icon.module)) b.classList.add('is-running');
     if (transient) b.classList.add('is-transient');
@@ -1046,7 +1053,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
         shown.type = 'button'; shown.className = 'tos-dock-item tos-dock-hidden';
         shown.setAttribute('aria-label', t('dock/hidden')); shown.title = t('dock/hidden');
         shown.textContent = '+';
-        const badge = doc.createElement('span'); badge.className = 'tos-badge'; badge.textContent = String(view.hidden.length); shown.append(badge);
+        shown.append(badgeEl(view.hidden.length, 'total'));
         shown.addEventListener('click', () => {
           const r = shown.getBoundingClientRect();
           openMenu(t('dock/hidden'), view.hidden.map(icon => ({ label: t('dock/show', { title: icon.title }), glyph: { glyph: icon.icon?.glyph ?? 'app', hue: icon.icon?.hue }, run: () => saveDock(showInDock(dockState().layout, icon.id)) })), { x: r.left, y: r.top - 8 }, shown);
@@ -1065,7 +1072,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     mailButton.type = 'button'; mailButton.className = 'tos-dock-item tos-dock-mail';
     mailButton.setAttribute('aria-label', t('mail/title')); mailButton.title = t('mail/title');
     mailButton.innerHTML = '<span class="tos-glyph" data-glyph="mail"></span>';
-    if (unread) { const badge = doc.createElement('span'); badge.className = 'tos-badge'; badge.textContent = String(unread); mailButton.append(badge); }
+    if (unread) mailButton.append(badgeEl(unread, 'total'));
     // the desktop's own item that asks for the person now (a failed job in working hours): the button says so
     const attention = kernel.mail().some(m => m.attention && m.proposal && (m.proposal.status === 'pending' || m.proposal.status === 'deciding'));
     mailButton.classList.toggle('has-attention', attention);

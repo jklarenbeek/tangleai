@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "version": "0.99.2",
+  "baseVersion": "0.99.1",
+  "baseCommit": "f58873fdfabd2e0012582a5f0af4c3f35fd7afec",
+  "preparationCommit": "c8aa14c63f733a8541c59c6b12bc44aa8a335660",
+  "initial": false,
+  "inputHash": "d98e5479f7131eee9298787c1b8f55b8e983cc64ed209b2d8e02513639863fb3",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "Move the calendar selection in the direction of the arrow key in right-to-left layouts. Format month days and numeric placeholders in calendar text templates in the host's locale. Keep numeric arguments for plural rules and preserve stored dates.\n\n**What a host does:** Nothing is required. A window with its own header can call `calendarMount(options)(node, context)` with just `locale`, `setHeader`, `onHeader` and `fail`.",
+      "id": "calendar-grid"
+    },
+    {
+      "releases": [
+        {
+          "name": "@tangleai/ops",
+          "type": "patch"
+        },
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "Restore a missing `not-repeated` history entry when a worker stopped after recording a lost single-send attempt. Preserve the time of the loss and never dispatch a job during repair. Keep a maximized desktop's title bar visible when a long list scrolls above a folded dock.\n\n**What a host does:** Nothing is required. The job registry repairs its own retained history when it starts or checks its heartbeat. Load the updated desktop stylesheet with the matching package.",
+      "id": "job-history"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.99.2"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.99.2"
+    }
+  ]
+}

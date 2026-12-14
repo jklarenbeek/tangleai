@@ -151,7 +151,9 @@ function mountFiles(node: HTMLElement, context: ShippedContext, options: FilesOp
         all.push(...answer.entries); cursor = answer.cursor;
       } while (cursor && all.length < 2000);
       entries = all;
-      say(entries.length === 1 ? t('files/count-one') : entries.length ? t('files/count', { count: entries.length }) : query ? t('files/no-match') : t('files/empty'));
+      say(entries.length === 1 ? t('files/count-one')
+        : entries.length ? t('files/count', { count: new Intl.NumberFormat(context.locale).format(entries.length) })
+        : query ? t('files/no-match') : t('files/empty'));
     } catch (error) { entries = []; failed(error); }
     renderCrumbs(); renderList(); header();
   }

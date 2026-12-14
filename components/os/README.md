@@ -253,7 +253,9 @@ module: `kernel.notify('print', { title: 'A print request is waiting', screen:
 
 - **The tile.** The count, or a dot while a notice stands, sits on the
   module's tile and its folder, and is in the tile's name for a screen reader
-  ("Open Chat, 3 new").
+  ("Open Chat, 3 new"). Tile counts, unread mail and hidden icons use the
+  desktop locale's digits. A tile caps its visible count at 99+ but announces
+  the full number. The mail and hidden icon counts stay uncapped.
 - **The toast.** A notice shows on arrival in the desktop's lower corner, above
   the dock's strip (so it covers no window's title bar and not the dock), in a
   polite live region, over the windows whether the dock is there or not, and

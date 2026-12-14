@@ -18,6 +18,7 @@ const RECENT = 12;
 
 export function mountAccess(pane: HTMLElement, ctx: Context): () => void {
   const { kernel, doc, t, locale } = ctx;
+  const count = new Intl.NumberFormat(locale).format;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
     const e = doc.createElement(tag);
     if (cls) e.className = cls;
@@ -85,7 +86,7 @@ export function mountAccess(pane: HTMLElement, ctx: Context): () => void {
       const details = el('details', 'tos-access-ledger');
       details.open = open.has(m.id);
       details.addEventListener('toggle', () => { if (details.open) open.add(m.id); else open.delete(m.id); });
-      details.append(el('summary', undefined, t('access/calls', { count: calls.length })));
+      details.append(el('summary', undefined, t('access/calls', { count: count(calls.length) })));
       if (!calls.length) details.append(el('p', 'tos-muted', t('access/calls-none')));
       else {
         const rows = el('ul', 'tos-access-calls');
