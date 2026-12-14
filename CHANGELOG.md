@@ -1,5 +1,13 @@
 # Tangle releases
 
+## 0.99.3
+
+Keep the calendar reachable by keyboard after switching months. When the selected date leaves the grid, Tab reaches the first day of the displayed month. The agenda and unsaved event stay intact.
+
+The release is built and bundled with Bun 1.4.5; the Bun floor of every workspace and the scraper image follow it. Every bundle measures as it did on 1.4.4.
+
+**What a host does:** Nothing.
+
 ## 0.99.2
 
 Move the calendar selection in the direction of the arrow key in right-to-left layouts. Format month days and numeric placeholders in calendar text templates in the host's locale. Keep numeric arguments for plural rules and preserve stored dates.

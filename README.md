@@ -43,7 +43,7 @@ retain ties, losses and refused comparisons; lesson writeback stays off.
 ## What runs today
 
 ```sh
-# Use .nvmrc (Node 24.20.0), npm 11.12.1 and Bun 1.4.4:
+# Use .nvmrc (Node 24.20.0), npm 11.12.1 and Bun 1.4.5:
 git submodule update --init --depth 1 vendor/jarenjs   # the pinned commit only
 node scripts/jaren-artifacts.ts --bootstrap   # Jaren tarballs from the pinned source
 npm ci --ignore-scripts

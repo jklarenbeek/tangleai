@@ -1,5 +1,13 @@
 # @tangleai/os
 
+## 0.99.3
+
+### Patch Changes
+
+- e397698: Keep the calendar reachable by keyboard after switching months. When the selected date leaves the grid, Tab reaches the first day of the displayed month. The agenda and unsaved event stay intact.
+
+  **What a host does:** Nothing.
+
 ## 0.99.2
 
 ### Patch Changes

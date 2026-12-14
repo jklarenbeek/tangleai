@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "version": "0.99.3",
+  "baseVersion": "0.99.2",
+  "baseCommit": "374199964007684cd29d2af49d5da4cea533d835",
+  "preparationCommit": "e397698c88a55ea68b42b5dd0b444385137605cd",
+  "initial": false,
+  "inputHash": "e1600d2e60917059253be23adb7f8634b9ce45be8edac969ec39f70e079a9277",
+  "changesets": [
+    {
+      "releases": [
+        {
+          "name": "@tangleai/os",
+          "type": "patch"
+        }
+      ],
+      "summary": "Keep the calendar reachable by keyboard after switching months. When the selected date leaves the grid, Tab reaches the first day of the displayed month. The agenda and unsaved event stay intact.\n\n**What a host does:** Nothing.",
+      "id": "calendar-tab"
+    }
+  ],
+  "packages": [
+    {
+      "name": "@tangleai/models",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/context",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/agents",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/linq",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/jaren",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/assistant",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/os",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/core",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/config",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/mas",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/documents",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/memory",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/search",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/pipeline",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/outcomes",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/trace2skill",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/evolve",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/gmpl",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/hera",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/forecast",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/grounding",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/lightrag",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/trading",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/research",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/experiential",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/store",
+      "version": "0.99.3"
+    },
+    {
+      "name": "@tangleai/ops",
+      "version": "0.99.3"
+    }
+  ]
+}

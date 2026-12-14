@@ -1,6 +1,6 @@
 {
   "name": "@tangleai/research-runner",
-  "version": "0.99.2",
+  "version": "0.99.3",
   "private": true,
   "description": "Optional isolated container host for manifest-bound research experiments",
   "license": "MIT",
@@ -9,17 +9,17 @@
     "start": "bun src/main.ts"
   },
   "engines": {
-    "bun": ">=1.4.4"
+    "bun": ">=1.4.5"
   },
   "dependencies": {
     "@jarenjs/core": "0.276.0",
     "@jarenjs/flow": "0.276.0",
     "@jarenjs/json": "0.276.0",
-    "@tangleai/research": "0.99.2",
-    "@tangleai/evolve": "0.99.2",
-    "@tangleai/store": "0.99.2",
-    "@tangleai/documents": "0.99.2",
-    "@tangleai/outcomes": "0.99.2",
-    "@tangleai/trace2skill": "0.99.2"
+    "@tangleai/research": "0.99.3",
+    "@tangleai/evolve": "0.99.3",
+    "@tangleai/store": "0.99.3",
+    "@tangleai/documents": "0.99.3",
+    "@tangleai/outcomes": "0.99.3",
+    "@tangleai/trace2skill": "0.99.3"
   }
 }

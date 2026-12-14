@@ -1,5 +1,25 @@
 # @tangleai/store
 
+## 0.99.3
+
+### Patch Changes
+
+- @tangleai/config@0.99.3
+  - @tangleai/core@0.99.3
+  - @tangleai/documents@0.99.3
+  - @tangleai/evolve@0.99.3
+  - @tangleai/experiential@0.99.3
+  - @tangleai/forecast@0.99.3
+  - @tangleai/grounding@0.99.3
+  - @tangleai/hera@0.99.3
+  - @tangleai/lightrag@0.99.3
+  - @tangleai/mas@0.99.3
+  - @tangleai/memory@0.99.3
+  - @tangleai/outcomes@0.99.3
+  - @tangleai/research@0.99.3
+  - @tangleai/trace2skill@0.99.3
+  - @tangleai/trading@0.99.3
+
 ## 0.99.2
 
 ### Patch Changes
