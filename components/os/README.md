@@ -478,7 +478,10 @@ hooks let a writable calendar serve its contract and open files. The grid
 uses the chosen locale for day numbers and counts in string templates,
 while callable messages receive numbers for plural rules. The horizontal
 arrow keys follow the grid's direction even when it differs from the
-language. Dates in the calendar document remain in ISO format.
+language. Tab enters the grid on the selected day while it is visible.
+If you browse beyond that day, Tab reaches the first day of the displayed
+month. Browsing preserves the agenda and any unsaved event. Dates in the
+calendar document remain in ISO format.
 
 ## Adding applications: the install sheet
 

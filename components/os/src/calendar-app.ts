@@ -306,7 +306,10 @@ export function calendarMount(options: CalendarOptions = {}): (node: HTMLElement
 
     function render() {
       // the six weeks the month needs, from the Monday on or before the 1st
-      const { startDate: gridStart, endDate } = weekRange(`${month}-01`, 0, 6);
+      const first = `${month}-01`;
+      const { startDate: gridStart, endDate } = weekRange(first, 0, 6);
+      // Browsing months keeps the agenda and draft on their date, even when Tab needs a different day.
+      const tabDate = selected >= gridStart && selected <= endDate ? selected : first;
       const gridEnd = addDays(endDate, 1);
       const all = occurrences(cal, gridStart, gridEnd);
       const byDay = new Map<string, Occurrence[]>();
@@ -325,7 +328,7 @@ export function calendarMount(options: CalendarOptions = {}): (node: HTMLElement
         const items = byDay.get(date) ?? [];
         const cell = h('div', {
           class: `cal-day${date.slice(0, 7) !== month ? ' is-outside' : ''}${date === today ? ' is-today' : ''}${date === selected ? ' is-selected' : ''}`,
-          role: 'gridcell', tabindex: date === selected ? '0' : '-1', 'aria-selected': String(date === selected), 'data-date': date,
+          role: 'gridcell', tabindex: date === tabDate ? '0' : '-1', 'aria-selected': String(date === selected), 'data-date': date,
           onclick: () => { selected = date; editing = null; render(); },
           ondblclick: readOnly ? undefined : () => openEditor({ date }),
           onkeydown: (e: KeyboardEvent) => keyNav(e, date, grid),
@@ -352,7 +355,6 @@ export function calendarMount(options: CalendarOptions = {}): (node: HTMLElement
           runsByDay.get(selected) ?? runsBetween(selected, addDays(selected, 1)));
         root.replaceChildren(head, h('div', { class: 'cal-body' }, grid, agenda));
       }
-      (root.querySelector('.cal-day.is-selected') as HTMLElement | null)?.setAttribute('tabindex', '0');
       reportRange(gridStart, endDate);
     }
 

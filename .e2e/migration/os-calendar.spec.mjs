@@ -79,6 +79,33 @@ test('on a phone the month is a grid of dots, the header names it short, and the
   await expect(cal.locator('.tos-titlebar')).toContainText(long);
 });
 
+test('browsing months keeps one keyboard entry into the grid without changing the agenda', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.setFixedTime(new Date('2026-12-14T12:00:00Z'));
+  const cal = await calendar(page);
+  const entry = cal.locator('.cal-day[tabindex="0"]');
+  const previous = cal.getByRole('button', { name: 'Previous month' });
+  const next = cal.getByRole('button', { name: 'Next month' });
+  await expect(entry).toHaveAttribute('data-date', '2026-12-14');
+  const agenda = await cal.locator('.cal-side-title').innerText();
+  await previous.press('Enter');
+  await expect(previous).toBeFocused();
+  await expect(cal.locator('.cal-side-title')).toHaveText(agenda);
+  await expect(cal.locator('.cal-day[aria-selected="true"]')).toHaveCount(0);
+  await expect(entry).toHaveAttribute('data-date', '2026-11-01');
+  await next.press('Enter');
+  await expect(entry).toHaveAttribute('data-date', '2026-12-14');
+  await previous.press('Enter');
+  // Follow the actual tab order from the header, without focusing any date by script.
+  await cal.locator('.cal').evaluate(el => { el.dir = 'rtl'; });
+  await cal.locator('.tos-close').press('Tab');
+  await expect(entry).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(entry).toHaveAttribute('data-date', '2026-11-02');
+  await expect(entry).toBeFocused();
+  await expect(entry).toHaveAttribute('aria-selected', 'true');
+});
+
 test('an event made in the editor repeats, skips a day, and is booked and read through the contract', async ({ page }) => {
   const cal = await calendar(page);
   const day = await cal.locator('.cal-day:not(.is-outside)').nth(9).getAttribute('data-date');
@@ -126,6 +153,14 @@ test('a calendar settings refresh preserves the title, notes and focus of an uns
   await expect(cal.getByLabel('Title')).toHaveValue('Stocktake');
   await expect(notes).toHaveValue('Count the front display first');
   await expect(notes).toBeFocused();
+  const date = await cal.getByLabel('Date').inputValue();
+  const next = cal.getByRole('button', { name: 'Next month' });
+  await next.press('Enter');
+  await next.press('Enter');
+  await expect(cal.locator('.cal-day[tabindex="0"]')).toHaveCount(1);
+  await expect(cal.getByLabel('Date')).toHaveValue(date);
+  await expect(cal.getByLabel('Title')).toHaveValue('Stocktake');
+  await expect(notes).toHaveValue('Count the front display first');
   await cal.locator('.cal-editor').getByRole('button', { name: 'Save' }).click();
   await expect(cal.locator('.cal-item-title')).toContainText('Stocktake');
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tangle-calendar')).hours.start)).toBe('08:30');
