@@ -1,5 +1,17 @@
 # @tangleai/forecast
 
+## 0.100.0
+
+### Patch Changes
+
+- @tangleai/agents@0.100.0
+  - @tangleai/context@0.100.0
+  - @tangleai/documents@0.100.0
+  - @tangleai/mas@0.100.0
+  - @tangleai/models@0.100.0
+  - @tangleai/outcomes@0.100.0
+  - @tangleai/search@0.100.0
+
 ## 0.99.3
 
 ### Patch Changes
