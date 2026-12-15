@@ -23,6 +23,7 @@ import {
   type Desktop, type WindowState,
 } from './windows.ts';
 import type { Kernel, Decider, Notice } from './kernel.ts';
+import { drawInboxPreview, frozenCopy, type InboxPreview, type InboxPreviewSubject } from './inbox-preview.ts';
 import type { OpenedFile } from './module.ts';
 import { HEADER_CONTRACT, HEADER_GLYPHS, fitHeader, headerItems, type Header, type HeaderHandler, type HeaderItem, type HeaderMenu } from './header.ts';
 import { arrangeDock, dockIcons, folderTitles, groupInDock, hideInDock, moveInDock, renameDockFolder, showInDock, type DockIcon, type DockLayout } from './dock.ts';
@@ -170,6 +171,7 @@ const headerGlyph = (name: string | undefined) => name && Object.hasOwn(HEADER_G
 const INTERACTIVE = 'button, input, select, textarea, a[href], [role="tab"], [role="button"]';
 
 export { originHostProblem } from './shell-origin.ts';
+export { drawInboxPreview } from './inbox-preview.ts';
 
 export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
   const { kernel } = options;
@@ -1494,6 +1496,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     dismiss.setAttribute('aria-label', t('notice/dismiss')); dismiss.title = t('notice/dismiss');
     dismiss.addEventListener('click', () => { el.remove(); kernel.dismissNotice(notice.module); });
     el.append(manifest ? glyphOf(appGlyph(manifest)) : doc.createElement('span'), text, openButton, dismiss);
+    // the host's preview of what the notice is about, the panel's full width under it: in the mail panel, never in a toast
+    const render = tag === 'li' ? kernel.previewOf(notice.module) : undefined;
+    if (render) inboxPreview(el, render, { module: notice.module, notice: frozenCopy(notice) }, `notice:${notice.module}:${notice.at}`);
     return el;
   }
   /** Show a module's new notice as a toast for a few seconds (longer while the pointer or focus is on it); take away toasts whose notice went. */
@@ -1519,8 +1524,25 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     let timer = win.setTimeout(hide, 8000); toastTimers.add(timer);
   }
 
+  // ── host previews in the inbox ────────────────────────────────────────────
+  /** The items whose preview the person folded, kept across redraws of the panel. */
+  const foldedPreviews = new Set<string>();
+  /** The previews drawn now, each with its disposer, released when the panel is drawn again. */
+  const drawnPreviews: { key: string, dispose: () => void }[] = [];
+  /** Put the host's preview of an item at the end of `into`: nothing when it throws or draws nothing. */
+  function inboxPreview(into: HTMLElement, render: InboxPreview, subject: Omit<InboxPreviewSubject, 'locale' | 'dir'>, key: string) {
+    const drawn = drawInboxPreview(doc, render, { ...subject, locale: locale.locale, dir: locale.dir }, {
+      label: t('mail/preview'), open: !foldedPreviews.has(key), onError: report,
+      onToggle: (open) => { if (open) foldedPreviews.delete(key); else foldedPreviews.add(key); },
+    });
+    drawnPreviews.push({ key, dispose: drawn?.dispose ?? (() => {}) });
+    if (drawn) into.append(drawn.el);
+  }
+  function releasePreviews() { for (const { dispose } of drawnPreviews.splice(0)) dispose(); }
+
   function renderMail() {
     if (mailPanel.hidden) return;
+    releasePreviews();
     const heading = doc.createElement('h2'); heading.textContent = t('mail/title');
     const items = kernel.mail().reverse();
     const appName = (id: string) => { if (id === 'desktop') return t('desktop/label'); const sender = kernel.effective(id); return sender ? localized(sender.title, locale.locale) : id; };
@@ -1557,6 +1579,8 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     }
     if (!open.length && !rest.length && !standing.length) { const empty = doc.createElement('p'); empty.className = 'tos-muted'; empty.textContent = t('mail/empty'); sections.push(empty); }
     mailPanel.replaceChildren(...sections);
+    // a fold is remembered while its item is in the inbox
+    for (const key of [...foldedPreviews]) if (!drawnPreviews.some(d => d.key === key)) foldedPreviews.delete(key);
   }
 
   /** One proposal waiting for the person: text only, links to http(s) pages only, the decision carried to its module. */
@@ -1688,6 +1712,9 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
     else if (item.from === 'desktop' && p.kind === 'job.failed') jobFailed(li, subject, from, p.payload as any);
     else if (item.from === 'desktop' && p.kind === 'runtime.silent') runtimeSilent(li, subject, from, p.payload as any);
     else if (p.summary) { const summary = doc.createElement('p'); summary.textContent = p.summary; li.append(summary); }
+    // the host's preview of the change, between what it is and the evidence; the desktop's own items are drawn above
+    const render = item.from === 'desktop' ? undefined : kernel.previewOf(item.from, p.kind);
+    if (render) inboxPreview(li, render, { module: item.from, proposal: frozenCopy(p) }, `proposal:${item.from}:${p.id}`);
     if (p.evidence?.length) {
       const evidence = doc.createElement('ul'); evidence.className = 'tos-evidence'; evidence.setAttribute('aria-label', t('mail/evidence'));
       for (const e of p.evidence) {
@@ -2095,6 +2122,7 @@ export function mountDesktop(node: HTMLElement, options: DesktopOptions) {
       node.removeEventListener('keydown', dockKey);
       win.removeEventListener('blur', onMenuBlur); win.removeEventListener('resize', onMenuBlur); win.removeEventListener('resize', syncDockScroll);
       win.clearTimeout(dockTimer); win.clearTimeout(dwell); for (const timer of toastTimers) win.clearTimeout(timer);
+      releasePreviews();
       for (const id of [...mounted.keys()]) close(id);
       listeners.clear(); visibility.clear();
       node.replaceChildren(); node.classList.remove('tos', 'is-compact', 'is-dock-away', 'is-dock-called', 'has-dock-strip');

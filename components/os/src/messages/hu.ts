@@ -33,6 +33,7 @@ export const hu: OsCatalogue = {
   'mail/from': 'Feladó: {sender}',
   'mail/to-decide': 'Döntésre vár',
   'mail/evidence': 'Bizonyíték',
+  'mail/preview': 'Előnézet',
   'mail/accept': 'Elfogadás',
   'mail/reject': 'Elutasítás',
   'mail/deciding': 'Döntés folyamatban…',

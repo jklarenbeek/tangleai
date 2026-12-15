@@ -33,6 +33,7 @@ export const es: OsCatalogue = {
   'mail/from': 'De {sender}',
   'mail/to-decide': 'Por decidir',
   'mail/evidence': 'Evidencia',
+  'mail/preview': 'Vista previa',
   'mail/accept': 'Aceptar',
   'mail/reject': 'Rechazar',
   'mail/deciding': 'Decidiendo…',

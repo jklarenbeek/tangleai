@@ -14,6 +14,7 @@ export type { CapabilityDocument, CapabilityPrompt, CapabilityOrigin, Capability
 export { fileLocationContract, memoryLocation, browserLocation, serveFileLocation, fileAnswer, typeOfName, MAX_INLINE_BYTES, FILE_ENTRY_SCHEMA, fileBytesToBase64, fileBase64ToBytes } from './files.ts';
 export type { FileEntry, FileContent, FileLocationHandlers } from './files.ts';
 export type { Kernel, DockHiding, Badge, Notice, Layer, JournalEntry, LedgerEntry, ConfirmRequest, Confirmer, MailEnvelope, Outcome, KernelEvent, ContractClient, ServedContract, GrantedOperation, ToolBuilder, SettingsStore, StateOption, StateStatus, Proposal, Decider, WebBudget, AuthoringLoader } from './kernel.ts';
+export type { InboxPreview, InboxPreviewSubject } from './inbox-preview.ts';
 export { STATE_CONTRACT, memoryStore, webStorageStore, contractStore } from './state.ts';
 export { APPS_KEY, scopesOf, originOf, isLocalOrigin, consentNeeded } from './consent.ts';
 export type { Consent, InstalledApp } from './consent.ts';

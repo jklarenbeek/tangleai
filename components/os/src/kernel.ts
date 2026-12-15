@@ -21,6 +21,7 @@ import { APPS_KEY, consentNeeded, originOf, scopesOf, type Consent, type Install
 import { WEB_CODES, unconfiguredWebReader, type WebBlock, type WebPage, type WebReader } from './web.ts';
 import { JOB_CODES, unconfiguredJobQueue, type JobQueue } from './jobs.ts';
 import type * as AuthoringModule from './authoring.ts';
+import type { InboxPreview } from './inbox-preview.ts';
 
 export type Layer = 'shipped' | 'suite' | 'user';
 export type JournalEntry = { seq: number, at: number, layer: Layer, module: string, kind: 'install' | 'patch' | 'remove', patch?: unknown[], inverse?: unknown[], consent?: Consent };
@@ -362,6 +363,18 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
   let seq = 0, mailSeq = 0;
   /** Per module, the windows that can carry a decision to it, most recent last. */
   const deciders = new Map<string, { owner: string, decide: Decider }[]>();
+  /** The host's inbox previews, by module and kind (a notice's without one). */
+  const previews = new Map<string, InboxPreview>();
+  const previewKey = (module: string, kind: string | null) => JSON.stringify([module, kind]);
+  const registerPreview = (module: string, kind: string | null, render: InboxPreview) => {
+    if (typeof module !== 'string' || !module || (kind !== null && (typeof kind !== 'string' || !kind))) throw new TypeError('a preview names a module and, for a proposal, its kind');
+    if (module === 'desktop') throw new TypeError('the desktop draws its own items: no preview is registered for it');
+    if (typeof render !== 'function') throw new TypeError('a preview is a function');
+    const key = previewKey(module, kind);
+    previews.set(key, render);
+    emit({ kind: 'mail', module });
+    return () => { if (previews.get(key) === render) { previews.delete(key); emit({ kind: 'mail', module }); } };
+  };
   let proposalCheck: ((value: unknown) => any) | null = null;
   const answerCheckers = new Map<string, (value: unknown) => any>();
   /** The installed capabilities, by id: the kinds their modules file and those kinds' review policies. */
@@ -1160,6 +1173,27 @@ export function createKernel(options: { recovery?: boolean, now?: () => number, 
     reviewOf(module: string, kind: string): { origins?: string[], roles?: string[] } | null {
       const manifest = kernel.effective(module);
       return manifest ? kindOf(manifest, kind)?.review ?? {} : null;
+    },
+
+    /**
+     * Draw a module's proposals of one kind in the inbox with the host's own
+     * preview (`InboxPreview`: trusted host code, given a container and the
+     * proposal frozen), below its summary; the next registration for the same
+     * kind replaces it. The desktop's own items are the shell's to draw: a
+     * preview for `desktop` is a caller bug. Returns the release.
+     */
+    previewProposal(module: string, kind: string, render: InboxPreview): () => void {
+      return registerPreview(module, kind, render);
+    },
+
+    /** Draw a module's standing notice in the mail panel with the host's own preview, as `previewProposal` does. Returns the release. */
+    previewNotice(module: string, render: InboxPreview): () => void {
+      return registerPreview(module, null, render);
+    },
+
+    /** The preview the host registered for a module's proposals of `kind`, or, without a kind, for its notice. */
+    previewOf(module: string, kind?: string): InboxPreview | undefined {
+      return previews.get(previewKey(module, kind ?? null));
     },
 
     /** Take back a module's pending proposal. */

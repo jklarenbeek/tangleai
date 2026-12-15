@@ -311,6 +311,29 @@ await desktop.propose({ id: 'po-7', kind: 'purchase.draft', title: 'Reorder 12 o
   to http(s) pages only, and the application's name comes from its manifest.
   A proposal of a kind the manifest does not declare is refused (`OS0107`), as
   is one that does not match the schema (`OS0108`).
+- **A preview the host draws.** The desktop draws a proposal as text; the host
+  that knows its domain may draw what it would change (a flow as a diagram, a
+  table as rows) under the summary, between the header and the evidence. The
+  render is trusted host code, given an empty container and a frozen copy of
+  the proposal, and the mail panel draws it in a disclosure labelled
+  "Preview", open until the person folds it, reached by the keyboard like any
+  other control. It answers something truthy when it drew (a function is kept
+  as its disposer, called when the panel is drawn again), nothing when it has
+  no preview, or a promise of either for one that reads first (the disclosure
+  shows only once it drew). A render that throws, rejects or draws nothing
+  leaves the item exactly as it is without one. A module's standing notice
+  takes one the same way, in the mail panel and never in a toast. The
+  desktop's own items are the shell's to draw: a preview for `desktop` is
+  refused.
+
+```ts
+const release = kernel.previewProposal('purchasing', 'purchase.draft', (node, { proposal, locale }) => {
+  node.append(draftTable(proposal!.payload, locale));  // the host's own drawing
+  return true;
+});
+kernel.previewNotice('review', (node, { notice }) => drawProposal(node, notice!.screen));  // may return a promise
+kernel.previewOf('purchasing', 'purchase.draft');  // the render, or undefined; without a kind, the notice's
+```
 
 **Who proposes, and proposals that ask.** A proposal says who it comes from
 (`origin`: `human`, `rule`, `import` or `ai`), which the inbox shows. One that

@@ -33,6 +33,7 @@ export const ja: OsCatalogue = {
   'mail/from': '送信者: {sender}',
   'mail/to-decide': '判断待ち',
   'mail/evidence': '根拠',
+  'mail/preview': 'プレビュー',
   'mail/accept': '承認',
   'mail/reject': '却下',
   'mail/deciding': '判断しています…',

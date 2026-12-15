@@ -33,6 +33,7 @@ export const hi: OsCatalogue = {
   'mail/from': 'प्रेषक: {sender}',
   'mail/to-decide': 'निर्णय बाकी',
   'mail/evidence': 'प्रमाण',
+  'mail/preview': 'पूर्वावलोकन',
   'mail/accept': 'स्वीकार करें',
   'mail/reject': 'अस्वीकार करें',
   'mail/deciding': 'निर्णय हो रहा है…',

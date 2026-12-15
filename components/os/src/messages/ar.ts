@@ -33,6 +33,7 @@ export const ar: OsCatalogue = {
   'mail/from': 'من {sender}',
   'mail/to-decide': 'بانتظار القرار',
   'mail/evidence': 'الأدلة',
+  'mail/preview': 'معاينة',
   'mail/accept': 'قبول',
   'mail/reject': 'رفض',
   'mail/deciding': 'جارٍ اتخاذ القرار…',

@@ -33,6 +33,7 @@ export const ru: OsCatalogue = {
   'mail/from': 'От: {sender}',
   'mail/to-decide': 'Требует решения',
   'mail/evidence': 'Доказательства',
+  'mail/preview': 'Предпросмотр',
   'mail/accept': 'Принять',
   'mail/reject': 'Отклонить',
   'mail/deciding': 'Принимается решение…',

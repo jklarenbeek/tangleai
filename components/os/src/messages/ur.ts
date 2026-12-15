@@ -33,6 +33,7 @@ export const ur: OsCatalogue = {
   'mail/from': 'منجانب {sender}',
   'mail/to-decide': 'فیصلہ طلب',
   'mail/evidence': 'ثبوت',
+  'mail/preview': 'پیش منظر',
   'mail/accept': 'قبول کریں',
   'mail/reject': 'مسترد کریں',
   'mail/deciding': 'فیصلہ ہو رہا ہے…',

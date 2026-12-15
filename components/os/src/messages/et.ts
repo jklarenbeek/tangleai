@@ -33,6 +33,7 @@ export const et: OsCatalogue = {
   'mail/from': 'Saatja: {sender}',
   'mail/to-decide': 'Otsustamiseks',
   'mail/evidence': 'Tõendid',
+  'mail/preview': 'Eelvaade',
   'mail/accept': 'Võtke vastu',
   'mail/reject': 'Lükake tagasi',
   'mail/deciding': 'Otsustamine…',

@@ -33,6 +33,7 @@ export const ta: OsCatalogue = {
   'mail/from': 'அனுப்பியவர்: {sender}',
   'mail/to-decide': 'முடிவெடுக்க வேண்டியவை',
   'mail/evidence': 'சான்று',
+  'mail/preview': 'முன்னோட்டம்',
   'mail/accept': 'ஏற்கவும்',
   'mail/reject': 'நிராகரிக்கவும்',
   'mail/deciding': 'முடிவெடுக்கிறது…',

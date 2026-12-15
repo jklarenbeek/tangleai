@@ -35,6 +35,7 @@ export const osMessagesEn = {
   'mail/from': 'From {sender}',
   'mail/to-decide': 'To decide',
   'mail/evidence': 'Evidence',
+  'mail/preview': 'Preview',
   'mail/accept': 'Accept',
   'mail/reject': 'Reject',
   'mail/deciding': 'Deciding…',

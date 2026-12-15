@@ -33,6 +33,7 @@ export const ko: OsCatalogue = {
   'mail/from': '보낸 사람: {sender}',
   'mail/to-decide': '결정 대기',
   'mail/evidence': '근거',
+  'mail/preview': '미리 보기',
   'mail/accept': '수락',
   'mail/reject': '거부',
   'mail/deciding': '결정하는 중…',

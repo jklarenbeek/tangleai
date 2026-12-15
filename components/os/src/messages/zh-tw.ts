@@ -33,6 +33,7 @@ export const zhTW: OsCatalogue = {
   'mail/from': '寄件者：{sender}',
   'mail/to-decide': '待決定',
   'mail/evidence': '證據',
+  'mail/preview': '預覽',
   'mail/accept': '接受',
   'mail/reject': '拒絕',
   'mail/deciding': '決定中…',

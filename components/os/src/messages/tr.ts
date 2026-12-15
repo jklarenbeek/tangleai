@@ -33,6 +33,7 @@ export const tr: OsCatalogue = {
   'mail/from': 'Gönderen: {sender}',
   'mail/to-decide': 'Karar bekleyenler',
   'mail/evidence': 'Kanıtlar',
+  'mail/preview': 'Önizleme',
   'mail/accept': 'Kabul et',
   'mail/reject': 'Reddet',
   'mail/deciding': 'Karar veriliyor…',

@@ -321,8 +321,9 @@
   border: 1px solid var(--border); border-radius: var(--os-radius-window, 14px); box-shadow: var(--os-shadow); padding: 10px 10px 10px 12px; }
 .tos-notice-item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: start; gap: 10px; color: var(--fg); }
 .tos-notice-item > div { display: grid; gap: 2px; min-inline-size: 0; }
-.tos-notice-item strong { font-size: 13.5px; overflow-wrap: anywhere; }
-.tos-notice-item p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; }
+.tos-notice-item > .tos-inbox-preview { grid-column: 1 / -1; }
+.tos-notice-item strong:not(:where(.tos-inbox-preview-body *)) { font-size: 13.5px; overflow-wrap: anywhere; }
+.tos-notice-item p:not(:where(.tos-inbox-preview-body *)) { margin: 2px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg); overflow-wrap: anywhere; }
 .tos-notice-open { padding: 5px 12px; border: 0; border-radius: 8px; background: var(--accent); color: var(--accent-fg, #fff); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .tos-notice-dismiss { inline-size: 26px; block-size: 26px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; cursor: pointer; }
 .tos-notice-dismiss:hover { background: var(--accent-soft); color: var(--fg); }
@@ -351,11 +352,11 @@
   border-radius: var(--os-radius-window);
   box-shadow: var(--os-shadow-focus);
 }
-.tos-mail h2 { margin: 0 0 10px; font-size: 14px; }
-.tos-mail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.tos-mail li { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); }
+.tos-mail h2:not(:where(.tos-inbox-preview-body *)) { margin: 0 0 10px; font-size: 14px; }
+.tos-mail ul:not(:where(.tos-inbox-preview-body *)) { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tos-mail li:not(:where(.tos-inbox-preview-body *)) { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); }
 .tos-mail li.is-read { background: transparent; border: 1px solid var(--border); }
-.tos-mail p { margin: 4px 0 0; font-size: 13px; }
+.tos-mail p:not(:where(.tos-inbox-preview-body *)) { margin: 4px 0 0; font-size: 13px; }
 .tos-muted { color: var(--muted); font-size: 12px; }
 
 /* ── context menus ─────────────────────────────────────────────────────── */
@@ -431,7 +432,7 @@
 /* ── proposals in the mail ───────────────────────────────────────────── */
 .tos-mail-group { margin: 6px 0 4px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .tos-proposal { display: grid; gap: 6px; }
-.tos-proposal p { margin: 0; }
+.tos-proposal p:not(:where(.tos-inbox-preview-body *)) { margin: 0; }
 .tos-mail .tos-evidence { display: block; margin: 0; padding-inline-start: 18px; list-style: disc; font-size: 12.5px; }
 .tos-mail .tos-evidence li { display: list-item; padding: 0; border: 0; border-radius: 0; background: none; }
 .tos-evidence a { color: var(--accent); }
@@ -439,6 +440,10 @@
 .tos-mail .tos-proposal-error { margin: 2px 0 0; color: var(--fail); font-size: 12.5px; overflow-wrap: anywhere; }
 .tos-mail .tos-link-button { justify-self: start; margin: 2px 0 0; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
 .tos-mail .tos-link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tos-mail .tos-inbox-preview { margin: 2px 0 0; font-size: 12.5px; min-inline-size: 0; }
+.tos-mail .tos-inbox-preview > summary { cursor: pointer; color: var(--muted); font-weight: 600; inline-size: fit-content; }
+.tos-mail .tos-inbox-preview > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tos-mail .tos-inbox-preview-body { margin-block-start: 4px; max-block-size: 360px; overflow: auto; overscroll-behavior: contain; }
 /* a desktop item that asks for the person now (a failed job in working hours): the mail button is ringed */
 .tos-dock-mail.has-attention { box-shadow: 0 0 0 2px var(--fail); }
 @media (prefers-reduced-motion: no-preference) { .tos-dock-mail.has-attention { animation: tos-attention 1.6s ease-in-out 3; } }

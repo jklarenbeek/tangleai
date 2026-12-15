@@ -33,6 +33,7 @@ export const bn: OsCatalogue = {
   'mail/from': 'প্রেরক: {sender}',
   'mail/to-decide': 'সিদ্ধান্ত নিতে হবে',
   'mail/evidence': 'প্রমাণ',
+  'mail/preview': 'পূর্বরূপ',
   'mail/accept': 'গ্রহণ করুন',
   'mail/reject': 'প্রত্যাখ্যান করুন',
   'mail/deciding': 'সিদ্ধান্ত নেওয়া হচ্ছে…',
