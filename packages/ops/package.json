@@ -23,10 +23,10 @@
   "sideEffects": false,
   "dependencies": {
     "@tangleai/os": "0.100.0",
-    "@jarenjs/core": "0.276.0",
-    "@jarenjs/contract": "0.276.0",
-    "@jarenjs/db": "0.276.0",
-    "@jarenjs/locales": "0.276.0"
+    "@jarenjs/core": "0.277.1",
+    "@jarenjs/contract": "0.277.1",
+    "@jarenjs/db": "0.277.1",
+    "@jarenjs/locales": "0.277.1"
   },
   "private": false,
   "types": "./src/index.ts",

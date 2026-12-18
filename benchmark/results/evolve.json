@@ -261,95 +261,95 @@
     "packages": [
       {
         "name": "@jarenjs/app",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/calc",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/charts",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/collection",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/contract",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/core",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/db",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/emit",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/flow",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/formats",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/forms",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/josl",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/json",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/linq",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/locales",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/md",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/mermaid",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/play",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/refs",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/rules",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/studio",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/validate",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@jarenjs/view",
-        "version": "0.276.0"
+        "version": "0.277.1"
       },
       {
         "name": "@tangleai/agents",
@@ -1326,5 +1326,5 @@
     ]
   },
   "decision": "oracle-exact",
-  "reportId": "23eea97f95bc403c3fb354e45bd5977d9b97a34ea87e1e0512f7f1496a9ec72a"
+  "reportId": "792a8d2fdfd47d1ffd18c7c8acf5e4e20222529d10da5e40dfcb5963cb79429b"
 }

@@ -56,15 +56,15 @@
     "./src/module-host.ts"
   ],
   "dependencies": {
-    "@jarenjs/core": "0.276.0",
-    "@jarenjs/json": "0.276.0",
-    "@jarenjs/validate": "0.276.0",
-    "@jarenjs/contract": "0.276.0",
-    "@jarenjs/app": "0.276.0",
-    "@jarenjs/forms": "0.276.0",
-    "@jarenjs/calc": "0.276.0",
-    "@jarenjs/josl": "0.276.0",
-    "@jarenjs/locales": "0.276.0"
+    "@jarenjs/core": "0.277.1",
+    "@jarenjs/json": "0.277.1",
+    "@jarenjs/validate": "0.277.1",
+    "@jarenjs/contract": "0.277.1",
+    "@jarenjs/app": "0.277.1",
+    "@jarenjs/forms": "0.277.1",
+    "@jarenjs/calc": "0.277.1",
+    "@jarenjs/josl": "0.277.1",
+    "@jarenjs/locales": "0.277.1"
   },
   "private": false,
   "files": [

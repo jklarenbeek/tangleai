@@ -27,9 +27,9 @@
   "sideEffects": false,
   "dependencies": {
     "@tangleai/context": "0.100.0",
-    "@jarenjs/validate": "0.276.0",
-    "@jarenjs/core": "0.276.0",
-    "@jarenjs/json": "0.276.0"
+    "@jarenjs/validate": "0.277.1",
+    "@jarenjs/core": "0.277.1",
+    "@jarenjs/json": "0.277.1"
   },
   "private": false,
   "types": "./src/index.ts",
