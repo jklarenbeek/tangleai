@@ -1,5 +1,11 @@
 # Tangle releases
 
+## 0.100.1
+
+Build on JarenJS 0.277.1, which adds `@jarenjs/core/recorder` (a recorder of steps and daily counts that keeps and sends nothing without permission), ships class stylesheets for form chrome and class-built apps on host tokens, and moves Jaren's build tooling to patched vite and semver. No Tangle source, export, text key or store format changes.
+
+**What a host does:** Move its pinned JarenJS archives to 0.277.1 together with Tangle; a host that wants the recorder imports it from `@jarenjs/core/recorder`.
+
 ## 0.100.0
 
 Let the host draw a preview of an inbox item. `kernel.previewProposal(module, kind, render)` and `kernel.previewNotice(module, render)` register trusted host code that draws what a proposal would change, or what a standing notice is about, into a container under the item's text; the mail panel shows it in a disclosure labelled Preview, open until the person folds it. A render may answer later (a promise), and one that throws, rejects or draws nothing leaves the item as it was. The desktop's own items are not previewed by a host. The `mail/preview` sentence is new in every catalogue.
