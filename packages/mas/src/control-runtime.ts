@@ -30,7 +30,7 @@ import { createScheduler } from '@jarenjs/core/schedule';
 import { compileJsonQuery } from '@jarenjs/json/query';
 
 import { compileEmbeddedSchema } from './schema.ts';
-import { interactionIdOf, invocationPathOf, semanticKeyOf } from './runtime-state.ts';
+import { getPointer, interactionIdOf, invocationPathOf, semanticKeyOf } from './runtime-state.ts';
 import { nodeFeeds, masTaskVersionOf, selectMasFeed } from './lower.ts';
 import { createNodeLifecycle, MasInfrastructureCrash, MasInteractionWait, type MasRuntimeObserver, type MasTaskHandlerBinding } from './node-lifecycle.ts';
 import { type MasToolBinding } from './tools.ts';
@@ -474,16 +474,6 @@ async function runGraphChild(
     parentStatePush = { value: next, members };
   }
   return { ok: true, output, parentStatePush };
-}
-
-function getPointer(document: unknown, pointer: string): unknown {
-  if (pointer === '') return document;
-  let current: unknown = document;
-  for (const segment of pointer.slice(1).split('/')) {
-    if (current === null || typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
 }
 
 function setPointer(target: Record<string, unknown>, pointer: string, value: unknown): void {

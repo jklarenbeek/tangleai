@@ -43,6 +43,7 @@
 import { JarenValidator } from '@jarenjs/validate';
 import { checkOutcome } from '@jarenjs/core/check';
 import { createRoutedClient } from '@tangleai/models/routing';
+import { rulesOf } from './rules.ts';
 
 /**
  * The check-outcome shape the structured-output gate seam speaks — a
@@ -201,20 +202,6 @@ export function operatorCrib(schema?: any, extra: string[] = []): string {
 //#endregion
 
 //#region the gate a schema and a compiler both miss
-
-/**
- * Walk every rule body of a stylesheet document, in either accepted
- * shape (a bare rule array, or the `{$jslt, rules}` envelope).
- */
-function rulesOf(doc: any): Array<{
-  body: any;
-  docPath: string;
-}> {
-  const rules = Array.isArray(doc) ? doc : doc?.rules;
-  if (!Array.isArray(rules)) return [];
-  const base = Array.isArray(doc) ? '' : '/rules';
-  return rules.map((rule: any, i) => ({ body: rule?.body, docPath: `${base}/${i}/body` }));
-}
 
 /**
  * Refuse a stylesheet whose rule body is a bare string literal.

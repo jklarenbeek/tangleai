@@ -42,6 +42,15 @@ export function composeSkillSystem(baseSystem: string, snapshot: SkillSnapshot |
   return { valid: true, value: baseSystem === '' ? root.value : `${baseSystem}\n\n${root.value}` };
 }
 
+/** What a reading tool answers for one path of a directory: its text, its receipt, or a refusal. */
+export function readSkillPage(pages: ReadonlyMap<string, SkillSnapshot['files'][number]>, path: string): Record<string, unknown> {
+  const page = pages.get(path);
+  if (page === undefined) return { error: `the skill directory carries no ${path}`, code: 'TT2S1005' };
+  if (page.content === null)
+    return { path, mediaType: page.mediaType, encoding: page.encoding, size: page.size, sha256: page.sha256 };
+  return { path, content: page.content };
+}
+
 /**
  * The one read-only tool over the rest of the directory. A page the directory
  * does not carry is a refusal the model can read, not a thrown error, and a
@@ -53,13 +62,7 @@ export function skillReadTool(snapshot: SkillSnapshot): SkillTool {
     name: 'skill_read',
     description: 'Read one file of the active skill directory under references/, scripts/ or assets/.',
     inputSchema: SKILL_READ_SCHEMA as Record<string, unknown>,
-    execute: ({ path }: { path: string }): Record<string, unknown> => {
-      const page = pages.get(path);
-      if (page === undefined) return { error: `the skill directory carries no ${path}`, code: 'TT2S1005' };
-      if (page.content === null)
-        return { path, mediaType: page.mediaType, encoding: page.encoding, size: page.size, sha256: page.sha256 };
-      return { path, content: page.content };
-    },
+    execute: ({ path }: { path: string }) => readSkillPage(pages, path),
   };
 }
 

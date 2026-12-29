@@ -20,6 +20,7 @@ import { trace2SkillRefuse, type Trace2SkillOutcome } from './errors.ts';
 import { ERROR_PROPOSAL_SCHEMA } from './schemas/analysis.ts';
 import type { SkillAnalystTools } from './adapter.ts';
 import type { SkillSnapshot } from './bundle.ts';
+import { readSkillPage } from './consume.ts';
 import type { AuthoredPatch, ErrorDiagnosis, RolloutStep, TaskEvaluation, TaskRollout, Trace2SkillIssue } from './contracts.gen.ts';
 
 /** A repair is proven when the host's evaluator scores the rewritten output. */
@@ -224,12 +225,7 @@ export function createAnalystToolbox(options: AnalystToolboxOptions): ReturnType
     name: 'skill_read',
     description: 'Read one file of the frozen skill directory. The directory is read-only here.',
     inputSchema: PATH_SCHEMA,
-    execute: ({ path }: { path: string }) => {
-      const page = pages.get(path);
-      if (page === undefined) return { error: `the skill directory carries no ${path}`, code: 'TT2S1005' };
-      if (page.content === null) return { path, mediaType: page.mediaType, encoding: page.encoding, size: page.size, sha256: page.sha256 };
-      return { path, content: page.content };
-    },
+    execute: ({ path }: { path: string }) => readSkillPage(pages, path),
   });
   toolbox.add({
     name: 'output_edit',

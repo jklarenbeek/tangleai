@@ -4,10 +4,10 @@ import type { GraphContributionSnapshot,GraphEntity,GraphEntityClaim,GraphRelati
 import { lightRagStored,type LightRagReadView,type LightRagStored } from './persistence.ts';
 import { lightragMust,lightragReject } from './errors.ts';
 import { validateLightRagShape } from './schema.ts';
+import { byId } from './order.ts';
 import { immutableLightRagJson } from './identity.ts';
 export interface GraphSnapshotRequest { normalizedNames:readonly string[];retiredClaimIds?:readonly string[]; }
 const ids=(values:readonly string[])=>[...new Set(values)].sort();
-const ordered=<T extends{id:string}>(rows:Iterable<T>)=>[...rows].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
 function distinctClaims<T extends GraphEntityClaim|GraphRelationClaim>(rows:LightRagStored<'entity_claims'|'relation_claims'>[],table:'entity_claims'|'relation_claims'):T[]{
     const claims=new Map<string,T>();
     for(const row of rows){
@@ -16,7 +16,7 @@ function distinctClaims<T extends GraphEntityClaim|GraphRelationClaim>(rows:Ligh
         if(prior&&!equalsJson(prior,row.payload))lightragReject('TLRAG1002','/claims','One retained claim address has different content.');
         claims.set(row.payload.id,row.payload as T);
     }
-    return ordered(claims.values());
+    return byId(claims.values());
 }
 export async function readGraphSnapshotWithin(view:LightRagReadView,request:GraphSnapshotRequest):Promise<GraphContributionSnapshot>{
     const retired=ids(request.retiredClaimIds??[]);
@@ -35,5 +35,5 @@ export async function readGraphSnapshotWithin(view:LightRagReadView,request:Grap
     const entityIds=ids([...retiredEntities.map(row=>row.id),...[...entities.values()].flatMap(row=>row.supportClaimIds)]),relationIds=ids([...retiredRelations.map(row=>row.id),...relations.flatMap(row=>row.payload.supportClaimIds)]);
     const entityClaims=distinctClaims<GraphEntityClaim>(await view.query('entity_claims',{claimIds:entityIds}),'entity_claims'),relationClaims=distinctClaims<GraphRelationClaim>(await view.query('relation_claims',{claimIds:relationIds}),'relation_claims');
     if(entityIds.length!==entityClaims.length||relationIds.length!==relationClaims.length)lightragReject('TLRAG1003','/supportClaimIds','Affected canonical support must resolve to retained claims.');
-    return immutableLightRagJson(lightragMust(validateLightRagShape('graphContributionSnapshot',{claims:{entities:entityClaims,relations:relationClaims},canonicals:{entities:ordered(entities.values()),relations:ordered(relations.map(row=>row.payload))}})));
+    return immutableLightRagJson(lightragMust(validateLightRagShape('graphContributionSnapshot',{claims:{entities:entityClaims,relations:relationClaims},canonicals:{entities:byId(entities.values()),relations:byId(relations.map(row=>row.payload))}})));
 }

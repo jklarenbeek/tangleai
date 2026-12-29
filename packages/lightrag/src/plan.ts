@@ -4,9 +4,9 @@ import type { GraphEntity, GraphRelation, GraphEntityClaim, GraphRelationClaim, 
 import { validateLightRagShape } from './schema.ts';
 import { validateGraphClaim, createCanonicalIntegrity } from './integrity.ts';
 import { canonicalGraphRevisionOf, canonicalRelationIdOf, lightragRevisionOf, immutableLightRagJson } from './identity.ts';
+import { byId } from './order.ts';
 import { lightragMust, lightragReject, lightragFailure, type LightRagOutcome } from './errors.ts';
 const ids = (values: readonly string[]): string[] => [...new Set(values)].sort();
-const sorted = <T extends { id: string }>(rows: Iterable<T>): T[] => [...rows].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 async function stamp<T extends object>(row: T): Promise<T & { revision: string }> {
     return { ...row, revision: await canonicalGraphRevisionOf(row) };
 }
@@ -193,9 +193,9 @@ async function planContributionInternal(value: GraphContributionInput, prepare: 
         }
         for (const row of entities.values()) lightragMust(await checked.entity(row, { previous: previousEntities.get(row.id), expectedEmbeddedBy: identityFor(row) }));
         for (const row of relations.values()) lightragMust(await checked.relation(row, entities, { expectedEmbeddedBy: identityFor(row) }));
-        const body = { input, canonicals: { entities: sorted(entities.values()), relations: sorted(relations.values()) },
-            touchedEntityIds: sorted(entities.values()).filter(row => !same(previousEntities.get(row.id) ?? null, row)).map(row => row.id),
-            touchedRelationIds: sorted(relations.values()).filter(row => !same(previousRelations.get(row.id) ?? null, row)).map(row => row.id) };
+        const body = { input, canonicals: { entities: byId(entities.values()), relations: byId(relations.values()) },
+            touchedEntityIds: byId(entities.values()).filter(row => !same(previousEntities.get(row.id) ?? null, row)).map(row => row.id),
+            touchedRelationIds: byId(relations.values()).filter(row => !same(previousRelations.get(row.id) ?? null, row)).map(row => row.id) };
         return { valid: true, value: immutableLightRagJson({ ...body, revision: await lightragRevisionOf(body) }) };
     } catch (cause) { return lightragFailure(cause); }
 }

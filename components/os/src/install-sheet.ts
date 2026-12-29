@@ -8,6 +8,7 @@
  * The sheet asks only for what is new: an application joined before is
  * updated quietly unless it now asks for more or comes from another origin.
  */
+import { elementsOf } from './element.ts';
 import { localized, validateManifest, type LocalizedText, type ModuleManifest } from './manifest.ts';
 import { isLocalOrigin, originOf, scopesOf } from './consent.ts';
 import type { OsMessageKey } from './messages.ts';
@@ -76,12 +77,7 @@ export async function joinSuite(ctx: Context, suite: SuiteDocument, source?: str
 /** Show the sheet; resolves with the ids the person added (none when they cancel). */
 function ask(ctx: Context, suite: SuiteDocument, offers: Offer[], source?: string): Promise<Set<string>> {
   const { doc, node, t, locale } = ctx;
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-    const e = doc.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  };
+  const el = elementsOf(doc);
   const previous = doc.activeElement as HTMLElement | null;
   const scrim = el('div', 'tos-sheet-scrim');
   const sheet = el('section', 'tos-sheet tos-join');

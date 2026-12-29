@@ -15,6 +15,8 @@ import { localized, type ModuleManifest } from './manifest.ts';
 import { createOsMessages, type OsCatalogue } from './messages.ts';
 import { fileLocationContract, serveFileLocation, fileAnswer, fileBase64ToBytes, fileBytesToBase64, typeOfName, MAX_INLINE_BYTES, type FileEntry, type FileContent, type FileLocationHandlers } from './files.ts';
 import type { Kernel } from './kernel.ts';
+import { elementsOf } from './element.ts';
+import { ownTitle } from './titles.ts';
 import type { ShippedContext, ShippedMount } from './shell.ts';
 
 /** Draws a preview of a file into `node` (Markdown, say), or answers false to leave it to the next. */
@@ -42,7 +44,7 @@ export function filesModule(options: FilesOptions): { manifest: ModuleManifest, 
   const id = options.id ?? 'files';
   const t = createOsMessages(options.messages);
   // the desktop's own application is named in the person's language, as its chrome is
-  const named = (en: string, text: string) => ({ en, ...(options.locale && options.locale !== 'en' && options.messages ? { [options.locale]: text } : {}) });
+  const named = ownTitle(options);
   const manifest: ModuleManifest = {
     $module: '0.1', id, version: '1.0.0', category: 'system',
     title: named('Files', t('files/title')), icon: { glyph: 'files', hue: 38 },
@@ -63,7 +65,7 @@ function mountFiles(node: HTMLElement, context: ShippedContext, options: FilesOp
   const { kernel } = options;
   const doc = node.ownerDocument, win: any = doc.defaultView;
   const t = createOsMessages(options.messages);
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) => { const e = doc.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
+  const el = elementsOf(doc);
   const root = el('div', 'tos-files');
   const side = el('nav', 'tos-files-side'); side.setAttribute('aria-label', t('files/locations'));
   const main = el('div', 'tos-files-main');

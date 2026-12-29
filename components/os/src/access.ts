@@ -5,6 +5,7 @@
  * they change at any time, and the application can be removed; what the host
  * installed is shown as the host granted it.
  */
+import { elementsOf } from './element.ts';
 import { localized } from './manifest.ts';
 import type { OsMessageKey } from './messages.ts';
 import type { Kernel } from './kernel.ts';
@@ -19,12 +20,7 @@ const RECENT = 12;
 export function mountAccess(pane: HTMLElement, ctx: Context): () => void {
   const { kernel, doc, t, locale } = ctx;
   const count = new Intl.NumberFormat(locale).format;
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-    const e = doc.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  };
+  const el = elementsOf(doc);
   const root = el('section', 'tos-access');
   root.append(el('h2', 'tos-access-title', t('access/title')), el('p', 'tos-muted', t('access/lead')));
   const list = el('ul', 'tos-access-list');

@@ -41,6 +41,7 @@
  */
 
 import { isPosition } from '@jarenjs/core/geo';
+import { rulesOf } from './rules.ts';
 import { createStylesheetAuthor, describePaths, operatorCrib, stylesheetSystemMessage } from './stylesheet.ts';
 
 /**
@@ -184,14 +185,6 @@ export function describeSpatialPaths(sample: any): string {
 //#endregion
 
 //#region the gates a schema and a compiler both miss
-
-/** Walk every rule body of a stylesheet document (either accepted shape). */
-function rulesOf(doc: any) {
-  const rules = Array.isArray(doc) ? doc : doc?.rules;
-  if (!Array.isArray(rules)) return [];
-  const base = Array.isArray(doc) ? '' : '/rules';
-  return rules.map((rule: any, i) => ({ body: rule?.body, docPath: `${base}/${i}/body` }));
-}
 
 /** Whether a node is an operator phrase of the given name. */
 const isPhrase = (node: any, name: any) => node !== null && typeof node === 'object' && !Array.isArray(node)

@@ -14,6 +14,7 @@ import {proposeConsolidation,type HeraConflictEvidence,type HeraConsolidationApp
 import {prepareHeraSnapshot,activateSnapshot} from './snapshot.ts';
 import {emptyHeraHead,planHeraHeadTransition,planHeraLibraryTransition} from './heads.ts';
 import {assertTaskSplit} from './modes.ts';
+import {coalesceRuns} from './coalesce.ts';
 import {validateHeraEvaluator} from './evaluator.ts';
 import {validateHeraRecord,validateHeraShape} from './schema.ts';
 import {heraRevisionOf} from './identity.ts';
@@ -42,7 +43,7 @@ interface LearningPreparation {
   buffers:HeraFailureBuffer[];promptTrials:HeraPromptTrialResult[];mutation:HeraMutation|null;churn:HeraConsolidationApplication['churn'];usage:HeraUsage;spent:{calls:number;tokens:number;ms:number};operationIds:string[];
 }
 export function createHeraLearner(host:HeraLearningHost){
-  const runner=createHeraGroupRunner(host),pending=new Map<string,Promise<HeraOutcome<HeraLearningResult>>>();
+  const runner=createHeraGroupRunner(host);
   const perform=async(request:HeraLearningRequest):Promise<HeraOutcome<HeraLearningResult>>=>{
     let attempt='',binding='',groupId='';
     const authority={scope:host.store.scope,mode:'learn' as const};
@@ -201,7 +202,6 @@ export function createHeraLearner(host:HeraLearningHost){
       return {valid:false,issues:error.issues};
     }
   };
-  return {run(request:HeraLearningRequest){request=structuredClone(request);const key=JSON.stringify(request),active=pending.get(key);if(active)return active;
-    const work=perform(request).finally(()=>pending.delete(key));pending.set(key,work);return work;}};
+  return coalesceRuns(perform);
 }
 export const learnHeraGroup=(request:HeraLearningRequest,host:HeraLearningHost)=>createHeraLearner(host).run(request);

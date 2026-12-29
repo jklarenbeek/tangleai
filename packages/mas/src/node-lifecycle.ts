@@ -23,7 +23,7 @@ import { cloneJson, deepFreeze } from '@jarenjs/core/object';
 
 import { masIssue, type MasIssue } from './errors.ts';
 import { compileEmbeddedSchema, validateRuntimeRecord } from './schema.ts';
-import { semanticKeyOf, invocationPathOf } from './runtime-state.ts';
+import { getPointer, semanticKeyOf, invocationPathOf } from './runtime-state.ts';
 import { nodeFeeds, selectMasFeed, type Feed } from './lower.ts';
 import { runAgentNode } from './agent-executor.ts';
 import { runAgentComponent, type MasAgentComponent } from './agent-component.ts';
@@ -184,16 +184,6 @@ function compileOutbound(deps: NodeLifecycleDeps): OutboundPlan[] {
   return plans;
 }
 
-function stateMember(state: unknown, pointer: string): unknown {
-  if (pointer === '') return state;
-  let current: unknown = state;
-  for (const segment of pointer.slice(1).split('/')) {
-    if (current === null || typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
-}
-
 function withStateMember(state: unknown, pointer: string, value: unknown): unknown {
   if (pointer === '') return value;
   const clone = cloneJson(state) as Record<string, unknown>;
@@ -329,7 +319,7 @@ export function createNodeLifecycle(deps: NodeLifecycleDeps): (props: { with: un
       const stateValue = stateRow?.value ?? (deps.initialState !== undefined ? deps.initialState() : deps.workflow.state.init);
       const pulledState: Record<string, unknown> = {};
       for (const pull of invocation.statePull) {
-        const member = stateMember(stateValue, pull.member);
+        const member = getPointer(stateValue, pull.member);
         value[pull.as] = member;
         pulledState[pull.as] = member;
       }

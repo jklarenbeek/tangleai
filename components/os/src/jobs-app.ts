@@ -21,6 +21,8 @@ import { classifyLocal, compileRecurrence, floatingValue, formatRRule, nextOccur
 import { createOsMessages, type OsCatalogue, type OsMessageKey } from './messages.ts';
 import { JOB_CODES, type JobCounts, type JobEvent, type JobItem, type JobQueue, type JobRuntimeHealth, type JobSchedule, type JobScope, type JobState, type RegisteredJob } from './jobs.ts';
 import type { ModuleManifest } from './manifest.ts';
+import { elementsOf } from './element.ts';
+import { ownTitle, productTitle } from './titles.ts';
 import type { ShippedContext, ShippedMount } from './shell.ts';
 
 export type JobsOptions = {
@@ -305,7 +307,7 @@ export function scheduledRuns(schedules: readonly JobSchedule[], registry: reado
 export function jobsModule(options: JobsOptions): { manifest: ModuleManifest, mount: ShippedMount } {
   const id = options.id ?? 'jobs';
   const t = createOsMessages(options.messages);
-  const named = (en: string, text: string) => ({ en, ...(options.locale && options.locale !== 'en' && options.messages ? { [options.locale]: text } : {}) });
+  const named = ownTitle(options);
   const manifest: ModuleManifest = {
     $module: '0.1', id, version: '1.0.0', category: 'system',
     title: named('Jobs', t('jobs/title')), icon: { glyph: 'jobs', hue: 28 },
@@ -344,7 +346,7 @@ function mountJobs(node: HTMLElement, context: ShippedContext, options: JobsOpti
     if (typeof value !== 'function' || prop === 'scopes') return value;
     return (input?: any) => value.call(target, scope ? { ...(input ?? {}), scope } : input);
   } }) as JobQueue;
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) => { const e = doc.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
+  const el = elementsOf(doc);
   const button = (className: string, text: string, onClick: () => void) => { const b = el('button', className, text); b.type = 'button'; b.addEventListener('click', onClick); return b; };
 
   const root = el('div', 'tos-jobs');
@@ -413,14 +415,13 @@ function mountJobs(node: HTMLElement, context: ShippedContext, options: JobsOpti
     if (recovered) pulse.append(el('span', 'tos-jobs-recovered', ` ${t('jobs/store-recovered', { when: relative(Date.parse(recovered)) })}`));
   };
 
-  const productTitle = (product: JobScope) => product.title[locale] ?? product.title[locale.split('-')[0]] ?? product.title.en ?? product.scope;
   /** The menu entry of a product (an id the header accepts, whatever the scope is spelled with). */
   const entryOf = (index: number) => `product-${index}`;
   const header = () => {
     const list = products();
     context.setHeader({
-      ...(list.length > 1 ? { start: [{ kind: 'menu', id: 'product', label: t('jobs/product', { product: productTitle(list.find(x => x.scope === scope) ?? list[0]).slice(0, 48) }),
-        entries: list.map((x, index) => ({ id: entryOf(index), label: productTitle(x).slice(0, 64), checked: x.scope === scope })) }] } : {}),
+      ...(list.length > 1 ? { start: [{ kind: 'menu', id: 'product', label: t('jobs/product', { product: productTitle(list.find(x => x.scope === scope) ?? list[0], locale).slice(0, 48) }),
+        entries: list.map((x, index) => ({ id: entryOf(index), label: productTitle(x, locale).slice(0, 64), checked: x.scope === scope })) }] } : {}),
       center: { kind: 'tabs', id: 'view', label: t('jobs/views'), selected: current, items: [{ id: 'schedules', label: t('jobs/schedules') }, { id: 'queue', label: t('jobs/queue') }] },
       end: [{ kind: 'button', id: 'refresh', label: t('jobs/refresh'), glyph: 'refresh', disabled: unconfigured }],
     } as any);
@@ -440,7 +441,7 @@ function mountJobs(node: HTMLElement, context: ShippedContext, options: JobsOpti
     productRow.replaceChildren(...list.map(product => {
       const c = productCounts.find(x => x.product.scope === product.scope)?.counts;
       const failed = c ? (c.failed ?? 0) + (c.dead ?? 0) : null;
-      const text = c ? t('jobs/product-summary', { product: productTitle(product), failed: number.format(failed!), waiting: number.format(c.pending ?? 0) }) : productTitle(product);
+      const text = c ? t('jobs/product-summary', { product: productTitle(product, locale), failed: number.format(failed!), waiting: number.format(c.pending ?? 0) }) : productTitle(product, locale);
       const b = button('tos-jobs-product', text, () => choose(product.scope));
       b.setAttribute('aria-pressed', String(product.scope === scope));
       if (failed) b.dataset.tone = 'fail';

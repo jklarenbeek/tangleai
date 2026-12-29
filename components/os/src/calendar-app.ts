@@ -14,6 +14,7 @@ import { activateHeader, HEADER_GLYPHS, headerItems, type HeaderHandler } from '
 import type { LocalizedText, ModuleManifest } from './manifest.ts';
 import { calendarTitle } from './calendar-messages.ts';
 import type { JobQueue, JobSchedule, JobScope, RegisteredJob } from './jobs.ts';
+import { productTitle } from './titles.ts';
 import { scheduledRuns, type ScheduledRun } from './jobs-app.ts';
 import {
   calendarEventSchema, createCalendarMessages, weekRange, COLOURS, WEEKDAYS, addDays, calendarZoneProvider, checkEvent, emptyCalendar, exportIcal, exportRunsIcal, importIcal, freeSlots, isoDate, occurrences, parseDate, repeatHint, seed, supportedRepeats,
@@ -265,11 +266,10 @@ export function calendarMount(options: CalendarOptions = {}): (node: HTMLElement
       background = found.length ? found : null;
       if (live) render();
     }
-    const productTitle = (product: JobScope) => product.title[locale] ?? product.title[locale.split('-')[0]] ?? product.title.en ?? product.scope;
     /** Every product's runs between two instants; with several products each run is named with its product. */
     const allRuns = (from: number, to: number): ScheduledRun[] => !background ? [] : background.flatMap(part => {
       const runs = scheduledRuns(part.schedules, part.registry, from, to, { locale, zoneProvider: zones });
-      return part.product && background!.length > 1 ? runs.map(r => ({ ...r, title: t('calendar/run-of-product', { product: productTitle(part.product!), title: r.title }) })) : runs;
+      return part.product && background!.length > 1 ? runs.map(r => ({ ...r, title: t('calendar/run-of-product', { product: productTitle(part.product!, locale), title: r.title }) })) : runs;
     }).sort((a, b) => a.date.localeCompare(b.date) || (a.type === 'run' ? a.at : 0) - (b.type === 'run' ? b.at : 0));
     const runsBetween = (from: string, to: string): ScheduledRun[] => !showRuns() || !background ? []
       // upcoming only: a planned run on a day gone by would read as history it is not

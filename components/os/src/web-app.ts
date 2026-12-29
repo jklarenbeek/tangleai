@@ -13,6 +13,8 @@
 import { createOsMessages, type OsCatalogue } from './messages.ts';
 import { WEB_CODES, type WebBlock, type WebLink, type WebPage, type WebReader, type WebResult } from './web.ts';
 import type { ModuleManifest } from './manifest.ts';
+import { elementsOf } from './element.ts';
+import { ownTitle } from './titles.ts';
 import type { ShippedContext, ShippedMount } from './shell.ts';
 
 export type WebOptions = {
@@ -88,7 +90,7 @@ export function blockNodes(blocks: readonly WebBlock[]): ReaderNode[] {
 export function webModule(options: WebOptions): { manifest: ModuleManifest, mount: ShippedMount } {
   const id = options.id ?? 'web';
   const t = createOsMessages(options.messages);
-  const named = (en: string, text: string) => ({ en, ...(options.locale && options.locale !== 'en' && options.messages ? { [options.locale]: text } : {}) });
+  const named = ownTitle(options);
   const manifest: ModuleManifest = {
     $module: '0.1', id, version: '1.0.0', category: 'system',
     title: named('Web', t('web/title')), icon: { glyph: 'web', hue: 210 },
@@ -103,7 +105,7 @@ type Visit = { kind: 'read', url: string } | { kind: 'search', query: string };
 function mountWeb(node: HTMLElement, context: ShippedContext, options: WebOptions) {
   const doc = node.ownerDocument;
   const t = createOsMessages(options.messages);
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string) => { const e = doc.createElement(tag); if (className) e.className = className; if (text !== undefined) e.textContent = text; return e; };
+  const el = elementsOf(doc);
   const root = el('div', 'tos-web');
   const form = el('form', 'tos-web-bar');
   const address = el('input', 'tos-web-address');

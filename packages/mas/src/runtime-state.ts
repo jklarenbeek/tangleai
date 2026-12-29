@@ -153,3 +153,14 @@ export function planInteractionTransition(current: InteractionStatusValue, next:
   }
   return { ok: true };
 }
+
+/** The member a pointer names, or undefined. Its segments are read as they are written, without `~` escapes. */
+export function getPointer(document: unknown, pointer: string): unknown {
+  if (pointer === '') return document;
+  let current: unknown = document;
+  for (const segment of pointer.slice(1).split('/')) {
+    if (current === null || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[segment];
+  }
+  return current;
+}

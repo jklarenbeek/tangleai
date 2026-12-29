@@ -10,9 +10,9 @@ import { validateGraphProjection, sourceGraphHead } from './projection.ts';
 import { planProjectionWrites, planRetraction } from './write-plan.ts';
 import { lightragMust, lightragReject } from './errors.ts';
 import { immutableLightRagJson } from './identity.ts';
+import { byId } from './order.ts';
 import { resolveProjectionPreparations, type ProjectionPreparationSources } from './preparation-bindings.ts';
 const unique = (values: readonly string[]) => [...new Set(values)].sort();
-const order = <T extends { id: string }>(rows: readonly T[]) => [...rows].sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 export interface LightRagApplyReceipt { projectionId: string; head: ProjectionWritePlan['nextHead']; writes: number; newClaims: number; reactivation: boolean; replayed: boolean }
 /** Supply the checked plan to restore preparation omitted from projection writes. */
 export function storedLightRagWrite(write: LightRagWrite, plan?: Pick<ProjectionWritePlan, 'request' | 'priorProjections'>): LightRagStored {
@@ -29,7 +29,7 @@ async function projectionsFor(view: LightRagReadView, sourceId: string): Promise
         if (!same(row, lightRagStored('projections', projection))) lightragReject('TLRAG1002', '/projections', 'Physical projection metadata differs from its payload.');
         projections.push(projection);
     }
-    lightragMust(sourceGraphHead(projections, sourceId)); return order(projections);
+    lightragMust(sourceGraphHead(projections, sourceId)); return byId(projections);
 }
 async function unchangedResult(view: LightRagReadView, plan: ProjectionWritePlan, preparations: ProjectionPreparationSources): Promise<boolean> {
     const final = new Map<string, { table: LightRagTable; stored: LightRagStored }>();

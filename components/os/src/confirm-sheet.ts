@@ -6,6 +6,7 @@
  * allow", Escape answers no, and one sheet shows at a time: the requests
  * queue in order.
  */
+import { elementsOf } from './element.ts';
 import { localized, type ModuleManifest } from './manifest.ts';
 import type { OsMessageKey } from './messages.ts';
 import type { ConfirmRequest } from './kernel.ts';
@@ -41,12 +42,7 @@ export function createConfirmer(ctx: Context): (request: ConfirmRequest) => Prom
 
 function ask(ctx: Context, request: ConfirmRequest): Promise<boolean> {
   const { doc, node, t, locale } = ctx;
-  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) => {
-    const e = doc.createElement(tag);
-    if (cls) e.className = cls;
-    if (text !== undefined) e.textContent = text;
-    return e;
-  };
+  const el = elementsOf(doc);
   const manifest = ctx.manifest(request.module);
   const app = manifest ? localized(manifest.title, locale) : request.module;
   const previous = doc.activeElement as HTMLElement | null;

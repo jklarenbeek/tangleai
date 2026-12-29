@@ -12,6 +12,7 @@ import {validateHeraRecord,validateHeraShape} from './schema.ts';
 import {heraRevisionOf} from './identity.ts';
 import {HeraRefusal,heraIssue,type HeraOutcome} from './errors.ts';
 import {assertTaskSplit} from './modes.ts';
+import {coalesceRuns} from './coalesce.ts';
 import {createHeraControlReceipts,emptyHeraUsage} from './operations.ts';
 import {profileQuery} from './profile.ts';
 import {selectExperiences} from './select.ts';
@@ -42,7 +43,7 @@ export async function readHeraFrozenLibrary(host:Pick<HeraExecutorHost,'store'>,
   return entries;
 }
 export function createHeraGroupRunner(host:HeraGroupHost) {
-  const executor=createHeraExecutor(host),pending=new Map<string,Promise<HeraOutcome<HeraGroupExecution>>>();
+  const executor=createHeraExecutor(host);
   const perform=async(request:HeraGroupRequest):Promise<HeraOutcome<HeraGroupExecution>>=>{
     try{
       if(!['learn','evaluate','infer'].includes(request.mode))refuse('THERA1001','/mode','A registered mode is required.');
@@ -162,9 +163,6 @@ export function createHeraGroupRunner(host:HeraGroupHost) {
       must(await host.store.putRolloutGroup(group,authority));return {valid:true,value:{group,trajectories,topologies,...(mutation?{mutation}:{})}};
     }catch(error){if(error instanceof HeraRefusal)return {valid:false,issues:error.issues};throw error;}
   };
-  return {run(request:HeraGroupRequest){
-    request=structuredClone(request);const key=JSON.stringify(request),active=pending.get(key);if(active)return active;
-    const work=perform(request).finally(()=>pending.delete(key));pending.set(key,work);return work;
-  }};
+  return coalesceRuns(perform);
 }
 export const runRolloutGroup=(request:HeraGroupRequest,host:HeraGroupHost)=>createHeraGroupRunner(host).run(request);
