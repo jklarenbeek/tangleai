@@ -434,6 +434,22 @@ added, each scope it asked for and the assistant's access are switches they
 change at any time, and they can remove it; what the host installed is shown
 as the host granted it.
 
+A host with many sections gathers them in groups that open one at a time:
+
+```ts
+settingsModule({ kernel, shipped, sections, groupsFrom: 13, groups: [
+  { id: 'mine', title: { en: 'For me', nl: 'Voor mij' }, sections: ['language', 'dock'] },
+  { id: 'work', title: { en: 'Work', nl: 'Werk' }, sections: ['module:records', 'access'] },
+] });
+```
+
+A section is named by its id, an application's as `module:<id>`, and stands
+in the first group that names it. The group of the section shown opens by
+itself, and a search goes through every group. A group without a section the
+person has is not shown, and a section no group names stays below them. With
+fewer sections than `groupsFrom` the list stays plain. Without `groups`
+nothing changes.
+
 ### Appearance
 
 Pass this section to `settingsModule` alongside the host's other sections.

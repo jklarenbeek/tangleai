@@ -955,6 +955,60 @@ test("every application's settings are found in one place: from Settings, the wi
   await expect(page.locator('.tos-window[data-module="settings"]')).toHaveCount(1, 'one Settings window, not one per application');
 });
 
+test('a host gathers its settings in groups: one open at a time, the one shown open by itself, a search through all of them', async ({ page }) => {
+  await host(page, 'modules=2&framed=1&settings=1&groups=1', { width: 1280, height: 800 });
+  await page.evaluate(() => window.harness.desktop.openSettings());
+  const settings = settingsWindow(page), nav = settings.locator('.tos-settings-nav');
+  const folds = nav.locator('.tos-settings-fold'), inSight = nav.locator('[data-section]:visible');
+  // a group without a section the person has is not shown; what no group names stays below them, as it was
+  await expect(folds).toHaveText(['For me', 'Work']);
+  await expect(folds.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(inSight).toHaveText(['Dock', 'General', 'Applications and access', 'Echo']);
+  // by keyboard: the other opens, the first closes, the focus and the section shown stay
+  await folds.nth(1).focus();
+  await page.keyboard.press('Enter');
+  await expect(inSight).toHaveText(['Notes', 'Screen 1', 'Applications and access', 'Echo']);
+  await expect(folds.nth(1)).toBeFocused();
+  await expect(folds.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(settings.locator('.tos-settings-pane')).toHaveAttribute('data-showing', 'general');
+  await expect(folds.first()).toHaveAttribute('data-current', '');
+  await page.keyboard.press('Space');
+  await expect(inSight).toHaveText(['Applications and access', 'Echo']);
+  // asked for from elsewhere, a section's group opens; pressed in the list, it keeps the focus
+  await page.evaluate(() => window.harness.desktop.openSettings('screen-1'));
+  await expect(nav.locator('[data-section="module:screen-1"]')).toBeVisible();
+  await expect(nav.locator('[data-section="module:screen-1"]')).toHaveAttribute('aria-current', 'page');
+  await nav.locator('[data-section="module:notes-doc"]').click();
+  await expect(nav.locator('[data-section="module:notes-doc"]')).toBeFocused();
+  // a search finds what a closed group holds, under the group's name
+  const search = settings.getByRole('searchbox', { name: 'Search settings' });
+  await search.fill('name');
+  await expect(nav.locator('button')).toHaveText(['General']);
+  await expect(nav.locator('.tos-settings-group')).toHaveText(['For me']);
+  await nav.getByRole('button', { name: 'General' }).click();
+  await search.fill('');
+  await expect(folds.first()).toHaveAttribute('aria-expanded', 'true');
+  expect(await nav.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+
+  // in a narrow window the groups wrap and the open one's sections stand below them
+  await page.evaluate(() => { const d = window.harness.desktop; d.close(d.state().windows.find(w => w.module === 'settings').id); });
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.evaluate(() => window.harness.desktop.openSettings());
+  await expect(folds).toHaveCount(2);
+  const boxes = await Promise.all([folds.first(), folds.nth(1), nav.locator('[data-section="general"]')].map(one => one.boundingBox()));
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2);
+  expect(boxes[2].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('a short list of settings stays plain, whatever its groups', async ({ page }) => {
+  await host(page, 'modules=2&framed=1&settings=1&groups=7', { width: 1280, height: 800 });
+  await page.evaluate(() => window.harness.desktop.openSettings());
+  const nav = settingsWindow(page).locator('.tos-settings-nav');
+  await expect(nav.locator('button')).toHaveText(['General', 'Dock', 'Applications and access', 'Screen 1', 'Echo', 'Notes']);
+  await expect(nav.locator('.tos-settings-fold')).toHaveCount(0);
+});
+
 test("an application's settings page joins from its own origin without taking the application's contract", async ({ page }) => {
   await host(page, 'modules=1&framed=1&settings=1', { width: 1280, height: 800 });
   await page.evaluate(() => window.harness.desktop.openSettings('echo-app'));

@@ -9,6 +9,8 @@
  *   ?mail=0      no mail tile       ?brand=1      a brand mark in the dock (large: a 1200×400 image)
  *   ?framed=1    two applications on a second origin (localhost): one that
  *                never says hello, one that serves `echo`; ?deadline=ms
+ *   ?groups=1    (with settings=1) Settings gathers its sections in two
+ *                groups that open; ?groups=<n> only from n sections
  *   ?settings=1  the desktop's Settings: a host section, screen 1's own
  *                settings, Echo's settings page, a document module's form,
  *                and (with ?framed=1) an application on the 0.49.2 join file
@@ -425,7 +427,12 @@ if (withSettings) {
   shipped['screen-1-settings'] = (node: HTMLElement, context: any) => { node.innerHTML = '<h2 class="screen-settings">Screen 1 settings</h2>'; contexts['screen-1-settings'] = context; };
   kernel.install({ $module: '0.1', id: 'notes-doc', version: '1.0.0', title: { en: 'Notes' }, host: { kind: 'document', app: { $app: '0.1', state: {}, view: [] } },
     settings: { kind: 'form', schema: { type: 'object', additionalProperties: false, properties: { greeting: { type: 'string', title: 'Greeting', maxLength: 20 }, count: { type: 'integer', title: 'Count', minimum: 0, maximum: 9 } } } } }, 'shipped');
-  const settings = settingsModule({ kernel, shipped, ...(messages ? { messages, ...(lang !== 'sentinel' ? { locale: lang! } : {}) } : {}), sections: [{ id: 'general', title: { en: 'General' }, keywords: ['name'], mount: (node) => { node.innerHTML = '<h2>General</h2>'; } }] });
+  const settings = settingsModule({ kernel, shipped, ...(messages ? { messages, ...(lang !== 'sentinel' ? { locale: lang! } : {}) } : {}), sections: [{ id: 'general', title: { en: 'General' }, keywords: ['name'], mount: (node) => { node.innerHTML = '<h2>General</h2>'; } }],
+    ...(query.get('groups') ? { groupsFrom: Number(query.get('groups')), groups: [
+      { id: 'mine', title: { en: 'For me', nl: 'Voor mij' }, sections: ['dock', 'general', 'not-here'] },
+      { id: 'work', title: { en: 'Work', nl: 'Werk' }, sections: ['module:notes-doc', 'module:screen-1', 'general'] },
+      { id: 'empty', title: { en: 'Nothing here' }, sections: ['module:absent'] },
+    ] } : {}) });
   kernel.install(settings.manifest, 'shipped');
   shipped.settings = settings.mount;
 }

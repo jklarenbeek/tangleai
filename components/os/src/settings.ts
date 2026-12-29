@@ -12,6 +12,11 @@
  *   module's JSON Schema, whose values the desktop keeps (`kernel.setSettings`)
  *   and pushes to the module's windows.
  *
+ * A host with many sections may gather them in named groups that open one at a
+ * time (`groups`): the group of the section shown is open, a search goes
+ * through every section whatever is open, and what no group names stays below
+ * them as it was.
+ *
  * A module opens its own section with `openSettings()` (its own port, so no
  * grant is needed); the shell's menus offer it too. Kept apart from the shell
  * so the forms machinery loads only where Settings is installed.
@@ -48,12 +53,23 @@ export type SettingsSection = {
   mount: (node: HTMLElement, context: ShippedContext) => (() => void) | void;
 };
 
+/** Sections under one heading that opens: by id, a module's as `module:<id>`, the desktop's own `dock` and `access`. */
+export type SettingsGroup = {
+  id: string;
+  title: LocalizedText;
+  sections: readonly string[];
+};
+
 export type SettingsOptions = {
   kernel: Kernel;
   /** The host's shipped mounts, where a `mount` module's settings screen is found. */
   shipped?: Record<string, ShippedMount>;
   /** The host's own sections, first, in this order. */
   sections?: SettingsSection[];
+  /** Groups that open one at a time, in this order; a section is in the first that names it, in the group's own order. */
+  groups?: readonly SettingsGroup[];
+  /** With fewer sections than this the list stays plain, whatever `groups` says (1 by default). */
+  groupsFrom?: number;
   /** The section shown when Settings opens without one; the first by default. */
   initial?: () => string;
   /** How long a settings page has to say hello (15 s by default). */
@@ -110,6 +126,17 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     })),
   ];
   let current = '', dispose: (() => void) | void = undefined;
+  /** The group that is open; one at a time. */
+  let opened = '';
+
+  /** The groups that hold a section the person has, each with those sections; none while the list is short. */
+  const grouped = (all: Entry[]) => {
+    if (!options.groups?.length || all.length < (options.groupsFrom ?? 1)) return [];
+    const left = new Map(all.map(e => [e.id, e]));
+    return options.groups.map(group => ({
+      group, entries: group.sections.flatMap(id => { const e = left.get(id); left.delete(id); return e ? [e] : []; }),
+    })).filter(g => g.entries.length);
+  };
 
   function renderNav() {
     const wanted = query.trim().toLocaleLowerCase(locale);
@@ -128,11 +155,37 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
       return b;
     };
     const own = (e: Entry) => e.kind === 'host' || e.kind === 'access' || e.kind === 'dock';
-    const host = shown.filter(own), apps = shown.filter(e => !own(e));
-    const groups: Node[] = [...host.map(button)];
+    const gathered = grouped(all), inGroup = new Set(gathered.flatMap(g => g.entries));
+    const rest = shown.filter(e => !inGroup.has(e));
+    const host = rest.filter(own), apps = rest.filter(e => !own(e));
+    const groups: Node[] = [];
+    for (const { group, entries } of gathered) {
+      const title = localized(group.title, locale);
+      if (wanted) {
+        // what a search found stands under its group's name, all of it in sight
+        const found = entries.filter(e => shown.includes(e));
+        if (found.length) { const heading = el('h3', { class: 'tos-settings-group' }); heading.textContent = title; groups.push(heading, ...found.map(button)); }
+        continue;
+      }
+      const open = group.id === opened, items = `${context.module.id}-group-${group.id}`;
+      const fold = el('button', { type: 'button', class: 'tos-settings-fold', 'data-group': group.id, 'aria-expanded': String(open), 'aria-controls': items });
+      if (entries.some(e => e.id === current)) fold.dataset.current = '';
+      fold.append(title);
+      fold.addEventListener('click', () => { opened = open ? '' : group.id; renderNav(); });
+      const list = el('div', { class: 'tos-settings-items', id: items, role: 'group', 'aria-label': title });
+      list.hidden = !open;
+      list.append(...entries.map(button));
+      groups.push(fold, list);
+    }
+    groups.push(...host.map(button));
     if (apps.length) { const heading = el('h3', { class: 'tos-settings-group' }); heading.textContent = t('settings/applications'); groups.push(heading, ...apps.map(button)); }
     if (!shown.length) { const none = el('p', { class: 'tos-muted' }); none.textContent = t('settings/no-match'); groups.push(none); }
+    // the list is drawn anew: who was on one of its buttons stays on it
+    const at = nav.contains(doc.activeElement) ? (doc.activeElement as HTMLElement).dataset : null;
+    const held = at ? { section: at.section, group: at.group } : null;
+    nav.classList.toggle('is-grouped', gathered.length > 0 && !wanted);
     nav.replaceChildren(...groups);
+    if (held) [...nav.querySelectorAll('button')].find(b => b.dataset.section === held.section && b.dataset.group === held.group)?.focus({ preventScroll: true });
   }
 
   function show(section: string) {
@@ -142,7 +195,10 @@ function mountSettings(node: HTMLElement, context: ShippedContext, options: Sett
     dispose = undefined;
     pane.replaceChildren();
     current = entry?.id ?? '';
+    // the group of what is shown is open, wherever it was asked from
+    opened = grouped(all).find(g => g.entries.some(e => e.id === current))?.group.id ?? opened;
     renderNav();
+    nav.querySelector('.is-current')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
     if (!entry) { const empty = el('p', { class: 'tos-muted' }); empty.textContent = t('settings/empty'); pane.append(empty); return; }
     pane.dataset.showing = entry.id;
     // the pane says which module's section it shows, so a host scopes that module's stylesheet as in its windows
