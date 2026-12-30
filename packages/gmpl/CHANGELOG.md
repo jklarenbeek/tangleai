@@ -1,5 +1,12 @@
 # @tangleai/gmpl
 
+## 0.101.0
+
+### Patch Changes
+
+- Updated dependencies [cba8add]
+  - @tangleai/mas@0.101.0
+
 ## 0.100.1
 
 ### Patch Changes

@@ -1,5 +1,19 @@
 # @tangleai/lightrag
 
+## 0.101.0
+
+### Patch Changes
+
+- cba8add: Keep one copy of the helpers that the desktop's applications, learning runs, stylesheet gates and graph rows each had for themselves. No export, text key, store format or behavior changes.
+
+  **What a host does:** Nothing.
+- @tangleai/outcomes@0.101.0
+  - @tangleai/agents@0.101.0
+  - @tangleai/context@0.101.0
+  - @tangleai/core@0.101.0
+  - @tangleai/documents@0.101.0
+  - @tangleai/models@0.101.0
+
 ## 0.100.1
 
 ### Patch Changes

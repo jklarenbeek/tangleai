@@ -1,5 +1,18 @@
 # @tangleai/trace2skill
 
+## 0.101.0
+
+### Patch Changes
+
+- cba8add: Keep one copy of the helpers that the desktop's applications, learning runs, stylesheet gates and graph rows each had for themselves. No export, text key, store format or behavior changes.
+
+  **What a host does:** Nothing.
+- Updated dependencies [cba8add]
+  - @tangleai/mas@0.101.0
+  - @tangleai/outcomes@0.101.0
+  - @tangleai/agents@0.101.0
+  - @tangleai/models@0.101.0
+
 ## 0.100.1
 
 ### Patch Changes

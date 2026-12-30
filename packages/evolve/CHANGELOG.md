@@ -1,5 +1,17 @@
 # @tangleai/evolve
 
+## 0.101.0
+
+### Patch Changes
+
+- Updated dependencies [cba8add]
+  - @tangleai/mas@0.101.0
+  - @tangleai/outcomes@0.101.0
+  - @tangleai/config@0.101.0
+  - @tangleai/context@0.101.0
+  - @tangleai/core@0.101.0
+  - @tangleai/models@0.101.0
+
 ## 0.100.1
 
 ### Patch Changes

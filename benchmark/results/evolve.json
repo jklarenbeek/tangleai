@@ -353,31 +353,31 @@
       },
       {
         "name": "@tangleai/agents",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/config",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/context",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/mas",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/models",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/outcomes",
-        "version": "0.100.1"
+        "version": "0.101.0"
       },
       {
         "name": "@tangleai/store",
-        "version": "0.100.1"
+        "version": "0.101.0"
       }
     ]
   },
@@ -1326,5 +1326,5 @@
     ]
   },
   "decision": "oracle-exact",
-  "reportId": "6eff5e9b0bf361aef5ea8267e974b52d91b07be60ef4ebb73e0c54e13af2a383"
+  "reportId": "8550b04013c29915fe4efdfc1c0a095a16327f48b954110fd34d9b13cf6e7729"
 }
